@@ -6,18 +6,18 @@
 
 | 文件 | 作用 |
 |---|---|
-| `index.html` | 首页，文章卡片列表 |
-| `posts/comfyui-gallery.html` | 第一篇文章：ComfyUI 作品集（18 张图 + 点击放大） |
-| `assets/style.css` | 全站样式（深浅色可切换，记住选择） |
-| `assets/gallery/*.webp` | 作品集图片（压到长边 ≤1400、总约 2.4MB） |
-| `assets/favicon.svg` 等 | 浏览器标签页图标 |
+| `index.html` | 首页：标题、6 张精选图、文章卡片（整张卡片可点） |
+| `posts/comfyui-gallery.html` | 作品集：23 张图，瀑布流，点击放大（支持 ←/→ 翻页、Esc 关闭） |
+| `assets/style.css` | 全站样式（浅色/深色两套，右上角可切换） |
+| `assets/gallery/*.webp` | 作品图片，长边 ≤1400，**等比缩放不改比例**；尺寸写在 HTML 的 width/height 上 |
+| `assets/favicon.svg` 等 | 站点图标 |
 | `CNAME` | GitHub Pages 自定义域名，勿删 |
 | `.nojekyll` | 关闭 Jekyll 处理 |
 
 ## 写一篇新文章
 
 1. 复制 `posts/comfyui-gallery.html` 为 `posts/新文件名.html`，改标题和正文；
-2. 打开 `index.html`，在 `<section class="posts">` 里加一张卡片；
+2. 打开 `index.html`，在文章区加一张 `.post-link`（整张 `<a>` 卡片可点）；
 3. 提交并推送：
 
 ```powershell
@@ -27,8 +27,8 @@ git commit -m "新文章: 标题"
 git push
 ```
 
-推送后 GitHub Pages 一两分钟自动发布。本地预览直接双击 `index.html` 也行。
+推送后 GitHub Pages 一两分钟自动发布。本地预览直接双击 `index.html` 也行（作品集点开图片放大在本地 file:// 下可能受浏览器限制，部署后正常）。
 
 ## 往作品集里加图
 
-把新图转成 webp（长边 ≤1400）放进 `assets/gallery/`，在 `posts/comfyui-gallery.html` 的 `<div class="gallery">` 里照抄一个 `<figure class="shot">` 即可。
+把新图转成 webp（**等比缩放**，长边 ≤1400，质量 84 左右）放进 `assets/gallery/`，在 `posts/comfyui-gallery.html` 的 `<section class="gallery">` 里加一个 `<figure class="shot">`，`width`/`height` 写图片真实尺寸，别统一写死。

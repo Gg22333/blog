@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>zezeze · 个人博客</title>
-  <meta name="description" content="zezeze 的个人博客，记录折腾与技术。">
-  <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="description" content="zezeze 的个人博客：作品集与随笔。">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-256.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -30,7 +30,7 @@
       </a>
       <nav class="site-nav">
         <a href="index.html" aria-current="page">首页</a>
-        <a href="posts/comfyui-gallery.html">文章</a>
+        <a href="posts/comfyui-gallery.html">作品集</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -39,30 +39,45 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <p class="eyebrow">PERSONAL BLOG</p>
-      <h1>你好，这里是 <span class="grad">zezeze</span> 的小站</h1>
-      <p class="lede">写一点折腾记录，留一点生活和想法。</p>
+  <main>
+    <section class="wrap hero">
+      <p class="kicker">个人博客 · zezeze</p>
+      <h1><span class="accent">zezeze</span> 的小站</h1>
+      <p class="lede">写字、画画，留一点日常。</p>
     </section>
 
-    <section class="posts">
-      <article class="post-card">
-        <div class="post-meta">
-          <time datetime="2026-12-20">2026-12-20</time>
-          <span class="tag">作品</span>
-        </div>
-        <h2><a href="posts/comfyui-gallery.html">我的 ComfyUI 作品集</a></h2>
-        <p>本地两个 ComfyUI 环境里攒的图，挑了 18 张喜欢的放上来做个小展。</p>
-        <span class="more">阅读全文 <span aria-hidden="true">→</span></span>
-      </article>
+    <section class="wrap block">
+      <div class="block-head">
+        <h2>精选</h2>
+        <a class="block-more" href="posts/comfyui-gallery.html">全部作品 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="feature-grid">
+        <a class="feat" href="posts/comfyui-gallery.html#shot-yao-long"><img src="assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400" loading="lazy" decoding="async"><span class="feat-cap">崖上与龙</span></a>
+        <a class="feat" href="posts/comfyui-gallery.html#shot-haibian-baiqun"><img src="assets/gallery/haibian-baiqun.webp" alt="海边的白裙：逆光、海风与白裙" width="1047" height="1400" loading="lazy" decoding="async"><span class="feat-cap">海边的白裙</span></a>
+        <a class="feat" href="posts/comfyui-gallery.html#shot-zhonghua-shenhua"><img src="assets/gallery/zhonghua-shenhua.webp" alt="中华神话：金月、神女与龙" width="1024" height="1024" loading="lazy" decoding="async"><span class="feat-cap">中华神话</span></a>
+        <a class="feat" href="posts/comfyui-gallery.html#shot-yuhou-xiaoxiang"><img src="assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷：积水倒影里的背影" width="832" height="1216" loading="lazy" decoding="async"><span class="feat-cap">雨后小巷</span></a>
+        <a class="feat" href="posts/comfyui-gallery.html#shot-senlin-lu"><img src="assets/gallery/senlin-lu.webp" alt="森林与鹿：橙发精灵少女骑着鹿穿过森林" width="1024" height="1024" loading="lazy" decoding="async"><span class="feat-cap">森林与鹿</span></a>
+        <a class="feat" href="posts/comfyui-gallery.html#shot-yinghua"><img src="assets/gallery/yinghua.webp" alt="樱花：樱花树下，逆光里的水手服少女" width="1400" height="1050" loading="lazy" decoding="async"><span class="feat-cap">樱花</span></a>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <div class="block-head">
+        <h2>文章</h2>
+      </div>
+      <a class="post-link" href="posts/comfyui-gallery.html">
+        <div class="post-link-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">作品集</span></div>
+        <h3>我的 ComfyUI 作品集</h3>
+        <p>平时画的图挑了一些放在这里：群像、海边、秋日、古风与神话，点开可以看大图。</p>
+        <span class="post-link-go">进入作品集 <span aria-hidden="true">→</span></span>
+      </a>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>© 2026 zezeze</p>
-      <p class="muted">静态站点 · GitHub Pages 托管</p>
+      <p class="muted">zezeze.bbroot.com</p>
     </div>
   </footer>
 
