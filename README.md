@@ -8,7 +8,9 @@
 |---|---|
 | `index.html` | 首页，文章卡片列表 |
 | `posts/*.html` | 每篇文章一个 HTML 文件 |
-| `assets/style.css` | 全站样式（自动深浅色） |
+| `assets/style.css` | 全站样式（深浅色可切换，记住选择） |
+| `assets/favicon.svg` | 浏览器标签页图标（矢量） |
+| `assets/favicon.ico` / `favicon-256.png` / `apple-touch-icon.png` | 图标位图版本 |
 | `CNAME` | GitHub Pages 自定义域名，勿删 |
 | `.nojekyll` | 关闭 Jekyll 处理 |
 
