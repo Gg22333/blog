@@ -1,0 +1,131 @@
+:root {
+  --bg: #fafaf8;
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --accent: #0f766e;
+  --card: #ffffff;
+  --line: #e5e7eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --fg: #e6e6e6;
+    --muted: #9aa0a6;
+    --accent: #5eead4;
+    --card: #161a21;
+    --line: #2a2f38;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  line-height: 1.75;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0.5rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+}
+
+.site-header nav { display: flex; gap: 1rem; font-size: 0.95rem; }
+.site-header nav a { color: var(--muted); }
+.site-header nav a:hover { color: var(--accent); }
+
+main {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  flex: 1;
+}
+
+.hero h1 { font-size: 1.9rem; line-height: 1.3; margin: 1.5rem 0 0.5rem; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+
+.lede { color: var(--muted); margin: 0 0 2.5rem; }
+
+.posts { display: grid; gap: 1rem; }
+
+.post-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem 1.4rem;
+}
+
+.post-card time { font-size: 0.85rem; color: var(--muted); }
+.post-card h2 { font-size: 1.25rem; margin: 0.25rem 0 0.4rem; }
+.post-card h2 a { color: var(--fg); }
+.post-card h2 a:hover { color: var(--accent); text-decoration: none; }
+.post-card p { margin: 0 0 0.6rem; color: var(--muted); }
+
+.more { font-size: 0.9rem; }
+
+article.post h1 { font-size: 1.8rem; line-height: 1.35; margin: 1rem 0 0.4rem; }
+article.post .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+article.post p { margin: 1rem 0; }
+article.post h2 { font-size: 1.3rem; margin: 2rem 0 0.6rem; }
+article.post code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+  background: var(--line);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+article.post pre {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+article.post pre code { background: none; padding: 0; }
+article.post blockquote {
+  margin: 1rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+footer {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+footer p { margin: 0; }
