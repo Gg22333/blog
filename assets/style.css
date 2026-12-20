@@ -369,3 +369,57 @@ main { flex: 1; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+
+/* ---------- article / prose ---------- */
+.post-head {
+  padding-bottom: clamp(1.3rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.2rem;
+}
+.post-head h1 { margin: 0 0 0.8rem; }
+.post-head .lede { margin: 0 0 1rem; max-width: 56ch; }
+.post-meta { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+.prose { max-width: 46rem; margin: 0 auto; font-size: 1.04rem; line-height: 1.95; }
+.prose p { margin: 0 0 1.3rem; }
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.62rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 2.8rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.post-fig { margin: 1.6rem 0 1.8rem; }
+.post-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.post-fig figcaption { margin-top: 0.6rem; font-size: 0.82rem; color: var(--muted); text-align: center; line-height: 1.6; }
+
+.roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 1.2rem 0 2rem; }
+.char {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem;
+  padding: 1rem 0.6rem 0.9rem;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--panel); box-shadow: var(--shadow);
+}
+.char img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+.char-info h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+.char-info p { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+.post-list { display: grid; gap: 1rem; }
+.post-back { margin: 2rem 0 3rem; font-size: 0.9rem; }
+.post-back a { color: var(--muted); }
+.post-back a:hover { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 720px) {
+  .roster { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  .prose { font-size: 1rem; }
+}

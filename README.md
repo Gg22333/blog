@@ -8,6 +8,8 @@
 |---|---|
 | `index.html` | 首页：标题、6 张精选图、文章卡片（整张卡片可点） |
 | `posts/comfyui-gallery.html` | 作品集：23 张图，瀑布流，点击放大（支持 ←/→ 翻页、Esc 关闭） |
+| `posts/ai-circle.html` | 长文《AI圈，本质上就是一个大型二游圈》：角色图鉴、正文、4 张配图 |
+| `assets/ai/` | 上面这篇的 9 张角色头像 + 4 张配图 |
 | `assets/style.css` | 全站样式（浅色/深色两套，右上角可切换） |
 | `assets/gallery/*.webp` | 作品图片，长边 ≤1400，**等比缩放不改比例**；尺寸写在 HTML 的 width/height 上 |
 | `assets/favicon.svg` 等 | 站点图标 |

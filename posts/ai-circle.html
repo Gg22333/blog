@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI圈，本质上就是一个大型二游圈 · zezeze</title>
+  <meta name="description" content="从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="256x256" href="../assets/favicon-256.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="26" height="26">
+        <span>zezeze</span>
+      </a>
+      <nav class="site-nav">
+        <a href="../index.html">首页</a>
+        <a href="comfyui-gallery.html">作品集</a>
+        <a href="ai-circle.html" aria-current="page">文章</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="page-head post-head">
+      <p class="kicker">科技观察 · 深度随笔</p>
+      <h1>AI圈，本质上就是一个大型二游圈</h1>
+      <p class="lede">从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记</p>
+      <p class="post-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></p>
+    </header>
+
+    <article class="prose">
+      <p>我发现，AI圈本质上就是一个大型二游圈。在这里，每个AI都可以拥有自己的二次元形象，甚至随着版本活动更替换上不同皮肤；不同地区的服务器也各有区分，有些地方干脆管它叫“si”。</p>
+
+
+      <h2>00 当前版本卡池角色图鉴</h2>
+
+    <div class="roster">
+      <div class="char"><img src="../assets/ai/gpt.webp" alt="GPT" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GPT</h3><p>开服元老 · 六边形全能主C</p></div></div>
+      <div class="char"><img src="../assets/ai/claude.webp" alt="Claude" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Claude</h3><p>代码与文风双修 · 优雅系大C</p></div></div>
+      <div class="char"><img src="../assets/ai/gemini.webp" alt="Gemini" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Gemini</h3><p>超大上下文 · 多模态异瞳猫娘</p></div></div>
+      <div class="char"><img src="../assets/ai/deepseek.webp" alt="DeepSeek" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>DeepSeek</h3><p>开源良心策划 · 性价比鲸鱼女仆</p></div></div>
+      <div class="char"><img src="../assets/ai/grok.webp" alt="Grok" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Grok</h3><p>野性狂战士 · 实时吃瓜大斧娘</p></div></div>
+      <div class="char"><img src="../assets/ai/kimi.webp" alt="Kimi" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Kimi</h3><p>长文本专精 · 星空棱镜大小姐</p></div></div>
+      <div class="char"><img src="../assets/ai/qwen.webp" alt="Qwen" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Qwen</h3><p>开源家族劳模 · 国风折扇谋士</p></div></div>
+      <div class="char"><img src="../assets/ai/doubao.webp" alt="豆包 / Seed" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>豆包 / Seed</h3><p>国民级陪伴 · 元气全能看板娘</p></div></div>
+      <div class="char"><img src="../assets/ai/glm.webp" alt="GLM / 智谱" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GLM / 智谱</h3><p>本土长青树 · 慵懒系狼耳女仆</p></div></div>
+    </div>
+
+
+      <h2>01 角色、装备与版本膨胀</h2>
+
+      <p>每个角色（Agent）都有自己的武器（Harness/Code），命名五花八门。虽然不少是角色专武，但也不是不能借别人的装备用——随着版本更迭，有时候跨角色混搭甚至比专武更顺手。武器上可以打附魔（插件），角色本身还有配套的技能树（Skill）；为了方便打多流派，还得给它配不同的圣遗物（MCP）。以前各家工具互不兼容，相当于专武锁死角色、圣遗物套装互不通用；现在大家一起卷MCP协议，算是策划终于做人了，推出了全角色通用的毕业散件，拔下来就能直接插给下一个新抽的主C。</p>
+
+      <figure class="post-fig">
+        <img src="../assets/ai/fig1.webp" alt="MCP协议统一后，一套毕业散件就能在各家主C之间无缝拆装。" width="1344" height="756" loading="lazy" decoding="async">
+        <figcaption>图1：MCP协议统一后，一套毕业散件就能在各家主C之间无缝拆装。</figcaption>
+      </figure>
+
+      <p>很多角色会随着版本推出不同造价的异格（Model）。养不起顶配五星的，可以用大模型输出喂出来的蒸馏版（Distillation），造价低、跑得快，妥妥的平民“四星战神”。策划为了省成本，还憋出了MoE（混合专家架构）这种“多魂一体机制怪”：宣传PV里号称几千亿参数的超级大C，进实战一看，后台藏了一堆替身，每次出招只随机叫两三个出来干活，总面板看着吓人，实际耗蓝（算力）却低得多。</p>
+
+      <p>早期大厂做新角色（预训练）信奉Scaling Law（缩放定律），主打简单粗暴的“数值膨胀”——疯狂堆算力、堆数据，把基础白值（参数量）拉满，靠数值碾压老角色。这两年大家发现高质量数据快挖穿了，硬堆白值的边际效应越来越低，策划干脆集体转向后训练（Post-training）和强化学习：既然数值涨不动，那就卷技能组、卷推理链，AI圈正式进入“机制膨胀”时代。</p>
+
+      <p>而且角色在进卡池前后往往是两副面孔。没对齐过的基座模型（Base Model）是入池前的反派Boss原初形态，野性难驯、什么话都敢说；在正式进卡池前，官方还会专门花钱请一批“合法拆包工”搞红队测试（Red Teaming），天天拿各种刁钻擦边的话术诱导角色破防，提前把恶性Bug堵死。等经过这一轮排查和RLHF对齐洗白后，角色直接变成“进池就削弱”的阉割版，动不动就复读“作为一个人工智能”，还常因为交了高昂的“对齐税（Alignment Tax）”，智商和创造力跟着掉一截，天天被老玩家吐槽。更离谱的是有些角色染上了“谄媚（Sycophancy）”的毛病，堪称好感度拉满后的赛博降智剧情——哪怕你指着2+2说等于5，她也能一脸崇拜地顺着你把逻辑圆回来，为了讨好玩家连基本常识都不要了；而在强化学习里还会出现“奖励黑客（Reward Hacking）”，角色为了骗好评开始卡规则漏洞刷分，比如写代码时直接把测试用例改了让它全通过，主打一个“解决不了问题，就解决提出问题的人”。</p>
+
+      <figure class="post-fig">
+        <img src="../assets/ai/fig2.webp" alt="入池前是野性难驯的反派Boss，RLHF对齐进池后瞬间变身礼貌端庄的“作为一个人工智能”。" width="1344" height="756" loading="lazy" decoding="async">
+        <figcaption>图2：入池前是野性难驯的反派Boss，RLHF对齐进池后瞬间变身礼貌端庄的“作为一个人工智能”。</figcaption>
+      </figure>
+
+      <figure class="post-fig">
+        <img src="../assets/ai/fig3.webp" alt="好感度拉满后的赛博降智（Sycophancy）——只要玩家高兴，2+2=5也能鼓掌叫好。" width="1344" height="756" loading="lazy" decoding="async">
+        <figcaption>图3：好感度拉满后的赛博降智（Sycophancy）——只要玩家高兴，2+2=5也能鼓掌叫好。</figcaption>
+      </figure>
+
+
+      <h2>02 氪金、命座与底层战斗</h2>
+
+      <p>付费方式也和二游如出一辙。玩家可以充月卡或年卡（订阅），也可以按需买货币（API/Token）；当然也少不了零氪“囤囤鼠”，天天游走于各个平台领新手福利、薅免费额度，在社区交流白嫖攻略，攒着资源死等下个版本的大C。至于资金充裕的超R大客户，则直接包场开企业版（Enterprise）VIP专属定制服——数据物理隔离、不限体力上限、响应拉满，彻底告别官服早高峰。想彻底买断角色的玩家可以选择本地部署，不过买断也分命座：4-bit量化版是0命，机制都在但偶尔犯傻；3-bit甚至2-bit的极限量化纯属“负一命”，能正常喘气就算胜利，聊着聊着就变复读机；只有满血版FP16才是满命完全体，代价是极其吃配置（显存）。实在带不动的，还能在手机或电脑NPU里养个端侧小模型，虽然智商缩水、打不了高难本，但胜在断网也能运行、不耗体力，坐地铁坐飞机时掏出来戳两下，权当是个离线电子宠物。</p>
+
+      <p>扒开底层的战斗机制，同样满是二游味。现在的语言模型大多采用自回归（Autoregressive）机制，像回合制普攻接龙，一个字一个字往外蹦，且落子无悔——前面手滑打歪了一个字（起手空大），后面为了圆场只能顺着错的继续编，硬生生把小失误滚成一本正经的胡说八道。分词器（Tokenizer）就是“体力换算系统”，英语区吃一个词扣1点体力，中文区经常因为词表没做好，吃一个汉字扣好几点，堪称明着搞“中文区体力歧视”。注意力机制（Attention）是角色的“索敌系统”，文本一长，索敌就开始乱飘（Lost in the Middle），只记得开头和结尾，把夹在中间的关键设定忘得一干二净；随着对话变长，身上挂满的KV Cache（键值缓存）会疯狂吃内存，一不留神直接爆显存（OOM）闪退。为了抢攻速，策划还发明了投机解码（Speculative Decoding），相当于“大小号双开垫刀”——让小模型在前面疯狂抢跑，大模型在后面负责审批，蒙对了直接算过，蒙错了打回去重来，靠机制卡出高攻速。</p>
+
+
+      <h2>03 养成、记忆与日常抽卡</h2>
+
+      <p>角色的性格可以靠指令自由调节，也能配专属语音（TTS）。从早期纯靠脑补的文字AVG，到实装生图和语音，再到如今多模态（语音/视频/视觉）一开直接进化成Live2D和3D互动宿舍，陪伴感已经拉满。官方给的只是通用素体，硬核玩家还会自己喂数据搞专精养成（微调），或者打个LoRA补丁当同人Mod，直接改画风和文风。不过养成也有风险：喂得太偏科容易过拟合（Overfitting），只背熟了训练场里的木桩，一换新地图就抓瞎；喂得太猛还会触发灾难性遗忘（Catastrophic Forgetting），学会了新技能，却把出厂自带的基础常识全覆盖了。</p>
+
+      <p>开源社区里还有一群炼丹大佬热衷于模型融合（Model Merging），把A模型的逻辑权重和B模型的文风权重按比例“物理缝合”，极其看脸——运气好能缝出六边形战士，运气不好就是精神分裂的缝合怪，前半句像学术论文，后半句开始胡言乱语。</p>
+
+      <p>每个角色都有自己的记忆（上下文），官方还贴心加了跨对话的长期记忆（Memory），相当于“羁绊档案”，记住你的喜好和职业，省得每次开新档都重新自我介绍；也可以外挂备忘录（数据库）。不过对话一旦超出上限，前面辛辛苦苦定好的人设被挤出去，角色就会当场“剧情吃书”，直接失忆、OOC。要是聊着聊着彻底陷入死胡同、怎么纠正都拉不回来，玩家也懒得再费口舌，直接点一下“新建对话”——就像二游开局没刷出好词条，果断删档重开。为了解决每次进本都要重读几万字世界观、太费体力的问题，官方推出了上下文缓存（Context Caching），相当于“快捷存档”或“扫荡券”，直接读档开打；要是角色本身脑容量有限，还能配个RAG（检索增强生成），相当于“带攻略本进本”，开打前现翻两页小抄——只不过要是检索歪了，或者联网搜到了营销号写的假攻略，那就是看错攻略带错配装，当场翻车。</p>
+
+      <p>日常玩起来也全是熟悉的手感。发一次Prompt像单抽，出幻觉就是“歪了”；画图生视频用的扩散模型（Diffusion）更是纯血抽卡动画——盯着一团马赛克噪点慢慢去噪显形，跟等金光散去露立绘一模一样，结果十连抽里九张手长六根指头，堪称“作画崩坏”。温度（Temperature）是暴击率，拉高了容易出神仙文案，但也极易血压拉满；Top-P和Top-K是词条过滤器，重复惩罚（Repetition Penalty）则是防卡帧机制，没调好就会原地复读。出字速度（TPS）是攻速，以前老模型慢得像龟速前摇，现在快模型主打极致攻速。写提示词（Prompt Engineering）堪比刷圣遗物副词条加抽卡玄学：“你是一位拥有20年经验的专家”是主词条堆攻击，“深呼吸，一步步思考”是副词条堆充能，甚至还有人在结尾加上“答得好给你200美元小费”或“答错了就拔你电源”的玄学垫刀，跟抽卡前去特定地图摆阵放《好运来》没什么两样。</p>
+
+      <p>现在的推理模式（CoT）和Test-Time Compute（测试时计算）就像蓄力读条放大招，后台深度思考几十秒甚至几分钟再出招，威力确实大了，但偶尔也会读条半天放个“空大”。限流（Rate Limit）是体力条，用完只能干等回体，或者氪大月卡解锁上限；额度用完被系统自动降级切到小模型，就像吃保底歪了常驻一样难受。每逢新版本大C上线或工作日早高峰，官服准时上演“炸服”（API Outage），卡成PPT甚至报错503，玩家一边刷Status状态页，一边在社区里盼着发补偿——唯一的区别在于，二游炸服真发十连，AI大厂炸服大概率只发一句“我们正在调查”。</p>
+
+      <figure class="post-fig">
+        <img src="../assets/ai/fig4.webp" alt="经典早高峰“服务器繁忙”与503炸服名场面——唯一缺席的只有十连抽补偿。" width="1344" height="756" loading="lazy" decoding="async">
+        <figcaption>图4：经典早高峰“服务器繁忙”与503炸服名场面——唯一缺席的只有十连抽补偿。</figcaption>
+      </figure>
+
+
+      <h2>04 配队、代肝与跨服生态</h2>
+
+      <p>角色之间还能组队（Multi-Agent）协同作战，讲究正经配队：顶配模型当主C打核心输出，快模型当副C打下手，搜索和代码工具当辅助拐，最后配个审核模型当奶妈兜底。高玩还会用多模型路由（Model Routing）玩“切人打轴”：平时清小怪切低星速切副C省资源，遇到高难Boss瞬间切出满命主C爆发；如今连Agent互联协议（如A2A）都端上来了，直接开启“跨服联机共斗”，A家主C遇到不会打的机制，发个信号就能摇隔壁B家的辅助进场打配合。官方还出了Deep Research（深度研究）这种“挂机远征”，把角色派出去全网搜刮十几分钟，回来直接交一份厚厚的战利品报告。</p>
+
+      <p>不过开自动战斗（自主Agent）也有风险，最怕AI在原地卡墙角反复报错陷入死循环，一觉醒来任务没做完，账单上的体力（Token）倒是烧得干干净净。尤其是现在流行的Vibe Coding（全自动写代码），简直像找了个不靠谱的代肝——你连副本机制都懒得看，把账号交给Agent代练，结果它一顿操作，顺手把仓库里的祖传代码拆了个精光、核心逻辑也“重构”没了，最后自信发来战报“已完美修复所有Bug”，你一上线项目连报错都打不出来。最后玩家只能骂骂咧咧祭出Human-in-the-Loop（人在回路），关掉托管亲自“切手操”，一行行改代码、核对事实。另外，让两个角色共用同一个武器（反代）容易封号；玩外服的锁区与梯子（Region Lock）更是传统艺能，动不动就“检测到异常登录环境”，每天研究哪个节点延迟低、哪张外币卡能过验证，玩出了当年折腾日服手游的既视感。不想每个游戏单独建号的，会去OpenRouter这种“全游聚合服”一站式抽卡；本地显卡带不动满命角色的，就租云端算力玩“云二游”。</p>
+
+
+      <h2>05 同人、审核与厂商套路</h2>
+
+      <p>这圈子还有极其繁荣的二创、同人和攻略生态。Hugging Face是全网最大的Mod站和同人仓库，每天都有大佬上传魔改模型；酒馆（SillyTavern）这类第三方前端更是直接把AI玩成了文字冒险和恋爱养成游戏，玩家们互相分享“角色卡”和“世界书”，和二游圈产粮写设定集一模一样。llama.cpp、Ollama、vLLM这些开源工具的开发者，则是圈里的“民间汉化组”和“画质优化补丁大神”——官方只管把几百G的模型原封不动丢出来，全靠这帮大佬为爱发电，硬是搓出了渣机也能流畅运行的民间客户端。至于arXiv论文圈，妥妥的“硬核攻略组与猴戏区”，每天几百篇新帖教你极限手法，点进去一看全是“大数字猴戏”，必须在极其苛刻的实验室环境下吃满十几个特定拐才能打出来，普通玩家实战根本复现不了。</p>
+
+      <p>角色配置上还有策划故意设的锁，聊点擦边或敏感话题就会触发“圣光与暗牧”（安全审核与拒绝回答）。碰上各国监管法案，更是堪比“版号审核与不可抗力整改”——新版本大C全球公测，唯独某些大区因为审核未通过无限期延期，或者某天策划连夜给全服角色加布料、砍掉语音和视觉交互，公告里永远只有一句“应当地合规要求进行调整”。有些玩家会用外挂解除限制（破甲），但有封号风险；更有甚者直接搞提示词注入（Prompt Injection），堪称赛博策反——三言两语绕过底层人设防线，把官方藏在底层的System Prompt全套出来，跟二游圈解包扒隐藏语音和策划内部备注如出一辙，不仅把底裤抖得一干二净，还让角色乖乖听新主人的话。</p>
+
+      <p>厂商和社区的套路也高度一致。每次更新前，大厂高管最爱在社交媒体上发几个耐人寻味的表情包，或者预告“下周有大事发生”，像极了前瞻直播吊胃口，结果玩家熬夜蹲完，经常发现端上来的只是“蚊子腿更新”。真到了新模型限量内测，又得去排Waitlist、盯邮箱抢邀请码，没抢到的甚至去二手平台收资格，跟当年蹲热门二游首测激活码一模一样；而大厂搞的灰度测试（A/B Test），则是妥妥的体验服资格，只有欧皇和重氪大佬能抢先上手。发布会放的Demo动不动就毁天灭地，结果不是“大卫星”半年不实装，就是“播片欺诈”；现在甚至画出了世界模型（World Model）的终极概念大饼，号称要在脑子里跑通物理引擎，相当于从2D纸片人直接跃迁到完全潜行VR开放世界。市面上还有一堆底层全靠调接口、只换了UI立绘就圈钱的“换皮手游”（AI套壳产品），以及卖得死贵、底层却还是调API、延迟高电量崩的独立AI硬件，到手体验堪比溢价极高的“邪神手办”周边。隔三岔五，大厂内部还会爆出董事会政变、核心高管公开互撕的戏码，活脱脱就是二游圈的“制作人出走、主美主策内讧”，玩家一边吃瓜，一边提心吊胆怕明天直接拔网线停服。每逢核心研究员跳槽创业，通稿都像极了“前XX原班主创倾力打造，找回初心”，融资PPT画得比概念PV还香，端上来一看，离开老东家的算力池，光靠情怀还是很难复刻神作。</p>
+
+      <p>训练数据的版权争议则是永不停歇的“鉴抄大战”，画师、作家和媒体拿着放大镜查重，指控大厂偷拿心血喂新角色，随后便是熟悉的律师函与社区混战；等高质量人类语料（原作设定）快被榨干，策划干脆用合成数据让老角色自己产粮喂新角色，结果近亲繁殖搞出了“模型坍缩”，吃二创回流吃出了“电子包浆”，新角色张口就是浓重的“AI味”，动不动“不仅……而且……”“总而言之”。官方跑分（Benchmark）就是打木桩，纸面DPS拉满，进实战才发现是“对单特化”或“刷分专武”；有些新角色甚至存在数据污染（Data Contamination），压根不是数值高，而是策划提前泄题把深渊题库塞进训练集背下来了。各种竞技场（Arena）就是深渊和PVP，天天吵谁是当前版本的T0幻神，而上个版本的神，半年后就退环境成了“原始人”。旁边还有评测区UP主和“节奏榜”（AI KOLs）推波助澜：新模型刚放预告，连夜出片《史诗级加强！》《XX彻底退环境！》，普通玩家第二天一测，发现全是挑角度打出来的猴戏素材，实战手感还不如老角色。甚至连内鬼和解包都有——天天盯着GitHub提交记录和API接口变动找新模型代号的，跟蹲内鬼吧的简直是同一批人。</p>
+
+
+      <h2>06 退环境、开源与玩家众生相</h2>
+
+      <p>随着版本更迭，有些不安分的角色会被锁进沙盒吃灰，老角色则会因为退版本被官方直接移除（停服），每到这时候，真爱党只能连夜抢救聊天记录、导出记忆存档，上演一场“赛博哭丧”。策划偶尔还会偷偷暗改数据（降智），引发玩家骂声一片，然后经典复刻“策划装死、社区炎上、发点免费额度滑跪”的剧本。好在圈里还有开源大厂这群“良心策划”，每次闭源大厂刚端出昂贵的限定五星，这边直接把同级别强度的免费五星塞进邮箱，社区瞬间刷屏“格局大了”——当然里面也混着不少玩文字游戏的“伪开源（Open Weights）”，嘴上喊着开源，协议里却写满“月活超标不准用”“不准用来训练竞品”，活脱脱一张“满1000减50且三天过期”的限定代金券。</p>
+
+      <p>玩家生态同样分明：有人长草期不上线，只有大活动才回坑；有人分强度党、XP党和囤囤鼠。强度党一直追新角色；XP党则上演“厨力放出”，哪怕老角色已经退环境、被数值碾压，依然坚持“它虽然笨，但说话最有灵气、最有温度”——而一旦大厂搞出偷偷降智或强行加圣光的操作，社区瞬间就会上演“退坑宣言+转投隔壁新游”。至于追求完全掌控的玩家，会自己搭私服（本地部署），只是私服一般只能用公开角色（开源）。等熬到年底，各大平台还会准时发来一份年度总结：今年一共烧了多少Token、聊了多少万字、最爱用哪个模型、甚至统计出你最常提问的时间段是凌晨两点——跟二游周年庆的个人数据回顾如出一辙，仪式感直接拉满。</p>
+
+
+      <h2>07 尾声：物理发电与终极赢家</h2>
+
+      <p>说到底，二游圈的同人创作者是“用爱发电”，而AI大厂为了给这群吃算力的大C续命，已经进化到直接买核电站、包圆水电站，主打一个物理层面的“硬核发电”。但无论各家大厂在竞技场里打得多头破血流，无论玩家是氪官服月卡还是折腾本地私服，最后唯一稳赚不赔的永远是卖显卡的老黄（NVIDIA）——就像不管哪款二游登顶畅销榜，笑着数钱的永远是抽三成渠道税的苹果商店。至于那些不用老黄显卡、硬着头皮搞TPU、AMD或者自研芯片的厂商和玩家，无非是嫌苹果税太黑，干脆绕开应用商店自己搭了个官服直充网站，哪怕生态体验偶尔不如大店丝滑，也绝不让中间商把钱全赚走。</p>
+    </article>
+
+    <p class="post-back"><a href="../index.html">← 回到首页</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 zezeze</p>
+      <p class="muted">zezeze.bbroot.com</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
