@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>作品集 · zezeze</title>
   <meta name="description" content="zezeze 的画作集：群像、风景、古风与神话。">
-  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070a12">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/favicon-256.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -14,21 +13,22 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var t = localStorage.getItem('theme') || 'dark';
         document.documentElement.dataset.theme = t;
-      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+        document.documentElement.classList.add('js');
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
 </head>
 <body>
+  <a class="skip" href="#main">跳到内容</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../index.html">
-        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="26" height="26">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
         <span>zezeze</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="主导航">
         <a href="../index.html">首页</a>
         <a href="comfyui-gallery.html" aria-current="page">作品集</a>
         <a href="ai-circle.html">文章</a>
@@ -40,41 +40,41 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <header class="page-head">
-      <p class="kicker">作品集</p>
-      <h1>我的 ComfyUI 作品集</h1>
-      <p class="lede">这里收着一些平时画的图：有热热闹闹的群像，也有安静的海边与秋日；有仙侠神话，也有几张轻松的日常。挑的都是顺眼的，点开可以看大图。</p>
+      <h1>作品集<span class="count">23 张</span></h1>
+      <p class="lede">平时画的一些图：有热热闹闹的群像，也有安静的海边与秋日；有仙侠神话，也有几张轻松的日常。挑的都是顺眼的，点开可以看大图。</p>
     </header>
 
     <section class="gallery" id="gallery" aria-label="作品列表">
-        <figure class="shot" id="shot-dongfang-qunxiang"><button type="button" class="shot-btn" aria-label="查看大图：东方群像"><img src="../assets/gallery/dongfang-qunxiang.webp" alt="东方群像：红白配色的东方系群像" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>东方群像</figcaption></figure>
-        <figure class="shot" id="shot-xinnian-heka"><button type="button" class="shot-btn" aria-label="查看大图：新年贺卡"><img src="../assets/gallery/xinnian-heka.webp" alt="新年贺卡：粉发兽耳少女的红白贺年海报" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>新年贺卡</figcaption></figure>
-        <figure class="shot" id="shot-hongsan"><button type="button" class="shot-btn" aria-label="查看大图：红伞"><img src="../assets/gallery/hongsan.webp" alt="红伞：白发红唇、纸伞与红裙" width="1057" height="1400" loading="lazy" decoding="async"></button><figcaption>红伞</figcaption></figure>
-        <figure class="shot" id="shot-haibian-baiqun"><button type="button" class="shot-btn" aria-label="查看大图：海边的白裙"><img src="../assets/gallery/haibian-baiqun.webp" alt="海边的白裙：逆光、海风与白裙" width="1047" height="1400" loading="lazy" decoding="async"></button><figcaption>海边的白裙</figcaption></figure>
-        <figure class="shot" id="shot-yao-long"><button type="button" class="shot-btn" aria-label="查看大图：崖上与龙"><img src="../assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400" loading="lazy" decoding="async"></button><figcaption>崖上与龙</figcaption></figure>
-        <figure class="shot" id="shot-zhonghua-shenhua"><button type="button" class="shot-btn" aria-label="查看大图：中华神话"><img src="../assets/gallery/zhonghua-shenhua.webp" alt="中华神话：金月、神女与龙" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>中华神话</figcaption></figure>
-        <figure class="shot" id="shot-jietou-tuya"><button type="button" class="shot-btn" aria-label="查看大图：街头涂鸦"><img src="../assets/gallery/jietou-tuya.webp" alt="街头涂鸦：地铁站前，满墙的贴纸" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>街头涂鸦</figcaption></figure>
-        <figure class="shot" id="shot-manwu-hou"><button type="button" class="shot-btn" aria-label="查看大图：慢午后"><img src="../assets/gallery/manwu-hou.webp" alt="慢午后：胶片手账风，水手服少女与一朵雏菊" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>慢午后</figcaption></figure>
-        <figure class="shot" id="shot-senlin-lu"><button type="button" class="shot-btn" aria-label="查看大图：森林与鹿"><img src="../assets/gallery/senlin-lu.webp" alt="森林与鹿：橙发精灵少女骑着鹿穿过森林" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>森林与鹿</figcaption></figure>
-        <figure class="shot" id="shot-qiuri-changyi"><button type="button" class="shot-btn" aria-label="查看大图：秋日长椅"><img src="../assets/gallery/qiuri-changyi.webp" alt="秋日长椅：枫叶落满地的公园长椅" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>秋日长椅</figcaption></figure>
-        <figure class="shot" id="shot-jiuba-qunxiang"><button type="button" class="shot-btn" aria-label="查看大图：酒吧群像"><img src="../assets/gallery/jiuba-qunxiang.webp" alt="酒吧群像：昏暗灯光下围坐吧台的少女们" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption>酒吧群像</figcaption></figure>
-        <figure class="shot" id="shot-yinghua"><button type="button" class="shot-btn" aria-label="查看大图：樱花"><img src="../assets/gallery/yinghua.webp" alt="樱花：樱花树下，逆光里的水手服少女" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption>樱花</figcaption></figure>
-        <figure class="shot" id="shot-yinghua-ban"><button type="button" class="shot-btn" aria-label="查看大图：樱花·半身"><img src="../assets/gallery/yinghua-ban.webp" alt="樱花·半身：银发少女与粉色樱花" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption>樱花·半身</figcaption></figure>
-        <figure class="shot" id="shot-youhua-haibian"><button type="button" class="shot-btn" aria-label="查看大图：油画海边"><img src="../assets/gallery/youhua-haibian.webp" alt="油画海边：厚涂笔触下的海边少女" width="624" height="840" loading="lazy" decoding="async"></button><figcaption>油画海边</figcaption></figure>
-        <figure class="shot" id="shot-hefu-chuidi"><button type="button" class="shot-btn" aria-label="查看大图：和服吹笛"><img src="../assets/gallery/hefu-chuidi.webp" alt="和服吹笛：黑色背景前，和服少女持伞吹笛" width="448" height="672" loading="lazy" decoding="async"></button><figcaption>和服吹笛</figcaption></figure>
-        <figure class="shot" id="shot-xiaoyan"><button type="button" class="shot-btn" aria-label="查看大图：笑颜"><img src="../assets/gallery/xiaoyan.webp" alt="笑颜：粉发双马尾，笑得最开心的一张" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>笑颜</figcaption></figure>
-        <figure class="shot" id="shot-shengri-wutai"><button type="button" class="shot-btn" aria-label="查看大图：生日舞台"><img src="../assets/gallery/shengri-wutai.webp" alt="生日舞台：气球和礼物堆里的舞台" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>生日舞台</figcaption></figure>
-        <figure class="shot" id="shot-gufeng"><button type="button" class="shot-btn" aria-label="查看大图：古风"><img src="../assets/gallery/gufeng.webp" alt="古风：白衣佩剑，水墨底色" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>古风</figcaption></figure>
-        <figure class="shot" id="shot-honghei"><button type="button" class="shot-btn" aria-label="查看大图：红黑"><img src="../assets/gallery/honghei.webp" alt="红黑：红黑白挑染的元气偶像" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>红黑</figcaption></figure>
-        <figure class="shot" id="shot-hanbao"><button type="button" class="shot-btn" aria-label="查看大图：汉堡光环"><img src="../assets/gallery/hanbao.webp" alt="汉堡光环：白发少女端着一整盘汉堡" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>汉堡光环</figcaption></figure>
-        <figure class="shot" id="shot-yuhou-xiaoxiang"><button type="button" class="shot-btn" aria-label="查看大图：雨后小巷"><img src="../assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷：积水倒影里的背影" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>雨后小巷</figcaption></figure>
-        <figure class="shot" id="shot-huanghun"><button type="button" class="shot-btn" aria-label="查看大图：黄昏"><img src="../assets/gallery/huanghun.webp" alt="黄昏：粉橙晚霞下的背影" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption>黄昏</figcaption></figure>
-        <figure class="shot" id="shot-wutai-qishou"><button type="button" class="shot-btn" aria-label="查看大图：舞台旗手"><img src="../assets/gallery/wutai-qishou.webp" alt="舞台旗手：看台灯光下举着红旗" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption>舞台旗手</figcaption></figure>
+        <figure class="shot reveal" id="shot-dongfang-qunxiang"><button type="button" class="shot-btn" aria-label="查看大图：东方群像"><img src="../assets/gallery/dongfang-qunxiang.webp" alt="东方群像：红白配色的东方系群像" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>东方群像</span><span class="no">01</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-xinnian-heka"><button type="button" class="shot-btn" aria-label="查看大图：新年贺卡"><img src="../assets/gallery/xinnian-heka.webp" alt="新年贺卡：粉发兽耳少女的红白贺年海报" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>新年贺卡</span><span class="no">02</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-hongsan"><button type="button" class="shot-btn" aria-label="查看大图：红伞"><img src="../assets/gallery/hongsan.webp" alt="红伞：白发红唇、纸伞与红裙" width="1057" height="1400" loading="lazy" decoding="async"></button><figcaption><span>红伞</span><span class="no">03</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-haibian-baiqun"><button type="button" class="shot-btn" aria-label="查看大图：海边的白裙"><img src="../assets/gallery/haibian-baiqun.webp" alt="海边的白裙：逆光、海风与白裙" width="1047" height="1400" loading="lazy" decoding="async"></button><figcaption><span>海边的白裙</span><span class="no">04</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-yao-long"><button type="button" class="shot-btn" aria-label="查看大图：崖上与龙"><img src="../assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400" loading="lazy" decoding="async"></button><figcaption><span>崖上与龙</span><span class="no">05</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-zhonghua-shenhua"><button type="button" class="shot-btn" aria-label="查看大图：中华神话"><img src="../assets/gallery/zhonghua-shenhua.webp" alt="中华神话：金月、神女与龙" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>中华神话</span><span class="no">06</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-jietou-tuya"><button type="button" class="shot-btn" aria-label="查看大图：街头涂鸦"><img src="../assets/gallery/jietou-tuya.webp" alt="街头涂鸦：地铁站前，满墙的贴纸" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>街头涂鸦</span><span class="no">07</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-manwu-hou"><button type="button" class="shot-btn" aria-label="查看大图：慢午后"><img src="../assets/gallery/manwu-hou.webp" alt="慢午后：胶片手账风，水手服少女与一朵雏菊" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>慢午后</span><span class="no">08</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-senlin-lu"><button type="button" class="shot-btn" aria-label="查看大图：森林与鹿"><img src="../assets/gallery/senlin-lu.webp" alt="森林与鹿：橙发精灵少女骑着鹿穿过森林" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>森林与鹿</span><span class="no">09</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-qiuri-changyi"><button type="button" class="shot-btn" aria-label="查看大图：秋日长椅"><img src="../assets/gallery/qiuri-changyi.webp" alt="秋日长椅：枫叶落满地的公园长椅" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>秋日长椅</span><span class="no">10</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-jiuba-qunxiang"><button type="button" class="shot-btn" aria-label="查看大图：酒吧群像"><img src="../assets/gallery/jiuba-qunxiang.webp" alt="酒吧群像：昏暗灯光下围坐吧台的少女们" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption><span>酒吧群像</span><span class="no">11</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-yinghua"><button type="button" class="shot-btn" aria-label="查看大图：樱花"><img src="../assets/gallery/yinghua.webp" alt="樱花：樱花树下，逆光里的水手服少女" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption><span>樱花</span><span class="no">12</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-yinghua-ban"><button type="button" class="shot-btn" aria-label="查看大图：樱花·半身"><img src="../assets/gallery/yinghua-ban.webp" alt="樱花·半身：银发少女与粉色樱花" width="1400" height="1050" loading="lazy" decoding="async"></button><figcaption><span>樱花·半身</span><span class="no">13</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-youhua-haibian"><button type="button" class="shot-btn" aria-label="查看大图：油画海边"><img src="../assets/gallery/youhua-haibian.webp" alt="油画海边：厚涂笔触下的海边少女" width="624" height="840" loading="lazy" decoding="async"></button><figcaption><span>油画海边</span><span class="no">14</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-hefu-chuidi"><button type="button" class="shot-btn" aria-label="查看大图：和服吹笛"><img src="../assets/gallery/hefu-chuidi.webp" alt="和服吹笛：黑色背景前，和服少女持伞吹笛" width="448" height="672" loading="lazy" decoding="async"></button><figcaption><span>和服吹笛</span><span class="no">15</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-xiaoyan"><button type="button" class="shot-btn" aria-label="查看大图：笑颜"><img src="../assets/gallery/xiaoyan.webp" alt="笑颜：粉发双马尾，笑得最开心的一张" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>笑颜</span><span class="no">16</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-shengri-wutai"><button type="button" class="shot-btn" aria-label="查看大图：生日舞台"><img src="../assets/gallery/shengri-wutai.webp" alt="生日舞台：气球和礼物堆里的舞台" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>生日舞台</span><span class="no">17</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-gufeng"><button type="button" class="shot-btn" aria-label="查看大图：古风"><img src="../assets/gallery/gufeng.webp" alt="古风：白衣佩剑，水墨底色" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>古风</span><span class="no">18</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-honghei"><button type="button" class="shot-btn" aria-label="查看大图：红黑"><img src="../assets/gallery/honghei.webp" alt="红黑：红黑白挑染的元气偶像" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>红黑</span><span class="no">19</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-hanbao"><button type="button" class="shot-btn" aria-label="查看大图：汉堡光环"><img src="../assets/gallery/hanbao.webp" alt="汉堡光环：白发少女端着一整盘汉堡" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>汉堡光环</span><span class="no">20</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-yuhou-xiaoxiang"><button type="button" class="shot-btn" aria-label="查看大图：雨后小巷"><img src="../assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷：积水倒影里的背影" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>雨后小巷</span><span class="no">21</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-huanghun"><button type="button" class="shot-btn" aria-label="查看大图：黄昏"><img src="../assets/gallery/huanghun.webp" alt="黄昏：粉橙晚霞下的背影" width="832" height="1216" loading="lazy" decoding="async"></button><figcaption><span>黄昏</span><span class="no">22</span></figcaption></figure>
+        <figure class="shot reveal" id="shot-wutai-qishou"><button type="button" class="shot-btn" aria-label="查看大图：舞台旗手"><img src="../assets/gallery/wutai-qishou.webp" alt="舞台旗手：看台灯光下举着红旗" width="1024" height="1024" loading="lazy" decoding="async"></button><figcaption><span>舞台旗手</span><span class="no">23</span></figcaption></figure>
     </section>
   </main>
 
   <dialog id="lightbox" class="lightbox" aria-label="大图预览">
+    <span class="lb-counter" id="lightbox-counter">1 / 23</span>
     <button class="lb-close" type="button" aria-label="关闭">×</button>
     <button class="lb-nav lb-prev" type="button" aria-label="上一张">‹</button>
     <figure class="lb-figure">
@@ -84,10 +84,12 @@
     <button class="lb-nav lb-next" type="button" aria-label="下一张">›</button>
   </dialog>
 
+  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>© 2026 zezeze</p>
-      <p class="muted">zezeze.bbroot.com</p>
+      <p>zezeze.bbroot.com</p>
     </div>
   </footer>
 
@@ -99,9 +101,11 @@
         document.documentElement.dataset.theme = next;
         try { localStorage.setItem('theme', next); } catch (e) {}
       });
+
       var lb = document.getElementById('lightbox');
       var lbImg = document.getElementById('lightbox-img');
       var lbCap = document.getElementById('lightbox-cap');
+      var lbCount = document.getElementById('lightbox-counter');
       var shots = Array.prototype.slice.call(document.querySelectorAll('#gallery .shot'));
       var cur = 0;
       function show(i) {
@@ -109,7 +113,8 @@
         var im = shots[cur].querySelector('img');
         lbImg.src = im.currentSrc || im.src;
         lbImg.alt = im.alt;
-        lbCap.textContent = shots[cur].querySelector('figcaption').textContent;
+        lbCap.textContent = shots[cur].querySelector('figcaption span').textContent;
+        lbCount.textContent = (cur + 1) + ' / ' + shots.length;
       }
       shots.forEach(function (fig, i) {
         fig.querySelector('.shot-btn').addEventListener('click', function () {
@@ -125,7 +130,23 @@
         if (!lb.open) return;
         if (e.key === 'ArrowLeft') show(cur - 1);
         if (e.key === 'ArrowRight') show(cur + 1);
+        if (e.key === 'Escape') lb.close();
       });
+
+      var top = document.getElementById('toTop');
+      if (top) {
+        window.addEventListener('scroll', function () { top.classList.toggle('show', window.scrollY > 600); }, { passive: true });
+        top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      }
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        shots.forEach(function (s) { io.observe(s); });
+      } else {
+        shots.forEach(function (s) { s.classList.add('in'); });
+      }
     })();
   </script>
 </body>

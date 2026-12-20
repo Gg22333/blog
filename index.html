@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>zezeze · 个人博客</title>
   <meta name="description" content="zezeze 的个人博客：作品集与随笔。">
-  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070a12">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-256.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -14,24 +13,25 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var t = localStorage.getItem('theme') || 'dark';
         document.documentElement.dataset.theme = t;
-      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+        document.documentElement.classList.add('js');
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
 </head>
 <body>
+  <a class="skip" href="#main">跳到内容</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html">
-        <img class="brand-mark" src="assets/favicon.svg" alt="" width="26" height="26">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="28" height="28">
         <span>zezeze</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">首页</a>
         <a href="posts/comfyui-gallery.html">作品集</a>
-        <a href="index.html#posts">文章</a>
+        <a href="posts/ai-circle.html">文章</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -40,44 +40,63 @@
     </div>
   </header>
 
-  <main>
-    <section class="wrap hero">
-      <p class="kicker">个人博客 · zezeze</p>
-      <h1><span class="accent">zezeze</span> 的小站</h1>
-      <p class="lede">写字、画画，留一点日常。</p>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">zezeze</h1>
+          <p class="hero-sub">画一些画，写一些字。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="posts/comfyui-gallery.html">看作品集</a>
+            <a class="btn btn-ghost" href="posts/ai-circle.html">读文章</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <figure>
+            <a href="posts/comfyui-gallery.html#shot-yao-long" aria-label="看《崖上与龙》大图">
+              <img src="assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400">
+            </a>
+            <figcaption>崖上与龙</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
-    <section class="wrap block">
-      <div class="block-head">
-        <h2>精选</h2>
-        <a class="block-more" href="posts/comfyui-gallery.html">全部作品 <span aria-hidden="true">→</span></a>
+    <section class="wrap section">
+      <div class="sec-head">
+        <h2 class="sec-title">作品</h2>
+        <a class="sec-more" href="posts/comfyui-gallery.html">全部作品（23 张）</a>
       </div>
-      <div class="feature-grid">
-        <a class="feat" href="posts/comfyui-gallery.html#shot-yao-long"><img src="assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400" loading="lazy" decoding="async"><span class="feat-cap">崖上与龙</span></a>
-        <a class="feat" href="posts/comfyui-gallery.html#shot-haibian-baiqun"><img src="assets/gallery/haibian-baiqun.webp" alt="海边的白裙：逆光、海风与白裙" width="1047" height="1400" loading="lazy" decoding="async"><span class="feat-cap">海边的白裙</span></a>
-        <a class="feat" href="posts/comfyui-gallery.html#shot-zhonghua-shenhua"><img src="assets/gallery/zhonghua-shenhua.webp" alt="中华神话：金月、神女与龙" width="1024" height="1024" loading="lazy" decoding="async"><span class="feat-cap">中华神话</span></a>
-        <a class="feat" href="posts/comfyui-gallery.html#shot-yuhou-xiaoxiang"><img src="assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷：积水倒影里的背影" width="832" height="1216" loading="lazy" decoding="async"><span class="feat-cap">雨后小巷</span></a>
-        <a class="feat" href="posts/comfyui-gallery.html#shot-senlin-lu"><img src="assets/gallery/senlin-lu.webp" alt="森林与鹿：橙发精灵少女骑着鹿穿过森林" width="1024" height="1024" loading="lazy" decoding="async"><span class="feat-cap">森林与鹿</span></a>
-        <a class="feat" href="posts/comfyui-gallery.html#shot-yinghua"><img src="assets/gallery/yinghua.webp" alt="樱花：樱花树下，逆光里的水手服少女" width="1400" height="1050" loading="lazy" decoding="async"><span class="feat-cap">樱花</span></a>
+      <div class="bento">
+        <a class="b1" href="posts/comfyui-gallery.html#shot-yao-long"><img src="assets/gallery/yao-long.webp" alt="崖上与龙" loading="lazy" decoding="async"><span class="cap">崖上与龙</span></a>
+        <a class="b2" href="posts/comfyui-gallery.html#shot-zhonghua-shenhua"><img src="assets/gallery/zhonghua-shenhua.webp" alt="中华神话" loading="lazy" decoding="async"><span class="cap">中华神话</span></a>
+        <a class="b3" href="posts/comfyui-gallery.html#shot-haibian-baiqun"><img src="assets/gallery/haibian-baiqun.webp" alt="海边的白裙" loading="lazy" decoding="async"><span class="cap">海边的白裙</span></a>
+        <a class="b4" href="posts/comfyui-gallery.html#shot-senlin-lu"><img src="assets/gallery/senlin-lu.webp" alt="森林与鹿" loading="lazy" decoding="async"><span class="cap">森林与鹿</span></a>
+        <a class="b5" href="posts/comfyui-gallery.html#shot-yuhou-xiaoxiang"><img src="assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷" loading="lazy" decoding="async"><span class="cap">雨后小巷</span></a>
+        <a class="b6" href="posts/comfyui-gallery.html#shot-yinghua"><img src="assets/gallery/yinghua.webp" alt="樱花" loading="lazy" decoding="async"><span class="cap">樱花</span></a>
       </div>
     </section>
 
-    <section class="wrap block" id="posts">
-      <div class="block-head">
-        <h2>文章</h2>
+    <section class="wrap section" id="posts">
+      <div class="sec-head">
+        <h2 class="sec-title">文章</h2>
       </div>
       <div class="post-list">
-        <a class="post-link" href="posts/ai-circle.html">
-          <div class="post-link-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></div>
-          <h3>AI圈，本质上就是一个大型二游圈</h3>
-          <p>从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。</p>
-          <span class="post-link-go">阅读全文 <span aria-hidden="true">→</span></span>
+        <a class="post-card" href="posts/ai-circle.html">
+          <div>
+            <div class="post-card-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></div>
+            <h3>AI圈，本质上就是一个大型二游圈</h3>
+            <p>从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。</p>
+          </div>
+          <span class="post-card-go" aria-hidden="true">→</span>
         </a>
-        <a class="post-link" href="posts/comfyui-gallery.html">
-          <div class="post-link-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">作品集</span></div>
-          <h3>我的 ComfyUI 作品集</h3>
-          <p>平时画的图挑了一些放在这里：群像、海边、秋日、古风与神话，点开可以看大图。</p>
-          <span class="post-link-go">进入作品集 <span aria-hidden="true">→</span></span>
+        <a class="post-card" href="posts/comfyui-gallery.html">
+          <div>
+            <div class="post-card-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">作品集</span></div>
+            <h3>我的 ComfyUI 作品集</h3>
+            <p>平时画的图挑了一些放在这里：群像、海边、秋日、古风与神话，点开可以看大图。</p>
+          </div>
+          <span class="post-card-go" aria-hidden="true">→</span>
         </a>
       </div>
     </section>
@@ -86,15 +105,14 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>© 2026 zezeze</p>
-      <p class="muted">zezeze.bbroot.com</p>
+      <p>zezeze.bbroot.com</p>
     </div>
   </footer>
 
   <script>
     (function () {
       var btn = document.getElementById('theme-toggle');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
+      if (btn) btn.addEventListener('click', function () {
         var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         try { localStorage.setItem('theme', next); } catch (e) {}

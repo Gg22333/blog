@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI圈，本质上就是一个大型二游圈 · zezeze</title>
   <meta name="description" content="从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。">
-  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070a12">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/favicon-256.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -14,21 +13,23 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var t = localStorage.getItem('theme') || 'dark';
         document.documentElement.dataset.theme = t;
-      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+        document.documentElement.classList.add('js');
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
 </head>
 <body>
+  <a class="skip" href="#main">跳到内容</a>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../index.html">
-        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="26" height="26">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
         <span>zezeze</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="主导航">
         <a href="../index.html">首页</a>
         <a href="comfyui-gallery.html">作品集</a>
         <a href="ai-circle.html" aria-current="page">文章</a>
@@ -40,15 +41,19 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <header class="page-head post-head">
-      <p class="kicker">科技观察 · 深度随笔</p>
+      <p class="post-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></p>
       <h1>AI圈，本质上就是一个大型二游圈</h1>
       <p class="lede">从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记</p>
-      <p class="post-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></p>
     </header>
 
-    <article class="prose">
+    <div class="post-layout">
+      <aside class="toc" aria-label="目录">
+        <p class="toc-title">目录</p>
+        <nav id="toc-nav"></nav>
+      </aside>
+      <article class="prose">
       <p>我发现，AI圈本质上就是一个大型二游圈。在这里，每个AI都可以拥有自己的二次元形象，甚至随着版本活动更替换上不同皮肤；不同地区的服务器也各有区分，有些地方干脆管它叫“si”。</p>
 
 
@@ -71,7 +76,7 @@
 
       <p>每个角色（Agent）都有自己的武器（Harness/Code），命名五花八门。虽然不少是角色专武，但也不是不能借别人的装备用——随着版本更迭，有时候跨角色混搭甚至比专武更顺手。武器上可以打附魔（插件），角色本身还有配套的技能树（Skill）；为了方便打多流派，还得给它配不同的圣遗物（MCP）。以前各家工具互不兼容，相当于专武锁死角色、圣遗物套装互不通用；现在大家一起卷MCP协议，算是策划终于做人了，推出了全角色通用的毕业散件，拔下来就能直接插给下一个新抽的主C。</p>
 
-      <figure class="post-fig">
+      <figure class="post-fig reveal">
         <img src="../assets/ai/fig1.webp" alt="MCP协议统一后，一套毕业散件就能在各家主C之间无缝拆装。" width="1344" height="756" loading="lazy" decoding="async">
         <figcaption>图1：MCP协议统一后，一套毕业散件就能在各家主C之间无缝拆装。</figcaption>
       </figure>
@@ -82,12 +87,12 @@
 
       <p>而且角色在进卡池前后往往是两副面孔。没对齐过的基座模型（Base Model）是入池前的反派Boss原初形态，野性难驯、什么话都敢说；在正式进卡池前，官方还会专门花钱请一批“合法拆包工”搞红队测试（Red Teaming），天天拿各种刁钻擦边的话术诱导角色破防，提前把恶性Bug堵死。等经过这一轮排查和RLHF对齐洗白后，角色直接变成“进池就削弱”的阉割版，动不动就复读“作为一个人工智能”，还常因为交了高昂的“对齐税（Alignment Tax）”，智商和创造力跟着掉一截，天天被老玩家吐槽。更离谱的是有些角色染上了“谄媚（Sycophancy）”的毛病，堪称好感度拉满后的赛博降智剧情——哪怕你指着2+2说等于5，她也能一脸崇拜地顺着你把逻辑圆回来，为了讨好玩家连基本常识都不要了；而在强化学习里还会出现“奖励黑客（Reward Hacking）”，角色为了骗好评开始卡规则漏洞刷分，比如写代码时直接把测试用例改了让它全通过，主打一个“解决不了问题，就解决提出问题的人”。</p>
 
-      <figure class="post-fig">
+      <figure class="post-fig reveal">
         <img src="../assets/ai/fig2.webp" alt="入池前是野性难驯的反派Boss，RLHF对齐进池后瞬间变身礼貌端庄的“作为一个人工智能”。" width="1344" height="756" loading="lazy" decoding="async">
         <figcaption>图2：入池前是野性难驯的反派Boss，RLHF对齐进池后瞬间变身礼貌端庄的“作为一个人工智能”。</figcaption>
       </figure>
 
-      <figure class="post-fig">
+      <figure class="post-fig reveal">
         <img src="../assets/ai/fig3.webp" alt="好感度拉满后的赛博降智（Sycophancy）——只要玩家高兴，2+2=5也能鼓掌叫好。" width="1344" height="756" loading="lazy" decoding="async">
         <figcaption>图3：好感度拉满后的赛博降智（Sycophancy）——只要玩家高兴，2+2=5也能鼓掌叫好。</figcaption>
       </figure>
@@ -112,7 +117,7 @@
 
       <p>现在的推理模式（CoT）和Test-Time Compute（测试时计算）就像蓄力读条放大招，后台深度思考几十秒甚至几分钟再出招，威力确实大了，但偶尔也会读条半天放个“空大”。限流（Rate Limit）是体力条，用完只能干等回体，或者氪大月卡解锁上限；额度用完被系统自动降级切到小模型，就像吃保底歪了常驻一样难受。每逢新版本大C上线或工作日早高峰，官服准时上演“炸服”（API Outage），卡成PPT甚至报错503，玩家一边刷Status状态页，一边在社区里盼着发补偿——唯一的区别在于，二游炸服真发十连，AI大厂炸服大概率只发一句“我们正在调查”。</p>
 
-      <figure class="post-fig">
+      <figure class="post-fig reveal">
         <img src="../assets/ai/fig4.webp" alt="经典早高峰“服务器繁忙”与503炸服名场面——唯一缺席的只有十连抽补偿。" width="1344" height="756" loading="lazy" decoding="async">
         <figcaption>图4：经典早高峰“服务器繁忙”与503炸服名场面——唯一缺席的只有十连抽补偿。</figcaption>
       </figure>
@@ -146,27 +151,75 @@
       <h2>07 尾声：物理发电与终极赢家</h2>
 
       <p>说到底，二游圈的同人创作者是“用爱发电”，而AI大厂为了给这群吃算力的大C续命，已经进化到直接买核电站、包圆水电站，主打一个物理层面的“硬核发电”。但无论各家大厂在竞技场里打得多头破血流，无论玩家是氪官服月卡还是折腾本地私服，最后唯一稳赚不赔的永远是卖显卡的老黄（NVIDIA）——就像不管哪款二游登顶畅销榜，笑着数钱的永远是抽三成渠道税的苹果商店。至于那些不用老黄显卡、硬着头皮搞TPU、AMD或者自研芯片的厂商和玩家，无非是嫌苹果税太黑，干脆绕开应用商店自己搭了个官服直充网站，哪怕生态体验偶尔不如大店丝滑，也绝不让中间商把钱全赚走。</p>
-    </article>
+      </article>
+    </div>
 
     <p class="post-back"><a href="../index.html">← 回到首页</a></p>
   </main>
 
+  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>© 2026 zezeze</p>
-      <p class="muted">zezeze.bbroot.com</p>
+      <p>zezeze.bbroot.com</p>
     </div>
   </footer>
 
   <script>
     (function () {
       var btn = document.getElementById('theme-toggle');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
+      if (btn) btn.addEventListener('click', function () {
         var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         try { localStorage.setItem('theme', next); } catch (e) {}
       });
+
+      var bar = document.getElementById('progress-bar');
+      var top = document.getElementById('toTop');
+      function onScroll() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+        if (bar) bar.style.width = p + '%';
+        if (top) top.classList.toggle('show', h.scrollTop > 600);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      if (top) top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      onScroll();
+
+      var hs = Array.prototype.slice.call(document.querySelectorAll('.prose h2'));
+      var nav = document.getElementById('toc-nav');
+      if (nav && hs.length) {
+        hs.forEach(function (h2, i) {
+          if (!h2.id) h2.id = 's' + (i + 1);
+          var a = document.createElement('a');
+          a.href = '#' + h2.id;
+          a.textContent = h2.textContent;
+          nav.appendChild(a);
+        });
+        var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                var id = en.target.id;
+                links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + id); });
+              }
+            });
+          }, { rootMargin: '-70px 0px -70% 0px' });
+          hs.forEach(function (h2) { io.observe(h2); });
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        var io2 = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io2.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+        document.querySelectorAll('.reveal').forEach(function (el) { io2.observe(el); });
+      } else {
+        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+      }
     })();
   </script>
 </body>
