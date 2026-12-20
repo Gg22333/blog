@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>站长可视化配置器 · zezeze 夜航祈愿画廊</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .adm-wrap { max-width: 1080px; margin: 2rem auto 4rem; padding: 0 1.25rem; }
+    .adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .adm-card { background: rgba(15, 21, 42, 0.82); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem; margin-bottom: 1.25rem; }
+    .adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
+    .adm-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .adm-field input, .adm-field select { width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.88rem; }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .adm-table th, .adm-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .adm-table img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .adm-del { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); border-radius: 8px; padding: 0.25rem 0.55rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="adm-wrap">
+    <div class="adm-head">
+      <div>
+        <span class="sec-eyebrow">Visual Site-Data Generator</span>
+        <h1 style="margin:.25rem 0">站长可视化配置器 (admin.html)</h1>
+        <p style="margin:0;color:var(--muted)">免手写代码：增删画作、调整稀有度与抽卡概率后，一键导出新的 <code>assets/site-data.js</code> 覆盖原文件即可。</p>
+      </div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <a class="pill-btn" href="index.html">← 返回首页</a>
+        <button type="button" class="pill-btn gold" id="adm-export">⬇ 导出新版 site-data.js</button>
+      </div>
+    </div>
+
+    <section class="adm-card">
+      <h2 style="margin-top:0;font-size:1.05rem">1. 抽卡概率与保底参数</h2>
+      <div class="adm-grid">
+        <div class="adm-field"><label>保底抽数 (pityMax)</label><input id="cfg-pity" type="number" min="1" max="90"></div>
+        <div class="adm-field"><label>SP 炫彩概率 (0~1)</label><input id="cfg-sp" type="number" step="0.01" min="0" max="1"></div>
+        <div class="adm-field"><label>SSR 鎏金概率 (0~1)</label><input id="cfg-ssr" type="number" step="0.01" min="0" max="1"></div>
+        <div class="adm-field"><label>SR 紫晶概率 (0~1)</label><input id="cfg-sr" type="number" step="0.01" min="0" max="1"></div>
+        <div class="adm-field"><label>UP 命中率 (upBoost)</label><input id="cfg-up" type="number" step="0.02" min="0" max="1"></div>
+      </div>
+    </section>
+
+    <section class="adm-card">
+      <h2 style="margin-top:0;font-size:1.05rem">2. 快速新增画作（先把图片放进 assets/gallery/）</h2>
+      <div class="adm-grid">
+        <div class="adm-field"><label>唯一 ID（英文）</label><input id="new-id" placeholder="my-new-art"></div>
+        <div class="adm-field"><label>编号</label><input id="new-no" placeholder="36"></div>
+        <div class="adm-field"><label>作品标题</label><input id="new-title" placeholder="星夜少女"></div>
+        <div class="adm-field"><label>文件名</label><input id="new-file" placeholder="my-new-art.webp"></div>
+        <div class="adm-field"><label>稀有度</label>
+          <select id="new-rarity"><option>SP</option><option selected>SSR</option><option>SR</option><option>R</option></select>
+        </div>
+        <div class="adm-field"><label>分类</label>
+          <select id="new-cat"><option value="craft">异质实验</option><option value="myth">神话古风</option><option value="scenery">海边风景</option><option value="portrait">人物特写</option><option value="group">群像日常</option><option value="stage">舞台偶像</option></select>
+        </div>
+        <div class="adm-field"><label>风格标签</label><input id="new-tag" placeholder="厚涂光影"></div>
+        <div class="adm-field"><label>简短描述</label><input id="new-desc" placeholder="一句话画面描述"></div>
+        <div class="adm-field"><label>画师手记</label><input id="new-note" placeholder="卡背展示的创作笔记"></div>
+      </div>
+      <div style="margin-top:.9rem">
+        <button type="button" class="pill-btn gold" id="adm-add">+ 添加到图鉴列表</button>
+      </div>
+    </section>
+
+    <section class="adm-card">
+      <h2 style="margin-top:0;font-size:1.05rem">3. 当前全站画作列表（<span id="adm-count">0</span> 张）</h2>
+      <div style="overflow-x:auto">
+        <table class="adm-table">
+          <thead><tr><th>预览</th><th>编号</th><th>标题</th><th>稀有度</th><th>分类</th><th>风格标签</th><th>文件名</th><th>操作</th></tr></thead>
+          <tbody id="adm-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/site-data.js"></script>
+  <script>
+    (function () {
+      var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
+      var cfgPity = document.getElementById('cfg-pity');
+      var cfgSp = document.getElementById('cfg-sp');
+      var cfgSsr = document.getElementById('cfg-ssr');
+      var cfgSr = document.getElementById('cfg-sr');
+      var cfgUp = document.getElementById('cfg-up');
+
+      cfgPity.value = data.gachaConfig.pityMax;
+      cfgSp.value = data.gachaConfig.spRate;
+      cfgSsr.value = data.gachaConfig.ssrRate;
+      cfgSr.value = data.gachaConfig.srRate;
+      cfgUp.value = data.gachaConfig.upBoost;
+
+      function render() {
+        document.getElementById('adm-count').textContent = data.artworks.length;
+        var tbody = document.getElementById('adm-tbody');
+        tbody.innerHTML = data.artworks.map(function (a, i) {
+          return '<tr>' +
+            '<td><img src="assets/gallery/' + a.file + '" alt=""></td>' +
+            '<td>#' + a.no + '</td>' +
+            '<td><strong>' + a.title + '</strong></td>' +
+            '<td><select data-i="' + i + '" class="adm-rar">' +
+              ['SP','SSR','SR','R'].map(function (r) { return '<option' + (a.rarity === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+            '</select></td>' +
+            '<td>' + (data.categories[a.category] || a.category) + '</td>' +
+            '<td>' + (a.styleTag || '-') + '</td>' +
+            '<td><code>' + a.file + '</code></td>' +
+            '<td><button type="button" class="adm-del" data-del="' + i + '">删除</button></td>' +
+          '</tr>';
+        }).join('');
+        tbody.querySelectorAll('.adm-rar').forEach(function (sel) {
+          sel.addEventListener('change', function () { data.artworks[+sel.dataset.i].rarity = sel.value; });
+        });
+        tbody.querySelectorAll('.adm-del').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            data.artworks.splice(+btn.dataset.del, 1);
+            render();
+          });
+        });
+      }
+
+      document.getElementById('adm-add').addEventListener('click', function () {
+        var id = document.getElementById('new-id').value.trim();
+        var title = document.getElementById('new-title').value.trim();
+        var file = document.getElementById('new-file').value.trim();
+        if (!id || !title || !file) { alert('请至少填写 ID、标题和文件名'); return; }
+        data.artworks.unshift({
+          id: id,
+          no: document.getElementById('new-no').value.trim() || String(data.artworks.length + 1),
+          title: title,
+          rarity: document.getElementById('new-rarity').value,
+          category: document.getElementById('new-cat').value,
+          styleTag: document.getElementById('new-tag').value.trim() || '新作',
+          file: file,
+          w: 1024,
+          h: 1280,
+          desc: document.getElementById('new-desc').value.trim() || title,
+          note: document.getElementById('new-note').value.trim() || '新收录作品'
+        });
+        render();
+      });
+
+      document.getElementById('adm-export').addEventListener('click', function () {
+        data.gachaConfig.pityMax = Number(cfgPity.value) || 10;
+        data.gachaConfig.spRate = Number(cfgSp.value) || 0.06;
+        data.gachaConfig.ssrRate = Number(cfgSsr.value) || 0.14;
+        data.gachaConfig.srRate = Number(cfgSr.value) || 0.34;
+        data.gachaConfig.upBoost = Number(cfgUp.value) || 0.68;
+        var out = '/* Generated by zezeze admin.html */\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+        var blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'site-data.js';
+        a.click();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

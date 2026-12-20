@@ -1,0 +1,21 @@
+{
+  "name": "zezeze · 夜航祈愿画廊",
+  "short_name": "夜航画廊",
+  "description": "zezeze 的个人二次元集换式抽卡画廊、3D 星轨展厅与 AI 圈可玩随笔。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070913",
+  "theme_color": "#070913",
+  "icons": [
+    {
+      "src": "assets/favicon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

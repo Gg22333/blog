@@ -3,121 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>zezeze · 个人博客</title>
-  <meta name="description" content="zezeze 的个人博客：作品集与随笔。">
-  <meta name="theme-color" content="#070a12">
+  <title>zezeze · 夜航祈愿画廊</title>
+  <meta name="description" content="zezeze 的个人博客：多卡池抽卡二次元画廊、SP 全息集换图鉴、本命三卡展柜与可玩随笔。">
+  <meta name="theme-color" content="#070913">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="zezeze · 夜航祈愿画廊">
+  <meta property="og:description" content="zezeze 的个人博客：多卡池抽卡二次元画廊、SP 全息集换图鉴、本命三卡展柜与 AI 圈深渊配队随笔。">
+  <meta property="og:url" content="https://zezeze.bbroot.com/">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/gallery/yuhou-xiaoxiang.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="zezeze · 夜航祈愿画廊">
+  <meta name="twitter:description" content="zezeze 的个人博客：多卡池抽卡二次元画廊、SP 全息集换图鉴、本命三卡展柜与 AI 圈深渊配队随笔。">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/gallery/yuhou-xiaoxiang.webp">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-256.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/v7-style.css">
+  <link rel="stylesheet" href="assets/v8-style.css">
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme') || 'dark';
-        document.documentElement.dataset.theme = t;
-        document.documentElement.classList.add('js');
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
       } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
 </head>
-<body>
+<body data-root="">
   <a class="skip" href="#main">跳到内容</a>
+
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html">
-        <img class="brand-mark" src="assets/favicon.svg" alt="" width="28" height="28">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="28" height="28" loading="lazy" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
-        <a href="index.html" aria-current="page">首页</a>
-        <a href="posts/comfyui-gallery.html">作品集</a>
-        <a href="posts/ai-circle.html">文章</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
-          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <a href="index.html" aria-current="page">祈愿大厅</a>
+        <a href="posts/comfyui-gallery.html">全图鉴</a>
+        <a href="posts/ai-circle.html">随笔</a>
+        <span class="nav-dex-pill" title="已通过抽卡点亮的画作图鉴">✦ 图鉴 <span data-dex-count>0 / 35</span></span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换夜航深空 / 暖纸画室" title="切换夜航深空 / 暖纸画室">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 class="hero-title">zezeze</h1>
-          <p class="hero-sub">画一些画，写一些字。</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="posts/comfyui-gallery.html">看作品集</a>
-            <a class="btn btn-ghost" href="posts/ai-circle.html">读文章</a>
+    <!-- 创意核心 1：多卡池星轨祈愿台 -->
+    <section class="gacha-stage">
+      <div class="wrap">
+        <!-- 卡池切换标签 -->
+        <div class="banner-tabs" id="banner-tabs" role="tablist" aria-label="切换祈愿卡池"></div>
+
+        <div class="banner-shell">
+          <div class="banner-info">
+            <div class="banner-eyebrow" id="banner-eyebrow">✦ 新章限定卡池 · 织物与像素</div>
+            <h1 class="banner-title" id="banner-title">织进毛巾的画，<br>抽一张<span class="prism">炫彩 SP</span>。</h1>
+            <p class="banner-sub" id="banner-sub">全站 35 幅画作已收录！本池为 12 幅全新补充作品（毛巾织物、像素魔女、AI 圈五格漫画、极简海报等）及精修典藏版概率 UP——划开星轨封条，点亮你的收藏图鉴。</p>
+
+            <div class="pity-box">
+              <div class="pity-stat">
+                <span>距金/炫彩保底</span>
+                <strong class="ssr-text" data-pity-left>10 抽</strong>
+              </div>
+              <div class="pity-stat">
+                <span>图鉴收集进度</span>
+                <strong data-dex-count>0 / 35</strong>
+              </div>
+              <div class="pity-stat">
+                <span>累计祈愿次数</span>
+                <strong data-total-pulls>0 次</strong>
+              </div>
+            </div>
+
+            <div class="pity-bar-wrap"><div class="pity-bar-track"><div class="pity-bar-fill" id="pity-bar-fill"></div></div></div>
+            <div class="wish-actions">
+              <button type="button" class="btn-wish btn-wish-10" id="wish-btn-10">✦ 十连祈愿（划封拆包）</button>
+              <button type="button" class="btn-wish btn-wish-1" id="wish-btn-1">✦ 单抽一次</button>
+              <button type="button" class="btn-wish btn-wish-ghost" data-open-history>祈愿记录</button>
+              <a class="btn-wish btn-wish-ghost" href="posts/comfyui-gallery.html">全图鉴 (35) →</a>
+            </div>
+
+            <div class="banner-thumbs" id="banner-thumbs" aria-label="切换右侧 UP 封面预览"></div>
           </div>
-        </div>
-        <div class="hero-art">
-          <figure>
-            <a href="posts/comfyui-gallery.html#shot-yao-long" aria-label="看《崖上与龙》大图">
-              <img src="assets/gallery/yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" width="1047" height="1400">
-            </a>
-            <figcaption>崖上与龙</figcaption>
-          </figure>
+
+          <div class="banner-showcase">
+            <div class="holo-card banner-card" id="banner-card" data-rarity="SP" title="点击查看大图"></div>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- 创意核心 2：我的本命三卡展柜（支持本地自定义钉选） -->
+    <section class="wrap section showcase-sec">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Personal 3-Card Pedestal</span>
+          <h2 class="sec-title">本命三卡展柜 · 3D 悬浮陈列</h2>
+        </div>
+        <a class="sec-more" href="posts/comfyui-gallery.html">去图鉴换上你的本命 →</a>
+      </div>
+      <div class="pedestal-grid" id="pedestal-grid"></div>
+      <p class="pedestal-hint">✦ 在全图鉴或大图灯箱里点击「☆ 设为本命」，即可把任意 3 幅心仪画作钉选到这里长期陈列</p>
+    </section>
+
+    <!-- 创意核心 3：立体扇形手牌桌 -->
     <section class="wrap section">
       <div class="sec-head">
-        <h2 class="sec-title">作品</h2>
-        <a class="sec-more" href="posts/comfyui-gallery.html">全部作品（23 张）</a>
+        <div>
+          <span class="sec-eyebrow">Fanned Card Deck</span>
+          <h2 class="sec-title">当期精选卡组 · 悬停抽出赏画</h2>
+        </div>
+        <a class="sec-more" href="posts/comfyui-gallery.html">进入 35 张全息图鉴 →</a>
       </div>
-      <div class="bento">
-        <a class="b1" href="posts/comfyui-gallery.html#shot-yao-long"><img src="assets/gallery/yao-long.webp" alt="崖上与龙" loading="lazy" decoding="async"><span class="cap">崖上与龙</span></a>
-        <a class="b2" href="posts/comfyui-gallery.html#shot-zhonghua-shenhua"><img src="assets/gallery/zhonghua-shenhua.webp" alt="中华神话" loading="lazy" decoding="async"><span class="cap">中华神话</span></a>
-        <a class="b3" href="posts/comfyui-gallery.html#shot-haibian-baiqun"><img src="assets/gallery/haibian-baiqun.webp" alt="海边的白裙" loading="lazy" decoding="async"><span class="cap">海边的白裙</span></a>
-        <a class="b4" href="posts/comfyui-gallery.html#shot-senlin-lu"><img src="assets/gallery/senlin-lu.webp" alt="森林与鹿" loading="lazy" decoding="async"><span class="cap">森林与鹿</span></a>
-        <a class="b5" href="posts/comfyui-gallery.html#shot-yuhou-xiaoxiang"><img src="assets/gallery/yuhou-xiaoxiang.webp" alt="雨后小巷" loading="lazy" decoding="async"><span class="cap">雨后小巷</span></a>
-        <a class="b6" href="posts/comfyui-gallery.html#shot-yinghua"><img src="assets/gallery/yinghua.webp" alt="樱花" loading="lazy" decoding="async"><span class="cap">樱花</span></a>
+      <div class="fan-stage">
+        <div class="fan-deck" id="fan-deck"></div>
+        <span class="fan-hint">鼠标划过手牌弹出全息镭射反光 · 点击任意一张全屏赏画（内置 2.4× 细节放大镜）</span>
       </div>
     </section>
 
+    <!-- 版本手记与随笔 -->
     <section class="wrap section" id="posts">
       <div class="sec-head">
-        <h2 class="sec-title">文章</h2>
+        <div>
+          <span class="sec-eyebrow">Dev Notes & Essays</span>
+          <h2 class="sec-title">随笔与档案</h2>
+        </div>
+        <a class="sec-more" href="posts/ai-circle.html">阅读长文 →</a>
       </div>
       <div class="post-list">
-        <a class="post-card" href="posts/ai-circle.html">
-          <div>
-            <div class="post-card-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></div>
-            <h3>AI圈，本质上就是一个大型二游圈</h3>
-            <p>从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。</p>
-          </div>
-          <span class="post-card-go" aria-hidden="true">→</span>
-        </a>
         <a class="post-card" href="posts/comfyui-gallery.html">
           <div>
-            <div class="post-card-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">作品集</span></div>
-            <h3>我的 ComfyUI 作品集</h3>
-            <p>平时画的图挑了一些放在这里：群像、海边、秋日、古风与神话，点开可以看大图。</p>
+            <div class="post-card-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">全息图鉴 · 35 张</span></div>
+            <h3>我的 ComfyUI 作品集（SP 典藏集换卡版）</h3>
+            <p>35 幅画作化身 SP 炫彩 / SSR 鎏金 / SR 紫晶 / R 湛蓝集换卡：支持 3D 翻背看手记、迷雾收集、钉选本命展柜，灯箱自带 2.4× 放大镜细看毛巾纤维与像素点阵。</p>
           </div>
-          <span class="post-card-go" aria-hidden="true">→</span>
+          <div class="post-card-foot"><span>进入 35 张全图鉴</span><span>→</span></div>
+        </a>
+        <a class="post-card" href="posts/ai-circle.html">
+          <div>
+            <div class="post-card-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">可玩随笔 + 番外漫画</span></div>
+            <h3>AI圈，本质上就是一个大型二游圈</h3>
+            <p>内置 AI 角色命座抽卡机（可抽满 C6、自动组四人深渊配队）、滚动解锁阅读成就，文末全新收录「捐款通道」五格番外小剧场（含大肥鱼、龙娘、大小姐与达里奥彩蛋）。</p>
+          </div>
+          <div class="post-card-foot"><span>开始阅读并抽卡</span><span>→</span></div>
         </a>
       </div>
     </section>
   </main>
 
+  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>© 2026 zezeze</p>
+      <p>© 2026 zezeze · 夜航祈愿画廊</p>
       <p>zezeze.bbroot.com</p>
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var btn = document.getElementById('theme-toggle');
-      if (btn) btn.addEventListener('click', function () {
-        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch (e) {}
-      });
-    })();
-  </script>
+  <script src="assets/site-data.js"></script>
+  <script src="assets/gacha.js"></script>
+  <script src="assets/v7-cosmos.js"></script>
+  <script src="assets/v7-arcade.js"></script>
+  <script src="assets/v8-fusion.js"></script>
 </body>
 </html>

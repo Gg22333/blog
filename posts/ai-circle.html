@@ -5,37 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI圈，本质上就是一个大型二游圈 · zezeze</title>
   <meta name="description" content="从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记。">
-  <meta name="theme-color" content="#070a12">
+  <meta name="theme-color" content="#070913">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI圈，本质上就是一个大型二游圈 · zezeze">
+  <meta property="og:description" content="2026 年底 AI 生态二游化长文：9 大模型 C0→C6 命座、纯模型异格、官方平台卡面、12★ 深渊实战与赛博哭丧纪念碑。">
+  <meta property="og:url" content="https://zezeze.bbroot.com/posts/ai-circle.html">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/gallery/ai-juankuan-manhua.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI圈，本质上就是一个大型二游圈 · zezeze">
+  <meta name="twitter:description" content="2026 年底 AI 生态二游化长文：9 大模型 C0→C6 命座、纯模型异格、官方平台卡面、12★ 深渊实战与赛博哭丧纪念碑。">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/gallery/ai-juankuan-manhua.webp">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/favicon-256.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="manifest" href="../manifest.json">
   <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/v7-style.css">
+  <link rel="stylesheet" href="../assets/v8-style.css">
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme') || 'dark';
-        document.documentElement.dataset.theme = t;
-        document.documentElement.classList.add('js');
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
       } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
 </head>
-<body>
+<body data-root="../">
   <a class="skip" href="#main">跳到内容</a>
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../index.html">
-        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="28" height="28" loading="lazy" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
-        <a href="../index.html">首页</a>
-        <a href="comfyui-gallery.html">作品集</a>
-        <a href="ai-circle.html" aria-current="page">文章</a>
+        <a href="../index.html">祈愿大厅</a>
+        <a href="comfyui-gallery.html">全图鉴</a>
+        <a href="ai-circle.html" aria-current="page">随笔</a>
+        <span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
-          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
       </nav>
     </div>
@@ -43,14 +58,14 @@
 
   <main id="main" class="wrap">
     <header class="page-head post-head">
-      <p class="post-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">随笔</span></p>
+      <p class="post-meta"><time datetime="2026-12-19">2026-12-19</time><span class="tag">可玩随笔</span></p>
       <h1>AI圈，本质上就是一个大型二游圈</h1>
       <p class="lede">从抽卡、命座、圣遗物到炸服、鉴抄与苹果税——一份当代AI生态的“二游化”观察笔记</p>
     </header>
 
     <div class="post-layout">
       <aside class="toc" aria-label="目录">
-        <p class="toc-title">目录</p>
+        <p class="toc-title">目录导航</p>
         <nav id="toc-nav"></nav>
       </aside>
       <article class="prose">
@@ -59,16 +74,32 @@
 
       <h2>00 当前版本卡池角色图鉴</h2>
 
+        <div class="ai-gacha-console">
+      <div class="ai-gacha-top">
+        <div class="ai-gacha-log" id="ai-gacha-log">✦ 体验二游抽卡：抽取 AI 角色叠命座（C1→C6），并组建你的深渊四人队</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="pill-btn gold" id="ai-pull-1">✦ 单抽叠命座</button>
+          <button type="button" class="pill-btn active" id="ai-pull-team">✦ 一键抽四人配队</button>
+        </div>
+      </div>
+      <div class="ai-team-slots">
+        <div class="team-slot"><span>1号位 · 主C</span><strong>空位</strong></div>
+        <div class="team-slot"><span>2号位 · 副C</span><strong>空位</strong></div>
+        <div class="team-slot"><span>3号位 · 辅助拐</span><strong>空位</strong></div>
+        <div class="team-slot"><span>4号位 · 兜底奶</span><strong>空位</strong></div>
+      </div>
+    </div>
+
     <div class="roster">
-      <div class="char"><img src="../assets/ai/gpt.webp" alt="GPT" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GPT</h3><p>开服元老 · 六边形全能主C</p></div></div>
-      <div class="char"><img src="../assets/ai/claude.webp" alt="Claude" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Claude</h3><p>代码与文风双修 · 优雅系大C</p></div></div>
-      <div class="char"><img src="../assets/ai/gemini.webp" alt="Gemini" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Gemini</h3><p>超大上下文 · 多模态异瞳猫娘</p></div></div>
-      <div class="char"><img src="../assets/ai/deepseek.webp" alt="DeepSeek" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>DeepSeek</h3><p>开源良心策划 · 性价比鲸鱼女仆</p></div></div>
-      <div class="char"><img src="../assets/ai/grok.webp" alt="Grok" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Grok</h3><p>野性狂战士 · 实时吃瓜大斧娘</p></div></div>
-      <div class="char"><img src="../assets/ai/kimi.webp" alt="Kimi" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Kimi</h3><p>长文本专精 · 星空棱镜大小姐</p></div></div>
-      <div class="char"><img src="../assets/ai/qwen.webp" alt="Qwen" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Qwen</h3><p>开源家族劳模 · 国风折扇谋士</p></div></div>
-      <div class="char"><img src="../assets/ai/doubao.webp" alt="豆包 / Seed" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>豆包 / Seed</h3><p>国民级陪伴 · 元气全能看板娘</p></div></div>
-      <div class="char"><img src="../assets/ai/glm.webp" alt="GLM / 智谱" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GLM / 智谱</h3><p>本土长青树 · 慵懒系狼耳女仆</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/gpt.webp" alt="GPT" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GPT</h3><p>开服元老 · 六边形全能主C</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/claude.webp" alt="Claude" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Claude</h3><p>代码与文风双修 · 优雅系大C</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/gemini.webp" alt="Gemini" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Gemini</h3><p>超大上下文 · 多模态异瞳猫娘</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/deepseek.webp" alt="DeepSeek" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>DeepSeek</h3><p>开源良心策划 · 性价比鲸鱼女仆</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/grok.webp" alt="Grok" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Grok</h3><p>野性狂战士 · 实时吃瓜大斧娘</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/kimi.webp" alt="Kimi" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Kimi</h3><p>长文本专精 · 星空棱镜大小姐</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/qwen.webp" alt="Qwen" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>Qwen</h3><p>开源家族劳模 · 国风折扇谋士</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/doubao.webp" alt="豆包 / Seed" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>豆包 / Seed</h3><p>国民级陪伴 · 元气全能看板娘</p></div></div>
+      <div class="char"><span class="char-constellation">C0</span><img src="../assets/ai/glm.webp" alt="GLM / 智谱" width="512" height="512" loading="lazy" decoding="async"><div class="char-info"><h3>GLM / 智谱</h3><p>本土长青树 · 慵懒系狼耳女仆</p></div></div>
     </div>
 
 
@@ -151,76 +182,52 @@
       <h2>07 尾声：物理发电与终极赢家</h2>
 
       <p>说到底，二游圈的同人创作者是“用爱发电”，而AI大厂为了给这群吃算力的大C续命，已经进化到直接买核电站、包圆水电站，主打一个物理层面的“硬核发电”。但无论各家大厂在竞技场里打得多头破血流，无论玩家是氪官服月卡还是折腾本地私服，最后唯一稳赚不赔的永远是卖显卡的老黄（NVIDIA）——就像不管哪款二游登顶畅销榜，笑着数钱的永远是抽三成渠道税的苹果商店。至于那些不用老黄显卡、硬着头皮搞TPU、AMD或者自研芯片的厂商和玩家，无非是嫌苹果税太黑，干脆绕开应用商店自己搭了个官服直充网站，哪怕生态体验偶尔不如大店丝滑，也绝不让中间商把钱全赚走。</p>
+
+      <section class="bonus-theater" id="bonus-theater" aria-label="番外小剧场：捐款通道">
+        <div class="bonus-theater-head">
+          <div>
+            <span class="rarity-badge rarity-SP" style="position:static;display:inline-block;margin-bottom:.4rem">SP 番外彩蛋</span>
+            <h3>番外小剧场 · 传说中的「捐款通道」</h3>
+            <p>主角：DeepSeek 大肥鱼、GPT 龙娘、Claude 大小姐（以及右下角客串的达里奥）。点击漫画可全屏放大并用 2.4× 放大镜细看台词与界面梗。</p>
+          </div>
+          <div class="bonus-theater-actions">
+            <button type="button" class="pill-btn gold" id="bonus-unlock-sp">✦ 收录进 SP 图鉴</button>
+            <button type="button" class="pill-btn" id="bonus-zoom-sp">🔍 全屏细看</button>
+          </div>
+        </div>
+        <figure class="bonus-comic-frame">
+          <img src="../assets/ai/comic-juankuan.webp" alt="AI 圈五格漫画：DeepSeek 大肥鱼、GPT 龙娘与 Claude 大小姐的捐款通道名场面" width="1024" height="1024" loading="lazy" decoding="async" id="bonus-comic-img">
+          <figcaption>番外篇：花了 20 刀却喜提「Account disabled」，这就是传说中的 AI 安全公益捐款通道♡</figcaption>
+        </figure>
+      </section>
       </article>
     </div>
 
-    <p class="post-back"><a href="../index.html">← 回到首页</a></p>
+    <p class="post-back"><a href="../index.html">← 回到祈愿大厅</a></p>
   </main>
+
+  <div class="achieve-toast" id="achieve-toast" role="status" aria-live="polite">
+    <div class="achieve-icon" aria-hidden="true">🏆</div>
+    <div class="achieve-body">
+      <small class="achieve-badge">成就解锁</small>
+      <strong class="achieve-title"></strong>
+      <span class="achieve-desc"></span>
+    </div>
+  </div>
 
   <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>© 2026 zezeze</p>
+      <p>© 2026 zezeze · 夜航祈愿画廊</p>
       <p>zezeze.bbroot.com</p>
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var btn = document.getElementById('theme-toggle');
-      if (btn) btn.addEventListener('click', function () {
-        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch (e) {}
-      });
-
-      var bar = document.getElementById('progress-bar');
-      var top = document.getElementById('toTop');
-      function onScroll() {
-        var h = document.documentElement;
-        var max = h.scrollHeight - h.clientHeight;
-        var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
-        if (bar) bar.style.width = p + '%';
-        if (top) top.classList.toggle('show', h.scrollTop > 600);
-      }
-      window.addEventListener('scroll', onScroll, { passive: true });
-      if (top) top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-      onScroll();
-
-      var hs = Array.prototype.slice.call(document.querySelectorAll('.prose h2'));
-      var nav = document.getElementById('toc-nav');
-      if (nav && hs.length) {
-        hs.forEach(function (h2, i) {
-          if (!h2.id) h2.id = 's' + (i + 1);
-          var a = document.createElement('a');
-          a.href = '#' + h2.id;
-          a.textContent = h2.textContent;
-          nav.appendChild(a);
-        });
-        var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
-        if ('IntersectionObserver' in window) {
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-              if (en.isIntersecting) {
-                var id = en.target.id;
-                links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + id); });
-              }
-            });
-          }, { rootMargin: '-70px 0px -70% 0px' });
-          hs.forEach(function (h2) { io.observe(h2); });
-        }
-      }
-
-      if ('IntersectionObserver' in window) {
-        var io2 = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io2.unobserve(en.target); } });
-        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-        document.querySelectorAll('.reveal').forEach(function (el) { io2.observe(el); });
-      } else {
-        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-      }
-    })();
-  </script>
+  <script src="../assets/site-data.js"></script>
+  <script src="../assets/gacha.js"></script>
+  <script src="../assets/v7-cosmos.js"></script>
+  <script src="../assets/v7-arcade.js"></script>
+  <script src="../assets/v8-fusion.js"></script>
 </body>
 </html>

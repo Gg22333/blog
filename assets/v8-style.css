@@ -1,0 +1,533 @@
+/* ==========================================================================
+   zezeze · 夜航祈愿画廊 v8.0 终极完全版 — 融合交互样式 (assets/v8-style.css)
+   包含：全站星轨成就殿堂、AI深渊12★实战检定、MCP圣遗物槽、API账单换算、
+   角色进化档案、角色吐槽气泡、好友配队PK、赛博哭丧纪念碑、以画换肤、
+   本命壁纸合成器、移动端悬浮收纳球
+   ========================================================================== */
+
+/* 1. 全站成就殿堂入口与弹窗 */
+.nav-ach-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.26rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #fde68a;
+  background: linear-gradient(120deg, rgba(251, 191, 36, 0.16), rgba(244, 114, 182, 0.16));
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.nav-ach-pill:hover { transform: translateY(-1px); border-color: #fbbf24; }
+html[data-theme="light"] .nav-ach-pill { color: #92400e; background: rgba(251, 191, 36, 0.22); }
+
+.ach-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(56, 189, 248, 0.1));
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  margin-bottom: 1rem;
+}
+.ach-progress-track {
+  flex: 1;
+  min-width: 180px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.ach-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8);
+  transition: width 0.4s ease;
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.78rem;
+}
+.ach-card {
+  position: relative;
+  display: flex;
+  gap: 0.72rem;
+  padding: 0.85rem;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.ach-card.unlocked {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.1), rgba(244, 114, 182, 0.06));
+}
+.ach-card.unlocked.tier-legend {
+  border-color: rgba(244, 114, 182, 0.65);
+  box-shadow: 0 0 22px rgba(244, 114, 182, 0.14);
+}
+.ach-card.locked { opacity: 0.68; }
+.ach-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ach-card.unlocked .ach-card-icon {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(244, 114, 182, 0.25));
+}
+.ach-card-body { flex: 1; min-width: 0; }
+.ach-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.ach-card-desc {
+  margin: 0.25rem 0 0.35rem;
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.42;
+}
+.ach-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #fde68a;
+  font-weight: 700;
+}
+.ach-tier-tag {
+  font-size: 0.64rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+.ach-card.unlocked.tier-legend .ach-tier-tag { background: rgba(244, 114, 182, 0.25); color: #fbcfe8; }
+.ach-card.unlocked.tier-rare .ach-tier-tag { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+
+/* 2. MCP 圣遗物装备条 + 角色吐槽气泡 + API 账单 */
+.mcp-relic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.78rem;
+  padding: 0.58rem 0.78rem;
+  border-radius: 13px;
+  border: 1px dashed rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.06);
+}
+.mcp-relic-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-right: 0.2rem;
+}
+html[data-theme="light"] .mcp-relic-label { color: #0369a1; }
+
+.ai-banter-strip {
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 46, 0.86);
+  border: 1px solid rgba(244, 114, 182, 0.42);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  animation: banterPop 0.28s ease;
+}
+.ai-banter-strip.show { display: flex; }
+.ai-banter-strip img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #f472b6;
+  flex-shrink: 0;
+}
+html[data-theme="light"] .ai-banter-strip {
+  background: rgba(255, 241, 248, 0.96);
+  color: #1e293b;
+}
+@keyframes banterPop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.eval-cost-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.34);
+  color: #86efac;
+  margin-left: 0.45rem;
+}
+.eval-cost-pill.cost-high {
+  background: rgba(244, 114, 182, 0.14);
+  border-color: rgba(244, 114, 182, 0.38);
+  color: #f9a8d4;
+}
+html[data-theme="light"] .eval-cost-pill { color: #166534; }
+html[data-theme="light"] .eval-cost-pill.cost-high { color: #be185d; }
+
+/* 3. 深渊实战 4 关检定（12★ 满星挑战） */
+.abyss-stages-box {
+  margin-top: 0.85rem;
+  padding-top: 0.82rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.abyss-stages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.abyss-total-stars {
+  color: #fbbf24;
+  font-size: 0.9rem;
+}
+.abyss-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.55rem;
+}
+.abyss-stage-card {
+  padding: 0.6rem 0.72rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+}
+.abyss-stage-card.full-star {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.07);
+}
+.abyss-stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.abyss-stars { color: #fbbf24; letter-spacing: 1px; font-size: 0.82rem; }
+.abyss-stage-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* 4. 角色版本进化档案弹窗 */
+.roster .char { cursor: pointer; }
+/* 4.1 修复角色卡顶部命座徽章与官方平台装饰徽章重叠问题 */
+.roster .char {
+  padding-top: 2.25rem;
+}
+.roster .char .char-frame-badge {
+  position: static;
+  margin-top: 0.28rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.archive-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.archive-step {
+  padding: 0.52rem 0.68rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.78rem;
+  opacity: 0.55;
+}
+.archive-step.unlocked {
+  opacity: 1;
+  border-color: rgba(251, 191, 36, 0.48);
+  background: rgba(251, 191, 36, 0.1);
+}
+.archive-step.current {
+  border-color: #f472b6;
+  box-shadow: 0 0 14px rgba(244, 114, 182, 0.24);
+}
+
+/* 5. 赛博哭丧纪念碑 + 2026 AI 玩家成分表 */
+.memorial-sec {
+  margin: 2rem 0 1.5rem;
+  padding: 1.35rem;
+  border-radius: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(30, 27, 52, 0.68));
+  position: relative;
+  overflow: hidden;
+}
+html[data-theme="light"] .memorial-sec {
+  background: linear-gradient(145deg, rgba(241, 245, 249, 0.94), rgba(243, 232, 255, 0.86));
+}
+.memorial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.tomb-card {
+  position: relative;
+  padding: 0.85rem 0.8rem;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.tomb-card:hover { transform: translateY(-3px); border-color: rgba(251, 191, 36, 0.52); }
+.tomb-card h4 { margin: 0.2rem 0 0.2rem; font-size: 0.92rem; }
+.tomb-era { font-size: 0.7rem; color: var(--muted); display: block; margin-bottom: 0.35rem; }
+.tomb-epitaph { font-size: 0.74rem; color: var(--muted); min-height: 2.2em; margin: 0 0 0.55rem; line-height: 1.4; }
+.flower-float {
+  position: fixed;
+  z-index: 99;
+  pointer-events: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fde68a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  animation: floatUpFade 1.8s ease-out forwards;
+}
+@keyframes floatUpFade {
+  0%   { opacity: 1; transform: translateY(0) scale(0.95); }
+  100% { opacity: 0; transform: translateY(-64px) scale(1.06); }
+}
+
+/* 6. 首页本命展柜壁纸导出栏 + 以画换肤提示 */
+.pedestal-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 0.65rem;
+}
+body.custom-art-theme {
+  transition: background-color 0.6s ease;
+}
+
+/* 7. 移动端窄屏自动收纳悬浮球（避免遮挡阅读区） */
+.mobile-fab-toggle {
+  display: none;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 75;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(251, 191, 36, 0.7);
+  background: linear-gradient(135deg, rgba(15, 21, 42, 0.94), rgba(35, 22, 58, 0.94));
+  color: #fde68a;
+  font-size: 1.25rem;
+  font-weight: 900;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .mobile-fab-toggle { display: grid; place-items: center; }
+  body:not(.mobile-dock-open) .v7-dock,
+  body:not(.mobile-dock-open) .mascot-widget {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(18px) scale(0.94);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  body.mobile-dock-open .v7-dock {
+    bottom: 4.4rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+    justify-content: center;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+  body.mobile-dock-open .mascot-widget {
+    bottom: 8.6rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* 8. 场外编外强者 · 未上主榜荣誉提名席 */
+.honorable-sec {
+  margin: 0.4rem 0 2.1rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 18px;
+  border: 1px dashed rgba(148, 163, 184, 0.36);
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.62), rgba(30, 41, 59, 0.42));
+}
+html[data-theme="light"] .honorable-sec {
+  background: linear-gradient(145deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.88));
+}
+.honorable-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  margin-bottom: 0.78rem;
+}
+.honorable-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #fde68a;
+}
+html[data-theme="light"] .honorable-head h3 { color: #92400e; }
+.honorable-head span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.honorable-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 0.62rem;
+}
+.honorable-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.42rem;
+  padding: 0.72rem 0.8rem;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.honorable-card:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  transform: translateY(-2px);
+}
+.honorable-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.honorable-top strong {
+  font-size: 0.86rem;
+  color: var(--text);
+}
+.honorable-badge {
+  font-size: 0.64rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+html[data-theme="light"] .honorable-badge { color: #0369a1; background: rgba(56, 189, 248, 0.18); }
+.honorable-model {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f9a8d4;
+}
+html[data-theme="light"] .honorable-model { color: #be185d; }
+.honorable-note {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.42;
+}
+.honorable-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.15rem;
+}
+.honorable-cheer-btn {
+  padding: 0.18rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fde68a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.honorable-cheer-btn:hover { background: rgba(251, 191, 36, 0.22); transform: scale(1.03); }
+html[data-theme="light"] .honorable-cheer-btn { color: #92400e; }
+
+/* 8.1 成就佩戴称号按钮 + 场外助战按钮 */
+.ach-equip-btn {
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ach-equip-btn.equipped {
+  background: rgba(244, 114, 182, 0.28);
+  border-color: rgba(244, 114, 182, 0.68);
+  color: #fbcfe8;
+}
+.honorable-assist-btn {
+  padding: 0.18rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.honorable-assist-btn:hover,
+.honorable-assist-btn.active {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+html[data-theme="light"] .honorable-assist-btn { color: #0369a1; }
+html[data-theme="light"] .honorable-assist-btn.active { color: #0c4a6e; }
