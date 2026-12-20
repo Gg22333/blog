@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的 ComfyUI 作品集 · zezeze</title>
+  <meta name="description" content="本地 ComfyUI 跑出来的 18 张图，挑出来做个小展。">
+  <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="256x256" href="../assets/favicon-256.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="26" height="26">
+        <span>zezeze</span>
+      </a>
+      <nav class="site-nav">
+        <a href="../index.html">首页</a>
+        <a href="comfyui-gallery.html" aria-current="page">文章</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back-link" href="../index.html">← 返回首页</a>
+    <article class="post">
+      <header class="post-head">
+        <h1>我的 ComfyUI 作品集</h1>
+        <p class="post-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">作品</span></p>
+      </header>
+
+      <p>平时在本地跑 ComfyUI，两个环境——<code>ComfyUI-aki-v3.2-Dit</code> 和 <code>ComfyUI-aki-v3.2-xl</code>——各自攒了几百张图。从它们的 <code>output</code> 文件夹里挑了 18 张喜欢的放上来，做个小展。</p>
+      <p>点图可以放大看。图片都压成 WebP 了，原图还留在本地。</p>
+
+      <div class="gallery" id="gallery">
+        <figure class="shot"><img src="../assets/gallery/01-dongfang-qunxiang.webp" alt="东方群像：红白配色的东方系群像，热闹又干净" loading="lazy" decoding="async" width="700" height="700"><figcaption>东方群像</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/02-xinnian-heka.webp" alt="新年贺卡：粉发兽耳少女的红白贺年海报" loading="lazy" decoding="async" width="700" height="700"><figcaption>新年贺卡</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/03-hongsan.webp" alt="红伞：白发红唇、纸伞与红裙的强撞色" loading="lazy" decoding="async" width="700" height="700"><figcaption>红伞</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/04-haibian-baiqun.webp" alt="海边的白裙：逆光、海风与白裙的水彩感" loading="lazy" decoding="async" width="700" height="700"><figcaption>海边的白裙</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/05-yao-long.webp" alt="崖上与龙：提灯站在崖上，乌云里盘着一条巨龙" loading="lazy" decoding="async" width="700" height="700"><figcaption>崖上与龙</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/06-zhonghua-shenhua.webp" alt="中华神话：金月、神女与龙，红金复古海报" loading="lazy" decoding="async" width="700" height="700"><figcaption>中华神话</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/07-jietou-tuya.webp" alt="街头涂鸦：地铁站前，整幅画面都是爆炸的贴纸" loading="lazy" decoding="async" width="700" height="700"><figcaption>街头涂鸦</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/08-manwu-hou.webp" alt="慢午后：胶片手账风，水手服少女与一朵雏菊" loading="lazy" decoding="async" width="700" height="700"><figcaption>慢午后</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/09-senlin-lu.webp" alt="森林与鹿：橙发精灵少女骑着鹿穿过森林咖啡屋" loading="lazy" decoding="async" width="700" height="700"><figcaption>森林与鹿</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/10-qiuri-changyi.webp" alt="秋日长椅：枫叶落满地的公园长椅，银发水手服" loading="lazy" decoding="async" width="700" height="700"><figcaption>秋日长椅</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/11-xiaoyan.webp" alt="笑颜：粉发双马尾，笑得最开心的一张" loading="lazy" decoding="async" width="700" height="700"><figcaption>笑颜</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/12-shengri-wutai.webp" alt="生日舞台：气球和礼物堆里的蓝绿双马尾舞台" loading="lazy" decoding="async" width="700" height="700"><figcaption>生日舞台</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/13-gufeng.webp" alt="古风：白衣佩剑的古人立绘，水墨底色" loading="lazy" decoding="async" width="700" height="700"><figcaption>古风</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/14-honghei.webp" alt="红黑：红黑白挑染，粉色波点背景的元气偶像" loading="lazy" decoding="async" width="700" height="700"><figcaption>红黑</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/15-hanbao.webp" alt="汉堡光环：白发少女端着一整盘汉堡，周围飘满星星" loading="lazy" decoding="async" width="700" height="700"><figcaption>汉堡光环</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/16-yuhou-xiaoxiang.webp" alt="雨后小巷：积水倒影里的背影，暖黄与蓝灰" loading="lazy" decoding="async" width="700" height="700"><figcaption>雨后小巷</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/17-huanghun.webp" alt="黄昏：粉橙晚霞下，戴猫耳帽的女孩望向远方" loading="lazy" decoding="async" width="700" height="700"><figcaption>黄昏</figcaption></figure>
+        <figure class="shot"><img src="../assets/gallery/18-wutai-qishou.webp" alt="舞台旗手：看台灯光下举着红旗的猫耳少女" loading="lazy" decoding="async" width="700" height="700"><figcaption>舞台旗手</figcaption></figure>
+      </div>
+    </article>
+  </main>
+
+  <dialog id="lightbox" class="lightbox">
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-cap"></p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 zezeze</p>
+      <p class="muted">静态站点 · GitHub Pages 托管</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+      var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lightbox-img'), lbCap = document.getElementById('lightbox-cap');
+      document.querySelectorAll('#gallery img').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
+          lbCap.textContent = img.alt; lb.showModal();
+        });
+      });
+      if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+    })();
+  </script>
+</body>
+</html>
