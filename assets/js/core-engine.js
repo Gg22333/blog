@@ -344,9 +344,16 @@
 
     var hiddenHtml = hiddenIds.map(function (hid, idx) {
       var art = DATA.artworks.find(function (a) { return a.id === hid; });
-      var found = l2dUnlocked.indexOf(hid) !== -1 || state.unlocked.indexOf(hid) !== -1;
+      var cfg2 = DATA.gachaConfig || {};
+      var rateSSR = typeof cfg2.hiddenAwakenRateSSR === 'number' ? cfg2.hiddenAwakenRateSSR : 0.20;
+      var rateR = typeof cfg2.hiddenAwakenRateR === 'number' ? cfg2.hiddenAwakenRateR : 0.08;
+      var pitySSR = typeof cfg2.hiddenPitySSR === 'number' ? cfg2.hiddenPitySSR : 5;
+      var pityR = typeof cfg2.hiddenPityR === 'number' ? cfg2.hiddenPityR : 15;
+      var found = l2dUnlocked.indexOf(hid) !== -1;
       var rar = art ? art.rarity : 'R';
-      var wakeHint = rar === 'SSR' ? '高稀有隐藏 · 30帧动态觉醒' : '低稀有伪装隐藏 · 30帧动态觉醒';
+      var wakeHint = rar === 'SSR'
+        ? ('高稀有异画 · 抽中本体后 ' + Math.round(rateSSR * 100) + '% 觉醒动态（同卡 ' + pitySSR + ' 次必出）')
+        : ('低稀有伪装异画 · 抽中本体后 ' + Math.round(rateR * 100) + '% 觉醒动态（同卡 ' + pityR + ' 次必出）');
       return (
         '<div class="hidden-slot-card' + (found ? ' is-found' : '') + '">' +
           '<span class="rarity-badge rarity-' + rar + '">' + rar + ' · 隐藏</span>' +
@@ -388,7 +395,7 @@
       '</div>' +
       '<div class="rates-hidden">' +
         '<h4>✧ 隐藏觉醒动态卡（共 ' + hiddenIds.length + ' 张 · 含低稀有伪装）</h4>' +
-        '<p class="eco-muted">35 幅画作中有 3 张暗藏 30 帧循环动态形态（1 张 SSR + 2 张 R 级伪装）。抽中对应卡牌后可在灯箱/卡面触发觉醒播放，未发现前严格保密卡名：</p>' +
+        '<p class="eco-muted">普通静态本体与<strong>隐藏动态异画款</strong>相互独立：35 幅画作中有 3 张暗藏 20 帧循环动态异画（1 张 SSR + 2 张 R 级伪装）。抽中本体后将进行独立异画觉醒判定——<strong>SSR 对应卡觉醒率 20%（折合单抽约 0.15%，同卡第 5 次必觉醒）</strong>、<strong>R 级伪装卡觉醒率 8%（折合单抽约 0.41%，同卡第 15 次必觉醒）</strong>，未觉醒前严格保密卡名：</p>' +
         '<div class="hidden-slot-grid">' + hiddenHtml + '</div>' +
       '</div>' +
       '<div class="rates-buffs">' +
@@ -1835,7 +1842,7 @@
           pulls: results.length,
           sp: results.filter(function (r) { return r.card && r.card.rarity === 'SP'; }).length,
           ssr: results.filter(function (r) { return r.card && r.card.rarity === 'SSR'; }).length,
-          l2d: results.filter(function (r) { return r.card && !!_hSet[r.card.id]; }).length
+          l2d: 0
         }
       }));
     } catch (e) {}

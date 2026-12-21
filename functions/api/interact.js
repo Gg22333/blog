@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V18.3)
+ * Cloudflare Pages Function: /api/interact (V18.5)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）
@@ -272,7 +272,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (type === 'gacha') {
-    const pulls = Math.min(500, Math.max(1, Number(body.pulls) || 1));
+    const pulls = Math.min(500, Math.max(0, Number(body.pulls) || 0));
     const sp = Math.min(500, Math.max(0, Number(body.sp) || 0));
     const ssr = Math.min(500, Math.max(0, Number(body.ssr) || 0));
     const l2d = Math.min(500, Math.max(0, Number(body.l2d) || 0));

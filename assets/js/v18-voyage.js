@@ -988,7 +988,7 @@
         clearTimeout(flushTimer);
         flushTimer = null;
       }
-      if (!pending.pulls) return;
+      if (!pending.pulls && !pending.l2d) return;
       var payload = {
         type: 'gacha',
         pulls: pending.pulls,
@@ -1025,7 +1025,7 @@
 
     window.addEventListener('zezeze:gacha-pull', function (e) {
       var d = (e && e.detail) || {};
-      pending.pulls += (d.pulls || 1);
+      pending.pulls += (typeof d.pulls === 'number' ? d.pulls : 1);
       pending.sp += (d.sp || 0);
       pending.ssr += (d.ssr || 0);
       pending.l2d += (d.l2d || 0);

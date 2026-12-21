@@ -6,7 +6,7 @@
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '18.3';
+window.ZEZEZE_VERSION = '18.5';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -48,6 +48,10 @@ window.ZEZEZE_DATA = {
     pitySpShare: 0.25,    // 保底触发时命中 SP 的占比 (25%，其余 75% 为 SSR)
     initialTickets: 15,   // 新访客初始赠送星轨祈愿券
     hiddenLive2dIds: ['xiangsu-monv', 'baifa-xizhuang', 'shouhui-shuishou'],
+    hiddenAwakenRateSSR: 0.20,  // 抽中对应 SSR 卡时触发隐藏动态异画的概率（20%）
+    hiddenAwakenRateR: 0.08,    // 抽中对应 R 级伪装卡时触发隐藏动态异画的概率（8%）
+    hiddenPitySSR: 5,           // 同一 SSR 隐藏对应卡累计抽满 5 张必觉醒动态
+    hiddenPityR: 15,            // 同一 R 级隐藏对应卡累计抽满 15 张必觉醒动态
     enableSound: true     // Web Audio 合成星轨音效开关
   },
 

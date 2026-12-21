@@ -3613,8 +3613,32 @@
       if (!id || !L2D_MAP[id]) return;
 
       var cfg = L2D_MAP[id];
+      var gCfg = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.gachaConfig) || {};
+      var artObj = (window.ZEZEZE_DATA && Array.isArray(window.ZEZEZE_DATA.artworks))
+        ? window.ZEZEZE_DATA.artworks.find(function (a) { return a.id === id; })
+        : null;
+      var isHighTier = artObj && (artObj.rarity === 'SSR' || artObj.rarity === 'SP');
+      var awakenRate = isHighTier
+        ? (typeof gCfg.hiddenAwakenRateSSR === 'number' ? gCfg.hiddenAwakenRateSSR : 0.20)
+        : (typeof gCfg.hiddenAwakenRateR === 'number' ? gCfg.hiddenAwakenRateR : 0.08);
+      var awakenPity = isHighTier
+        ? (typeof gCfg.hiddenPitySSR === 'number' ? gCfg.hiddenPitySSR : 5)
+        : (typeof gCfg.hiddenPityR === 'number' ? gCfg.hiddenPityR : 15);
       var isFirstTime = getUnlocked().indexOf(id) === -1;
-      if (isFirstTime || Math.random() < 0.45) {
+      var hitPity = false;
+      if (isFirstTime) {
+        try {
+          var stRaw = JSON.parse(localStorage.getItem('zezeze_gacha_state_v1') || '{}');
+          var dupCount = (stRaw && stRaw.counts && Number(stRaw.counts[id])) || 0;
+          if (dupCount >= awakenPity) hitPity = true;
+        } catch (e) {}
+      }
+      if (hitPity || Math.random() < awakenRate) {
+        try {
+          window.dispatchEvent(new CustomEvent('zezeze:gacha-pull', {
+            detail: { pulls: 0, sp: 0, ssr: 0, l2d: 1 }
+          }));
+        } catch (e) {}
         card.classList.add('l2d-hidden-pull');
         var badge = card.querySelector('.rarity-badge');
         if (badge) {
