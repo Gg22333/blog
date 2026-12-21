@@ -792,48 +792,232 @@ html[data-theme="light"] .ai-glossary-term { color: #b45309; border-bottom-color
 }
 
 /* ==========================================================================
-   13. 移动端专属视图模式 (html[data-view-mode="mobile"])
+   13. 移动端专属视图模式 (html[data-view-mode="mobile"]) — v9.1 深度适配
    ========================================================================== */
+.v9-mobile-bar {
+  display: none;
+}
+html[data-view-mode="mobile"] {
+  font-size: 15px;
+}
 html[data-view-mode="mobile"] body {
-  max-width: 480px;
+  max-width: 440px;
   margin-left: auto;
   margin-right: auto;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
   min-height: 100vh;
+  overflow-x: clip;
 }
-html[data-view-mode="mobile"] .site-header { padding: 0.55rem 0.75rem; }
+html[data-view-mode="mobile"] .v9-mobile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  padding: 0.42rem 0.85rem;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.96));
+  border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+  backdrop-filter: blur(12px);
+}
+html[data-theme="light"][data-view-mode="mobile"] .v9-mobile-bar {
+  background: linear-gradient(90deg, rgba(248, 250, 252, 0.97), rgba(241, 245, 249, 0.97));
+  border-bottom-color: rgba(15, 23, 42, 0.14);
+}
+.v9-mb-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+}
+html[data-theme="light"] .v9-mb-label { color: #334155; }
+.v9-mb-exit {
+  border: none;
+  border-radius: 999px;
+  padding: 0.28rem 0.78rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0f172a;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(250, 204, 21, 0.28);
+  transition: transform 0.15s ease;
+}
+.v9-mb-exit:hover { transform: translateY(-1px); }
+
+/* 顶部导航：自动折行不裁切、不隐藏任何按钮 */
+html[data-view-mode="mobile"] .site-header {
+  position: sticky;
+  top: 38px;
+  z-index: 1000;
+  padding: 0;
+}
+html[data-view-mode="mobile"] .header-inner {
+  height: auto !important;
+  flex-wrap: wrap !important;
+  padding: 0.55rem 0.85rem !important;
+  gap: 0.45rem !important;
+}
+html[data-view-mode="mobile"] .brand {
+  font-size: 1.05rem;
+}
+html[data-view-mode="mobile"] .nav-dex-pill {
+  display: none !important;
+}
 html[data-view-mode="mobile"] .site-nav {
-  display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-  gap: 0.42rem; padding-bottom: 2px; -webkit-overflow-scrolling: touch;
+  width: 100%;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 0.35rem 0.45rem !important;
+  overflow: visible !important;
 }
-html[data-view-mode="mobile"] .site-nav::-webkit-scrollbar { display: none; }
-html[data-view-mode="mobile"] .site-nav > * { flex-shrink: 0; }
+html[data-view-mode="mobile"] .site-nav a,
+html[data-view-mode="mobile"] .site-nav button {
+  font-size: 0.8rem !important;
+  padding: 0.28rem 0.56rem !important;
+}
+
+/* 全局容器与标题缩放 */
+html[data-view-mode="mobile"] .wrap {
+  padding-left: 0.85rem !important;
+  padding-right: 0.85rem !important;
+}
+html[data-view-mode="mobile"] .sec-head {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.32rem !important;
+  margin-bottom: 0.85rem !important;
+}
+html[data-view-mode="mobile"] .sec-head h2 {
+  font-size: 1.38rem !important;
+  line-height: 1.3 !important;
+}
+
+/* 祈愿台 Hero 竖排适配 */
+html[data-view-mode="mobile"] .banner-tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+}
+html[data-view-mode="mobile"] .banner-shell {
+  grid-template-columns: 1fr !important;
+  gap: 1.15rem !important;
+  text-align: left !important;
+}
+html[data-view-mode="mobile"] .banner-showcase {
+  order: -1 !important;
+}
+html[data-view-mode="mobile"] .banner-card {
+  width: min(250px, 76%) !important;
+  margin: 0 auto !important;
+}
+html[data-view-mode="mobile"] .pity-box {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.4rem !important;
+}
+html[data-view-mode="mobile"] .wish-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.6rem !important;
+}
+
+/* 本命三卡展柜：壁纸栏竖排 + 1+2 陈列（C位居顶居中，左右双卡并排，绝不裁切） */
+html[data-view-mode="mobile"] .pedestal-tools-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.5rem !important;
+  margin-bottom: 0.9rem !important;
+}
+html[data-view-mode="mobile"] .pedestal-tools-row > span {
+  margin-right: 0 !important;
+  font-size: 0.8rem !important;
+  line-height: 1.45;
+}
+html[data-view-mode="mobile"] .pedestal-tools-row .pill-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 0.52rem 0.8rem;
+  font-size: 0.84rem;
+}
+html[data-view-mode="mobile"] #pedestal-grid,
+html[data-view-mode="mobile"] .pedestal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.7rem !important;
+  overflow: visible !important;
+  padding-bottom: 0 !important;
+}
+html[data-view-mode="mobile"] #pedestal-grid .pedestal-slot,
+html[data-view-mode="mobile"] .pedestal-grid .pedestal-slot {
+  flex: unset !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  transform: none !important;
+  padding: 0.55rem !important;
+}
+html[data-view-mode="mobile"] #pedestal-grid .pedestal-slot.center-slot,
+html[data-view-mode="mobile"] .pedestal-grid .pedestal-slot.center-slot {
+  grid-column: 1 / -1 !important;
+  order: -1 !important;
+  max-width: 280px !important;
+  margin: 0 auto !important;
+}
+html[data-view-mode="mobile"] .pedestal-base {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+/* 扇形卡组改为整齐双列 */
+html[data-view-mode="mobile"] .fan-stage {
+  min-height: auto !important;
+  padding: 0.85rem 0.2rem 1.4rem !important;
+}
+html[data-view-mode="mobile"] .fan-deck {
+  height: auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.65rem !important;
+}
+html[data-view-mode="mobile"] .fan-card {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 3 / 4;
+  transform: none !important;
+}
+
+/* 画廊、AI 角色池、文章、双栏对比统一移动网格 */
 html[data-view-mode="mobile"] .gallery-grid,
-html[data-view-mode="mobile"] .dex-grid {
+html[data-view-mode="mobile"] .dex-grid,
+html[data-view-mode="mobile"] .roster,
+html[data-view-mode="mobile"] .team-slots,
+html[data-view-mode="mobile"] .ai-team-slots {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 0.65rem !important;
+  gap: 0.6rem !important;
 }
-html[data-view-mode="mobile"] #pedestal-grid {
-  display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory;
-  gap: 0.75rem; padding-bottom: 0.5rem;
-}
-html[data-view-mode="mobile"] #pedestal-grid .pedestal-slot {
-  flex: 0 0 74%; scroll-snap-align: center;
-}
-html[data-view-mode="mobile"] .roster {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 0.65rem !important;
-}
-html[data-view-mode="mobile"] .team-slots {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
+html[data-view-mode="mobile"] .post-list,
+html[data-view-mode="mobile"] .post-layout,
 html[data-view-mode="mobile"] .v7-grid-2,
-html[data-view-mode="mobile"] .cmp-side-grid {
+html[data-view-mode="mobile"] .cmp-side-grid,
+html[data-view-mode="mobile"] .duel-grid,
+html[data-view-mode="mobile"] .honorable-grid {
   grid-template-columns: 1fr !important;
 }
-html[data-view-mode="mobile"] .toc { display: none !important; }
-html[data-view-mode="mobile"] .prose { font-size: 0.98rem; line-height: 1.82; }
-html[data-view-mode="mobile"] .v7-modal { width: 95vw !important; max-width: 95vw !important; }
+html[data-view-mode="mobile"] .toc,
+html[data-view-mode="mobile"] .toc-float {
+  display: none !important;
+}
+html[data-view-mode="mobile"] .prose {
+  font-size: 0.96rem;
+  line-height: 1.8;
+}
+html[data-view-mode="mobile"] .v7-modal {
+  width: 94vw !important;
+  max-width: 420px !important;
+}
 html[data-view-mode="mobile"] .lb-hint-pill { display: none; }
 html[data-view-mode="mobile"] .mobile-fab-toggle { display: grid !important; place-items: center; }
 html[data-view-mode="mobile"] body:not(.mobile-dock-open) .v7-dock,

@@ -48,7 +48,7 @@ window.ZEZEZE_DATA = {
       tab: '新章 UP',
       badge: '✦ 新章限定卡池 · 织物与像素',
       title: '织进毛巾的画，\n抽一张<span class="prism">炫彩 SP</span>。',
-      sub: '全站 35 幅画作已收录！本池为 12 幅全新补充作品（毛巾织物、像素魔女、AI 圈五格漫画、极简海报等）及精修典藏版概率 UP——划开星轨封条，点亮你的收藏图鉴。',
+      sub: '全站 35 幅画作已收录！全站 35 幅画作已收录！本池聚焦毛巾织物、像素魔女、AI 圈五格漫画与极简海报等高人气题材概率 UP——划开星轨封条，点亮你的收藏图鉴。',
       featuredIds: ['ai-juankuan-manhua', 'maojin-heifa', 'xiangsu-monv', 'guanghuan-haibao', 'zilan-pintie', 'yuhou-xiaoxiang'],
       upIds: [
         'ai-juankuan-manhua', 'maojin-heifa', 'maojin-chengfa', 'zilan-pintie',
@@ -93,47 +93,222 @@ window.ZEZEZE_DATA = {
   /* ---- 全站 35 幅画作图鉴数据（自动驱动首页抽卡、扇形手牌、本命展柜与作品集图鉴）---- */
   artworks: [
     /* ==== SP · 彩蛋炫彩闪卡 (4张) ==== */
-    { id: 'ai-juankuan-manhua', no: '35', title: '捐款通道',   rarity: 'SP',  category: 'craft',    styleTag: 'AI圈五格漫画', file: 'ai-juankuan-manhua.webp', w: 1024, h: 1024, desc: 'DeepSeek大肥鱼、GPT龙娘与Claude大小姐的经典名场面', note: 'SP 番外彩蛋卡 · 右下角还藏着打招呼的 Q 版达里奥' },
-    { id: 'maojin-heifa',       no: '33', title: '毛巾·黑发',  rarity: 'SP',  category: 'craft',    styleTag: '纯棉毛圈织物', file: 'maojin-heifa.webp',       w: 831,  h: 1248, desc: '把二次元画作直接染进米色纯棉毛巾的毛圈纤维里',     note: 'SP 材质实验 · 放大镜下能看清每一根毛圈纹理与褶皱' },
-    { id: 'maojin-chengfa',     no: '34', title: '毛巾·橙发',  rarity: 'SP',  category: 'craft',    styleTag: '印染绒面毛巾', file: 'maojin-chengfa.webp',     w: 831,  h: 1248, desc: '带锁边走线的整块印染挂毯毛巾，日光下的少年感',     note: 'SP 材质实验 · 绒面反光与自然垂坠感完全融合' },
-    { id: 'zilan-pintie',       no: '31', title: '紫蓝拼贴',   rarity: 'SP',  category: 'craft',    styleTag: '拼贴视觉海报', file: 'zilan-pintie.webp',       w: 1152, h: 864,  desc: '十四格情绪切片环绕中央少女的紫蓝色做旧拼贴',       note: 'SP 构图实验 · 胶片噪点与多格视线的电影感张力' },
+    {
+      id: 'ai-juankuan-manhua', no: '35', title: '捐款通道', rarity: 'SP', category: 'craft', styleTag: 'AI圈五格漫画',
+      file: 'ai-juankuan-manhua.webp', w: 1024, h: 1024,
+      desc: '五格信息量爆表的赛博名场面：GPT 龙娘和 DeepSeek 鲸鱼少女在线围观，Claude 大小姐在「Account disabled」红框前一脸无辜地收下 20 美元。',
+      note: '2026 AI 圈含金量最高的地狱笑话。分镜节奏堪比四格漫老手，连右下角探头的 Q 版达里奥都在精准补刀——建议配合封号申诉邮件一起品鉴，血压与笑点齐飞。'
+    },
+    {
+      id: 'maojin-heifa', no: '33', title: '毛巾·黑发', rarity: 'SP', category: 'craft', styleTag: '纯棉毛圈织物',
+      file: 'maojin-heifa.webp', w: 831, h: 1248,
+      desc: '把清冷黑发少女直接印染进米色纯棉毛巾的纤维里，每一根微卷的毛圈、褶皱阴影和领口线条都咬合得像真能摸到厚度。',
+      note: '材质整活里的降维打击。正常人画纸片人都在卷光影透视，这张偏要把她织进浴巾——放大镜看纤维细节极度解压，唯一问题是：真做成周边，谁舍得拿来擦脸？'
+    },
+    {
+      id: 'maojin-chengfa', no: '34', title: '毛巾·橙发', rarity: 'SP', category: 'craft', styleTag: '印染绒面毛巾',
+      file: 'maojin-chengfa.webp', w: 831, h: 1248,
+      desc: '带完整锁边走线的整块印染绒面挂毯，自然日光斜斜打在垂坠的布面上，橙发少年的明朗感与织物颗粒居然毫不违和。',
+      note: '毛巾宇宙的二号实验品，比黑发那张更有「晒在阳台被风吹过」的实拍错觉。光影把布料褶皱的起伏压得很稳，发出去很容易让人怀疑你是不是偷偷开了淘宝定制店。'
+    },
+    {
+      id: 'zilan-pintie', no: '31', title: '紫蓝拼贴', rarity: 'SP', category: 'craft', styleTag: '拼贴视觉海报',
+      file: 'zilan-pintie.webp', w: 1152, h: 864,
+      desc: '十四格错落的情绪切片将中央少女层层围住，整体浸泡在紫蓝冷调与做旧胶片噪点里，像某部小众独立动画的剧场版主视觉。',
+      note: '构成感拉满的炫技之作。多格视线的引导非常克制，没有拼贴画常见的杂乱感，反倒透着一股「看完会陷入三分钟赛博贤者时间」的文艺气质。'
+    },
 
     /* ==== SSR · 鎏金限定卡 (7张) ==== */
-    { id: 'yao-long',           no: '05', title: '崖上与龙',   rarity: 'SSR', category: 'myth',     styleTag: '史诗光影',     file: 'yao-long.webp',           w: 1047, h: 1400, desc: '提灯站在崖上，乌云里盘着一条巨龙',                   note: '限定封面卡 · 光影张力最满意的一张' },
-    { id: 'zhonghua-shenhua',   no: '06', title: '中华神话',   rarity: 'SSR', category: 'myth',     styleTag: '东方神性',     file: 'zhonghua-shenhua.webp',   w: 1024, h: 1024, desc: '金月、神女与龙',                                     note: '限定神话卡 · 金月构图与神性氛围' },
-    { id: 'haibian-baiqun',     no: '04', title: '海边的白裙', rarity: 'SSR', category: 'scenery',  styleTag: '逆光夏日',     file: 'haibian-baiqun.webp',     w: 1047, h: 1400, desc: '逆光、海风与白裙',                                   note: '夏日限定卡 · 逆光发丝与海浪反光' },
-    { id: 'hongsan',            no: '03', title: '红伞',       rarity: 'SSR', category: 'myth',     styleTag: '高反差红白',   file: 'hongsan.webp',            w: 1057, h: 1400, desc: '白发红唇、纸伞与红裙',                               note: '高对比度红白配色 · 视觉冲击力拉满' },
-    { id: 'yuhou-xiaoxiang',    no: '21', title: '雨后小巷',   rarity: 'SSR', category: 'scenery',  styleTag: '倒影氛围',     file: 'yuhou-xiaoxiang.webp',    w: 832,  h: 1216, desc: '积水倒影里的背影',                                   note: '氛围感神卡 · 地面倒影藏着另一个世界' },
-    { id: 'xiangsu-monv',       no: '25', title: '像素魔女',   rarity: 'SSR', category: 'craft',    styleTag: '复古像素风',   file: 'xiangsu-monv.webp',       w: 831,  h: 1216, desc: '左手托起苍蓝魔焰、右手执橙红炎剑的像素金发魔女',   note: '新章 UP 必抽 · 像素粒子与冰火撞色极具张力' },
-    { id: 'guanghuan-haibao',   no: '24', title: '青蓝光环',   rarity: 'SSR', category: 'craft',    styleTag: '极简日系海报', file: 'guanghuan-haibao.webp',   w: 831,  h: 1216, desc: '「きっといつか、また会えるから。」青蓝底色下的白剪影', note: '极简留白美学 · 一句轻声告别撑起整张画面' },
+    {
+      id: 'yao-long', no: '05', title: '崖上与龙', rarity: 'SSR', category: 'myth', styleTag: '史诗光影',
+      file: 'yao-long.webp', w: 1047, h: 1400,
+      desc: '孤身提灯立于断崖边缘，翻涌的铅灰雷云深处，一头庞然巨龙正顺着光柱盘旋俯视，冷暖明暗在崖石与龙翼之间拉开巨大的空间尺度。',
+      note: '教科书级别的「小人物对大场面」构图，魂系 Boss 战开场 CG 既视感拉满。光影纵深撑得极稳，让人忍不住想替主角问一句：兄弟，你手里那盏灯能加多少韧性？'
+    },
+    {
+      id: 'zhonghua-shenhua', no: '06', title: '中华神话', rarity: 'SSR', category: 'myth', styleTag: '东方神性',
+      file: 'zhonghua-shenhua.webp', w: 1024, h: 1024,
+      desc: '硕大的金轮满月悬于夜幕正中，神女衣袂翻飞，游龙绕月穿梭，金色辉光与墨蓝夜色把东方神性的庄严感推到顶点。',
+      note: '构图对称得像古籍插画的豪华典藏封面，华丽但不俗气。气场强到一打开就自带民乐唢呐 BGM，属于放进任何卡池都能稳稳镇场子的门面级选手。'
+    },
+    {
+      id: 'haibian-baiqun', no: '04', title: '海边的白裙', rarity: 'SSR', category: 'scenery', styleTag: '逆光夏日',
+      file: 'haibian-baiqun.webp', w: 1047, h: 1400,
+      desc: '盛夏傍晚的海风吹起白色连衣裙摆，夕阳从背后勾出细碎的金边发丝，海面碎光一路铺到脚踝。',
+      note: '纯度极高的夏日白月光配方。逆光边缘光处理得很克制，没有过曝成一片白，反倒把海风的湿度和青春期那种说不清的惆怅全留在了画面里。'
+    },
+    {
+      id: 'hongsan', no: '03', title: '红伞', rarity: 'SSR', category: 'myth', styleTag: '高反差红白',
+      file: 'hongsan.webp', w: 1057, h: 1400,
+      desc: '银白长发、一抹正红唇色，油纸伞与绯红长裙在极简暗调里撞出凌厉的视觉焦点，清冷与妖冶各占一半。',
+      note: '红白黑经典三色从来不会出错，但这张把饱和度压得恰到好处——既没有廉价塑料红的刺眼，又自带「这角色在番剧里绝对是最终幕后黑手」的高级压迫感。'
+    },
+    {
+      id: 'yuhou-xiaoxiang', no: '21', title: '雨后小巷', rarity: 'SSR', category: 'scenery', styleTag: '倒影氛围',
+      file: 'yuhou-xiaoxiang.webp', w: 832, h: 1216,
+      desc: '阵雨刚歇的窄巷还留着微凉水汽，少女独自走远，脚下深浅不一的积水把天空、屋檐与背影完整拓印成上下对称的镜像世界。',
+      note: '全站氛围感含金量极高的一张。镜头语言非常老道，不靠炫技特效，光靠地面那一汪水倒影就讲完了一整段「新海诚式放学独白」，越安静越耐看。'
+    },
+    {
+      id: 'xiangsu-monv', no: '25', title: '像素魔女', rarity: 'SSR', category: 'craft', styleTag: '复古像素风',
+      file: 'xiangsu-monv.webp', w: 831, h: 1216,
+      desc: '金发魔女左手托起幽蓝魔焰、右手紧握炽橙炎剑，蓬松的荷叶裙摆与飞散的像素粒子在黑底上炸开复古 16-bit 的华丽弹幕感。',
+      note: '冰火双修的像素风小霸王，点阵颗粒感保留得非常地道，完全没有「高糊假像素」的敷衍味。看到她的瞬间，脑海里已经自动响起 8-bit 芯片音乐的 Boss 战前奏了。'
+    },
+    {
+      id: 'guanghuan-haibao', no: '24', title: '青蓝光环', rarity: 'SSR', category: 'craft', styleTag: '极简日系海报',
+      file: 'guanghuan-haibao.webp', w: 831, h: 1216,
+      desc: '大片澄澈青蓝底色中只浮现一道纯净白色剪影与光环，配上一句轻描淡写的日文「きっといつか、また会えるから。」',
+      note: '少即是多的教科书。全站都在拼命堆细节的时候，这张反手交出一份极简留白海报——看着像什么都没画，实则排版、字距和情绪后劲全是狠活，刀人于无形。'
+    },
 
-    /* ==== SR · 紫晶精选卡 (11张) ==== */
-    { id: 'shengri-wutai',      no: '17', title: '生日舞台',   rarity: 'R',   category: 'stage',    styleTag: '日系演唱会',   file: 'shengri-wutai.webp',      w: 832,  h: 1248, desc: '青蓝与樱粉射灯交织的猫耳双马尾 Live 生日舞台',     note: '初音未来风清透重绘版 · 镭射飘带与演唱会光影' },
-    { id: 'dongfang-qunxiang',  no: '01', title: '东方群像',   rarity: 'SR',  category: 'group',    styleTag: '热闹群像',     file: 'dongfang-qunxiang.webp',  w: 832,  h: 1248, desc: '红白配色的东方系群像',                               note: '热热闹闹的大合照，细节超多' },
-    { id: 'senlin-lu',          no: '09', title: '森林与鹿',   rarity: 'SR',  category: 'myth',     styleTag: '林间童话',     file: 'senlin-lu.webp',          w: 1024, h: 1024, desc: '橙发精灵少女骑着鹿穿过森林',                         note: '童话感林间光束' },
-    { id: 'yinghua',            no: '12', title: '樱花',       rarity: 'SR',  category: 'portrait', styleTag: '春日逆光',     file: 'yinghua.webp',            w: 1400, h: 1050, desc: '樱花树下，逆光里的水手服少女',                       note: '春日必抽常驻五星水准' },
-    { id: 'jiuba-qunxiang',     no: '11', title: '酒吧群像',   rarity: 'SR',  category: 'group',    styleTag: '暖调夜景',     file: 'jiuba-qunxiang.webp',     w: 1400, h: 1050, desc: '昏暗灯光下围坐吧台的少女们',                         note: '暖调灯光与微醺夜晚' },
-    { id: 'gufeng',             no: '18', title: '古风',       rarity: 'SR',  category: 'myth',     styleTag: '水墨侠客',     file: 'gufeng.webp',             w: 832,  h: 1248, desc: '白衣佩剑，水墨底色',                                 note: '留白水墨，侠气十足' },
-    { id: 'wutai-qishou',       no: '16', title: '舞台旗手',   rarity: 'SR',  category: 'stage',    styleTag: '赛博舞台',     file: 'wutai-qishou.webp',       w: 1024, h: 1024, desc: '黄黑涂装的猫耳旗手，背后一面红旗',                   note: '赛博运动风 + 帅气旗帜构图' },
-    { id: 'xinnian-heka',       no: '13', title: '新年贺卡',   rarity: 'SR',  category: 'stage',    styleTag: '节庆贺图',     file: 'xinnian-heka.webp',       w: 832,  h: 1248, desc: '粉发旗袍和新春花纹',                                 note: '丙午新年限定贺图' },
-    { id: 'hefu-chuidi',        no: '07', title: '和服持伞',   rarity: 'SR',  category: 'myth',     styleTag: '暗底绯红',     file: 'hefu-chuidi.webp',        w: 832,  h: 1248, desc: '白发狐耳，红和服与纸伞',                             note: '黑底绯红，狐耳和服的经典审美' },
-    { id: 'xiaoyuan-xiangji',   no: '28', title: '校园与相机', rarity: 'SR',  category: 'group',    styleTag: '青春日常',     file: 'xiaoyuan-xiangji.webp',   w: 831,  h: 1216, desc: '晴空积雨云下，提着单反相机放学同行的三人组',       note: '精修单反镜头与背带细节，满满夏日光影感' },
-    { id: 'baifa-biaoqing',     no: '30', title: '白发表情集', rarity: 'SR',  category: 'portrait', styleTag: '七格差分',     file: 'baifa-biaoqing.webp',     w: 1152, h: 864,  desc: '傲娇叉腰、鼓腮捏脸到害羞炸毛的七格表情差分表',     note: '情绪张力拉满的角色设定页，每一格都能截成表情包' },
-    { id: 'fenfa-texie',        no: '32', title: '粉发眼眸',   rarity: 'SR',  category: 'portrait', styleTag: '超近景特写',   file: 'fenfa-texie.webp',        w: 1152, h: 864,  desc: '粉紫渐变瞳孔的超近景大特写，眼神清澈透亮',         note: '极近构图的眼神杀，色彩柔和得像草莓慕斯' },
+    /* ==== SR · 紫晶精选卡 (12张) ==== */
+    {
+      id: 'dongfang-qunxiang', no: '01', title: '东方群像', rarity: 'SR', category: 'group', styleTag: '热闹群像',
+      file: 'dongfang-qunxiang.webp', w: 832, h: 1248,
+      desc: '满屏红白巫女服与蝴蝶结的热闹大合照，几位角色挤在镜头前各摆各的姿势，衣褶、发饰和神态密密麻麻塞满整个取景框。',
+      note: '画师的显存和耐心双重受难记。多人同框最怕画面崩坏或者脸盲，但这张居然把热闹的社团祭典氛围稳稳接住了——放大找细节能当半个「大家来找茬」玩。'
+    },
+    {
+      id: 'senlin-lu', no: '09', title: '森林与鹿', rarity: 'SR', category: 'myth', styleTag: '林间童话',
+      file: 'senlin-lu.webp', w: 1024, h: 1024,
+      desc: '橙发精灵少女侧身骑在林间牡鹿背上，穿过层叠古木与倾泻而下的丁达尔光束，空气里像漂浮着细碎花粉。',
+      note: '童话绘本浓度超标的一张。绿意和暖橙发色的互补非常讨喜，光束打得温柔不抢戏，看着就让人想立刻请假去深山老林里当两天无所事事的德鲁伊。'
+    },
+    {
+      id: 'yinghua', no: '12', title: '樱花', rarity: 'SR', category: 'portrait', styleTag: '春日逆光',
+      file: 'yinghua.webp', w: 1400, h: 1050,
+      desc: '盛开的樱花枝桠铺满视野上方，水手服少女站在漫天花瓣雨里回眸，春日午后的逆光把发丝和衣领柔化出一层暖白光晕。',
+      note: '虽然「樱花 + 水手服 + 逆光」是二次元三大经典套路，但人家能火三十年不是没道理的。这张的空气透视和粉白层次控制得很干净，妥妥的常驻卡池保底尊严。'
+    },
+    {
+      id: 'jiuba-qunxiang', no: '11', title: '酒吧群像', rarity: 'SR', category: 'group', styleTag: '暖调夜景',
+      file: 'jiuba-qunxiang.webp', w: 1400, h: 1050,
+      desc: '深夜昏黄的吊灯下，几位少女围坐在木质吧台旁举杯闲聊，玻璃杯折射出的琥珀色光斑让整个空间透出懒散的微醺气息。',
+      note: '打工人周五晚上十点半的终极精神代餐。暖色调压得很舒服，没有廉价夜店霓虹的浮躁，反而有种「聊到凌晨两点也不用赶末班车」的松弛电影感。'
+    },
+    {
+      id: 'gufeng', no: '18', title: '古风', rarity: 'SR', category: 'myth', styleTag: '水墨侠客',
+      file: 'gufeng.webp', w: 832, h: 1248,
+      desc: '一袭素白长袍佩剑而立，背后是泼墨晕染开来的远山留白，几缕飞白笔触衬出冷冽孤高的江湖气。',
+      note: '把克制写进骨子里的东方审美。没有满屏金龙和五毛特效，靠大面积留白和衣袂线条就把「十步杀一人」的侠气撑起来了，属于越简约越显贵的典范。'
+    },
+    {
+      id: 'wutai-qishou', no: '16', title: '舞台旗手', rarity: 'SR', category: 'stage', styleTag: '赛博舞台',
+      file: 'wutai-qishou.webp', w: 1024, h: 1024,
+      desc: '黑黄高饱和机能涂装的猫耳少女扛旗登场，身后一面猎猎作响的鲜红大旗拉出极强的对角线张力，赛博街头与热血舞台无缝混搭。',
+      note: '黑黄警戒色配大红旗，视觉冲击力直接拉满到 120%。帅气度远大于可爱度，自带「下一秒就要带队冲锋或者开全服电音派对」的狂野气场。'
+    },
+    {
+      id: 'xinnian-heka', no: '13', title: '新年贺卡', rarity: 'SR', category: 'stage', styleTag: '节庆贺图',
+      file: 'xinnian-heka.webp', w: 832, h: 1248,
+      desc: '粉发少女身着精致改良旗袍，周身点缀传统纹样与喜庆灯彩，把红金节庆氛围和轻盈少女感揉得恰到好处。',
+      note: '春节期间发家族群都不会被长辈挑刺的体面贺图。纹样繁复但不糊，配色喜庆但不土气，属于每年除夕拿出来拜年都能稳赚一波红包的实用派 SR。'
+    },
+    {
+      id: 'hefu-chuidi', no: '07', title: '和服持伞', rarity: 'SR', category: 'myth', styleTag: '暗底绯红',
+      file: 'hefu-chuidi.webp', w: 832, h: 1248,
+      desc: '银白长发与蓬松狐耳在深邃暗底中格外醒目，华丽绯红和服配上油纸伞，举手投足透着百鬼夜行般的神秘优雅。',
+      note: '狐耳 + 银发 + 绯红和服，精准踩中东方幻想系观众的全部审美开关。暗背景把高光和花纹衬得像浮雕一样立体，神秘感拿捏得死死的。'
+    },
+    {
+      id: 'xiaoyuan-xiangji', no: '28', title: '校园与相机', rarity: 'SR', category: 'group', styleTag: '青春日常',
+      file: 'xiaoyuan-xiangji.webp', w: 831, h: 1216,
+      desc: '高耸的盛夏积雨云铺满蓝天，放学路上的三人组拎着单反相机并肩同行，阳光在制服褶皱与镜头玻璃上跳出清脆的高光。',
+      note: '轻音少女式放学日常的完美复刻。连单反镜头和背带的物理结构都经得起细看，画面透着一股「明明还没毕业就已经开始怀念这个夏天」的青春滤镜。'
+    },
+    {
+      id: 'baifa-biaoqing', no: '30', title: '白发表情集', rarity: 'SR', category: 'portrait', styleTag: '七格差分',
+      file: 'baifa-biaoqing.webp', w: 1152, h: 864,
+      desc: '一张浓缩七种性格切面的角色表情差分表：从叉腰傲娇、鼓腮不满、被捏脸委屈到害羞炸毛，情绪转换丝滑得像能直接配音。',
+      note: '全站实用价值最高的表情包原料库。七张脸居然保持了极高的一致性没有「每格换一个人」，每一格截下来都能在群聊里精准回怼朋友，性价比拉满。'
+    },
+    {
+      id: 'fenfa-texie', no: '32', title: '粉发眼眸', rarity: 'SR', category: 'portrait', styleTag: '超近景特写',
+      file: 'fenfa-texie.webp', w: 1152, h: 864,
+      desc: '极具侵略性的超近景大特写，整个画幅几乎被粉紫渐变瞳孔与细腻睫毛占据，高光在眼底折射出通透的糖果光泽。',
+      note: '敢把镜头怼这么近，本身就是对画工和配色的绝对自信。粉紫过渡柔和得像刚挖开的一勺草莓慕斯，盯超过三秒容易产生「她在看我」的甜蜜错觉。'
+    },
+    {
+      id: 'youhua-haibian', no: '14', title: '油画海边', rarity: 'SR', category: 'scenery', styleTag: '厚涂油画',
+      file: 'youhua-haibian.webp', w: 624, h: 840,
+      desc: '大块松弛的油画笔触在海风与浪花间堆叠出厚重肌理，海边少女不再是光滑的赛璐璐平涂，而是带着颜料温度的印象派笔意。',
+      note: '反「AI 塑料光滑感」的优秀样本。刻意保留的粗粝笔触让整张画瞬间有了画廊实体框装裱的质感，远看氛围拉满，近看笔触迷人。'
+    },
 
     /* ==== R · 湛蓝日常卡 (12张) ==== */
-    { id: 'hanbao',             no: '20', title: '汉堡光环',   rarity: 'R',   category: 'group',    styleTag: '新版替换',     file: 'hanbao.webp',             w: 700,  h: 1024, desc: '粉色光环白发双马尾少女捧着刚出炉的厚切芝士汉堡',   note: '新版萌度翻倍 · 脸颊番茄酱与星星眼太治愈' },
-    { id: 'honghei',            no: '19', title: '红黑',       rarity: 'R',   category: 'stage',    styleTag: '酷炫偶像',     file: 'honghei.webp',            w: 832,  h: 1248, desc: '红黑白挑染的元气偶像',                               note: '帅气挑染与偶像打歌服' },
-    { id: 'huanghun',           no: '22', title: '黄昏',       rarity: 'R',   category: 'scenery',  styleTag: '粉橙晚霞',     file: 'huanghun.webp',           w: 832,  h: 1216, desc: '粉橙晚霞下的背影',                                   note: '放学路上的粉橙天空' },
-    { id: 'youhua-haibian',    no: '14', title: '油画海边',   rarity: 'SR',  category: 'scenery',  file: 'youhua-haibian.webp',    w: 624,  h: 840,  desc: '厚涂笔触下的海边少女',                   note: '刻意保留了油画厚涂肌理' },
-    { id: 'jietou-tuya',       no: '07', title: '街头涂鸦',   rarity: 'R',   category: 'group',    file: 'jietou-tuya.webp',       w: 1024, h: 1024, desc: '地铁站前，满墙的贴纸',                   note: '潮流街头与贴纸元素混搭' },
-    { id: 'manwu-hou',         no: '08', title: '慢午后',     rarity: 'R',   category: 'group',    file: 'manwu-hou.webp',         w: 1024, h: 1024, desc: '胶片手账风，水手服少女与一朵雏菊',       note: '胶片颗粒感与温柔午后' },
-    { id: 'qiuri-changyi',     no: '10', title: '秋日长椅',   rarity: 'R',   category: 'scenery',  file: 'qiuri-changyi.webp',     w: 1024, h: 1024, desc: '枫叶落满地的公园长椅',                   note: '安静的秋日切片' },
-    { id: 'yinghua-ban',       no: '13', title: '樱花·半身',  rarity: 'R',   category: 'portrait', file: 'yinghua-ban.webp',       w: 1400, h: 1050, desc: '银发少女与粉色樱花',                     note: '银发配粉樱永不过时' },
-    { id: 'xiaoyan',           no: '16', title: '笑颜',       rarity: 'R',   category: 'portrait', file: 'xiaoyan.webp',           w: 832,  h: 1216, desc: '粉发双马尾，笑得最开心的一张',           note: '治愈系表情练习' },
-    { id: 'jufa-shuangmawei',   no: '26', title: '午后趴袖',   rarity: 'R',   category: 'portrait', styleTag: '治愈日常',     file: 'jufa-shuangmawei.webp',   w: 1024, h: 1024, desc: '橘发双马尾少女把下巴埋进宽松毛衣袖子里发呆',       note: '慵懒午后光影，眼神里的红橙渐变超好看' },
-    { id: 'baifa-xizhuang',     no: '27', title: '白发西装',   rarity: 'R',   category: 'portrait', styleTag: '粗线潮酷',     file: 'baifa-xizhuang.webp',     w: 1024, h: 1024, desc: '蓝圆底色上的粗线条白发红衬西装酷角色',             note: '干脆利落的美漫粗线风格，头像感满分' },
-    { id: 'shouhui-shuishou',   no: '29', title: '踢腿水手服', rarity: 'R',   category: 'craft',    styleTag: '手绘 Q 版',    file: 'shouhui-shuishou.webp',   w: 831,  h: 1216, desc: '迈大步开心踢腿的毛衣水手服 Q 版小人',               note: '轻松随性的手绘笔触，元气满满' }
+    {
+      id: 'shengri-wutai', no: '17', title: '生日舞台', rarity: 'R', category: 'stage', styleTag: '日系演唱会',
+      file: 'shengri-wutai.webp', w: 832, h: 1248,
+      desc: '青蓝与樱粉射灯交织的 Live 舞台中央，猫耳双马尾少女在漫天镭射飘带与荧光棒海里全力比心，把虚拟歌姬演唱会的沸腾感浓缩在定格瞬间。',
+      note: '魔法未来既视感拉满的清透打光！虽然稀有度定在 R 卡当大家的常驻熟面孔，但舞台空气感和细节诚意完全不输高星，属于抽到也会心情变好的元气保底。'
+    },
+    {
+      id: 'hanbao', no: '20', title: '汉堡光环', rarity: 'R', category: 'group', styleTag: '元气美食',
+      file: 'hanbao.webp', w: 700, h: 1024,
+      desc: '头顶粉色光环的白发双马尾少女双手捧着刚出炉的厚切芝士汉堡，脸颊沾着一点番茄酱，眼睛亮得像直接装了两颗小星星。',
+      note: '深夜刷到最危险的一张卡。萌度与热量双重超标，那股「世界毁灭也拦不住我炫完这口碳水」的纯粹快乐极具感染力，建议减肥人士绕道。'
+    },
+    {
+      id: 'honghei', no: '19', title: '红黑', rarity: 'R', category: 'stage', styleTag: '酷炫偶像',
+      file: 'honghei.webp', w: 832, h: 1248,
+      desc: '红、黑、白三色挑染搭配利落打歌服，元气偶像在镜头前露出自信张扬的笑容，叛逆与甜美平衡得刚刚好。',
+      note: '标准的高人气「酷妹系二番位」长相。挑染的层次分得很清爽，放在女团里绝对是那种舞台直拍播放量最高、私下却很好说话的圈粉担当。'
+    },
+    {
+      id: 'huanghun', no: '22', title: '黄昏', rarity: 'R', category: 'scenery', styleTag: '粉橙晚霞',
+      file: 'huanghun.webp', w: 832, h: 1216,
+      desc: '放学归途的天空被粉橙晚霞慢慢染透，电线杆与建筑剪影拉出长长的斜影，少女只留给镜头一个慢慢走远的背影。',
+      note: '不需要任何台词就能自动脑补片尾曲的构图。粉橙渐变天空像打翻了橘子汽水，温柔得恰到好处，是那种很适合设为聊天背景的耐看日常卡。'
+    },
+    {
+      id: 'jietou-tuya', no: '07', title: '街头涂鸦', rarity: 'R', category: 'group', styleTag: '潮流街头',
+      file: 'jietou-tuya.webp', w: 1024, h: 1024,
+      desc: '地铁站出口前贴满彩色涂鸦与潮流贴纸的墙面，人物站在凌乱却富有节奏感的街头背景前，自带几分亚文化杂志街拍味。',
+      note: '信息密度很高但不显脏，贴纸墙的色彩和人物穿搭呼应得很聪明。看腻了仙气飘飘的幻想风，偶尔来一张接地气的街头潮酷调剂一下非常提神。'
+    },
+    {
+      id: 'manwu-hou', no: '08', title: '慢午后', rarity: 'R', category: 'group', styleTag: '胶片手账',
+      file: 'manwu-hou.webp', w: 1024, h: 1024,
+      desc: '带着细微胶片颗粒的手账风构图，水手服少女与一朵素白雏菊静静待在暖调午后里，时间仿佛被按下了 0.5 倍速。',
+      note: '精神内耗特效药。整张画的对比度降得很柔和，没有一丝锋芒，看着就像周末下午三点阳光晒在被子上的感觉，主打一个「今天什么都不干也行」。'
+    },
+    {
+      id: 'qiuri-changyi', no: '10', title: '秋日长椅', rarity: 'R', category: 'scenery', styleTag: '秋日静景',
+      file: 'qiuri-changyi.webp', w: 1024, h: 1024,
+      desc: '深秋公园的小径旁，木质长椅周围铺满焦糖色与暗红枫叶，薄阳穿过枝头洒下一地安静的斑驳光影。',
+      note: '全站少有的纯氛围小品，克制得像一张随手拍的京都明信片。没有人物抢戏，反而给看画的人留足了代入感——感觉坐上去发呆十分钟就能把烦恼清零。'
+    },
+    {
+      id: 'yinghua-ban', no: '13', title: '樱花·半身', rarity: 'R', category: 'portrait', styleTag: '银发粉樱',
+      file: 'yinghua-ban.webp', w: 1400, h: 1050,
+      desc: '清冷银发与温柔粉樱同框的半身肖像，细碎花瓣贴着前景飘过，冷暖两股气质在人物眉眼间悄悄中和。',
+      note: '「银发配粉樱」堪称二次元界的番茄炒蛋——经典、稳妥、永远不会难吃。半身景别把面部细节交代得很干净，当头像裁剪零废片。'
+    },
+    {
+      id: 'xiaoyan', no: '16', title: '笑颜', rarity: 'R', category: 'portrait', styleTag: '治愈元气',
+      file: 'xiaoyan.webp', w: 832, h: 1216,
+      desc: '粉发双马尾少女对着镜头绽开毫无保留的大笑，弯弯的眉眼和明亮的高光几乎要把屏幕照亮。',
+      note: '情绪价值给到满格的直球治愈系。构图没有任何花里胡哨的技巧，全靠那股扑面而来的真挚开心赢下全场，连抽十连全歪的时候看一眼都能回点血。'
+    },
+    {
+      id: 'jufa-shuangmawei', no: '26', title: '午后趴袖', rarity: 'R', category: 'portrait', styleTag: '慵懒日常',
+      file: 'jufa-shuangmawei.webp', w: 1024, h: 1024,
+      desc: '橘发双马尾少女把下巴埋进宽松毛衣袖子里放空发呆，午后斜阳把眼底的红橙渐变照得像两颗温热的琥珀糖。',
+      note: '「萌袖 + 放空」双倍暴击，精准还原了下午两点开完会只想趴桌上当一只废柴猫的真实状态。暖橘色调太舒服，是那种越看越犯困（褒义）的温柔小品。'
+    },
+    {
+      id: 'baifa-xizhuang', no: '27', title: '白发西装', rarity: 'R', category: 'portrait', styleTag: '粗线潮酷',
+      file: 'baifa-xizhuang.webp', w: 1024, h: 1024,
+      desc: '明快蓝色圆底衬托出干脆利落的粗线条轮廓，白发角色身着红衬黑西装，眼神带着几分漫不经心的痞气与帅气。',
+      note: '画风突然切到美漫潮玩频道的惊喜插曲。粗黑外轮廓配高对比蓝红撞色，辨识度极强，天生就是为社交媒体圆形头像量身定做的「酷哥模板」。'
+    },
+    {
+      id: 'shouhui-shuishou', no: '29', title: '踢腿水手服', rarity: 'R', category: 'craft', styleTag: '手绘 Q 版',
+      file: 'shouhui-shuishou.webp', w: 831, h: 1216,
+      desc: '套着宽松毛衣和水手服的 Q 版小人正迈开大步开心踢腿，随性松弛的手绘铅笔线条把整张画的轻快节奏勾得活灵活现。',
+      note: '拒绝过度精致内卷的可爱代表。这种带着呼吸感的手绘歪歪扭扭笔触反而比精修厚涂更有生命力，仿佛下一秒她就会踩着BGM蹦出画框。'
+    }
   ],
 
   /* ---- 题材分类映射（作品集页面自动生成筛选器）---- */

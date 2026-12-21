@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>v9.0 站长可视化工作台 · zezeze 夜航祈愿画廊</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9.3">
   <link rel="stylesheet" href="assets/style.css">
   <style>
     .adm-wrap { max-width: 1140px; margin: 1.8rem auto 4rem; padding: 0 1.2rem; }
@@ -413,9 +413,9 @@
         var swCode =
           "const CACHE_NAME = '" + ver + "';\n" +
           "const CORE_ASSETS = ['./','./index.html','./posts/comfyui-gallery.html','./posts/ai-circle.html','./assets/style.css','./assets/v7-style.css','./assets/v8-style.css','./assets/site-data.js','./assets/gacha.js','./assets/v7-cosmos.js','./assets/v7-arcade.js','./assets/v8-fusion.js','./assets/v9-extras.js','./manifest.json'];\n" +
-          "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS)).catch(() => {})); self.skipWaiting(); });\n" +
-          "self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\n" +
-          "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(caches.match(e.request).then(c => { const f = fetch(e.request).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => c); return c || f; })); });\n";
+          "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => Promise.all(CORE_ASSETS.map(u => fetch(new Request(u, {cache:'no-cache'})).then(r => { if (r && r.ok) return c.put(u, r); }).catch(() => {}))))); self.skipWaiting(); });\n" +
+          "self.addEventListener('activate', e => { e.waitUntil((async () => { const ks = await caches.keys(); const old = ks.filter(k => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim(); if (old.length) { const cs = await self.clients.matchAll({type:'window'}); cs.forEach(c => { if (c.navigate) c.navigate(c.url).catch(() => {}); }); } })()); });\n" +
+          "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); if (u.origin !== self.location.origin) return; const nav = e.request.mode === 'navigate' || ((e.request.headers.get('accept') || '').includes('text/html')); if (nav) { e.respondWith(fetch(e.request, {cache:'no-cache'}).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request).then(c => c || caches.match('./index.html')))); return; } e.respondWith(caches.match(e.request).then(c => c || fetch(e.request, {cache:'no-cache'}).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => Response.error()))); });\n";
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript;charset=utf-8' }));
         a.download = 'sw.js';

@@ -688,7 +688,7 @@
     bar.className = 'pedestal-tools-row';
     bar.innerHTML =
       '<span style="font-size:0.78rem;color:var(--muted);margin-right:auto">✦ 把当前 3 张本命展柜画作一键合成私人壁纸</span>' +
-      '<button type="button" class="pill-btn" id="btn-wp-16-9">🖼 拼 16:9 桌面壁纸</button>' +
+      '<button type="button" class="pill-btn" id="btn-wp-16-9">💻 拼 16:9 桌面壁纸</button>' +
       '<button type="button" class="pill-btn" id="btn-wp-9-16">📱 拼 9:16 手机锁屏壁纸</button>';
     grid.parentElement.insertBefore(bar, grid);
 

@@ -566,16 +566,34 @@
     } catch (e) {}
     return window.innerWidth <= 768 ? 'mobile' : 'desktop';
   }
+  function ensureMobileSwitchBar() {
+    var bar = document.getElementById('v9-mobile-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'v9-mobile-bar';
+      bar.className = 'v9-mobile-bar';
+      bar.innerHTML =
+        '<span class="v9-mb-label">📱 移动版视图</span>' +
+        '<button type="button" class="v9-mb-exit" id="v9-mb-exit-btn">💻 切回电脑版</button>';
+      document.body.insertBefore(bar, document.body.firstChild);
+      bar.querySelector('#v9-mb-exit-btn').addEventListener('click', function () {
+        applyViewMode('desktop', true);
+      });
+    }
+    return bar;
+  }
   function applyViewMode(mode, notify) {
     document.documentElement.dataset.viewMode = mode;
     try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
+    ensureMobileSwitchBar();
     document.querySelectorAll('.nav-view-toggle').forEach(function (btn) {
-      btn.textContent = mode === 'mobile' ? '🖥 切电脑版' : '📱 切移动版';
-      btn.title = mode === 'mobile' ? '当前为移动端专属排版，点击切换电脑完整版' : '当前为电脑完整版，点击切换移动端专属排版';
+      btn.textContent = mode === 'mobile' ? '💻 切电脑版' : '📱 切移动版';
+      btn.title = mode === 'mobile' ? '当前为移动版排版，点击切回电脑完整版' : '当前为电脑完整版，点击切换移动版排版';
     });
-    if (notify) toast(mode === 'mobile' ? '📱 已切换为移动端专属精简排版' : '🖥 已切换为电脑完整排版');
+    if (notify) toast(mode === 'mobile' ? '📱 已切换为移动版排版（顶部可随时切回电脑版）' : '💻 已切换为电脑完整版');
   }
   function initViewModeToggle() {
+    ensureMobileSwitchBar();
     applyViewMode(getInitialViewMode(), false);
     var nav = document.querySelector('.site-nav');
     if (nav && !nav.querySelector('.nav-view-toggle')) {
