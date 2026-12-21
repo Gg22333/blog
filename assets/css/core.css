@@ -1302,8 +1302,10 @@ main { flex: 1; }
 /* 卡面风格标签 & 钉选本命按钮 */
 .style-chip {
   position: absolute;
-  left: 0.72rem;
-  bottom: 3.15rem;
+  top: 0.72rem;
+  right: 0.72rem;
+  left: auto;
+  bottom: auto;
   z-index: 4;
   padding: 0.18rem 0.55rem;
   border-radius: 999px;
@@ -5466,7 +5468,6 @@ dialog.v13-term-dialog::backdrop {
   position: absolute !important;
   inset: 0 !important;
   overflow: hidden !important;
-  isolation: isolate;
 }
 .pedestal-card[data-rarity="SP"],
 .pedestal-card[data-rarity="SSR"] {
@@ -6318,3 +6319,368 @@ html[data-theme="light"] .journal-item p { color: #2c241b; }
 
 /* V17.1.1 全站顶栏导航严格单行不折行 */
 .site-nav a { white-space: nowrap; flex-shrink: 0; }
+
+
+/* ==========================================================================
+   V17.2 移动端隐藏动态卡 & 鉴赏台 & 抽卡 3D 翻牌全比例适配修复
+   ========================================================================== */
+/* 修复 iOS Safari / 移动端 WebKit 3D 翻牌正面被背面遮挡或消失 */
+.pull-front {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+}
+.pull-back {
+  transform: rotateY(0deg) translateZ(0px);
+  -webkit-transform: rotateY(0deg) translateZ(0px);
+}
+.pull-card.flipped .pull-back {
+  pointer-events: none;
+}
+
+/* 鉴赏台 (#l2d-stage-modal) 全比例自适应容器：横图 16:9 / 竖图 9:16 都不裁切、不遮脸 */
+.l2d-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: radial-gradient(circle at 50% 42%, rgba(30, 41, 78, 0.72), #090d1e 78%);
+}
+.l2d-stage-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(54dvh, 460px);
+  object-fit: contain;
+  background: transparent;
+}
+.l2d-stage-wrap[data-orient="landscape"] .l2d-stage-img {
+  aspect-ratio: 16 / 9;
+  max-height: min(44dvh, 340px);
+}
+.l2d-stage-wrap[data-orient="portrait"] .l2d-stage-img {
+  aspect-ratio: 9 / 16;
+  max-height: min(54dvh, 460px);
+}
+/* 让状态徽章与台词条放在画面外侧上下流式排布，永不遮挡角色脸部 */
+.l2d-stage-wrap .l2d-lock-banner {
+  position: static;
+  order: -1;
+  align-self: flex-start;
+  margin: 0.55rem 0.65rem 0.45rem;
+}
+.l2d-stage-wrap .l2d-speech-bubble {
+  position: static;
+  width: calc(100% - 1.2rem);
+  margin: 0.5rem 0.6rem 0.6rem;
+  box-sizing: border-box;
+}
+
+/* 隐藏卡觉醒过场 (#l2d-cutscene-overlay) 按横竖图比例独立适配 */
+.l2d-cs-card-frame[data-orient="portrait"] {
+  width: min(270px, 72vw);
+  aspect-ratio: 9 / 16;
+  max-height: 50dvh;
+}
+.l2d-cs-card-frame[data-orient="landscape"] {
+  width: min(440px, 88vw);
+  aspect-ratio: 16 / 9;
+  max-height: 44dvh;
+}
+.l2d-cs-card-frame .l2d-cs-img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* 移动端 (<= 768px) 与切移动版 (data-view-mode="mobile") 精细适配 */
+@media (max-width: 768px) {
+  dialog.l2d-modal-backdrop {
+    padding: 0.65rem;
+    box-sizing: border-box;
+  }
+  .l2d-modal-card {
+    width: min(440px, calc(100vw - 1.3rem));
+    max-height: calc(100dvh - 1.3rem);
+    padding: 0.85rem 0.9rem 0.95rem;
+    border-radius: 18px;
+  }
+  .l2d-stage-wrap {
+    min-height: 200px;
+  }
+  .l2d-stage-wrap[data-orient="portrait"] .l2d-stage-img {
+    max-height: min(44dvh, 360px);
+  }
+  .l2d-stage-wrap[data-orient="landscape"] .l2d-stage-img {
+    max-height: min(34dvh, 240px);
+  }
+  .l2d-cs-card-frame[data-orient="portrait"] {
+    width: min(230px, 64vw);
+    max-height: 44dvh;
+  }
+  .l2d-cs-card-frame[data-orient="landscape"] {
+    width: min(340px, 90vw);
+    max-height: 36dvh;
+  }
+  .l2d-cs-title { font-size: 1.12rem; margin: 0.65rem 0 0.2rem; }
+  .l2d-cs-quote { font-size: 0.82rem; margin: 0 0 0.75rem; }
+  .wish-results-wrap {
+    padding: 3.4rem 0.75rem 2.4rem;
+  }
+  .wish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+  .wish-grid.single {
+    grid-template-columns: minmax(200px, 72vw) !important;
+  }
+  .wish-footer {
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+  }
+  .wish-footer .btn-wish {
+    font-size: 0.82rem;
+    padding: 0.56rem 0.95rem;
+  }
+}
+
+html[data-view-mode="mobile"] .l2d-modal-card {
+  width: min(400px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+}
+html[data-view-mode="mobile"] .l2d-stage-wrap[data-orient="portrait"] .l2d-stage-img {
+  max-height: min(44dvh, 360px);
+}
+html[data-view-mode="mobile"] .l2d-cs-card-frame[data-orient="portrait"] {
+  width: min(230px, 64vw);
+  max-height: 44dvh;
+}
+html[data-view-mode="mobile"] .l2d-cs-card-frame[data-orient="landscape"] {
+  width: min(340px, 88vw);
+  max-height: 36dvh;
+}
+
+/* ==========================================================================
+   V17.3 线上实测综合修复：抽卡底部次级按钮对比度、切移动版零溢出、浮层防重叠、鉴赏台竖图比例框
+   ========================================================================== */
+/* 1. 抽卡弹窗底部次级按钮（火漆赠卡 / 保存欧气战报 / 收进图鉴）：在浅/深双主题下均保持高对比度清晰可读 */
+#gacha-modal .btn-wish-ghost,
+.wish-footer .btn-wish-ghost {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #f8fafc !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#gacha-modal .btn-wish-ghost:hover,
+.wish-footer .btn-wish-ghost:hover {
+  background: rgba(125, 211, 252, 0.24) !important;
+  border-color: rgba(125, 211, 252, 0.7) !important;
+  color: #ffffff !important;
+}
+
+/* 2. 桌面端底部留白 + 悬浮工具坞与新手引导气泡防重叠 */
+body {
+  padding-bottom: 4.8rem;
+}
+body.mobile-dock-open .v10-onboard-pill,
+html[data-view-mode="mobile"] body.mobile-dock-open .v10-onboard-pill {
+  bottom: 10.2rem !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 3. 切移动版 (html[data-view-mode="mobile"]) 严格单列零溢出，杜绝右侧裁切 */
+html[data-view-mode="mobile"] .wrap,
+html[data-view-mode="mobile"] main,
+html[data-view-mode="mobile"] section {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-view-mode="mobile"] .banner-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding: 1.1rem 0.95rem !important;
+  gap: 1.1rem !important;
+}
+html[data-view-mode="mobile"] .banner-shell > *,
+html[data-view-mode="mobile"] .banner-info,
+html[data-view-mode="mobile"] .banner-showcase,
+html[data-view-mode="mobile"] .sec-head {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html[data-view-mode="mobile"] .banner-title {
+  font-size: clamp(1.5rem, 6vw, 1.9rem) !important;
+  line-height: 1.24 !important;
+  word-break: break-word !important;
+}
+html[data-view-mode="mobile"] .banner-sub {
+  font-size: 0.88rem !important;
+  word-break: break-word !important;
+}
+html[data-view-mode="mobile"] .pity-box {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.4rem !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-view-mode="mobile"] .pity-stat {
+  min-width: 0 !important;
+  padding: 0.48rem 0.35rem !important;
+  overflow: hidden !important;
+}
+html[data-view-mode="mobile"] .pity-stat span,
+html[data-view-mode="mobile"] .pity-stat strong {
+  font-size: 0.74rem !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-view-mode="mobile"] .pity-stat strong {
+  font-size: 0.96rem !important;
+}
+html[data-view-mode="mobile"] .banner-actions,
+html[data-view-mode="mobile"] .sec-head {
+  flex-wrap: wrap !important;
+  gap: 0.55rem !important;
+}
+html[data-view-mode="mobile"] .banner-actions .btn-wish {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 0.68rem 0.85rem !important;
+  font-size: 0.86rem !important;
+}
+html[data-view-mode="mobile"] .banner-card {
+  width: min(260px, 82%) !important;
+  margin: 0 auto !important;
+}
+
+/* 4. 鉴赏台竖图精致居中画框（消除桌面/移动宽黑边） */
+.l2d-stage-wrap[data-orient="portrait"] {
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.l2d-stage-wrap[data-orient="landscape"] {
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   V17.4 全站卡片角标四象限分区规范（彻底杜绝 .style-chip / ☆ / ↻ / ✦ MAX / #编号 重叠）
+   ========================================================================== */
+/* 顶右操作按钮：统一 32×32 尺寸与水平间距，互不压边 */
+.card-flip-btn {
+  top: 0.68rem !important;
+  right: 0.68rem !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+.card-pin-btn {
+  top: 0.68rem !important;
+  right: 3.05rem !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* 图鉴卡 / 扇形卡 / 展柜卡上的风格标签 (.style-chip)：固定排在左上稀有度徽章正下方，避开右上按钮 */
+.dex-front .style-chip,
+.fan-card .style-chip,
+.pedestal-card .style-chip,
+.pull-front .style-chip {
+  top: 2.88rem !important;
+  left: 0.72rem !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+/* 首页主推大卡 (.banner-card，无右上按钮)：风格标签留在右上角与左上 SP·UP 对称 */
+.banner-card .style-chip {
+  top: 0.75rem !important;
+  right: 0.75rem !important;
+  left: auto !important;
+  bottom: auto !important;
+}
+
+/* 满命 / 命座角标 (.v13-constellation-chip)：移至右上操作按钮正下方，彻底释放底部标题与 #编号 栏 */
+.v13-constellation-chip {
+  top: 2.95rem !important;
+  right: 0.72rem !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 5 !important;
+}
+/* 展柜卡若无右上翻转/收藏按钮，则命座角标贴右上角 */
+.pedestal-card .v13-constellation-chip {
+  top: 0.72rem !important;
+  right: 0.72rem !important;
+}
+
+/* 超窄屏双列图鉴卡 (<= 480px / 切移动版)：收紧角标字号与最大宽度，确保左右两列角标永不碰头 */
+@media (max-width: 480px) {
+  .dex-front .style-chip {
+    font-size: 0.62rem !important;
+    padding: 0.14rem 0.42rem !important;
+    max-width: 50% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .dex-front .v13-constellation-chip {
+    font-size: 0.62rem !important;
+    padding: 0.1rem 0.36rem !important;
+  }
+}
+html[data-view-mode="mobile"] .dex-front .style-chip {
+  font-size: 0.62rem !important;
+  padding: 0.14rem 0.42rem !important;
+  max-width: 50% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-view-mode="mobile"] .dex-front .v13-constellation-chip {
+  font-size: 0.62rem !important;
+  padding: 0.1rem 0.36rem !important;
+}
+
+/* ==========================================================================
+   V17.5 全站浮层与移动端底部栏零重叠规范
+   ========================================================================== */
+/* 1. 新手 3 步轻引导气泡移至顶栏下方右上角，彻底避开右下角看板娘、悬浮球与底栏 */
+.v10-onboard-pill {
+  top: 4.8rem !important;
+  right: 1rem !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 900 !important;
+}
+@media (max-width: 768px) {
+  .v10-onboard-pill {
+    top: 4.2rem !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    max-width: none !important;
+  }
+  /* 2. 移动端收纳悬浮球抬高至底部导航条 (.mobile-thumbbar) 正上方，绝不遮挡底栏按钮 */
+  .mobile-fab-toggle {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 0.75rem !important;
+  }
+  body.mobile-dock-open .v7-dock {
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.mobile-dock-open .mascot-widget {
+    bottom: calc(198px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+html[data-view-mode="mobile"] .mobile-fab-toggle {
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 0.75rem !important;
+}
+html[data-view-mode="mobile"] body.mobile-dock-open .v7-dock {
+  bottom: calc(134px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-view-mode="mobile"] body.mobile-dock-open .mascot-widget {
+  bottom: calc(198px + env(safe-area-inset-bottom, 0px)) !important;
+}

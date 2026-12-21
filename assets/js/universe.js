@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 夜航祈愿画廊 V17.0 星穹馆藏宇宙 (assets/js/universe.js)
+   zezeze · 夜航祈愿画廊 V17.5 星穹馆藏宇宙 (assets/js/universe.js)
    五大模块：
    1. 📖 典藏翻页收藏册 (Card Album)
    2. 🏛️ 个人虚拟画廊 (Virtual Gallery — 3 展厅主题 / 聚光灯调光 / 6 挂画槽位持久化)
@@ -19,7 +19,7 @@
 
   var GALLERY_KEY = 'zezeze_v15_gallery';
   var EVENT_KEY = 'zezeze_v15_event';
-  var APP_VER = window.ZEZEZE_VERSION || '17.0';
+  var APP_VER = window.ZEZEZE_VERSION || '17.5';
   /* ---------- V16.1 轻量中/英双语词典 ---------- */
   var hubLang = 'zh';
   try {

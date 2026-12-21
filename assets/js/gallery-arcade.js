@@ -3262,13 +3262,33 @@
     return GAL_BASE + cfg.file;
   }
 
+  var liveImgSeq = 0;
   function applyLiveImg(img, cfg) {
     if (!img || !cfg) return;
-    img.onerror = function () {
-      img.onerror = null;
-      img.src = getStaticUrl(cfg);
+    var staticUrl = getStaticUrl(cfg);
+    var liveUrl = getLiveUrl(cfg);
+    var reqId = String(++liveImgSeq);
+    img.dataset.l2dTarget = cfg.id;
+    img.dataset.l2dReq = reqId;
+    // 1. 切换目标卡时立即切换为对应静态高清封面，杜绝上一张卡残影与解码空白
+    var curSrc = img.getAttribute('src') || '';
+    if (curSrc.indexOf(cfg.file) === -1) {
+      img.src = staticUrl;
+    }
+    // 2. 后台预加载动态 WebP，仅在仍是最新请求且 naturalWidth > 0 时无缝切换
+    var probe = new Image();
+    probe.decoding = 'async';
+    probe.onload = function () {
+      if (probe.naturalWidth > 0 && img.dataset.l2dTarget === cfg.id && img.dataset.l2dReq === reqId) {
+        img.src = liveUrl;
+      }
     };
-    img.src = getLiveUrl(cfg);
+    probe.onerror = function () {
+      if (img.dataset.l2dTarget === cfg.id && img.dataset.l2dReq === reqId) {
+        img.src = staticUrl;
+      }
+    };
+    probe.src = liveUrl;
   }
 
   /* ---- Web Audio 隐藏觉醒上升琶音和弦 ---- */
@@ -3410,7 +3430,7 @@
       '<div class="l2d-cs-ring"></div>' +
       '<div class="l2d-cs-stage">' +
         '<div class="l2d-cs-kicker">✦ HIDDEN AWAKENING · 隐藏动态款觉醒 ✦</div>' +
-        '<div class="l2d-cs-card-frame" style="--accent:' + cfg.themeColor + '">' +
+        '<div class="l2d-cs-card-frame" data-orient="' + (cfg.id === 'baifa-xizhuang' ? 'landscape' : 'portrait') + '" style="--accent:' + cfg.themeColor + '">' +
           '<img class="l2d-cs-img" id="l2d-cs-img" alt="' + cfg.title + '">' +
           '<span class="l2d-cs-badge">' + cfg.tag + '</span>' +
         '</div>' +
@@ -3477,7 +3497,7 @@
           '</div>' +
           '<div class="l2d-tabs" id="l2d-tabs"></div>' +
           '<div class="l2d-stage-wrap" id="l2d-stage-wrap">' +
-            '<img id="l2d-fallback-img" alt="" style="display:block;width:100%;max-height:56vh;object-fit:contain;background:#090d1e;">' +
+            '<img id="l2d-fallback-img" class="l2d-stage-img" alt="">' +
             '<div class="l2d-speech-bubble" id="l2d-speech">点击画面切换台词 ✨</div>' +
             '<span class="l2d-lock-banner" id="l2d-lock-banner"></span>' +
           '</div>' +
@@ -3567,6 +3587,8 @@
       lockEl.textContent = unlocked ? '✨ 已通过祈愿觉醒 · 图鉴已永久激活为动态' : '🔍 预览中 · 抽中该卡翻开后图鉴将永久活过来';
       lockEl.classList.toggle('unlocked', unlocked);
     }
+    var stageWrap = document.getElementById('l2d-stage-wrap');
+    if (stageWrap) stageWrap.setAttribute('data-orient', cfg.id === 'baifa-xizhuang' ? 'landscape' : 'portrait');
     if (img) applyLiveImg(img, cfg);
 
     document.querySelectorAll('.l2d-tab-btn').forEach(function (b) {

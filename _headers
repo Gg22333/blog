@@ -1,4 +1,4 @@
-# zezeze · 夜航祈愿画廊 V17.1.2 — 静态缓存与安全响应头（适配 Cloudflare Pages / EdgeOne / Netlify）
+# zezeze · 夜航祈愿画廊 V17.5 — 静态缓存与安全响应头（适配 Cloudflare Pages / EdgeOne / Netlify）
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
