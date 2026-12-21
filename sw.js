@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v8.1';
+const CACHE_NAME = 'zezeze-night-gallery-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './assets/v7-cosmos.js',
   './assets/v7-arcade.js',
   './assets/v8-fusion.js',
+  './assets/v9-extras.js',
   './manifest.json'
 ];
 

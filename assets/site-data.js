@@ -7,6 +7,30 @@
    ========================================================================== */
 
 window.ZEZEZE_DATA = {
+  /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
+  siteConfig: {
+    siteTitle: 'zezeze · 夜航祈愿画廊',
+    noticeText: '',
+    defaultTheme: 'dark',
+    giscus: {
+      enabled: false,
+      repo: '',
+      repoId: '',
+      category: 'Announcements',
+      categoryId: ''
+    },
+    aiOverrides: {},
+    honorableModels: [
+      { id: 'minimax', name: 'MiniMax', badge: '3T 国产新王', model: 'MiniMax M4 · H3 / Speech 2.8', note: '3T 级国产旗舰 + MFlashKV 极致省显存，语音与视频多模态同样能打，差一张常驻立绘就能进主池。' },
+      { id: 'meta', name: 'Meta AI', badge: '开源老牌大厂', model: 'Muse Spark Open · Ember 1.1 · Llama 4', note: '从 Llama 4 到新一代 Muse 家族，依然是全球本地部署与企业微调的开源基石。' },
+      { id: 'mistral', name: 'Mistral AI', badge: '欧洲开源之光', model: 'Mistral 5 Flash/Nano · Large 4', note: '欧洲主权开源代表，NemoChonks 系列以小搏大，代码与前端评测频频越级单杀。' },
+      { id: 'hunyuan', name: '腾讯混元', badge: '3D 赛道真神', model: 'Hy4 · HY3D 3.6 (8K PBR)', note: '文本百万窗稳步追赶，但真正封神的是混元 3D 3.6——做白模与 8K 贴图几乎是独立霸主。' },
+      { id: 'stepfun', name: '阶跃星辰', badge: '多模态 / 车端黑马', model: 'Step 5 · StepAudio 3', note: '高智能低 Token 消耗的效率优等生，实时语音与智能座舱端侧生态存在感极强。' },
+      { id: 'ernie', name: '百度文心', badge: '中文搜索长窗', model: 'ERNIE 5.5 Flash · ERNIE 5.1', note: '老牌国产选手，百万上下文与中文检索增强稳扎稳打，主打高性价比走量。' },
+      { id: 'kling', name: '快手可灵', badge: '视频独立大魔王', model: 'Kling 4.5 Preview', note: '专精视频生成不卷通用文本，45 秒直出与 480p 样片先验模式让影视创作者直呼真香。' }
+    ]
+  },
+
   /* ---- 抽卡概率与保底配置 ---- */
   gachaConfig: {
     pityMax: 10,          // 多少抽触发必出 SP/SSR 保底
@@ -25,7 +49,7 @@ window.ZEZEZE_DATA = {
       badge: '✦ 新章限定卡池 · 织物与像素',
       title: '织进毛巾的画，\n抽一张<span class="prism">炫彩 SP</span>。',
       sub: '全站 35 幅画作已收录！本池为 12 幅全新补充作品（毛巾织物、像素魔女、AI 圈五格漫画、极简海报等）及精修典藏版概率 UP——划开星轨封条，点亮你的收藏图鉴。',
-      featuredIds: ['ai-juankuan-manhua', 'maojin-heifa', 'xiangsu-monv', 'guanghuan-haibao', 'zilan-pintie', 'shengri-wutai'],
+      featuredIds: ['ai-juankuan-manhua', 'maojin-heifa', 'xiangsu-monv', 'guanghuan-haibao', 'zilan-pintie', 'yuhou-xiaoxiang'],
       upIds: [
         'ai-juankuan-manhua', 'maojin-heifa', 'maojin-chengfa', 'zilan-pintie',
         'xiangsu-monv', 'guanghuan-haibao', 'xiaoyuan-xiangji', 'baifa-biaoqing',
@@ -83,8 +107,8 @@ window.ZEZEZE_DATA = {
     { id: 'xiangsu-monv',       no: '25', title: '像素魔女',   rarity: 'SSR', category: 'craft',    styleTag: '复古像素风',   file: 'xiangsu-monv.webp',       w: 831,  h: 1216, desc: '左手托起苍蓝魔焰、右手执橙红炎剑的像素金发魔女',   note: '新章 UP 必抽 · 像素粒子与冰火撞色极具张力' },
     { id: 'guanghuan-haibao',   no: '24', title: '青蓝光环',   rarity: 'SSR', category: 'craft',    styleTag: '极简日系海报', file: 'guanghuan-haibao.webp',   w: 831,  h: 1216, desc: '「きっといつか、また会えるから。」青蓝底色下的白剪影', note: '极简留白美学 · 一句轻声告别撑起整张画面' },
 
-    /* ==== SR · 紫晶精选卡 (12张) ==== */
-    { id: 'shengri-wutai',      no: '17', title: '生日舞台',   rarity: 'SR',  category: 'stage',    styleTag: '精修典藏',     file: 'shengri-wutai.webp',      w: 832,  h: 1248, desc: '聚光灯、丝绒帷幕与气球礼物环绕的猫耳偶像舞台',     note: '全面精修升级版 · 珠宝感眼眸与华丽舞台光影' },
+    /* ==== SR · 紫晶精选卡 (11张) ==== */
+    { id: 'shengri-wutai',      no: '17', title: '生日舞台',   rarity: 'R',   category: 'stage',    styleTag: '日系演唱会',   file: 'shengri-wutai.webp',      w: 832,  h: 1248, desc: '青蓝与樱粉射灯交织的猫耳双马尾 Live 生日舞台',     note: '初音未来风清透重绘版 · 镭射飘带与演唱会光影' },
     { id: 'dongfang-qunxiang',  no: '01', title: '东方群像',   rarity: 'SR',  category: 'group',    styleTag: '热闹群像',     file: 'dongfang-qunxiang.webp',  w: 832,  h: 1248, desc: '红白配色的东方系群像',                               note: '热热闹闹的大合照，细节超多' },
     { id: 'senlin-lu',          no: '09', title: '森林与鹿',   rarity: 'SR',  category: 'myth',     styleTag: '林间童话',     file: 'senlin-lu.webp',          w: 1024, h: 1024, desc: '橙发精灵少女骑着鹿穿过森林',                         note: '童话感林间光束' },
     { id: 'yinghua',            no: '12', title: '樱花',       rarity: 'SR',  category: 'portrait', styleTag: '春日逆光',     file: 'yinghua.webp',            w: 1400, h: 1050, desc: '樱花树下，逆光里的水手服少女',                       note: '春日必抽常驻五星水准' },

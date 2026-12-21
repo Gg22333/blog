@@ -162,9 +162,15 @@
 
   /* ---------- #30 右下角 Q 版桌宠看板娘 ---------- */
   var mascots = [
-    { name: 'DeepSeek 大肥鱼', file: 'deepseek.webp', lines: ['开源免费五星，今天抽到我了吗？', '听说隔壁又有 20 刀捐款通道啦…', '点击右下角游乐场可以玩审美 PK 哦！', '按 Ctrl+K 可以像极客一样瞬间搜全站！'] },
-    { name: 'GPT 龙娘', file: 'gpt.webp', lines: ['开服元老在此，抽卡保底不迷路～', '试试把本地 MP3 拖到首页主卡上看看？', '按波浪键 ~ 可以呼出隐藏命令行终端哦。'] },
-    { name: 'Claude 大小姐', file: 'claude.webp', lines: ['您的对话额度即将耗尽…开玩笑的♡', '大图灯箱里藏着 2.4× 放大镜和色卡提取器。', '连点左上角 Logo 7 次，听说有神秘补偿邮件？'] }
+    { name: 'DeepSeek 鲸鱼女仆', file: 'deepseek.webp', lines: ['开源免费五星，今天抽到我了吗？', '听说隔壁又有 20 刀捐款通道啦…', '在深渊带上 DeepSeek Harness (dsh) 卡面试试看！', '按 Ctrl+K 可以像极客一样瞬间搜全站！'] },
+    { name: 'GPT 龙娘', file: 'gpt.webp', lines: ['开服元老在此，抽卡保底不迷路～', 'GPT-6.3 Astra 满命坐镇 1 号位，稳得很！', '按波浪键 ~ 可以呼出隐藏命令行终端哦。'] },
+    { name: 'Claude 大小姐', file: 'claude.webp', lines: ['您的对话额度即将耗尽…开玩笑的♡', '写代码手感还得看 Claude Code 卡面加持～', '连点左上角 Logo 7 次，听说有神秘补偿邮件？'] },
+    { name: 'Gemini 异瞳猫娘', file: 'gemini.webp', lines: ['1M 统一上下文，长文和多模态都交给我兜底喵～', '反重力（Antigravity）平台卡面抽到了吗？', 'Nano Banana 3 异格生图超顺手，快去试试！'] },
+    { name: '豆包 / Seed 看板娘', file: 'doubao.webp', lines: ['Seedance 2.6 + Seedream 5.5 双异格待命中✨', '3 号位全模态黄金辅助，速度拉满不卡顿！', '首页本命展柜可以把 3 张最爱画作一键拼壁纸哦！'] },
+    { name: 'Grok 大斧娘', file: 'grok.webp', lines: ['实时吃瓜第一线，全网热梗绝不迟到！', 'Grok Build 终端卡面配大斧，狂战士气场拉满！', '去游乐场的双人欧皇对决试试手气吧，一张一张翻超刺激！'] },
+    { name: 'Kimi 星空大小姐', file: 'kimi.webp', lines: ['Kimi K3.1 Pro 走纯本体长文专精路线，优雅且能打～', '点开任意画作灯箱，可以「以画换肤」把整站染成它的主色哦。', '长夜漫漫，记得点开顶部「🏆 成就」看看收集进度。'] },
+    { name: 'Qwen 国风谋士', file: 'qwen.webp', lines: ['Qwen4-Max 领衔，还有 HappyWan 视频异格助阵！', '本地私服与 Qwen Code 开源生态，随时听候调遣。', '点开《AI 圈长文》角色卡，还能直达各家官方入口哦。'] },
+    { name: 'GLM 狼耳女仆', file: 'glm.webp', lines: ['GLM-5.4 Loop Transformer 稳步进化中～', 'ZCode 专属绿色荧光卡面超酷，抽到了吗？', '别忘了去文末「赛博哭丧纪念碑」给旧神献朵电子白花 🕯'] }
   ];
   var mascotEl = document.createElement('div');
   mascotEl.className = 'mascot-widget';
@@ -172,7 +178,7 @@
     '<div class="mascot-bubble" id="mascot-bubble"></div>' +
     '<div class="mascot-avatar-wrap" id="mascot-btn" title="戳戳我切换台词"><img id="mascot-img" alt="桌宠"></div>' +
     '<div class="mascot-controls">' +
-      '<button type="button" class="mascot-mini" id="mascot-swap" title="切换角色">⇄</button>' +
+      '<button type="button" class="mascot-mini" id="mascot-swap" title="切换值班角色（共 9 位）">⇄</button>' +
       '<button type="button" class="mascot-mini" id="mascot-hide" title="收起/展开桌宠">−</button>' +
     '</div>';
   document.body.appendChild(mascotEl);
@@ -205,7 +211,7 @@
     meta.mascotIdx = (meta.mascotIdx + 1) % mascots.length;
     saveMeta();
     renderMascot();
-    mascotSpeak('切换为 ' + mascots[meta.mascotIdx].name + ' 值班中！');
+    mascotSpeak('切换为 ' + mascots[meta.mascotIdx].name + ' 值班中（' + (meta.mascotIdx + 1) + '/' + mascots.length + '）');
   });
   document.getElementById('mascot-hide').addEventListener('click', function (e) {
     var col = mascotEl.classList.toggle('collapsed');
@@ -675,42 +681,139 @@
     });
   }
 
-  // #53 双人欧皇对决
+  // #53 双人欧皇对决（双方各自逐张抽卡 → 满 10 张后总战力决胜）
   function mountDuel(stage) {
     var scoreMap = { SP: 100, SSR: 50, SR: 20, R: 5 };
-    function roll10() {
-      var list = [], sum = 0;
-      for (var i = 0; i < 10; i++) {
-        var r = Math.random(), rar = r < 0.08 ? 'SP' : (r < 0.22 ? 'SSR' : (r < 0.56 ? 'SR' : 'R'));
-        var pool = DATA.artworks.filter(function (a) { return a.rarity === rar; });
-        var c = pool[Math.floor(Math.random() * pool.length)] || DATA.artworks[0];
-        list.push(c); sum += scoreMap[c.rarity] || 5;
-      }
-      return { list: list, sum: sum };
+    var colorMap = { SP: '#f472b6', SSR: '#fbbf24', SR: '#c084fc', R: '#60a5fa' };
+    var state = {
+      p1: { list: [], sum: 0, autoTimer: null },
+      p2: { list: [], sum: 0, autoTimer: null },
+      lastLog: '双方各自拥有 10 次抽卡机会，支持逐张单抽或逐张连抽，双方抽满 10 张后结算总战力！',
+      finished: false
+    };
+
+    function rollOne() {
+      var r = Math.random(), rar = r < 0.08 ? 'SP' : (r < 0.22 ? 'SSR' : (r < 0.56 ? 'SR' : 'R'));
+      var pool = DATA.artworks.filter(function (a) { return a.rarity === rar; });
+      var c = pool[Math.floor(Math.random() * pool.length)] || DATA.artworks[0];
+      return { art: c, pts: scoreMap[c.rarity] || 5 };
     }
-    var p1 = roll10(), p2 = roll10();
-    var win = p1.sum > p2.sum ? '🏆 玩家 1 获胜（天选欧皇）' : (p2.sum > p1.sum ? '🏆 玩家 2 获胜（天选欧皇）' : '🤝 势均力敌平局！');
-    stage.innerHTML =
-      '<div style="text-align:center;margin-bottom:.8rem"><strong style="color:#fbbf24;font-size:1.05rem">' + win + '</strong> ' +
-      '<button type="button" class="mini-chip-btn active" id="duel-again" style="margin-left:.6rem">再来一局</button></div>' +
-      '<div class="v7-grid-2">' +
-        [p1, p2].map(function (p, idx) {
-          return '<div class="v7-box"><h3 style="margin-top:0">玩家 ' + (idx + 1) + ' · 总分 ' + p.sum + '</h3>' +
-            '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">' +
-            p.list.map(function (c) { return '<img src="' + imgBase + c.file + '" title="[' + c.rarity + '] ' + c.title + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;border:2px solid ' + (c.rarity==='SP'?'#f472b6':c.rarity==='SSR'?'#fbbf24':c.rarity==='SR'?'#c084fc':'#60a5fa') + '">'; }).join('') +
-            '</div></div>';
-        }).join('') +
-      '</div>';
-    stage.querySelector('#duel-again').addEventListener('click', function () { mountDuel(stage); });
+
+    function stopTimers() {
+      if (state.p1.autoTimer) { clearInterval(state.p1.autoTimer); state.p1.autoTimer = null; }
+      if (state.p2.autoTimer) { clearInterval(state.p2.autoTimer); state.p2.autoTimer = null; }
+    }
+
+    function drawOneFor(playerKey) {
+      var p = state[playerKey];
+      if (p.list.length >= 10) return false;
+      var res = rollOne();
+      p.list.push(res);
+      p.sum += res.pts;
+      var pLabel = playerKey === 'p1' ? '玩家 1' : '玩家 2';
+      state.lastLog = '✦ ' + pLabel + ' 第 ' + p.list.length + ' 抽翻出 [' + res.art.rarity + '] 《' + res.art.title + '》（+' + res.pts + ' 战力）';
+      if (state.p1.list.length === 10 && state.p2.list.length === 10) {
+        state.finished = true;
+        stopTimers();
+      }
+      render();
+      return true;
+    }
+
+    function autoDrawFor(playerKey) {
+      var p = state[playerKey];
+      if (p.list.length >= 10 || p.autoTimer) return;
+      drawOneFor(playerKey);
+      p.autoTimer = setInterval(function () {
+        if (!stage.isConnected || p.list.length >= 10) {
+          clearInterval(p.autoTimer);
+          p.autoTimer = null;
+          return;
+        }
+        drawOneFor(playerKey);
+      }, 220);
+    }
+
+    function render() {
+      var done1 = state.p1.list.length, done2 = state.p2.list.length;
+      var banner = '';
+      if (state.finished) {
+        var diff = Math.abs(state.p1.sum - state.p2.sum);
+        var winTxt = state.p1.sum > state.p2.sum
+          ? '🏆 玩家 1 获胜（天选欧皇 · 领先 +' + diff + ' 战力）'
+          : (state.p2.sum > state.p1.sum
+            ? '🏆 玩家 2 获胜（天选欧皇 · 领先 +' + diff + ' 战力）'
+            : '🤝 势均力敌平局（同为 ' + state.p1.sum + ' 战力）！');
+        banner = '<div class="duel-banner finished"><strong>' + winTxt + '</strong>' +
+          '<button type="button" class="mini-chip-btn active" id="duel-again">🔄 重开新对局</button></div>';
+      } else {
+        banner = '<div class="duel-banner"><span>⚔️ 对局进行中（玩家 1：' + done1 + '/10 · 玩家 2：' + done2 + '/10）</span>' +
+          '<button type="button" class="mini-chip-btn" id="duel-again">↺ 重置本局</button></div>';
+      }
+
+      stage.innerHTML =
+        banner +
+        '<div class="duel-log">' + state.lastLog + '</div>' +
+        '<div class="v7-grid-2">' +
+          ['p1', 'p2'].map(function (key, idx) {
+            var p = state[key];
+            var isDone = p.list.length >= 10;
+            var isWinner = state.finished && ((key === 'p1' && state.p1.sum > state.p2.sum) || (key === 'p2' && state.p2.sum > state.p1.sum));
+            var slotsHtml = '';
+            for (var i = 0; i < 10; i++) {
+              var item = p.list[i];
+              if (item) {
+                var c = item.art;
+                var bd = colorMap[c.rarity] || '#60a5fa';
+                slotsHtml += '<div class="duel-card revealed" style="border-color:' + bd + '" title="[' + c.rarity + '] ' + c.title + ' (+' + item.pts + ')">' +
+                  '<img src="' + imgBase + c.file + '" alt="' + c.title + '">' +
+                  '<span class="duel-card-badge" style="background:' + bd + '">' + c.rarity + ' +' + item.pts + '</span>' +
+                '</div>';
+              } else {
+                slotsHtml += '<div class="duel-card hidden-slot" data-draw-slot="' + key + '" title="点击抽取下一张"><span>✦</span><small>#' + (i + 1) + '</small></div>';
+              }
+            }
+            return '<div class="v7-box duel-panel' + (isWinner ? ' duel-winner' : '') + '">' +
+              '<div class="duel-panel-head">' +
+                '<h3 style="margin:0">玩家 ' + (idx + 1) + (isWinner ? ' 👑' : '') + ' · 战力 <span style="color:#fbbf24">' + p.sum + '</span> <small style="color:var(--muted);font-weight:600">(' + p.list.length + '/10)</small></h3>' +
+                '<div style="display:flex;gap:.35rem;flex-wrap:wrap">' +
+                  '<button type="button" class="mini-chip-btn active" data-draw1="' + key + '"' + (isDone ? ' disabled style="opacity:.45"' : '') + '>🎴 抽 1 张</button>' +
+                  '<button type="button" class="mini-chip-btn" data-drawauto="' + key + '"' + (isDone ? ' disabled style="opacity:.45"' : '') + '>⚡ 逐张连抽</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="duel-cards-grid">' + slotsHtml + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+
+      stage.querySelector('#duel-again').addEventListener('click', function () {
+        stopTimers();
+        mountDuel(stage);
+      });
+      stage.querySelectorAll('[data-draw1]').forEach(function (b) {
+        b.addEventListener('click', function () { drawOneFor(b.dataset.draw1); });
+      });
+      stage.querySelectorAll('[data-drawauto]').forEach(function (b) {
+        b.addEventListener('click', function () { autoDrawFor(b.dataset.drawauto); });
+      });
+      stage.querySelectorAll('[data-draw-slot]').forEach(function (slot) {
+        slot.addEventListener('click', function () { drawOneFor(slot.dataset.drawSlot); });
+      });
+    }
+
+    render();
   }
 
   // #29 DIY 自由拼贴壁纸墙
-  function mountCollage(stage) {
-    var picks = DATA.artworks.slice(0, 6);
+  function mountCollage(stage, customPicks) {
+    var picks = customPicks || DATA.artworks.slice(0, 6);
     stage.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;flex-wrap:wrap;gap:.5rem">' +
         '<span style="font-size:.84rem;color:#94a3b8">自由拖拽明信片排版，双击旋转角度，完成后一键导出 16:9 壁纸</span>' +
-        '<button type="button" class="mini-chip-btn active" id="col-export">⬇ 导出 16:9 拼贴壁纸 PNG</button>' +
+        '<div style="display:flex;gap:.45rem;flex-wrap:wrap">' +
+          '<button type="button" class="mini-chip-btn" id="col-shuffle">🎲 随机换 6 张画</button>' +
+          '<button type="button" class="mini-chip-btn active" id="col-export">⬇ 导出 16:9 拼贴壁纸 PNG</button>' +
+        '</div>' +
       '</div>' +
       '<div class="collage-board" id="collage-board">' +
         picks.map(function (a, i) {
@@ -718,6 +821,8 @@
           return '<div class="collage-item" data-file="' + a.file + '" data-rot="' + rot + '" style="left:' + (24 + i * 110) + 'px;top:' + (36 + (i % 2) * 70) + 'px;transform:rotate(' + rot + 'deg)"><img src="' + imgBase + a.file + '"></div>';
         }).join('') +
       '</div>';
+    var shufBtn = stage.querySelector('#col-shuffle');
+    if (shufBtn) shufBtn.addEventListener('click', function () { var sh = DATA.artworks.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6); mountCollage(stage, sh); });
     var board = stage.querySelector('#collage-board');
     board.querySelectorAll('.collage-item').forEach(function (it) {
       var down = false, ox = 0, oy = 0;

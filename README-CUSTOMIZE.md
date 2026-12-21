@@ -1,7 +1,18 @@
-# zezeze · 夜航祈愿画廊 v7.0 终极星穹典藏版
+# zezeze · 夜航祈愿画廊 v9.0 站长维护指南
 
-开箱即用完整包（含全 35 幅定稿画作 WebP、14 幅 AI 圈立绘与番外漫画、PWA 离线清单与本地可视化配置器 `admin.html`）。解压后直接打开 `index.html` 或整体上传 GitHub Pages 即可运行。
+本站点为纯静态单目录部署（零后端依赖），可直接上传至 **Cloudflare Pages / GitHub Pages / Vercel / EdgeOne Pages / Nginx** 运行。
 
-## 二次开发与免代码维护
-- **可视化配置器**：本地直接双击打开 `admin.html`，增删画作、修改稀有度与抽卡概率后一键导出新版 `assets/site-data.js` 覆盖即可。
-- **模块化引擎**：`assets/site-data.js`（数据配置）、`assets/gacha.js`（核心抽卡与图鉴）、`assets/v7-cosmos.js`（动态星穹、主色调氛围、Web Audio 八音盒与频谱光环）、`assets/v7-arcade.js`（星辉兑换屋、3D 环形展厅、星座图、时间轴、游乐场 PK/拼图/猜画/拼贴墙、AI 节奏榜、Q 版桌宠、`Ctrl+K` 聚光灯与 `~` 终端）。
+## 1. 日常改站（零手写代码）
+直接用浏览器打开根目录的 **`admin.html`**（站长可视化工作台），即可完成几乎全部后期维护：
+- **画作上新 & 本地自动转 WebP**：把 PNG/JPG 拖入上传框，浏览器会自动压缩为 WebP 并读取宽高；点「下载 WebP」放进 `assets/gallery/`，再填好标题与稀有度即可。
+- **调整稀有度 / 排序 / 首页主推**：在画作表格里直接改稀有度（`SP / SSR / SR / R`）、勾选是否上首页主推封面、上下移动排序。
+- **更新 AI 圈最新旗舰模型与平台**：切到「🤖 AI 圈配置」标签页，可直接覆盖 9 位角色的最新 C6 旗舰名、官方平台名、成本基准，或增删「场外编外强者」。
+- **开启全网真实留言墙（Giscus）**：切到「⚙️ 站点与留言墙」，填入你的 GitHub Discussions Giscus 参数即可；不填时全站自动展示本地「观展随手记」。
+- **一键导出生效**：点击顶部「⬇ 导出 `site-data.js`」覆盖 `assets/site-data.js`；如果换了图片或 JS，再点「🔄 导出新版 `sw.js`」覆盖根目录 `sw.js` 即可自动刷新所有老访客的离线缓存。
+
+## 2. 目录结构速查
+- `index.html`：夜航祈愿首页（多卡池抽卡、本命三卡展柜 + 16:9/9:16 壁纸合成器）
+- `posts/comfyui-gallery.html`：35 幅作品全息图鉴（支持放大拖拽、以画换肤、细节寻宝、双画对比台）
+- `posts/ai-circle.html`：《AI 圈二游化》长文（9 位角色 C0→C6 命座、纯模型异格、官方平台卡面、12★ 深渊、场外助战、赛博哭丧纪念碑、热梗词典、成分表 PNG）
+- `admin.html`：站长可视化配置工作台（部署时可保留或仅在本地打开使用）
+- `404.html` / `robots.txt` / `sitemap.xml` / `manifest.json` / `sw.js`：托管与 PWA 完整配套文件

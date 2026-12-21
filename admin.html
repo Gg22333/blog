@@ -3,129 +3,328 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>站长可视化配置器 · zezeze 夜航祈愿画廊</title>
+  <title>v9.0 站长可视化工作台 · zezeze 夜航祈愿画廊</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/style.css">
   <style>
-    .adm-wrap { max-width: 1080px; margin: 2rem auto 4rem; padding: 0 1.25rem; }
-    .adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-    .adm-card { background: rgba(15, 21, 42, 0.82); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem; margin-bottom: 1.25rem; }
-    .adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
-    .adm-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
-    .adm-field input, .adm-field select { width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.88rem; }
-    .adm-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    .adm-table th, .adm-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; }
-    .adm-table img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .adm-del { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); border-radius: 8px; padding: 0.25rem 0.55rem; cursor: pointer; }
+    .adm-wrap { max-width: 1140px; margin: 1.8rem auto 4rem; padding: 0 1.2rem; }
+    .adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+    .adm-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.2rem; }
+    .adm-tab { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .adm-tab.active { background: linear-gradient(120deg, rgba(251,191,36,0.22), rgba(244,114,182,0.22)); border-color: #fbbf24; color: #fde68a; }
+    .adm-panel { display: none; }
+    .adm-panel.active { display: block; }
+    .adm-card { background: rgba(15, 21, 42, 0.84); border: 1px solid var(--border); border-radius: 18px; padding: 1.25rem; margin-bottom: 1.15rem; }
+    .adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0.8rem; }
+    .adm-field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.28rem; }
+    .adm-field input, .adm-field select, .adm-field textarea { width: 100%; padding: 0.5rem 0.72rem; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 0.86rem; box-sizing: border-box; }
+    .adm-dropzone { border: 2px dashed rgba(56,189,248,0.45); border-radius: 16px; padding: 1.2rem; text-align: center; background: rgba(56,189,248,0.06); cursor: pointer; margin-bottom: 1rem; transition: border-color 0.2s, background 0.2s; }
+    .adm-dropzone.over { border-color: #fbbf24; background: rgba(251,191,36,0.12); }
+    .adm-table-wrap { overflow-x: auto; }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 760px; }
+    .adm-table th, .adm-table td { padding: 0.5rem 0.45rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .adm-table img { width: 42px; height: 52px; object-fit: cover; border-radius: 6px; display: block; }
+    .adm-inline { width: 100%; padding: 0.28rem 0.45rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.8rem; }
+    .adm-btn-sm { padding: 0.24rem 0.5rem; border-radius: 7px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 0.74rem; cursor: pointer; }
+    .adm-btn-sm.on { border-color: #fbbf24; background: rgba(251,191,36,0.2); color: #fde68a; }
+    .adm-del { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); border-radius: 7px; padding: 0.24rem 0.5rem; font-size: 0.74rem; cursor: pointer; }
+    .adm-filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; }
+    .adm-toast { position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 99; padding: 0.55rem 1rem; border-radius: 999px; background: rgba(15,23,46,0.95); border: 1px solid #fbbf24; color: #fde68a; font-size: 0.84rem; font-weight: 700; display: none; }
   </style>
 </head>
 <body>
+  <div class="adm-toast" id="adm-toast"></div>
   <main class="adm-wrap">
     <div class="adm-head">
       <div>
-        <span class="sec-eyebrow">Visual Site-Data Generator</span>
-        <h1 style="margin:.25rem 0">站长可视化配置器 (admin.html)</h1>
-        <p style="margin:0;color:var(--muted)">免手写代码：增删画作、调整稀有度与抽卡概率后，一键导出新的 <code>assets/site-data.js</code> 覆盖原文件即可。</p>
+        <span class="sec-eyebrow">Visual Site CMS · v9.0</span>
+        <h1 style="margin:.2rem 0">站长可视化工作台 (admin.html)</h1>
+        <p style="margin:0;color:var(--muted);font-size:0.88rem">拖图自动转 WebP、行内改稀有度/主推、更新 AI 旗舰与编外强者、开启 Giscus 留言墙，一键导出 <code>site-data.js</code> 与破缓存 <code>sw.js</code>。</p>
       </div>
-      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap">
         <a class="pill-btn" href="index.html">← 返回首页</a>
-        <button type="button" class="pill-btn gold" id="adm-export">⬇ 导出新版 site-data.js</button>
+        <button type="button" class="pill-btn primary" id="adm-export">⬇ 导出新版 site-data.js</button>
+        <button type="button" class="pill-btn" id="adm-export-sw">🔄 导出破缓存 sw.js</button>
       </div>
     </div>
 
-    <section class="adm-card">
-      <h2 style="margin-top:0;font-size:1.05rem">1. 抽卡概率与保底参数</h2>
-      <div class="adm-grid">
-        <div class="adm-field"><label>保底抽数 (pityMax)</label><input id="cfg-pity" type="number" min="1" max="90"></div>
-        <div class="adm-field"><label>SP 炫彩概率 (0~1)</label><input id="cfg-sp" type="number" step="0.01" min="0" max="1"></div>
-        <div class="adm-field"><label>SSR 鎏金概率 (0~1)</label><input id="cfg-ssr" type="number" step="0.01" min="0" max="1"></div>
-        <div class="adm-field"><label>SR 紫晶概率 (0~1)</label><input id="cfg-sr" type="number" step="0.01" min="0" max="1"></div>
-        <div class="adm-field"><label>UP 命中率 (upBoost)</label><input id="cfg-up" type="number" step="0.02" min="0" max="1"></div>
-      </div>
-    </section>
+    <div class="adm-tabs">
+      <button type="button" class="adm-tab active" data-tab="art">🖼 画作图鉴 &amp; 拖图转 WebP</button>
+      <button type="button" class="adm-tab" data-tab="pool">🎰 卡池概率与保底</button>
+      <button type="button" class="adm-tab" data-tab="ai">🤖 AI 圈模型 &amp; 编外强者</button>
+      <button type="button" class="adm-tab" data-tab="site">⚙️ 站点公告 &amp; Giscus 留言墙</button>
+    </div>
 
-    <section class="adm-card">
-      <h2 style="margin-top:0;font-size:1.05rem">2. 快速新增画作（先把图片放进 assets/gallery/）</h2>
-      <div class="adm-grid">
-        <div class="adm-field"><label>唯一 ID（英文）</label><input id="new-id" placeholder="my-new-art"></div>
-        <div class="adm-field"><label>编号</label><input id="new-no" placeholder="36"></div>
-        <div class="adm-field"><label>作品标题</label><input id="new-title" placeholder="星夜少女"></div>
-        <div class="adm-field"><label>文件名</label><input id="new-file" placeholder="my-new-art.webp"></div>
-        <div class="adm-field"><label>稀有度</label>
-          <select id="new-rarity"><option>SP</option><option selected>SSR</option><option>SR</option><option>R</option></select>
+    <!-- TAB 1: 画作管理 + 本地拖图压 WebP -->
+    <div class="adm-panel active" id="tab-art">
+      <section class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">✨ 上新画作（支持拖入 PNG/JPG 本地自动压成 WebP 并识别宽高）</h2>
+        <div class="adm-dropzone" id="adm-dropzone">
+          <div style="font-size:1.05rem;font-weight:700;color:#7dd3fc">📤 点击选择或拖入本地图片（PNG / JPG / WebP）</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">浏览器本地 Canvas 自动压缩为高质量 .webp，不上传任何服务器，自动回填文件名与真实尺寸</div>
+          <input type="file" id="adm-file-input" accept="image/*" style="display:none">
         </div>
-        <div class="adm-field"><label>分类</label>
-          <select id="new-cat"><option value="craft">异质实验</option><option value="myth">神话古风</option><option value="scenery">海边风景</option><option value="portrait">人物特写</option><option value="group">群像日常</option><option value="stage">舞台偶像</option></select>
+        <div id="webp-preview-row" style="display:none;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.9rem;padding:0.7rem;border-radius:12px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28)">
+          <img id="webp-prev-img" style="height:76px;border-radius:8px" alt="">
+          <div style="flex:1;min-width:180px;font-size:0.8rem" id="webp-prev-info"></div>
+          <button type="button" class="pill-btn primary" id="btn-dl-webp">⬇ 下载此 WebP（放入 assets/gallery/）</button>
         </div>
-        <div class="adm-field"><label>风格标签</label><input id="new-tag" placeholder="厚涂光影"></div>
-        <div class="adm-field"><label>简短描述</label><input id="new-desc" placeholder="一句话画面描述"></div>
-        <div class="adm-field"><label>画师手记</label><input id="new-note" placeholder="卡背展示的创作笔记"></div>
-      </div>
-      <div style="margin-top:.9rem">
-        <button type="button" class="pill-btn gold" id="adm-add">+ 添加到图鉴列表</button>
-      </div>
-    </section>
+        <div class="adm-grid">
+          <div class="adm-field"><label>英文 ID（唯一）</label><input id="new-id" placeholder="如：starlight-girl"></div>
+          <div class="adm-field"><label>编号</label><input id="new-no" placeholder="如：36"></div>
+          <div class="adm-field"><label>画作标题</label><input id="new-title" placeholder="如：星海夜航"></div>
+          <div class="adm-field"><label>文件名（assets/gallery/ 下）</label><input id="new-file" placeholder="如：starlight-girl.webp"></div>
+          <div class="adm-field"><label>稀有度</label>
+            <select id="new-rarity"><option>SP</option><option>SSR</option><option selected>SR</option><option>R</option></select>
+          </div>
+          <div class="adm-field"><label>题材分类</label>
+            <select id="new-cat">
+              <option value="craft">异质实验</option><option value="myth">神话古风</option>
+              <option value="scenery">海边风景</option><option value="portrait" selected>人物特写</option>
+              <option value="group">群像日常</option><option value="stage">舞台偶像</option>
+            </select>
+          </div>
+          <div class="adm-field"><label>风格标签</label><input id="new-tag" placeholder="如：日系水彩"></div>
+          <div class="adm-field"><label>宽 × 高（自动识别）</label><div style="display:flex;gap:0.4rem"><input id="new-w" type="number" value="832"><input id="new-h" type="number" value="1248"></div></div>
+          <div class="adm-field" style="grid-column:span 2"><label>画作简介</label><input id="new-desc" placeholder="一句话描述画面内容"></div>
+          <div class="adm-field" style="grid-column:span 2"><label>创作手记</label><input id="new-note" placeholder="背面翻卡可见的创作小记"></div>
+        </div>
+        <div style="margin-top:0.85rem"><button type="button" class="pill-btn primary" id="adm-add">＋ 添加到画廊图鉴</button></div>
+      </section>
 
-    <section class="adm-card">
-      <h2 style="margin-top:0;font-size:1.05rem">3. 当前全站画作列表（<span id="adm-count">0</span> 张）</h2>
-      <div style="overflow-x:auto">
-        <table class="adm-table">
-          <thead><tr><th>预览</th><th>编号</th><th>标题</th><th>稀有度</th><th>分类</th><th>风格标签</th><th>文件名</th><th>操作</th></tr></thead>
-          <tbody id="adm-tbody"></tbody>
-        </table>
-      </div>
-    </section>
+      <section class="adm-card">
+        <div class="adm-filter-bar">
+          <strong style="font-size:0.95rem">📚 现有画作列表（<span id="art-count">0</span> 张）</strong>
+          <select id="art-filter-rar" class="adm-inline" style="width:auto">
+            <option value="all">全部稀有度</option><option value="SP">仅 SP</option><option value="SSR">仅 SSR</option><option value="SR">仅 SR</option><option value="R">仅 R</option>
+          </select>
+          <input id="art-search" class="adm-inline" style="max-width:220px" placeholder="搜索标题 / ID / 标签…">
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>预览</th><th>标题（可直接改）</th><th>稀有度</th><th>风格标签</th><th>首页主推</th><th>排序</th><th>操作</th></tr></thead>
+            <tbody id="adm-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: 卡池概率 -->
+    <div class="adm-panel" id="tab-pool">
+      <section class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">🎰 抽卡概率与保底参数</h2>
+        <div class="adm-grid">
+          <div class="adm-field"><label>保底抽数 (pityMax)</label><input id="cfg-pity" type="number" min="1" max="90"></div>
+          <div class="adm-field"><label>SP 炫彩概率 (0~1)</label><input id="cfg-sp" type="number" step="0.01" min="0" max="1"></div>
+          <div class="adm-field"><label>SSR 概率 (0~1)</label><input id="cfg-ssr" type="number" step="0.01" min="0" max="1"></div>
+          <div class="adm-field"><label>SR 概率 (0~1)</label><input id="cfg-sr" type="number" step="0.01" min="0" max="1"></div>
+          <div class="adm-field"><label>限定池 UP 占比 (0~1)</label><input id="cfg-up" type="number" step="0.01" min="0" max="1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: AI 圈配置 -->
+    <div class="adm-panel" id="tab-ai">
+      <section class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">🤖 9 位 AI 角色最新版本覆盖（未来出新模型不用改代码，直接在这里改名！）</h2>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>角色</th><th>C6 满命旗舰名覆盖（留空用默认）</th><th>官方平台卡面名覆盖</th><th>单任务基准价($)</th></tr></thead>
+            <tbody id="adm-ai-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="adm-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem">
+          <h2 style="margin:0;font-size:1.02rem">🎖 场外编外强者管理</h2>
+          <button type="button" class="pill-btn" id="adm-add-hon">＋ 新增编外强者</button>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>厂商/名称</th><th>赛道徽章</th><th>代表模型</th><th>简评</th><th>操作</th></tr></thead>
+            <tbody id="adm-hon-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 4: 站点基础 & Giscus 留言墙 -->
+    <div class="adm-panel" id="tab-site">
+      <section class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">📢 站点全局公告栏</h2>
+        <div class="adm-field">
+          <label>顶部公告文字（留空则隐藏公告栏，填写后全站顶部展示）</label>
+          <input id="cfg-notice" placeholder="例如：✨ 圣诞新画作已更新！快去首页抽十连试试手气～">
+        </div>
+      </section>
+      <section class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">📮 全网真实留言墙（Giscus · 基于 GitHub Discussions 免费零运维）</h2>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:0">前往 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">giscus.app</a> 获取以下 4 个参数后勾选启用即可；未启用时全站自动展示本地「观展随手记」。</p>
+        <div class="adm-grid">
+          <div class="adm-field"><label>是否启用 Giscus</label>
+            <select id="g-enabled"><option value="false">否（使用本地手记本）</option><option value="true">是（启用全网留言）</option></select>
+          </div>
+          <div class="adm-field"><label>GitHub 仓库 (owner/repo)</label><input id="g-repo" placeholder="如：zezeze/blog-comments"></div>
+          <div class="adm-field"><label>Repo ID</label><input id="g-repoid" placeholder="如：R_kgDO..."></div>
+          <div class="adm-field"><label>Category 名称</label><input id="g-cat" placeholder="Announcements"></div>
+          <div class="adm-field"><label>Category ID</label><input id="g-catid" placeholder="如：DIC_kwDO..."></div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="assets/site-data.js"></script>
   <script>
     (function () {
       var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
+      data.siteConfig = data.siteConfig || { siteTitle: 'zezeze · 夜航祈愿画廊', noticeText: '', defaultTheme: 'dark', giscus: {}, aiOverrides: {}, honorableModels: [] };
+      data.siteConfig.giscus = data.siteConfig.giscus || { enabled: false, repo: '', repoId: '', category: 'Announcements', categoryId: '' };
+      data.siteConfig.aiOverrides = data.siteConfig.aiOverrides || {};
+      data.siteConfig.honorableModels = data.siteConfig.honorableModels || [];
+
+      var AI_KEYS = ['GPT', 'Claude', '豆包 / Seed', 'Gemini', 'DeepSeek', 'Qwen', 'GLM / 智谱', 'Kimi', 'Grok'];
+      var pendingWebpBlob = null, pendingWebpName = 'new-art.webp';
+
+      function toast(msg) {
+        var el = document.getElementById('adm-toast');
+        el.textContent = msg; el.style.display = 'block';
+        clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = 'none'; }, 2600);
+      }
+
+      // Tabs
+      document.querySelectorAll('.adm-tab').forEach(function (t) {
+        t.addEventListener('click', function () {
+          document.querySelectorAll('.adm-tab').forEach(function (x) { x.classList.remove('active'); });
+          document.querySelectorAll('.adm-panel').forEach(function (x) { x.classList.remove('active'); });
+          t.classList.add('active');
+          document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Local WebP converter
+      var dz = document.getElementById('adm-dropzone');
+      var fi = document.getElementById('adm-file-input');
+      dz.addEventListener('click', function () { fi.click(); });
+      dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('over'); });
+      dz.addEventListener('dragleave', function () { dz.classList.remove('over'); });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault(); dz.classList.remove('over');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+      });
+      fi.addEventListener('change', function () { if (fi.files && fi.files[0]) handleImageFile(fi.files[0]); });
+
+      function handleImageFile(file) {
+        var base = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || ('art-' + Date.now());
+        pendingWebpName = base + '.webp';
+        var reader = new FileReader();
+        reader.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var cv = document.createElement('canvas');
+            cv.width = im.width; cv.height = im.height;
+            cv.getContext('2d').drawImage(im, 0, 0);
+            cv.toBlob(function (blob) {
+              pendingWebpBlob = blob;
+              document.getElementById('new-id').value = base;
+              document.getElementById('new-file').value = pendingWebpName;
+              document.getElementById('new-w').value = im.width;
+              document.getElementById('new-h').value = im.height;
+              document.getElementById('new-no').value = String(data.artworks.length + 1);
+              document.getElementById('webp-prev-img').src = URL.createObjectURL(blob);
+              document.getElementById('webp-prev-info').innerHTML =
+                '<strong>已本地压缩为 WebP：</strong>' + pendingWebpName + '<br>' +
+                '尺寸：' + im.width + '×' + im.height + ' · 体积：' + (blob.size / 1024).toFixed(1) + ' KB（原图 ' + (file.size / 1024).toFixed(1) + ' KB）';
+              document.getElementById('webp-preview-row').style.display = 'flex';
+              toast('✨ 已转换为 WebP 并自动回填尺寸与文件名！');
+            }, 'image/webp', 0.9);
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      document.getElementById('btn-dl-webp').addEventListener('click', function () {
+        if (!pendingWebpBlob) return;
+        var a = document.createElement('a');
+        a.download = pendingWebpName;
+        a.href = URL.createObjectURL(pendingWebpBlob);
+        a.click();
+      });
+
+      // Pool config init
       var cfgPity = document.getElementById('cfg-pity');
       var cfgSp = document.getElementById('cfg-sp');
       var cfgSsr = document.getElementById('cfg-ssr');
       var cfgSr = document.getElementById('cfg-sr');
       var cfgUp = document.getElementById('cfg-up');
-
       cfgPity.value = data.gachaConfig.pityMax;
       cfgSp.value = data.gachaConfig.spRate;
       cfgSsr.value = data.gachaConfig.ssrRate;
       cfgSr.value = data.gachaConfig.srRate;
       cfgUp.value = data.gachaConfig.upBoost;
 
-      function render() {
-        document.getElementById('adm-count').textContent = data.artworks.length;
+      // Site & Giscus init
+      document.getElementById('cfg-notice').value = data.siteConfig.noticeText || '';
+      document.getElementById('g-enabled').value = String(!!data.siteConfig.giscus.enabled);
+      document.getElementById('g-repo').value = data.siteConfig.giscus.repo || '';
+      document.getElementById('g-repoid').value = data.siteConfig.giscus.repoId || '';
+      document.getElementById('g-cat').value = data.siteConfig.giscus.category || 'Announcements';
+      document.getElementById('g-catid').value = data.siteConfig.giscus.categoryId || '';
+
+      function renderArtTable() {
+        var fRar = document.getElementById('art-filter-rar').value;
+        var kw = document.getElementById('art-search').value.trim().toLowerCase();
+        var feat = (data.pools && data.pools[0] && data.pools[0].featuredIds) || [];
+        document.getElementById('art-count').textContent = data.artworks.length;
         var tbody = document.getElementById('adm-tbody');
         tbody.innerHTML = data.artworks.map(function (a, i) {
+          if (fRar !== 'all' && a.rarity !== fRar) return '';
+          if (kw && (a.title + ' ' + a.id + ' ' + (a.styleTag || '')).toLowerCase().indexOf(kw) === -1) return '';
+          var isFeat = feat.indexOf(a.id) !== -1;
           return '<tr>' +
-            '<td><img src="assets/gallery/' + a.file + '" alt=""></td>' +
-            '<td>#' + a.no + '</td>' +
-            '<td><strong>' + a.title + '</strong></td>' +
-            '<td><select data-i="' + i + '" class="adm-rar">' +
+            '<td><img src="assets/gallery/' + a.file + '" alt="" onerror="this.style.opacity=.2"></td>' +
+            '<td><input class="adm-inline" data-field="title" data-i="' + i + '" value="' + a.title.replace(/"/g, '&quot;') + '"><div style="font-size:0.7rem;color:var(--muted);margin-top:2px">' + a.file + '</div></td>' +
+            '<td><select class="adm-inline" data-field="rarity" data-i="' + i + '">' +
               ['SP','SSR','SR','R'].map(function (r) { return '<option' + (a.rarity === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
             '</select></td>' +
-            '<td>' + (data.categories[a.category] || a.category) + '</td>' +
-            '<td>' + (a.styleTag || '-') + '</td>' +
-            '<td><code>' + a.file + '</code></td>' +
+            '<td><input class="adm-inline" data-field="styleTag" data-i="' + i + '" value="' + (a.styleTag || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><button type="button" class="adm-btn-sm' + (isFeat ? ' on' : '') + '" data-feat="' + a.id + '">' + (isFeat ? '⭐ 主推中' : '☆ 设为主推') + '</button></td>' +
+            '<td style="white-space:nowrap"><button type="button" class="adm-btn-sm" data-move="up" data-i="' + i + '">↑</button> <button type="button" class="adm-btn-sm" data-move="dn" data-i="' + i + '">↓</button></td>' +
             '<td><button type="button" class="adm-del" data-del="' + i + '">删除</button></td>' +
           '</tr>';
         }).join('');
-        tbody.querySelectorAll('.adm-rar').forEach(function (sel) {
-          sel.addEventListener('change', function () { data.artworks[+sel.dataset.i].rarity = sel.value; });
+
+        tbody.querySelectorAll('[data-field]').forEach(function (el) {
+          el.addEventListener('change', function () { data.artworks[+el.dataset.i][el.dataset.field] = el.value; });
         });
-        tbody.querySelectorAll('.adm-del').forEach(function (btn) {
+        tbody.querySelectorAll('[data-feat]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            data.artworks.splice(+btn.dataset.del, 1);
-            render();
+            var list = data.pools[0].featuredIds;
+            var id = btn.dataset.feat;
+            var idx = list.indexOf(id);
+            if (idx !== -1) list.splice(idx, 1); else list.push(id);
+            renderArtTable();
           });
         });
+        tbody.querySelectorAll('[data-move]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var i = +btn.dataset.i, j = btn.dataset.move === 'up' ? i - 1 : i + 1;
+            if (j < 0 || j >= data.artworks.length) return;
+            var tmp = data.artworks[i]; data.artworks[i] = data.artworks[j]; data.artworks[j] = tmp;
+            renderArtTable();
+          });
+        });
+        tbody.querySelectorAll('[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () { data.artworks.splice(+btn.dataset.del, 1); renderArtTable(); });
+        });
       }
+      document.getElementById('art-filter-rar').addEventListener('change', renderArtTable);
+      document.getElementById('art-search').addEventListener('input', renderArtTable);
 
       document.getElementById('adm-add').addEventListener('click', function () {
         var id = document.getElementById('new-id').value.trim();
         var title = document.getElementById('new-title').value.trim();
         var file = document.getElementById('new-file').value.trim();
-        if (!id || !title || !file) { alert('请至少填写 ID、标题和文件名'); return; }
+        if (!id || !title || !file) { toast('请至少填写 ID、标题和文件名'); return; }
         data.artworks.unshift({
           id: id,
           no: document.getElementById('new-no').value.trim() || String(data.artworks.length + 1),
@@ -134,12 +333,56 @@
           category: document.getElementById('new-cat').value,
           styleTag: document.getElementById('new-tag').value.trim() || '新作',
           file: file,
-          w: 1024,
-          h: 1280,
+          w: Number(document.getElementById('new-w').value) || 832,
+          h: Number(document.getElementById('new-h').value) || 1248,
           desc: document.getElementById('new-desc').value.trim() || title,
           note: document.getElementById('new-note').value.trim() || '新收录作品'
         });
-        render();
+        renderArtTable();
+        toast('✦ 已加入画作列表，别忘了点击右上角导出 site-data.js！');
+      });
+
+      function renderAiTables() {
+        var tb = document.getElementById('adm-ai-tbody');
+        tb.innerHTML = AI_KEYS.map(function (k) {
+          var ov = data.siteConfig.aiOverrides[k] || {};
+          return '<tr>' +
+            '<td><strong>' + k + '</strong></td>' +
+            '<td><input class="adm-inline" data-ai="' + k + '" data-k="c6" placeholder="如：GPT-6.5 / Claude 5.5" value="' + (ov.c6 || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><input class="adm-inline" data-ai="' + k + '" data-k="frame" placeholder="如：Codex / Antigravity" value="' + (ov.frame || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><input class="adm-inline" type="number" step="0.05" data-ai="' + k + '" data-k="baseCost" placeholder="默认" value="' + (ov.baseCost || '') + '"></td>' +
+          '</tr>';
+        }).join('');
+        tb.querySelectorAll('[data-ai]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var nm = inp.dataset.ai, key = inp.dataset.k;
+            data.siteConfig.aiOverrides[nm] = data.siteConfig.aiOverrides[nm] || {};
+            if (inp.value.trim()) data.siteConfig.aiOverrides[nm][key] = key === 'baseCost' ? Number(inp.value) : inp.value.trim();
+            else delete data.siteConfig.aiOverrides[nm][key];
+          });
+        });
+
+        var htb = document.getElementById('adm-hon-tbody');
+        htb.innerHTML = data.siteConfig.honorableModels.map(function (m, i) {
+          return '<tr>' +
+            '<td><input class="adm-inline" data-hon="' + i + '" data-hk="name" value="' + (m.name || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><input class="adm-inline" data-hon="' + i + '" data-hk="badge" value="' + (m.badge || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><input class="adm-inline" data-hon="' + i + '" data-hk="model" value="' + (m.model || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><input class="adm-inline" data-hon="' + i + '" data-hk="note" value="' + (m.note || '').replace(/"/g, '&quot;') + '"></td>' +
+            '<td><button type="button" class="adm-del" data-del-hon="' + i + '">删</button></td>' +
+          '</tr>';
+        }).join('');
+        htb.querySelectorAll('[data-hon]').forEach(function (inp) {
+          inp.addEventListener('change', function () { data.siteConfig.honorableModels[+inp.dataset.hon][inp.dataset.hk] = inp.value; });
+        });
+        htb.querySelectorAll('[data-del-hon]').forEach(function (btn) {
+          btn.addEventListener('click', function () { data.siteConfig.honorableModels.splice(+btn.dataset.delHon, 1); renderAiTables(); });
+        });
+      }
+
+      document.getElementById('adm-add-hon').addEventListener('click', function () {
+        data.siteConfig.honorableModels.push({ id: 'custom-' + Date.now(), name: '新厂商', badge: '赛道亮点', model: 'Model X', note: '一句话点评。' });
+        renderAiTables();
       });
 
       document.getElementById('adm-export').addEventListener('click', function () {
@@ -148,15 +391,40 @@
         data.gachaConfig.ssrRate = Number(cfgSsr.value) || 0.14;
         data.gachaConfig.srRate = Number(cfgSr.value) || 0.34;
         data.gachaConfig.upBoost = Number(cfgUp.value) || 0.68;
-        var out = '/* Generated by zezeze admin.html */\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+        data.siteConfig.noticeText = document.getElementById('cfg-notice').value.trim();
+        data.siteConfig.giscus = {
+          enabled: document.getElementById('g-enabled').value === 'true',
+          repo: document.getElementById('g-repo').value.trim(),
+          repoId: document.getElementById('g-repoid').value.trim(),
+          category: document.getElementById('g-cat').value.trim() || 'Announcements',
+          categoryId: document.getElementById('g-catid').value.trim()
+        };
+        var out = '/* Generated by zezeze v9.0 admin.html */\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
         var blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'site-data.js';
         a.click();
+        toast('⬇ 已导出新版 site-data.js，覆盖 assets/site-data.js 即可生效！');
       });
 
-      render();
+      document.getElementById('adm-export-sw').addEventListener('click', function () {
+        var ver = 'zezeze-night-gallery-v9-' + Date.now().toString(36);
+        var swCode =
+          "const CACHE_NAME = '" + ver + "';\n" +
+          "const CORE_ASSETS = ['./','./index.html','./posts/comfyui-gallery.html','./posts/ai-circle.html','./assets/style.css','./assets/v7-style.css','./assets/v8-style.css','./assets/site-data.js','./assets/gacha.js','./assets/v7-cosmos.js','./assets/v7-arcade.js','./assets/v8-fusion.js','./assets/v9-extras.js','./manifest.json'];\n" +
+          "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS)).catch(() => {})); self.skipWaiting(); });\n" +
+          "self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\n" +
+          "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(caches.match(e.request).then(c => { const f = fetch(e.request).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => c); return c || f; })); });\n";
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript;charset=utf-8' }));
+        a.download = 'sw.js';
+        a.click();
+        toast('🔄 已导出新版破缓存 sw.js（' + ver + '），覆盖根目录即可！');
+      });
+
+      renderArtTable();
+      renderAiTables();
     })();
   </script>
 </body>

@@ -354,6 +354,7 @@
 
   function initHonorableMentions() {
     var roster = document.querySelector('.article-body .roster');
+    if (DATA.siteConfig && Array.isArray(DATA.siteConfig.honorableModels) && DATA.siteConfig.honorableModels.length) { HONORABLE_MODELS = DATA.siteConfig.honorableModels; }
     if (!roster || document.getElementById('honorable-mentions')) return;
     var cheers = safeParse(HONORABLE_KEY, { minimax: 38, meta: 29, mistral: 24, hunyuan: 31, stepfun: 19, ernie: 12, kling: 45 });
     var sec = document.createElement('section');
@@ -944,6 +945,101 @@
     if (craftBtn) craftBtn.addEventListener('click', function () { inspectTreasure(false); });
     if (filterBtn) filterBtn.addEventListener('click', function () { inspectTreasure(false); });
 
+    // 将工具栏移入 .lb-figure 底部（紧跟 figcaption 下方），彻底告别遮挡简介文字
+    var fig = lb.querySelector('.lb-figure');
+    if (fig && extra.parentNode !== fig) {
+      fig.appendChild(extra);
+    }
+
+    // 放大后支持鼠标/触控拖拽平移，并支持滚轮缩放与一键复位
+    var panState = { scale: 1, x: 0, y: 0, dragging: false, sx: 0, sy: 0, moved: false };
+    var resetZoomBtn = document.createElement('button');
+    resetZoomBtn.type = 'button';
+    resetZoomBtn.className = 'lb-tool-btn';
+    resetZoomBtn.id = 'lb-zoom-reset-btn';
+    resetZoomBtn.textContent = '🔎 缩放 1.0×';
+
+    function applyPanTransform() {
+      if (!img) return;
+      if (panState.scale <= 1.01) {
+        panState.scale = 1; panState.x = 0; panState.y = 0;
+        img.classList.remove('zoomed', 'v8-panning');
+        img.style.transform = '';
+        img.style.cursor = 'zoom-in';
+        resetZoomBtn.textContent = '🔎 放大查看';
+      } else {
+        img.classList.add('v8-panning');
+        img.style.transform = 'translate(' + panState.x + 'px, ' + panState.y + 'px) scale(' + panState.scale.toFixed(2) + ')';
+        img.style.cursor = panState.dragging ? 'grabbing' : 'grab';
+        resetZoomBtn.textContent = '↺ 复位 ' + panState.scale.toFixed(1) + '×';
+      }
+    }
+
+    resetZoomBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (panState.scale > 1.01) {
+        panState.scale = 1; panState.x = 0; panState.y = 0;
+      } else {
+        panState.scale = 1.85; panState.x = 0; panState.y = 0;
+      }
+      applyPanTransform();
+    });
+
+    if (img && !img.dataset.v8PanBound) {
+      img.dataset.v8PanBound = '1';
+      img.setAttribute('draggable', 'false');
+      img.addEventListener('pointerdown', function (e) {
+        if (panState.scale <= 1.01) return;
+        e.preventDefault();
+        panState.dragging = true;
+        panState.moved = false;
+        panState.sx = e.clientX - panState.x;
+        panState.sy = e.clientY - panState.y;
+        img.setPointerCapture && img.setPointerCapture(e.pointerId);
+        applyPanTransform();
+      });
+      img.addEventListener('pointermove', function (e) {
+        if (!panState.dragging) return;
+        panState.moved = true;
+        panState.x = e.clientX - panState.sx;
+        panState.y = e.clientY - panState.sy;
+        applyPanTransform();
+      });
+      img.addEventListener('pointerup', function () {
+        if (!panState.dragging) return;
+        panState.dragging = false;
+        applyPanTransform();
+      });
+      img.addEventListener('click', function (e) {
+        if (panState.moved) {
+          e.stopImmediatePropagation();
+          panState.moved = false;
+          return;
+        }
+        e.stopImmediatePropagation();
+        if (panState.scale <= 1.01) {
+          panState.scale = 1.85; panState.x = 0; panState.y = 0;
+        } else {
+          panState.scale = 1; panState.x = 0; panState.y = 0;
+        }
+        applyPanTransform();
+      }, true);
+      img.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var delta = e.deltaY < 0 ? 0.25 : -0.25;
+        panState.scale = Math.min(3.2, Math.max(1, panState.scale + delta));
+        if (panState.scale <= 1.01) { panState.x = 0; panState.y = 0; }
+        applyPanTransform();
+      }, { passive: false });
+      // 切换图片时自动复位缩放
+      var obs = new MutationObserver(function () {
+        panState.scale = 1; panState.x = 0; panState.y = 0;
+        applyPanTransform();
+      });
+      obs.observe(img, { attributes: true, attributeFilter: ['src'] });
+    }
+
+    extra.appendChild(resetZoomBtn);
     extra.appendChild(themeBtn);
     extra.appendChild(resetThemeBtn);
     extra.appendChild(huntBtn);

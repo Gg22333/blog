@@ -1214,6 +1214,19 @@
 
     var CONSTELLATION_MULT = [0.62, 0.70, 0.77, 0.84, 0.90, 0.96, 1.04];
 
+    // 应用 admin.html 导出的 siteConfig.aiOverrides（免改代码更新旗舰名/平台/单价）
+    (function applyAdminAiOverrides() {
+      var ovs = (DATA.siteConfig && DATA.siteConfig.aiOverrides) || {};
+      Object.keys(ovs).forEach(function (nm) {
+        var p = AI_PROFILES[nm];
+        var ov = ovs[nm];
+        if (!p || !ov) return;
+        if (ov.c6 && p.tiers && p.tiers.length >= 7) p.tiers[6] = ov.c6;
+        if (ov.frame && p.frame) p.frame.name = ov.frame;
+        if (ov.baseCost && !isNaN(ov.baseCost)) p.baseCost = Number(ov.baseCost);
+      });
+    })();
+
     function getProfile(name) {
       if (AI_PROFILES[name]) return AI_PROFILES[name];
       var found = Object.keys(AI_PROFILES).find(function (k) { return name && (name.indexOf(k) !== -1 || k.indexOf(name) !== -1); });
@@ -1911,7 +1924,7 @@
             '<span class="eval-grade ' + res.tier.cls + '">' + res.tier.grade + '</span>' +
             '<div>' +
               '<div class="eval-power-line">实战战力 <strong>' + res.power.toLocaleString() + '</strong> <small>' + res.tier.title + '</small>' +
-                '<span class="eval-cost-pill' + (res.costUSD >= 3.0 ? ' cost-high' : '') + '" title="按 2026.12 真实 API 单价估算单次高难多智能体任务成本">☕ 约 $' + res.costUSD + '（' + res.coffees + ' 杯冰美式）</span>' +
+                '<button type="button" class="eval-cost-pill' + (res.costUSD >= 3.0 ? ' cost-high' : '') + '" id="ai-cost-toggle-pill" data-usd="' + res.costUSD + '" data-coffees="' + res.coffees + '" data-mode="once" title="点击切换：单次重度多智能体任务 / 月度高频估算">☕ 单次重度任务 ≈ ¥' + Math.round(res.costUSD * 7.2) + '（$' + res.costUSD + ' · ' + res.coffees + ' 杯冰美式）⇄</button>' +
               '</div>' +
               '<p class="eval-verdict">' + res.verdict + '</p>' +
             '</div>' +
@@ -1949,6 +1962,22 @@
             '</div>'
           : '');
 
+      var costToggleBtn = evalPanel.querySelector('#ai-cost-toggle-pill');
+      if (costToggleBtn) {
+        costToggleBtn.addEventListener('click', function () {
+          var usd = Number(costToggleBtn.dataset.usd || 0);
+          var c = Number(costToggleBtn.dataset.coffees || 0);
+          var isOnce = costToggleBtn.dataset.mode === 'once';
+          costToggleBtn.dataset.mode = isOnce ? 'month' : 'once';
+          if (isOnce) {
+            var mUsd = (usd * 60).toFixed(0);
+            var mCny = Math.round(usd * 60 * 7.2);
+            costToggleBtn.textContent = '📅 月度高频(2次/天) ≈ ¥' + mCny + '（$' + mUsd + ' · ' + Math.round(c * 60) + ' 杯冰美式）⇄';
+          } else {
+            costToggleBtn.textContent = '☕ 单次重度任务 ≈ ¥' + Math.round(usd * 7.2) + '（$' + usd + ' · ' + c + ' 杯冰美式）⇄';
+          }
+        });
+      }
       var sortBtn = evalPanel.querySelector('#btn-smart-sort');
       if (sortBtn) {
         sortBtn.addEventListener('click', function () {

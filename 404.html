@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · 星轨迷航 · zezeze 夜航祈愿画廊</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.2rem; text-align: center; }
+    .lost-card { max-width: 520px; padding: 2.2rem 1.8rem; border-radius: 24px; border: 1px solid rgba(251,191,36,0.34); background: rgba(15,21,42,0.84); backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .lost-avatar { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; margin-bottom: 0.9rem; }
+    .lost-code { font-size: 3.4rem; font-weight: 900; margin: 0; background: linear-gradient(120deg, #fde68a, #f472b6, #38bdf8); -webkit-background-clip: text; color: transparent; }
+    .lost-quote { color: var(--muted); font-size: 0.92rem; line-height: 1.65; margin: 0.75rem 0 1.5rem; }
+    .lost-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
+  </style>
+</head>
+<body>
+  <main class="lost-card">
+    <img class="lost-avatar" id="lost-img" src="assets/ai/deepseek.webp" alt="迷航提示">
+    <h1 class="lost-code">404</h1>
+    <p style="font-size:1.05rem;font-weight:800;margin:0.25rem 0 0">哎呀，星轨跃迁偏离航道了</p>
+    <p class="lost-quote" id="lost-quote">「服务器繁忙（开玩笑的），这页画作还没被抽出来，先回主舰桥吧！」</p>
+    <div class="lost-actions">
+      <a class="pill-btn primary" href="index.html">✦ 返回夜航首页</a>
+      <a class="pill-btn" href="posts/comfyui-gallery.html">🎴 去逛作品图鉴</a>
+      <a class="pill-btn" href="posts/ai-circle.html">⚔️ 看 AI 圈长文</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var list = [
+        { img: 'assets/ai/deepseek.webp', q: '【DeepSeek 鲸鱼女仆】这页走丢啦，不如回首页白嫖十连抽压压惊～' },
+        { img: 'assets/ai/claude.webp', q: '【Claude 大小姐】您访问的路径触发了 404 结界，请返回安全航道。' },
+        { img: 'assets/ai/gemini.webp', q: '【Gemini 异瞳猫娘】哪怕有 1M 上下文也没找到这页喵，回首页看看吧！' },
+        { img: 'assets/ai/gpt.webp', q: '【GPT 龙娘】此处空无一物，开服元老带你一键传回主界面～' }
+      ];
+      var pick = list[Math.floor(Math.random() * list.length)];
+      document.getElementById('lost-img').src = pick.img;
+      document.getElementById('lost-quote').textContent = pick.q;
+    })();
+  </script>
+</body>
+</html>
