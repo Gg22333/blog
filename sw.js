@@ -1,21 +1,23 @@
-const CACHE_NAME = 'zezeze-night-gallery-v10.2-final-20261221';
+const CACHE_NAME = 'zezeze-night-gallery-v17.1.2-20261221';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/style.css',
-  './assets/v7-style.css',
-  './assets/v8-style.css',
-  './assets/site-data.js',
-  './assets/gacha.js',
-  './assets/v7-cosmos.js',
-  './assets/v7-arcade.js',
-  './assets/v8-fusion.js',
-  './assets/v9-extras.js',
-  './assets/v9-live2d.js',
-  './assets/v10-polish.js',
-  './assets/site-qr.png',
+  './assets/css/core.css',
+  './assets/css/universe.css',
+  './assets/js/site-data.js',
+  './assets/js/core-engine.js',
+  './assets/js/gallery-arcade.js',
+  './assets/js/experience-suite.js',
+  './assets/js/universe.js',
+  './assets/brand/og-cover.jpg',
+  './assets/brand/brand-icon.webp',
+  './assets/brand/favicon-256.png',
+  './assets/brand/favicon.ico',
+  './assets/brand/apple-touch-icon.png',
+  './assets/brand/site-qr.png',
   './manifest.json'
 ];
 
@@ -49,8 +51,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
   const isNavigation = event.request.mode === 'navigate' ||
     (event.request.headers.get('accept') || '').includes('text/html');
   if (isNavigation) {
@@ -62,21 +62,23 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))
       )
     );
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request, { cache: 'no-cache' }).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => Response.error());
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      const networkFetch = fetch(event.request, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
     })
   );
 });

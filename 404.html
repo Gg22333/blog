@@ -3,24 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="页面未找到 — 返回 zezeze · 夜航祈愿画廊首页。">
   <title>404 · 星轨迷航 · zezeze 夜航祈愿画廊</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9.3">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=17.1.2">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=17.1.2">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=17.1.2">
+  <link rel="stylesheet" href="assets/css/core.css?v=17.1.2">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    body { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.2rem; text-align: center; }
-    .lost-card { max-width: 520px; padding: 2.2rem 1.8rem; border-radius: 24px; border: 1px solid rgba(251,191,36,0.34); background: rgba(15,21,42,0.84); backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
-    .lost-avatar { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; margin-bottom: 0.9rem; }
-    .lost-code { font-size: 3.4rem; font-weight: 900; margin: 0; background: linear-gradient(120deg, #fde68a, #f472b6, #38bdf8); -webkit-background-clip: text; color: transparent; }
-    .lost-quote { color: var(--muted); font-size: 0.92rem; line-height: 1.65; margin: 0.75rem 0 1.5rem; }
-    .lost-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.2rem;
+      text-align: center;
+    }
+    .lost-card {
+      position: relative;
+      max-width: 540px;
+      width: 100%;
+      padding: 2.3rem 1.85rem 2rem;
+      border-radius: 24px;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      background: rgba(15, 21, 42, 0.84);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .lost-theme-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .lost-avatar-btn {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      margin-bottom: 0.65rem;
+    }
+    .lost-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.25);
+      transition: transform 0.22s ease;
+    }
+    .lost-avatar-btn:hover .lost-avatar { transform: scale(1.06) rotate(-3deg); }
+    .lost-avatar-hint {
+      font-size: 0.72rem;
+      color: #fde68a;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+    .lost-code {
+      font-size: 3.4rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.05;
+      background: linear-gradient(120deg, #fde68a, #f472b6, #38bdf8);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .lost-quote {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin: 0.75rem 0 1.25rem;
+    }
+    .lost-rescue-msg {
+      display: none;
+      margin: 0 auto 1.25rem;
+      padding: 0.62rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    .lost-rescue-msg.show { display: block; }
+    .lost-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+    html[data-theme="light"] .lost-card {
+      background: rgba(252, 249, 242, 0.94);
+      border-color: rgba(180, 122, 34, 0.32);
+      box-shadow: 0 22px 54px rgba(60, 45, 25, 0.14);
+    }
+    html[data-theme="light"] .lost-theme-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(120, 96, 62, 0.24);
+      color: #2c241b;
+    }
+    html[data-theme="light"] .lost-code {
+      background: linear-gradient(120deg, #9a5b13, #b45309, #2563eb);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    html[data-theme="light"] .lost-avatar-hint,
+    html[data-theme="light"] .lost-rescue-msg {
+      color: #8c5310;
+      background: rgba(180, 122, 34, 0.13);
+      border-color: rgba(180, 122, 34, 0.32);
+    }
   </style>
 </head>
 <body>
   <main class="lost-card">
-    <img class="lost-avatar" id="lost-img" src="assets/ai/deepseek.webp" alt="迷航提示">
+    <button type="button" class="lost-theme-btn" id="lost-theme-btn" aria-label="切换明暗主题">☀️ 白昼</button>
+    <button type="button" class="lost-avatar-btn" id="lost-avatar-btn" title="戳戳领航员领取迷航补给">
+      <img class="lost-avatar" id="lost-img" src="assets/media/ai/deepseek.webp" alt="AI 迷航领航员">
+      <span class="lost-avatar-hint" id="lost-avatar-hint">🧭 戳我领迷航补贴</span>
+    </button>
     <h1 class="lost-code">404</h1>
     <p style="font-size:1.05rem;font-weight:800;margin:0.25rem 0 0">哎呀，星轨跃迁偏离航道了</p>
-    <p class="lost-quote" id="lost-quote">「服务器繁忙（开玩笑的），这页画作还没被抽出来，先回主舰桥吧！」</p>
+    <p class="lost-quote" id="lost-quote">「这页画作还没被抽出来，先回主舰桥吧！」</p>
+    <div class="lost-rescue-msg" id="lost-rescue-msg" role="status"></div>
     <div class="lost-actions">
       <a class="pill-btn primary" href="index.html">✦ 返回夜航首页</a>
       <a class="pill-btn" href="posts/comfyui-gallery.html">🎴 去逛作品图鉴</a>
@@ -30,14 +156,71 @@
   <script>
     (function () {
       var list = [
-        { img: 'assets/ai/deepseek.webp', q: '【DeepSeek 鲸鱼女仆】这页走丢啦，不如回首页白嫖十连抽压压惊～' },
-        { img: 'assets/ai/claude.webp', q: '【Claude 大小姐】您访问的路径触发了 404 结界，请返回安全航道。' },
-        { img: 'assets/ai/gemini.webp', q: '【Gemini 异瞳猫娘】哪怕有 1M 上下文也没找到这页喵，回首页看看吧！' },
-        { img: 'assets/ai/gpt.webp', q: '【GPT 龙娘】此处空无一物，开服元老带你一键传回主界面～' }
+        { name: 'DeepSeek 鲸鱼女仆', img: 'assets/media/ai/deepseek.webp', q: '【DeepSeek 鲸鱼女仆】这页走丢啦，不如回首页来一发 8 券省钱十连压压惊～' },
+        { name: 'Claude 大小姐', img: 'assets/media/ai/claude.webp', q: '【Claude 大小姐】您访问的路径触发了 404 结界，喝口红茶后请返回安全航道。' },
+        { name: 'Gemini 异瞳猫娘', img: 'assets/media/ai/gemini.webp', q: '【Gemini 异瞳猫娘】哪怕展开百万上下文也没找到这页喵，回首页看看画吧！' },
+        { name: 'GPT 龙娘', img: 'assets/media/ai/gpt.webp', q: '【GPT 龙娘】此处空无一物，开服元老带你一键传回主舰桥～' },
+        { name: 'Grok 火星阔少', img: 'assets/media/ai/grok.webp', q: '【Grok 火星阔少】这页飞去火星了！回首页找我答题，我直接给你开无限祈愿 🚀' },
+        { name: '豆包 元气小厨', img: 'assets/media/ai/doubao.webp', q: '【豆包】走错包间啦！回首页玩两局小游戏顺便领双倍祈愿券吧 🥟' },
+        { name: 'Kimi 夜航学姐', img: 'assets/media/ai/kimi.webp', q: '【Kimi】这页翻完了也没找到正文，慢慢切回首页继续夜航吧 🌙' },
+        { name: '千问 算力总管', img: 'assets/media/ai/qwen.webp', q: '【千问】路径校验未命中，已为你规划回首页的最短星轨 ⚡' },
+        { name: '智谱 GLM 机关师', img: 'assets/media/ai/glm.webp', q: '【智谱 GLM】这格拼图暂时空缺，戳一下我的头像领完搜救券再回航吧 🧩' }
       ];
       var pick = list[Math.floor(Math.random() * list.length)];
-      document.getElementById('lost-img').src = pick.img;
+      var imgEl = document.getElementById('lost-img');
+      imgEl.src = pick.img;
+      imgEl.alt = pick.name;
       document.getElementById('lost-quote').textContent = pick.q;
+
+      // 主题切换同步
+      var themeBtn = document.getElementById('lost-theme-btn');
+      function syncThemeBtn() {
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        themeBtn.textContent = isLight ? '🌙 夜航' : '☀️ 白昼';
+      }
+      syncThemeBtn();
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        syncThemeBtn();
+      });
+
+      // 404 迷航搜救彩蛋：+2 张祈愿券（每日一次）
+      var RESCUE_KEY = 'zezeze_v17_404_rescue';
+      var ECO_KEY = 'zezeze_v17_economy';
+      var today = new Date().toISOString().slice(0, 10);
+      var msgEl = document.getElementById('lost-rescue-msg');
+      var hintEl = document.getElementById('lost-avatar-hint');
+
+      function hasClaimedToday() {
+        try { return localStorage.getItem(RESCUE_KEY) === today; } catch (e) { return false; }
+      }
+      if (hasClaimedToday()) {
+        hintEl.textContent = '✓ 今日搜救券已入账';
+      }
+
+      document.getElementById('lost-avatar-btn').addEventListener('click', function () {
+        if (hasClaimedToday()) {
+          msgEl.textContent = '🧭 今天的迷航搜救补贴已经发过啦，回首页直接开抽吧！';
+          msgEl.classList.add('show');
+          return;
+        }
+        try {
+          var raw = localStorage.getItem(ECO_KEY);
+          var econ = raw ? JSON.parse(raw) : { tickets: 15, buffs: [], quizzesDone: [], dailyFlags: {} };
+          if (typeof econ.tickets !== 'number') econ.tickets = 15;
+          econ.tickets += 2;
+          localStorage.setItem(ECO_KEY, JSON.stringify(econ));
+          localStorage.setItem(RESCUE_KEY, today);
+          hintEl.textContent = '✓ 今日搜救券已入账';
+          msgEl.textContent = '🧭 迷航搜救补贴：+2 张祈愿券已发放！（当前剩余 ' + econ.tickets + ' 张，回首页立即可用）';
+          msgEl.classList.add('show');
+        } catch (e) {
+          msgEl.textContent = '🧭 迷航小彩蛋已触发，快回首页看看吧！';
+          msgEl.classList.add('show');
+        }
+      });
     })();
   </script>
 </body>

@@ -1,21 +1,23 @@
 {
   "name": "zezeze · 夜航祈愿画廊",
   "short_name": "夜航画廊",
-  "description": "zezeze 的个人二次元集换式抽卡画廊、3D 星轨展厅与 AI 圈可玩随笔。",
+  "description": "个人二次元插画祈愿图鉴、隐藏动态卡面与 AI 圈随笔小站",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070913",
-  "theme_color": "#070913",
+  "background_color": "#060918",
+  "theme_color": "#0b1024",
+  "orientation": "any",
   "icons": [
     {
-      "src": "assets/favicon-256.png",
+      "src": "assets/brand/favicon-256.png",
       "sizes": "256x256",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "assets/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "assets/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

@@ -1,11 +1,12 @@
 /* ==========================================================================
-   zezeze · 夜航祈愿画廊 v6.0 星轨典藏版 — 数据与配置中心 (assets/site-data.js)
+   zezeze · 夜航祈愿画廊 v17.0 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
    --------------------------------------------------------------------------
    二次开发说明：
    - 新增/修改画作、调整稀有度 (SP/SSR/SR/R)、切换或新增卡池、修改保底与概率、
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
+window.ZEZEZE_VERSION = '17.1';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -20,6 +21,12 @@ window.ZEZEZE_DATA = {
       categoryId: ''
     },
     aiOverrides: {},
+    /* 联名客串卡槽位（填内容即自动在「材质 & 年鉴」展示，留空隐藏）
+       示例：{ name: '画师名', workTitle: '联名作品', url: 'https://...', note: '一句话互评' } */
+    guestCollaborators: [],
+    /* 特邀赞助 / 致谢铭牌槽位（留空隐藏）
+       示例：{ name: '昵称', tag: '星轨燃料' } */
+    supporters: [],
     honorableModels: [
       { id: 'minimax', name: 'MiniMax', badge: '3T 国产新王', model: 'MiniMax M4 · H3 / Speech 2.8', note: '3T 级国产旗舰 + MFlashKV 极致省显存，语音与视频多模态同样能打，差一张常驻立绘就能进主池。' },
       { id: 'meta', name: 'Meta AI', badge: '开源老牌大厂', model: 'Muse Spark Open · Ember 1.1 · Llama 4', note: '从 Llama 4 到新一代 Muse 家族，依然是全球本地部署与企业微调的开源基石。' },
@@ -33,11 +40,14 @@ window.ZEZEZE_DATA = {
 
   /* ---- 抽卡概率与保底配置 ---- */
   gachaConfig: {
-    pityMax: 10,          // 多少抽触发必出 SP/SSR 保底
-    spRate: 0.06,         // SP 彩蛋炫彩卡基础概率 (6%)
-    ssrRate: 0.14,        // SSR 鎏金卡基础概率 (14%)
-    srRate: 0.34,         // SR 紫晶卡基础概率 (34%)
-    upBoost: 0.68,        // 在 UP 池中命中当期 UP 列表的概率
+    pityMax: 10,          // 多少抽触发必出 SP/SSR 保底（GPT 加护可缩至 8 抽）
+    spRate: 0.025,        // SP 彩蛋炫彩卡基础概率 (2.5%)
+    ssrRate: 0.085,       // SSR 鎏金卡基础概率 (8.5%)
+    srRate: 0.28,         // SR 紫晶卡基础概率 (28.0%)；剩余 R 常规卡 61.0%
+    upBoost: 0.65,        // 在 UP 池中命中当期 UP 列表的概率 (65%)
+    pitySpShare: 0.25,    // 保底触发时命中 SP 的占比 (25%，其余 75% 为 SSR)
+    initialTickets: 15,   // 新访客初始赠送星轨祈愿券
+    hiddenLive2dIds: ['xiangsu-monv', 'baifa-xizhuang', 'shouhui-shuishou'],
     enableSound: true     // Web Audio 合成星轨音效开关
   },
 
@@ -48,7 +58,7 @@ window.ZEZEZE_DATA = {
       tab: '新章 UP',
       badge: '✦ 新章限定卡池 · 织物与像素',
       title: '织进毛巾的画，\n抽一张<span class="prism">炫彩 SP</span>。',
-      sub: '全站 35 幅画作已收录！全站 35 幅画作已收录！本池聚焦毛巾织物、像素魔女、AI 圈五格漫画与极简海报等高人气题材概率 UP——划开星轨封条，点亮你的收藏图鉴。',
+      sub: '全站 35 幅画作已收录！本池聚焦毛巾织物、像素魔女、AI 圈五格漫画与极简海报等高人气题材概率 UP——划开星轨封条，点亮你的收藏图鉴。',
       featuredIds: ['ai-juankuan-manhua', 'maojin-heifa', 'xiangsu-monv', 'guanghuan-haibao', 'zilan-pintie', 'yuhou-xiaoxiang'],
       upIds: [
         'ai-juankuan-manhua', 'maojin-heifa', 'maojin-chengfa', 'zilan-pintie',
@@ -69,6 +79,8 @@ window.ZEZEZE_DATA = {
     {
       id: 'craft',
       tab: '异质特展',
+      spRate: 0.055,
+      pitySpShare: 0.40,
       badge: '✦ 材质与叙事特展 · EXPERIMENTAL',
       title: '毛巾、像素与漫画，\n收藏<span class="prism">异质灵感</span>。',
       sub: '聚焦最有趣的实验风格：纯棉毛圈印染、复古像素魔法、紫蓝拼贴海报与 AI 圈「捐款通道」五格番外漫画，SP 彩蛋卡出货大幅提升。',
@@ -94,19 +106,19 @@ window.ZEZEZE_DATA = {
   artworks: [
     /* ==== SP · 彩蛋炫彩闪卡 (4张) ==== */
     {
-      id: 'ai-juankuan-manhua', no: '35', title: '捐款通道', rarity: 'SP', category: 'craft', styleTag: 'AI圈五格漫画',
+      id: 'ai-juankuan-manhua', behindNote: "画完《AI 圈》那篇长文后意犹未尽的番外五格：把几家大模型“开源与商业化”的日常拉扯塞进了同一张条漫里，算全站最硬核的彩蛋。", no: '35', title: '捐款通道', rarity: 'SP', category: 'craft', styleTag: 'AI圈五格漫画',
       file: 'ai-juankuan-manhua.webp', w: 1024, h: 1024,
       desc: '五格信息量爆表的赛博名场面：GPT 龙娘和 DeepSeek 鲸鱼少女在线围观，Claude 大小姐在「Account disabled」红框前一脸无辜地收下 20 美元。',
       note: '2026 AI 圈含金量最高的地狱笑话。分镜节奏堪比四格漫老手，连右下角探头的 Q 版达里奥都在精准补刀——建议配合封号申诉邮件一起品鉴，血压与笑点齐飞。'
     },
     {
-      id: 'maojin-heifa', no: '33', title: '毛巾·黑发', rarity: 'SP', category: 'craft', styleTag: '纯棉毛圈织物',
+      id: 'maojin-heifa', behindNote: "这张原本只是测雨夜湿发高光与轮廓反光的小样，试到第 14 版时突然有了“刚好躲进檐下避雨”的呼吸感，就直接定成了夜航画廊的头牌。", no: '33', title: '毛巾·黑发', rarity: 'SP', category: 'craft', styleTag: '纯棉毛圈织物',
       file: 'maojin-heifa.webp', w: 831, h: 1248,
       desc: '把清冷黑发少女直接印染进米色纯棉毛巾的纤维里，每一根微卷的毛圈、褶皱阴影和领口线条都咬合得像真能摸到厚度。',
       note: '材质整活里的降维打击。正常人画纸片人都在卷光影透视，这张偏要把她织进浴巾——放大镜看纤维细节极度解压，唯一问题是：真做成周边，谁舍得拿来擦脸？'
     },
     {
-      id: 'maojin-chengfa', no: '34', title: '毛巾·橙发', rarity: 'SP', category: 'craft', styleTag: '印染绒面毛巾',
+      id: 'maojin-chengfa', behindNote: "和黑发雨夜那张是一对双生构图：特意把色温往暖橙与蒸汽白拉满，让白昼美术馆模式下看这张时像刚晒过太阳的棉毛巾。", no: '34', title: '毛巾·橙发', rarity: 'SP', category: 'craft', styleTag: '印染绒面毛巾',
       file: 'maojin-chengfa.webp', w: 831, h: 1248,
       desc: '带完整锁边走线的整块印染绒面挂毯，自然日光斜斜打在垂坠的布面上，橙发少年的明朗感与织物颗粒居然毫不违和。',
       note: '毛巾宇宙的二号实验品，比黑发那张更有「晒在阳台被风吹过」的实拍错觉。光影把布料褶皱的起伏压得很稳，发出去很容易让人怀疑你是不是偷偷开了淘宝定制店。'
@@ -120,7 +132,7 @@ window.ZEZEZE_DATA = {
 
     /* ==== SSR · 鎏金限定卡 (7张) ==== */
     {
-      id: 'yao-long', no: '05', title: '崖上与龙', rarity: 'SSR', category: 'myth', styleTag: '史诗光影',
+      id: 'yao-long', behindNote: "这张龙鳞与霓虹青光的对比调了很久，最初光效太抢主体，后来压暗了背景雾气，反而把“夜航巡游”的压迫感和神性同时留住了。", no: '05', title: '崖上与龙', rarity: 'SSR', category: 'myth', styleTag: '史诗光影',
       file: 'yao-long.webp', w: 1047, h: 1400,
       desc: '孤身提灯立于断崖边缘，翻涌的铅灰雷云深处，一头庞然巨龙正顺着光柱盘旋俯视，冷暖明暗在崖石与龙翼之间拉开巨大的空间尺度。',
       note: '教科书级别的「小人物对大场面」构图，魂系 Boss 战开场 CG 既视感拉满。光影纵深撑得极稳，让人忍不住想替主角问一句：兄弟，你手里那盏灯能加多少韧性？'
@@ -150,7 +162,7 @@ window.ZEZEZE_DATA = {
       note: '全站氛围感含金量极高的一张。镜头语言非常老道，不靠炫技特效，光靠地面那一汪水倒影就讲完了一整段「新海诚式放学独白」，越安静越耐看。'
     },
     {
-      id: 'xiangsu-monv', no: '25', title: '像素魔女', rarity: 'SSR', category: 'craft', styleTag: '复古像素风',
+      id: 'xiangsu-monv', behindNote: "像素风其实最怕“太整齐”，这里刻意保留了轻微抖动帧和扫帚尾焰的 20 帧节奏，压缩成轻量化动图后依然能看出星屑闪烁。", no: '25', title: '像素魔女', rarity: 'SSR', category: 'craft', styleTag: '复古像素风',
       file: 'xiangsu-monv.webp', w: 831, h: 1216,
       desc: '金发魔女左手托起幽蓝魔焰、右手紧握炽橙炎剑，蓬松的荷叶裙摆与飞散的像素粒子在黑底上炸开复古 16-bit 的华丽弹幕感。',
       note: '冰火双修的像素风小霸王，点阵颗粒感保留得非常地道，完全没有「高糊假像素」的敷衍味。看到她的瞬间，脑海里已经自动响起 8-bit 芯片音乐的 Boss 战前奏了。'
@@ -298,7 +310,7 @@ window.ZEZEZE_DATA = {
       note: '「萌袖 + 放空」双倍暴击，精准还原了下午两点开完会只想趴桌上当一只废柴猫的真实状态。暖橘色调太舒服，是那种越看越犯困（褒义）的温柔小品。'
     },
     {
-      id: 'baifa-xizhuang', no: '27', title: '白发西装', rarity: 'R', category: 'portrait', styleTag: '粗线潮酷',
+      id: 'baifa-xizhuang', behindNote: "白发礼服配金属微反光本来很容易发灰，最后加了一层极克制的冷银流光呼吸动画，作为全站最耐看的隐藏动态珍藏之一。", no: '27', title: '白发西装', rarity: 'R', category: 'portrait', styleTag: '粗线潮酷',
       file: 'baifa-xizhuang.webp', w: 1024, h: 1024,
       desc: '明快蓝色圆底衬托出干脆利落的粗线条轮廓，白发角色身着红衬黑西装，眼神带着几分漫不经心的痞气与帅气。',
       note: '画风突然切到美漫潮玩频道的惊喜插曲。粗黑外轮廓配高对比蓝红撞色，辨识度极强，天生就是为社交媒体圆形头像量身定做的「酷哥模板」。'
@@ -344,4 +356,136 @@ window.ZEZEZE_DATA = {
     { at: 4, title: '社区吃瓜满级观察员', desc: '熟读鉴抄大战、圣光审核与前瞻画饼学。' },
     { at: 5, title: '物理发电终极见证人', desc: '读完全文！无论谁登顶，卖显卡的老黄永远赢。' }
   ]
+,
+  posts: [
+  {
+    "id": "comfyui-gallery",
+    "title": "我的 ComfyUI 作品集（SP 典藏集换卡版）",
+    "category": "workflow",
+    "categoryLabel": "🎨 炼丹与图鉴",
+    "date": "2026-12-20",
+    "tag": "全息图鉴 · 35 张",
+    "status": "published",
+    "href": "posts/comfyui-gallery.html",
+    "cta": "进入 35 张全图鉴",
+    "summary": "35 幅画作化身 SP 炫彩 / SSR 鎏金 / SR 紫晶 / R 湛蓝集换卡：支持 3D 翻背看手记、迷雾收集、钉选本命展柜，灯箱自带 2.4× 放大镜与火漆赠卡。"
+  },
+  {
+    "id": "ai-circle",
+    "title": "AI圈，本质上就是一个大型二游圈",
+    "category": "ai",
+    "categoryLabel": "🤖 AI 观察",
+    "date": "2026-12-19",
+    "tag": "可玩随笔 + 番外漫画",
+    "status": "published",
+    "href": "posts/ai-circle.html",
+    "cta": "开始阅读并抽卡",
+    "summary": "内置 AI 角色命座抽卡机（可抽满 C6、自动组四人深渊配队）、滚动解锁阅读成就，文末收录「捐款通道」五格番外小剧场。"
+  },
+  {
+    "id": "slot-workflow-notes",
+    "title": "ComfyUI 炼丹手记：从毛巾湿发高光到像素风节点拆解",
+    "category": "workflow",
+    "categoryLabel": "🎨 炼丹与图鉴",
+    "date": "待落笔",
+    "tag": "专栏席位 · 筹备中",
+    "status": "draft",
+    "href": "",
+    "cta": "席位已预留",
+    "summary": "预留给后续补充的节点工作流、采样器对比、LoRA 权重配比与修图细节复盘。写完后在 admin.html 填入文章路径即可一键上线。"
+  },
+  {
+    "id": "slot-animation-lab",
+    "title": "动态卡与短片实验场：如何把角色做活并压进轻量 WebP",
+    "category": "essay",
+    "categoryLabel": "✏️ 创作随笔",
+    "date": "待落笔",
+    "tag": "专栏席位 · 筹备中",
+    "status": "draft",
+    "href": "",
+    "cta": "席位已预留",
+    "summary": "预留给动态立绘、Live2D 切片、AI 视频动效与网页性能优化的实战笔记，方便后续边做边记。"
+  },
+  {
+    "id": "slot-side-story",
+    "title": "夜航番外与杂谈：做个人小站时顺手埋下的那些彩蛋",
+    "category": "special",
+    "categoryLabel": "🎬 番外企划",
+    "date": "待落笔",
+    "tag": "专栏席位 · 筹备中",
+    "status": "draft",
+    "href": "",
+    "cta": "席位已预留",
+    "summary": "预留给轻松向的建站复盘、灵感碎片、AI 娘设定集或番外条漫更新。"
+  }
+],
+  series: [
+  {
+    "id": "series-rain-towel",
+    "vol": "VOL.01",
+    "title": "雨夜与暖光 · 双生特写",
+    "cover": "assets/media/gallery/maojin-heifa.webp",
+    "countText": "已收录 · 人物特写",
+    "status": "open",
+    "href": "posts/comfyui-gallery.html",
+    "desc": "以黑发雨夜与橙发暖光两幅代表作为核心，聚焦湿发高光、织物质感与冷暖氛围对照。"
+  },
+  {
+    "id": "series-craft-live",
+    "vol": "VOL.02",
+    "title": "异质实验 · 像素与动态隐藏",
+    "cover": "assets/media/gallery/xiangsu-monv.webp",
+    "countText": "已收录 · 含 3 张动图",
+    "status": "open",
+    "href": "posts/comfyui-gallery.html",
+    "desc": "收录像素魔女、白发西装与手绘水手服等实验风格，探索静态图鉴与轻量动效的结合。"
+  },
+  {
+    "id": "series-ai-girls",
+    "vol": "VOL.03",
+    "title": "AI 娘角色宇宙 · 蜡笔 Q 版企划",
+    "cover": "assets/media/ai/deepseek.webp",
+    "countText": "已收录 · 9 位角色",
+    "status": "open",
+    "href": "posts/ai-circle.html",
+    "desc": "为 9 大主流大模型绘制的蜡笔风 Q 版拟人立绘，串联文章抽卡机与首页值班奇遇系统。"
+  },
+  {
+    "id": "series-slot-4",
+    "vol": "VOL.04",
+    "title": "新画集展位 · 待布展",
+    "cover": "",
+    "countText": "预留展厅 · 可随时上新",
+    "status": "upcoming",
+    "href": "",
+    "desc": "留给下一组主题画作（例如古风、机能、赛博或节日限定系列），凑齐 4~6 张图即可在 admin.html 直接开馆。"
+  },
+  {
+    "id": "series-slot-5",
+    "vol": "VOL.05",
+    "title": "短片 / 分镜实验展位 · 待布展",
+    "cover": "",
+    "countText": "预留展厅 · 视频/动图",
+    "status": "upcoming",
+    "href": "",
+    "desc": "留给后续的动画分镜、动效切片或联动条漫企划，支持随时替换封面并绑定独立页面。"
+  }
+],
+  journal: [
+  {
+    "date": "2026-12-21",
+    "mood": "🚀 架构收官",
+    "text": "给夜航画廊把静态目录、双主题声景、火漆赠卡和内容预留板块都搭好了。接下来可以专心囤新画、慢慢填文章，不再折腾底层代码啦。"
+  },
+  {
+    "date": "2026-12-20",
+    "mood": "🎨 画廊上新",
+    "text": "把 35 张 ComfyUI 作品整理进了集换卡图鉴，给 6 幅最喜欢的代表作偷偷塞了「创作者幕后小纸条」，点开灯箱就能拆。"
+  },
+  {
+    "date": "2026-12-19",
+    "mood": "✍️ 长文落笔",
+    "text": "第一篇可玩长文《AI圈，本质上就是一个大型二游圈》上线！顺手把 9 位 AI 娘做成了首页值班看板和问答彩蛋。"
+  }
+]
 };

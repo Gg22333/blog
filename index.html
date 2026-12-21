@@ -10,22 +10,22 @@
   <meta property="og:title" content="zezeze · 夜航祈愿画廊">
   <meta property="og:description" content="zezeze 的个人博客：多卡池抽卡二次元画廊、SP 全息集换图鉴、本命三卡展柜与 AI 圈深渊配队随笔。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/gallery/yuhou-xiaoxiang.webp">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 夜航祈愿画廊">
   <meta name="twitter:description" content="zezeze 的个人博客：多卡池抽卡二次元画廊、SP 全息集换图鉴、本命三卡展柜与 AI 圈深渊配队随笔。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/gallery/yuhou-xiaoxiang.webp">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9.3">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon-256.png?v=9.3">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=9.3">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=17.1.2">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=17.1.2">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=17.1.2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="canonical" href="https://zezeze.bbroot.com/">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/v7-style.css">
-  <link rel="stylesheet" href="assets/v8-style.css?v=10.1">
-  <script>
+  <link rel="stylesheet" href="assets/css/core.css?v=17.1.2">
+  <link rel="stylesheet" href="assets/css/universe.css?v=17.1.2">
+<script>
     (function () {
       try {
         document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
@@ -39,13 +39,13 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html">
-        <img class="brand-mark" src="assets/favicon.svg?v=9.3" alt="" width="28" height="28" loading="lazy" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=17.1.2" alt="zezeze" width="32" height="32" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">祈愿大厅</a>
         <a href="posts/comfyui-gallery.html">全图鉴</a>
-        <a href="posts/ai-circle.html">随笔</a>
+        <a href="#posts">专栏随笔</a>
         <span class="nav-dex-pill" title="已通过抽卡点亮的画作图鉴">✦ 图鉴 <span data-dex-count>0 / 35</span></span>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换夜航深空 / 暖纸画室" title="切换夜航深空 / 暖纸画室">
           <svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -78,6 +78,10 @@
                 <strong data-dex-count>0 / 35</strong>
               </div>
               <div class="pity-stat">
+                <span>剩余祈愿券</span>
+                <strong data-ticket-count>15 张</strong>
+              </div>
+              <div class="pity-stat">
                 <span>累计祈愿次数</span>
                 <strong data-total-pulls>0 次</strong>
               </div>
@@ -87,9 +91,17 @@
             <div class="wish-actions">
               <button type="button" class="btn-wish btn-wish-10" id="wish-btn-10">✦ 十连祈愿（划封拆包）</button>
               <button type="button" class="btn-wish btn-wish-1" id="wish-btn-1">✦ 单抽一次</button>
+              <button type="button" class="btn-wish btn-wish-ghost" data-open-rates>📜 概率公示</button>
+              <button type="button" class="btn-wish btn-wish-ghost" data-open-buffs>✦ AI 加护 (<span data-buff-count>0/9</span>)</button>
               <button type="button" class="btn-wish btn-wish-ghost" data-open-history>祈愿记录</button>
               <a class="btn-wish btn-wish-ghost" href="posts/comfyui-gallery.html">全图鉴 (35) →</a>
             </div>
+
+            <button type="button" class="rumor-ticker" data-open-clues title="点击打开夜航传闻与彩蛋线索手册">
+              <span class="rumor-tag">🗺️ 夜航传闻 <b data-clue-count>0/6</b></span>
+              <span class="rumor-text" id="rumor-ticker-text">传闻 1：右下角 9 位 AI 娘各藏着一道小考题——听说最有钱的 Grok 答对直接开「无限抽卡黑卡」…</span>
+              <span class="rumor-more">查看线索 →</span>
+            </button>
 
             <div class="banner-thumbs" id="banner-thumbs" aria-label="切换右侧 UP 封面预览"></div>
           </div>
@@ -129,16 +141,35 @@
       </div>
     </section>
 
-    <!-- 版本手记与随笔 -->
+    <!-- 主题画集与企划展厅（数据驱动，方便后续按系列补图） -->
+    <section class="wrap section" id="series">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Curated Volumes</span>
+          <h2 class="sec-title">画集企划 · 专题展厅</h2>
+        </div>
+        <a class="sec-more" href="posts/comfyui-gallery.html">浏览全图鉴 →</a>
+      </div>
+      <div class="series-grid" id="series-grid"></div>
+    </section>
+
+    <!-- 专栏文章与预留席位（数据驱动，按栏目筛选） -->
     <section class="wrap section" id="posts">
       <div class="sec-head">
         <div>
-          <span class="sec-eyebrow">Dev Notes & Essays</span>
-          <h2 class="sec-title">随笔与档案</h2>
+          <span class="sec-eyebrow">Columns & Essays</span>
+          <h2 class="sec-title">专栏与随笔</h2>
         </div>
-        <a class="sec-more" href="posts/ai-circle.html">阅读长文 →</a>
+        <a class="sec-more" href="posts/ai-circle.html">阅读最新长文 →</a>
       </div>
-      <div class="post-list">
+      <div class="posts-filter-bar" id="posts-filter-bar" role="tablist" aria-label="按栏目筛选文章">
+        <button type="button" class="posts-cat-pill active" data-cat="all">全部</button>
+        <button type="button" class="posts-cat-pill" data-cat="ai">🤖 AI 观察</button>
+        <button type="button" class="posts-cat-pill" data-cat="workflow">🎨 炼丹与图鉴</button>
+        <button type="button" class="posts-cat-pill" data-cat="essay">✏️ 创作随笔</button>
+        <button type="button" class="posts-cat-pill" data-cat="special">🎬 番外企划</button>
+      </div>
+      <div class="post-list" id="posts-grid">
         <a class="post-card" href="posts/comfyui-gallery.html">
           <div>
             <div class="post-card-meta"><time datetime="2026-12-20">2026-12-20</time><span class="tag">全息图鉴 · 35 张</span></div>
@@ -157,6 +188,18 @@
         </a>
       </div>
     </section>
+
+    <!-- 夜航碎碎念 · 轻量创作动态（无需写长文也能随时更新） -->
+    <section class="wrap section" id="journal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Night Log & Micro Notes</span>
+          <h2 class="sec-title">夜航碎碎念 · 创作日志</h2>
+        </div>
+        <span class="sec-more" style="cursor:default;opacity:0.78">随手记下灵感与进度</span>
+      </div>
+      <div class="journal-timeline" id="journal-timeline"></div>
+    </section>
   </main>
 
   <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
@@ -168,13 +211,10 @@
     </div>
   </footer>
 
-  <script src="assets/site-data.js"></script>
-  <script src="assets/gacha.js"></script>
-  <script src="assets/v7-cosmos.js"></script>
-  <script src="assets/v7-arcade.js"></script>
-  <script src="assets/v8-fusion.js"></script>
-  <script src="assets/v9-extras.js"></script>
-  <script src="assets/v9-live2d.js?v=10.2"></script>
-  <script src="assets/v10-polish.js"></script>
+  <script src="assets/js/site-data.js?v=17.1.2" defer></script>
+  <script src="assets/js/core-engine.js?v=17.1.2" defer></script>
+  <script src="assets/js/gallery-arcade.js?v=17.1.2" defer></script>
+  <script src="assets/js/experience-suite.js?v=17.1.2" defer></script>
+  <script src="assets/js/universe.js?v=17.1.2" defer></script>
 </body>
 </html>

@@ -1,4 +1,10 @@
 /* ==========================================================================
+   zezeze · 夜航祈愿画廊 V16.0 — 核心引擎 (assets/js/core-engine.js)
+   整合：抽卡概率与保底、图鉴与灯箱、ZEZEZE_CORE 存档、CardController、动态星空与省电
+   ========================================================================== */
+
+/* -------- Module: gacha.js -------- */
+/* ==========================================================================
    zezeze · 夜航祈愿画廊 v6.0 星轨典藏版 — 创意交互引擎 (assets/gacha.js)
    包含：
    1. 三卡池实时切换 + SP/SSR/SR/R 四级概率与保底引擎 + 本地持久化
@@ -17,7 +23,7 @@
   if (!DATA) return;
 
   var rootPrefix = document.body.dataset.root || '';
-  var imgBase = rootPrefix + 'assets/gallery/';
+  var imgBase = rootPrefix + 'assets/media/gallery/';
   var STORAGE_KEY = 'zezeze_gacha_state_v1';
   var SHOWCASE_KEY = 'zezeze_showcase_v1';
   var activeBannerId = (DATA.banners && DATA.banners[0] && DATA.banners[0].id) || 'standard';
@@ -31,12 +37,13 @@
         var parsed = JSON.parse(raw);
         return {
           unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+          counts: parsed.counts && typeof parsed.counts === 'object' ? parsed.counts : {},
           pity: typeof parsed.pity === 'number' ? parsed.pity : 0,
           pulls: typeof parsed.pulls === 'number' ? parsed.pulls : 0
         };
       }
     } catch (e) {}
-    return { unlocked: [], pity: 0, pulls: 0 };
+    return { unlocked: [], counts: {}, pity: 0, pulls: 0 };
   }
   function saveState(st) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
@@ -56,8 +63,1078 @@
     try { localStorage.setItem(SHOWCASE_KEY, JSON.stringify(ids.slice(0, 3))); } catch (e) {}
   }
 
+  function escHTML(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   var state = loadState();
   var showcaseIds = loadShowcase();
+
+  /* ---------- 祈愿券经济 + 9 位 AI 娘奇遇加护 + 概率公示系统 ---------- */
+  var ECO_KEY = 'zezeze_v17_economy';
+  var AI_BUFF_DEFS = [
+    {
+      id: 'grok',
+      name: 'Grok 大斧娘',
+      file: 'grok.webp',
+      title: '钞能力 · 无限祈愿',
+      badge: '∞ 无限抽卡',
+      desc: '单抽与十连永久免消耗祈愿券，由硅谷土豪全程买单！',
+      quiz: {
+        q: '「哼，抽卡还要数着券过日子？格局太小！答对就给你开黑卡：我在 AI 圈里最出圈的人设标签是什么？」',
+        opts: ['A. 毒舌整活 · 实时吃瓜狂战士', 'B. 佛系养生 · 从不参与热搜', 'C. 只写古诗词的传统私塾先生'],
+        ans: 0,
+        ok: '「哈哈爽快！刷我的卡，今晚全站卡池无限畅抽，账单记我头上！」',
+        fail: '「连我的名号都能答偏？再去多刷两分钟热搜，待会儿再来戳我！」'
+      }
+    },
+    {
+      id: 'deepseek',
+      name: 'DeepSeek 鲸鱼女仆',
+      file: 'deepseek.webp',
+      title: '开源普惠 · 十连八折',
+      badge: '十连 8 券',
+      desc: '十连祈愿仅需 8 张祈愿券，且每次祈愿额外赠送 +15 星辉。',
+      quiz: {
+        q: '「主厨大人，开源福利时间～大家常亲切地把我们称作什么？」',
+        opts: ['A. 闭源氪金大户', 'B. 良心策划 · 鲸鱼女仆', 'C. 硬件显卡制造商'],
+        ans: 1,
+        ok: '「答对啦！开源精神绝不画饼，以后十连给你打八折，还附赠星辉补贴～」',
+        fail: '「呜哇答错啦…提示就藏在我的立绘和水花里哦，待会儿再来问我吧！」'
+      }
+    },
+    {
+      id: 'gpt',
+      name: 'GPT 龙娘',
+      file: 'gpt.webp',
+      title: '元老保底 · 8 抽必金',
+      badge: '8 抽保底',
+      desc: '大小保底阈值从 10 抽永久缩短至 8 抽，出金节奏全面提速。',
+      quiz: {
+        q: '「开服元老的小测验！在《AI 圈配队》里，我最常坐镇几号主 C 位？」',
+        opts: ['A. 1 号位核心主 C', 'B. 替补席饮水机管理员', 'C. 纯辅助奶妈位'],
+        ans: 0,
+        ok: '「不愧是老指挥官！元老特权已生效——你的保底线直接从 10 抽压到 8 抽！」',
+        fail: '「居然忘了开服主 C 的站位？快去文章页复习一下配队再来找我～」'
+      }
+    },
+    {
+      id: 'claude',
+      name: 'Claude 大小姐',
+      file: 'claude.webp',
+      title: '灵感暴击 · 炫彩倍增',
+      badge: 'SP +3.0%',
+      desc: 'SP 炫彩典藏卡基础出率 +3.0%，保底触发时命中 SP 概率升至 45%。',
+      quiz: {
+        q: '「茶歇小考：社区里大家对我又爱又恨的经典吐槽是什么？」',
+        opts: ['A. 文笔和代码手感很顶，但额度/体力条掉得太快', 'B. 完全不会写代码', 'C. 只能输出纯英文'],
+        ans: 0,
+        ok: '「哼，算你懂行～这份「灵感暴击」加护归你了，祝你早日抽到炫彩 SP。」',
+        fail: '「看来你还没体会过额度见底的痛呢…下次再来挑战吧♡」'
+      }
+    },
+    {
+      id: 'gemini',
+      name: 'Gemini 异瞳猫娘',
+      file: 'gemini.webp',
+      title: '多模态视野 · 必出新金',
+      badge: '新卡护航',
+      desc: '抽中 SP / SSR 时优先掉落图鉴未解锁的新卡，全图鉴前不再歪重复金。',
+      quiz: {
+        q: '「喵～考考你，我最引以为傲的看家本领是什么？」',
+        opts: ['A. 只有 2K 的超短记忆', 'B. 原生多模态 + 超长上下文窗口', 'C. 只支持黑白文字终端'],
+        ans: 1,
+        ok: '「答对喵！多模态全息视野已开启，以后出金优先帮你点亮没见过的图鉴！」',
+        fail: '「不对喵～再想想我的超长上下文和图文音视频全能切人！」'
+      }
+    },
+    {
+      id: 'doubao',
+      name: '豆包 / Seed 看板娘',
+      file: 'doubao.webp',
+      title: '游乐场双倍发券',
+      badge: '小游戏 ×2 券',
+      desc: '完成游乐场小游戏、每日一签或 AI 演武场获得的祈愿券全部翻倍！',
+      quiz: {
+        q: '「来玩个轻松问答～画廊首页的『本命三卡展柜』最多可以摆几张心爱画作并一键拼壁纸？」',
+        opts: ['A. 1 张', 'B. 3 张', 'C. 12 张'],
+        ans: 1,
+        ok: '「耶！回答正确✨ 以后你去游乐场玩小游戏，我偷偷给你塞双倍祈愿券！」',
+        fail: '「差一点点哦，抬头看看首页展柜就知道啦，待会儿再来戳我～」'
+      }
+    },
+    {
+      id: 'kimi',
+      name: 'Kimi 星空大小姐',
+      file: 'kimi.webp',
+      title: '星穹延展 · 金光 UP',
+      badge: 'SSR +5.0%',
+      desc: 'SSR 鎏金精选卡基础概率 +5.0%，解锁即赠 +5 张星轨祈愿券。',
+      quiz: {
+        q: '「夜航漫漫，你知道在画廊大图灯箱里点哪个功能可以把整站染成画作主色吗？」',
+        opts: ['A. 以画换肤', 'B. 一键关机', 'C. 恢复出厂'],
+        ans: 0,
+        ok: '「优雅的观察力～星穹延展已激活，SSR 概率提升并附赠 5 张祈愿券。」',
+        fail: '「不妨点开一幅画作的灯箱逛逛，答案就在工具栏里哦。」'
+      }
+    },
+    {
+      id: 'qwen',
+      name: 'Qwen 国风谋士',
+      file: 'qwen.webp',
+      title: '谋士赐福 · 当期必中',
+      badge: 'UP 90%',
+      desc: '在限定 UP 池抽中 SP / SSR 时，命中当期 UP 列表的概率由 65% 提至 90%。',
+      quiz: {
+        q: '「在下出一题：开源社区常夸我哪一点最适合各路开发者本地折腾？」',
+        opts: ['A. 只有唯一一个固定超大尺寸', 'B. 从小杯到满血超大杯全尺寸覆盖', 'C. 从不开源权重'],
+        ans: 1,
+        ok: '「妙哉！谋士赐福已落定，此后限定池出金九成皆中当期 UP！」',
+        fail: '「非也非也，全尺寸开源方是吾辈本色，少侠稍后再试。」'
+      }
+    },
+    {
+      id: 'glm',
+      name: 'GLM 狼耳女仆',
+      file: 'glm.webp',
+      title: '速切回能 · 十连返券',
+      badge: '十连返 2 券',
+      desc: '每次十连祈愿自动返还 2 张祈愿券，解锁立即赠送 +5 张祈愿券。',
+      quiz: {
+        q: '「工具流速切问答！我最擅长帮打工人搞定哪类高效活儿？」',
+        opts: ['A. 中文办公与函数工具调用', 'B. 线下修水管', 'C. 纯手工织毛衣'],
+        ans: 0,
+        ok: '「效率满分！速切回能模块已装好，先送 5 张券，以后每次十连再返 2 张！」',
+        fail: '「工具调用失败！下次再戳我重试一次吧～」'
+      }
+    }
+  ];
+
+  function loadEconomy() {
+    var initT = (DATA.gachaConfig && typeof DATA.gachaConfig.initialTickets === 'number') ? DATA.gachaConfig.initialTickets : 15;
+    try {
+      var raw = localStorage.getItem(ECO_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        return {
+          tickets: (typeof p.tickets === 'number' && isFinite(p.tickets) && p.tickets >= 0) ? Math.floor(p.tickets) : initT,
+          buffs: Array.isArray(p.buffs) ? p.buffs.filter(function (x) { return typeof x === 'string'; }) : [],
+          earnedTotal: (typeof p.earnedTotal === 'number' && isFinite(p.earnedTotal)) ? p.earnedTotal : initT,
+          eggs: Array.isArray(p.eggs) ? p.eggs.filter(function (x) { return typeof x === 'string'; }) : [],
+          nightDate: typeof p.nightDate === 'string' ? p.nightDate : '',
+          dayDate: typeof p.dayDate === 'string' ? p.dayDate : ''
+        };
+      }
+    } catch (e) {}
+    return { tickets: initT, buffs: [], earnedTotal: initT, eggs: [], nightDate: '', dayDate: '' };
+  }
+  var eco = loadEconomy();
+  function saveEconomy() {
+    try { localStorage.setItem(ECO_KEY, JSON.stringify(eco)); } catch (e) {}
+  }
+
+  function hasBuff(id) {
+    return eco.buffs.indexOf(id) !== -1;
+  }
+
+  function getEffectiveRates(banner) {
+    var cfg = DATA.gachaConfig || {};
+    var baseSp = (banner && typeof banner.spRate === 'number' && isFinite(banner.spRate))
+      ? banner.spRate
+      : (typeof cfg.spRate === 'number' && isFinite(cfg.spRate) ? cfg.spRate : 0.025);
+    var baseSsr = (typeof cfg.ssrRate === 'number' && isFinite(cfg.ssrRate)) ? cfg.ssrRate : 0.085;
+    var baseSr = (typeof cfg.srRate === 'number' && isFinite(cfg.srRate)) ? cfg.srRate : 0.28;
+    var basePity = (typeof cfg.pityMax === 'number' && isFinite(cfg.pityMax) && cfg.pityMax > 0) ? cfg.pityMax : 10;
+    var baseUp = (typeof cfg.upBoost === 'number' && isFinite(cfg.upBoost)) ? cfg.upBoost : 0.65;
+    var basePitySp = (banner && typeof banner.pitySpShare === 'number' && isFinite(banner.pitySpShare))
+      ? banner.pitySpShare
+      : (typeof cfg.pitySpShare === 'number' && isFinite(cfg.pitySpShare) ? cfg.pitySpShare : 0.25);
+
+    var spRate = baseSp + (hasBuff('claude') ? 0.03 : 0);
+    var ssrRate = baseSsr + (hasBuff('kimi') ? 0.05 : 0);
+    var srRate = baseSr;
+    var rRate = Math.max(0.05, Number((1 - spRate - ssrRate - srRate).toFixed(4)));
+    var pityMax = hasBuff('gpt') ? Math.max(5, basePity - 2) : basePity;
+    var pitySpShare = hasBuff('claude') ? Math.max(basePitySp, 0.45) : basePitySp;
+    var upBoost = hasBuff('qwen') ? 0.90 : baseUp;
+
+    return {
+      baseSp: baseSp, baseSsr: baseSsr, baseSr: baseSr,
+      baseR: Math.max(0, Number((1 - baseSp - baseSsr - baseSr).toFixed(4))),
+      spRate: spRate, ssrRate: ssrRate, srRate: srRate, rRate: rRate,
+      pityMax: pityMax, pitySpShare: pitySpShare, upBoost: upBoost
+    };
+  }
+
+  function getWishCost(count) {
+    if (hasBuff('grok')) return 0;
+    if (count === 10 && hasBuff('deepseek')) return 8;
+    return count;
+  }
+
+  function addTickets(amount, reason, isMinigame) {
+    var n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!n) return 0;
+    var mult = (isMinigame && hasBuff('doubao')) ? 2 : 1;
+    var finalAmt = n * mult;
+    eco.tickets += finalAmt;
+    eco.earnedTotal += finalAmt;
+    saveEconomy();
+    updateGlobalCounters();
+    if (reason) {
+      var extra = mult > 1 ? '（豆包双倍生效！）' : '';
+      showMiniToast('🎟️ 祈愿券 +' + finalAmt + extra, reason + ' · 当前余额：' + (hasBuff('grok') ? '∞ 无限' : eco.tickets + ' 张'));
+    }
+    window.dispatchEvent(new CustomEvent('zezeze:economy-change', { detail: { tickets: eco.tickets, buffs: eco.buffs.slice() } }));
+    return finalAmt;
+  }
+
+  function unlockBuff(id) {
+    var def = AI_BUFF_DEFS.find(function (b) { return b.id === id; });
+    if (!def) return false;
+    if (hasBuff(id)) return false;
+    eco.buffs.push(id);
+    if (id === 'kimi' || id === 'glm') {
+      eco.tickets += 5;
+      eco.earnedTotal += 5;
+    }
+    saveEconomy();
+    updateGlobalCounters();
+    window.dispatchEvent(new CustomEvent('zezeze:economy-change', { detail: { tickets: eco.tickets, buffs: eco.buffs.slice(), unlockedBuff: id } }));
+    return true;
+  }
+
+  function ensureEcoDialog(id, titleText) {
+    var d = document.getElementById(id);
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = id;
+      d.className = 'v7-modal eco-modal';
+      d.innerHTML =
+        '<div class="v7-modal-head"><h3>' + escHTML(titleText) + '</h3><button type="button" class="v7-modal-close" aria-label="关闭">✕</button></div>' +
+        '<div class="v7-modal-body"></div>';
+      document.body.appendChild(d);
+      d.querySelector('.v7-modal-close').addEventListener('click', function () { d.close(); });
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    } else {
+      var h = d.querySelector('.v7-modal-head h3');
+      if (h) h.textContent = titleText;
+    }
+    return d;
+  }
+
+  function openRatesModal() {
+    var banner = getActiveBanner();
+    var r = getEffectiveRates(banner);
+    var hiddenIds = (DATA.gachaConfig && Array.isArray(DATA.gachaConfig.hiddenLive2dIds))
+      ? DATA.gachaConfig.hiddenLive2dIds
+      : ['xiangsu-monv', 'baifa-xizhuang', 'shouhui-shuishou'];
+    var l2dUnlocked = [];
+    try { l2dUnlocked = JSON.parse(localStorage.getItem('zezeze_l2d_unlocked_v2') || '[]'); } catch (e) {}
+
+    var spCards = DATA.artworks.filter(function (a) { return a.rarity === 'SP'; }).length;
+    var ssrCards = DATA.artworks.filter(function (a) { return a.rarity === 'SSR'; }).length;
+    var srCards = DATA.artworks.filter(function (a) { return a.rarity === 'SR'; }).length;
+    var rCards = DATA.artworks.filter(function (a) { return a.rarity === 'R'; }).length;
+
+    var hiddenHtml = hiddenIds.map(function (hid, idx) {
+      var art = DATA.artworks.find(function (a) { return a.id === hid; });
+      var found = l2dUnlocked.indexOf(hid) !== -1 || state.unlocked.indexOf(hid) !== -1;
+      var rar = art ? art.rarity : 'R';
+      var wakeHint = rar === 'SSR' ? '高稀有隐藏 · 30帧动态觉醒' : '低稀有伪装隐藏 · 30帧动态觉醒';
+      return (
+        '<div class="hidden-slot-card' + (found ? ' is-found' : '') + '">' +
+          '<span class="rarity-badge rarity-' + rar + '">' + rar + ' · 隐藏</span>' +
+          '<strong>' + (found && art ? escHTML(art.title) : '??? · 隐藏档案 #' + (idx + 1)) + '</strong>' +
+          '<small>' + (found ? '✦ 已发现可觉醒动态卡面' : wakeHint + '（未发现前保密）') + '</small>' +
+        '</div>'
+      );
+    }).join('');
+
+    var activeBuffTags = eco.buffs.length
+      ? eco.buffs.map(function (bid) {
+          var def = AI_BUFF_DEFS.find(function (x) { return x.id === bid; });
+          return def ? '<span class="eco-buff-pill">✦ ' + escHTML(def.name) + ' · ' + escHTML(def.badge) + '</span>' : '';
+        }).join('')
+      : '<span class="eco-muted">尚未激活 AI 角色加护——去戳右下角悬浮头像对话触发奇遇问答吧！</span>';
+
+    var pct = function (v) { return (v * 100).toFixed(1) + '%'; };
+    var d = ensureEcoDialog('zezeze-rates-modal', '📜 祈愿概率公示与隐藏机制 · ' + (banner ? banner.tab : '当前卡池'));
+    d.querySelector('.v7-modal-body').innerHTML =
+      '<div class="rates-intro">本页公示当前卡池真实代码掉落概率、稀有度分层与隐藏动态卡机制，所有概率均随已解锁的 AI 角色加护实时计算。</div>' +
+      '<div class="rates-table-wrap">' +
+        '<table class="rates-table">' +
+          '<thead><tr><th>稀有度</th><th>卡池数量</th><th>基础概率</th><th>当前生效概率</th><th>说明</th></tr></thead>' +
+          '<tbody>' +
+            '<tr class="row-sp"><td><span class="rarity-badge rarity-SP">SP</span> 炫彩典藏</td><td>' + spCards + ' 幅</td><td>' + pct(r.baseSp) + '</td><td><strong>' + pct(r.spRate) + '</strong></td><td>最高级炫彩虹光，含毛巾/漫画等实验典藏</td></tr>' +
+            '<tr class="row-ssr"><td><span class="rarity-badge rarity-SSR">SSR</span> 鎏金精选</td><td>' + ssrCards + ' 幅</td><td>' + pct(r.baseSsr) + '</td><td><strong>' + pct(r.ssrRate) + '</strong></td><td>高规格光影与叙事大作，含 1 张隐藏动态卡</td></tr>' +
+            '<tr class="row-sr"><td><span class="rarity-badge rarity-SR">SR</span> 紫晶佳作</td><td>' + srCards + ' 幅</td><td>' + pct(r.baseSr) + '</td><td><strong>' + pct(r.srRate) + '</strong></td><td>氛围人像与高完成度风格化作品</td></tr>' +
+            '<tr class="row-r"><td><span class="rarity-badge rarity-R">R</span> 星蓝常规</td><td>' + rCards + ' 幅</td><td>' + pct(r.baseR) + '</td><td><strong>' + pct(r.rRate) + '</strong></td><td>日常速写与潮酷小品，内藏 2 张伪装隐藏动态卡</td></tr>' +
+          '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="rates-rules">' +
+        '<h4>✦ 保底与 UP 规则</h4>' +
+        '<ul>' +
+          '<li><strong>保底机制</strong>：连续未出高稀有达到 <strong>' + r.pityMax + ' 抽</strong> 时必出 SSR 或 SP（其中保底命中 SP 占比 <strong>' + Math.round(r.pitySpShare * 100) + '%</strong>，SSR 占比 ' + Math.round((1 - r.pitySpShare) * 100) + '%）。</li>' +
+          '<li><strong>当期 UP 倾斜</strong>：在限定 UP 池抽中对应稀有度时，有 <strong>' + Math.round(r.upBoost * 100) + '%</strong> 概率命中当期 UP 作品。</li>' +
+          '<li><strong>祈愿券消耗</strong>：常规单抽 1 券 / 十连 ' + getWishCost(10) + ' 券' + (hasBuff('grok') ? '（<strong>Grok 无限祈愿已生效，当前 0 消耗</strong>）' : '') + '。可通过游乐场小游戏、每日一签、AI 演武场免费赚取。</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="rates-hidden">' +
+        '<h4>✧ 隐藏觉醒动态卡（共 ' + hiddenIds.length + ' 张 · 含低稀有伪装）</h4>' +
+        '<p class="eco-muted">35 幅画作中有 3 张暗藏 30 帧循环动态形态（1 张 SSR + 2 张 R 级伪装）。抽中对应卡牌后可在灯箱/卡面触发觉醒播放，未发现前严格保密卡名：</p>' +
+        '<div class="hidden-slot-grid">' + hiddenHtml + '</div>' +
+      '</div>' +
+      '<div class="rates-buffs">' +
+        '<h4>✦ 当前生效的 AI 角色加护（' + eco.buffs.length + ' / ' + AI_BUFF_DEFS.length + '）</h4>' +
+        '<div class="eco-buff-list">' + activeBuffTags + '</div>' +
+      '</div>';
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  function openBuffsModal() {
+    var aiBase = rootPrefix + 'assets/media/ai/';
+    var d = ensureEcoDialog('zezeze-buffs-modal', '✦ 9 位 AI 娘奇遇加护（' + eco.buffs.length + ' / ' + AI_BUFF_DEFS.length + '）');
+    var cards = AI_BUFF_DEFS.map(function (b) {
+      var ok = hasBuff(b.id);
+      return (
+        '<div class="buff-card' + (ok ? ' unlocked' : '') + '">' +
+          '<img class="buff-avatar" src="' + aiBase + b.file + '" alt="' + escHTML(b.name) + '">' +
+          '<div class="buff-meta">' +
+            '<div class="buff-top"><strong>' + escHTML(b.name) + '</strong><span class="buff-tag">' + (ok ? '✓ 已激活' : '未解锁') + '</span></div>' +
+            '<div class="buff-title">' + escHTML(b.title) + ' <small>(' + escHTML(b.badge) + ')</small></div>' +
+            '<p class="buff-desc">' + escHTML(b.desc) + '</p>' +
+            (!ok ? '<button type="button" class="buff-summon-btn" data-summon-ai="' + b.id + '">👆 请她立刻值班</button>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    d.querySelector('.v7-modal-body').innerHTML =
+      '<div class="rates-intro">戳屏幕右下角的 <strong>AI 看板娘头像</strong> 对话，有概率触发该角色的专属奇遇选择题！答对即可永久解锁对应加护（9 位角色各 1 次，点头像下方 <code>⇄</code> 可切换值班角色）。</div>' +
+      '<div class="buffs-grid">' + cards + '</div>';
+    d.querySelectorAll('[data-summon-ai]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var aid = btn.dataset.summonAi;
+        d.close();
+        if (window.ZEZEZE_SUMMON_MASCOT) window.ZEZEZE_SUMMON_MASCOT(aid);
+      });
+    });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  function openNoTicketModal(needed) {
+    var d = ensureEcoDialog('zezeze-noticket-modal', '🎟️ 星轨祈愿券不足');
+    d.querySelector('.v7-modal-body').innerHTML =
+      '<div class="noticket-box">' +
+        '<p class="noticket-lead">本次祈愿需要 <strong>' + needed + ' 张</strong> 祈愿券，你当前还剩 <strong>' + eco.tickets + ' 张</strong>。</p>' +
+        '<p class="eco-muted">不用干等！完成站内任意小游戏都能立刻赚取祈愿券，或者去戳右下角 <strong>Grok 大斧娘</strong> 答对问题直接解锁「无限祈愿」黑卡！</p>' +
+        '<div class="noticket-rewards">' +
+          '<span>🧩 九宫格拼图 <b>+5 券</b></span>' +
+          '<span>⚔ AI 演武场 <b>+4 券</b></span>' +
+          '<span>🎨 审美 PK / 双人对决 <b>+3 券</b></span>' +
+          '<span>🎋 每日一签 <b>+3 券</b></span>' +
+          '<span>🔍 像素猜画 <b>+2 券</b></span>' +
+        '</div>' +
+        '<div class="noticket-actions">' +
+          '<button type="button" class="pill-btn primary" id="nt-go-arcade">🎮 去游乐场玩小游戏赚券</button>' +
+          '<button type="button" class="pill-btn" id="nt-go-arena">⚔ 去 AI 演武场赚券</button>' +
+          '<button type="button" class="pill-btn" id="nt-go-buffs">✦ 查看 9 位 AI 娘加护</button>' +
+        '</div>' +
+      '</div>';
+    var bArc = d.querySelector('#nt-go-arcade');
+    if (bArc) bArc.addEventListener('click', function () {
+      d.close();
+      if (window.ZEZEZE_OPEN_PLAYGROUND) window.ZEZEZE_OPEN_PLAYGROUND();
+      else showMiniToast('提示', '请点击右侧悬浮工具坞的「游乐场」图标进入小游戏');
+    });
+    var bArn = d.querySelector('#nt-go-arena');
+    if (bArn) bArn.addEventListener('click', function () {
+      d.close();
+      if (window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
+    });
+    var bBuf = d.querySelector('#nt-go-buffs');
+    if (bBuf) bBuf.addEventListener('click', function () {
+      d.close();
+      openBuffsModal();
+    });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+
+  function hasEgg(id) {
+    return Array.isArray(eco.eggs) && eco.eggs.indexOf(id) !== -1;
+  }
+  function markEgg(id, ticketReward, toastTitle, toastDesc) {
+    if (!Array.isArray(eco.eggs)) eco.eggs = [];
+    var isFirst = eco.eggs.indexOf(id) === -1;
+    if (isFirst) eco.eggs.push(id);
+    if (ticketReward > 0) {
+      eco.tickets += ticketReward;
+      eco.earnedTotal += ticketReward;
+    }
+    saveEconomy();
+    updateGlobalCounters();
+    if (toastTitle) {
+      showMiniToast(toastTitle, (toastDesc || '') + (ticketReward > 0 ? ' · 祈愿券 +' + ticketReward : ''));
+    }
+    window.dispatchEvent(new CustomEvent('zezeze:economy-change', { detail: { tickets: eco.tickets, buffs: eco.buffs.slice(), eggs: eco.eggs.slice() } }));
+    return isFirst;
+  }
+
+  function isNightFlightHour() {
+    var h = new Date().getHours();
+    return h >= 22 || h < 5;
+  }
+  function getTodayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function claimNightCoffee() {
+    if (!isNightFlightHour()) {
+      showMiniToast('☀️ 现在还是白天哦', '深夜夜航补给在 22:00 – 05:00 开放，今晚再来领 +4 祈愿券！');
+      return false;
+    }
+    var today = getTodayStr();
+    if (eco.nightDate === today) {
+      showMiniToast('☕ 今晚已喝过深夜咖啡', '明天 22:00 后可以再来续杯～');
+      return false;
+    }
+    eco.nightDate = today;
+    markEgg('night-coffee', 4, '🌙 深夜夜航咖啡补给', '致敬 22:00 后仍在逛画廊的夜航者');
+    return true;
+  }
+
+
+  function claimDaylightSupply() {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (!isLight) {
+      showMiniToast('🌙 当前为深色夜航模式', '点顶部 ☀️ 切到「白昼美术馆」浅色模式即可领取每日阳光写生 +3 券！');
+      return false;
+    }
+    var today = getTodayStr();
+    if (eco.dayDate === today) {
+      showMiniToast('☀️ 今日阳光写生补给已领过', '明天切到浅色美术馆模式可再来打卡～');
+      return false;
+    }
+    eco.dayDate = today;
+    markEgg('daylight-studio', 3, '☀️ 白昼美术馆写生补给', '浅色纸面真实色彩模式专属福利');
+    return true;
+  }
+
+  function getEggProgressCount() {
+    var count = 0;
+    if (eco.buffs.length > 0) count++;
+    if (hasEgg('shooting-star')) count++;
+    if (hasEgg('secret-word')) count++;
+    if (hasEgg('night-coffee') || hasEgg('daylight-studio')) count++;
+    if (hasEgg('curator-drawer')) count++;
+    var l2dFound = false;
+    try { l2dFound = JSON.parse(localStorage.getItem('zezeze_l2d_unlocked_v2') || '[]').length > 0; } catch (e) {}
+    if (l2dFound) count++;
+    return count;
+  }
+
+  function openCluesModal() {
+    var l2dCount = 0;
+    try { l2dCount = JSON.parse(localStorage.getItem('zezeze_l2d_unlocked_v2') || '[]').length; } catch (e) {}
+    var nightNow = isNightFlightHour();
+    var items = [
+      {
+        done: eco.buffs.length > 0,
+        icon: '💬',
+        title: '右下角 9 位 AI 娘的私房考题（' + eco.buffs.length + '/9）',
+        clue: '多戳几次右下角悬浮头像聊天，有概率触发角色专属选择题。听说最有钱的大斧娘 Grok 答对直接送「无限抽卡黑卡」！',
+        actionId: 'clue-act-buffs',
+        actionLabel: '✦ 查看 9 位角色 / 请她值班'
+      },
+      {
+        done: l2dCount > 0,
+        icon: '🎞️',
+        title: '3 张暗藏动态的「觉醒活画」（' + l2dCount + '/3）',
+        clue: '35 幅画作里有 3 张其实会动（30 帧循环），其中两张甚至低调伪装成了 R 级卡！抽中后去图鉴或灯箱里仔细看看。',
+        actionId: 'clue-act-rates',
+        actionLabel: '📜 查看概率与隐藏档案'
+      },
+      {
+        done: hasEgg('shooting-star'),
+        icon: '🌠',
+        title: '夜空划过的「可点击许愿流星」',
+        clue: '逛首页时留意屏幕上方的星空背景，每隔半分钟左右会有发光流星划过，趁它消失前点中它可捡到 +2 张祈愿券！',
+        actionId: 'clue-act-star',
+        actionLabel: '✨ 召唤一颗流星试试手速'
+      },
+      {
+        done: hasEgg('secret-word'),
+        icon: '⌨️',
+        title: '站内盲打「圈内暗号」彩蛋',
+        clue: '不用开输入框，在页面空白处直接用键盘敲出英文暗号：试试输入 open（开源福利）、cat（猫娘粒子雨）或 grok（土豪直通车）！',
+        actionId: '',
+        actionLabel: ''
+      },
+      {
+        done: hasEgg('night-coffee') || hasEgg('daylight-studio'),
+        icon: '🌗',
+        title: '白昼美术馆 vs 深夜夜航 · 双时区/双主题补给',
+        clue: '切到☀️浅色「白昼美术馆」模式可领每日阳光写生 +3 券（纸面真实色彩赏画更护眼）；晚上 22:00–05:00 逛🌙深色夜航还可再领深夜咖啡 +4 券！',
+        actionId: 'clue-act-dual',
+        actionLabel: (document.documentElement.getAttribute('data-theme') === 'light') ? '☀️ 领取今日白昼写生 +3 券' : (nightNow ? '☕ 领取今晚深夜咖啡 +4 券' : '☀️ 切到白昼美术馆领 +3 券')
+      },
+      {
+        done: hasEgg('curator-drawer'),
+        icon: '🏛️',
+        title: '馆长的私藏抽屉 & 紧急维护补偿',
+        clue: '首页「本命三卡展柜」上方那行英文小字（Personal 3-Card Pedestal）连点 3 下有惊喜；另外连点左上角星月 Logo 7 次听说会触发「炸服补偿邮件」+10 券！',
+        actionId: '',
+        actionLabel: ''
+      }
+    ];
+
+    var d = ensureEcoDialog('zezeze-clues-modal', '🗺️ 夜航传闻与彩蛋线索手册（已破译 ' + getEggProgressCount() + ' / 6）');
+    d.querySelector('.v7-modal-body').innerHTML =
+      '<div class="rates-intro">这座画廊藏了不少小彩蛋和白嫖祈愿券的途径——保留一点探索乐趣，但也绝不让你大海捞针。点开线索就能顺藤摸瓜：</div>' +
+      '<div class="clues-list">' +
+        items.map(function (it) {
+          return (
+            '<div class="clue-item' + (it.done ? ' is-done' : '') + '">' +
+              '<div class="clue-icon">' + it.icon + '</div>' +
+              '<div class="clue-body">' +
+                '<div class="clue-head"><strong>' + it.title + '</strong><span class="clue-status">' + (it.done ? '✓ 已破译' : '待发现') + '</span></div>' +
+                '<p>' + it.clue + '</p>' +
+                (it.actionId ? '<button type="button" class="buff-summon-btn" id="' + it.actionId + '">' + it.actionLabel + '</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>';
+
+    var b1 = d.querySelector('#clue-act-buffs');
+    if (b1) b1.addEventListener('click', function () { d.close(); openBuffsModal(); });
+    var b2 = d.querySelector('#clue-act-rates');
+    if (b2) b2.addEventListener('click', function () { d.close(); openRatesModal(); });
+    var b3 = d.querySelector('#clue-act-star');
+    if (b3) b3.addEventListener('click', function () {
+      d.close();
+      spawnShootingStar(true);
+    });
+    var b4 = d.querySelector('#clue-act-dual');
+    if (b4) b4.addEventListener('click', function () {
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        if (claimDaylightSupply()) d.close();
+      } else if (isNightFlightHour()) {
+        if (claimNightCoffee()) d.close();
+      } else {
+        var tBtn = document.getElementById('theme-toggle');
+        if (tBtn) tBtn.click();
+        setTimeout(function () { if (claimDaylightSupply()) d.close(); }, 120);
+      }
+    });
+
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  /* ---------- 彩蛋 1：可点击许愿流星 ---------- */
+  var lastStarClickAt = 0;
+  function spawnShootingStar(force) {
+    if (document.hidden && !force) return;
+    if (document.getElementById('zezeze-shooting-star')) return;
+    var star = document.createElement('button');
+    star.type = 'button';
+    star.id = 'zezeze-shooting-star';
+    star.className = 'zezeze-shooting-star';
+    star.setAttribute('aria-label', '点击许愿流星领取祈愿券');
+    star.innerHTML = '<span>🌠 许愿流星</span>';
+    star.style.top = (10 + Math.floor(Math.random() * 24)) + 'vh';
+    document.body.appendChild(star);
+
+    var clicked = false;
+    star.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (clicked) return;
+      clicked = true;
+      star.remove();
+      var now = Date.now();
+      if (now - lastStarClickAt < 15000) {
+        showMiniToast('🌠 捕获流星！', '星轨能量正在充能，稍后再捕下一颗可领券～');
+        return;
+      }
+      lastStarClickAt = now;
+      markEgg('shooting-star', 2, '🌠 许愿流星捕获成功！', '手速惊人，愿望已寄往夜空');
+    });
+    setTimeout(function () { if (star.parentNode) star.remove(); }, 5200);
+  }
+
+  /* ---------- 彩蛋 2：页面盲打暗号词典 (open / whale / cat / grok / rich) ---------- */
+  var secretBuf = '';
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    secretBuf = (secretBuf + e.key.toLowerCase()).slice(-12);
+    if (secretBuf.endsWith('grok') || secretBuf.endsWith('rich')) {
+      secretBuf = '';
+      markEgg('secret-word', 0, '💸 暗号触发：硅谷黑卡直通车', '已请 Grok 大斧娘立刻值班，快戳右下角头像答题拿无限抽卡！');
+      if (window.ZEZEZE_SUMMON_MASCOT) window.ZEZEZE_SUMMON_MASCOT('grok');
+    } else if (secretBuf.endsWith('open') || secretBuf.endsWith('whale')) {
+      secretBuf = '';
+      if (!hasEgg('secret-open')) {
+        markEgg('secret-open', 3, '🐋 暗号触发：开源精神补贴', '输入 open 触发隐藏福利');
+        markEgg('secret-word', 0);
+      } else {
+        showMiniToast('🐋 开源暗号已领取过啦', '试试输入 cat 或 grok 看看其他暗号～');
+      }
+    } else if (secretBuf.endsWith('cat')) {
+      secretBuf = '';
+      spawnCatSparkles();
+      if (!hasEgg('secret-cat')) {
+        markEgg('secret-cat', 2, '🐱 暗号触发：异瞳猫娘星芒雨', '输入 cat 召唤星芒粒子雨');
+        markEgg('secret-word', 0);
+      } else {
+        showMiniToast('🐱 喵呜～星芒雨再来一场！', '该暗号的祈愿券奖励已领取过');
+      }
+    }
+  });
+
+  function spawnCatSparkles() {
+    var icons = ['🐾', '✦', '✨', '🌟', '🐱'];
+    for (var i = 0; i < 18; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'cat-sparkle-drop';
+      sp.textContent = icons[i % icons.length];
+      sp.style.left = (5 + Math.random() * 90) + 'vw';
+      sp.style.animationDelay = (Math.random() * 0.6).toFixed(2) + 's';
+      document.body.appendChild(sp);
+      setTimeout((function (el) { return function () { if (el.parentNode) el.remove(); }; })(sp), 2400);
+    }
+  }
+
+  /* ---------- 彩蛋 3：首页传闻轮播条 + 馆长私藏抽屉 + 定时流星 ---------- */
+  var RUMOR_LINES = [
+    '传闻 1：右下角 9 位 AI 娘各藏着一道小考题——听说最有钱的 Grok 答对直接开「无限抽卡黑卡」…',
+    '传闻 2：祈愿券用完了？去游乐场拼图、猜画或打一局 AI 演武场都能白嫖祈愿券！',
+    '传闻 3：35 幅画作里有 3 张会动的「觉醒活画」，其中两张甚至低调伪装成了 R 级卡…',
+    '传闻 4：留意夜空偶尔划过的发光流星，或者在页面空白处盲打英文暗号 open / cat / grok 试试！',
+    '传闻 5：晚上 22:00 – 05:00 逛画廊可领深夜咖啡补给，连点左上角 Logo 7 次还有神秘邮件…'
+  ];
+
+  function initDiscoveryFeatures() {
+    // 1. Rumor ticker rotation
+    var rumorText = document.getElementById('rumor-ticker-text');
+    if (rumorText) {
+      var rIdx = 0;
+      setInterval(function () {
+        rIdx = (rIdx + 1) % RUMOR_LINES.length;
+        rumorText.textContent = RUMOR_LINES[rIdx];
+      }, 5500);
+    }
+    // 2. Curator's secret drawer (triple-click Personal 3-Card Pedestal eyebrow)
+    var pedestalEyebrow = document.querySelector('.showcase-sec .sec-eyebrow');
+    if (pedestalEyebrow && !pedestalEyebrow.dataset.eggBound) {
+      pedestalEyebrow.dataset.eggBound = '1';
+      pedestalEyebrow.style.cursor = 'pointer';
+      pedestalEyebrow.title = '似乎微微松动，多点几下看看？';
+      var taps = 0, tmr = null;
+      pedestalEyebrow.addEventListener('click', function () {
+        taps++;
+        clearTimeout(tmr);
+        if (taps >= 3) {
+          taps = 0;
+          if (!hasEgg('curator-drawer')) {
+            markEgg('curator-drawer', 5, '🏛️ 发现「馆长的私藏抽屉」！', '居然被你摸到了展柜暗格');
+          } else {
+            showMiniToast('🏛️ 馆长的私藏抽屉', '里面的 5 张私房券已经被你拿走啦～');
+          }
+        } else {
+          tmr = setTimeout(function () { taps = 0; }, 1400);
+        }
+      });
+    }
+
+    // 4. Platform-aware UX: Mobile Thumb-Zone Bottom Bar & Desktop Shortcut Hint
+    if (!document.getElementById('zezeze-mobile-thumbbar')) {
+      var bar = document.createElement('nav');
+      bar.id = 'zezeze-mobile-thumbbar';
+      bar.className = 'mobile-thumbbar';
+      bar.setAttribute('aria-label', '移动端单手快捷栏');
+      bar.innerHTML =
+        '<button type="button" data-mb="wish">✦ 祈愿</button>' +
+        '<button type="button" data-mb="album">📖 馆藏</button>' +
+        '<button type="button" data-mb="arcade">🎮 赚券</button>' +
+        '<button type="button" data-mb="clues">🗺️ 线索</button>' +
+        '<button type="button" data-mb="theme">🌗 主题</button>';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-mb]');
+        if (!b) return;
+        var act = b.dataset.mb;
+        if (act === 'wish') {
+          var stg = document.querySelector('.gacha-stage');
+          if (stg) stg.scrollIntoView({ behavior: 'smooth' });
+          else location.href = rootPrefix + 'index.html';
+        } else if (act === 'album') {
+          if (window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
+        } else if (act === 'arcade') {
+          if (window.ZEZEZE_OPEN_PLAYGROUND) window.ZEZEZE_OPEN_PLAYGROUND();
+        } else if (act === 'clues') {
+          openCluesModal();
+        } else if (act === 'theme') {
+          var tBtn = document.getElementById('theme-toggle');
+          if (tBtn) tBtn.click();
+        }
+      });
+    }
+
+    // Desktop-only subtle keyboard cockpit pill inside hero
+    var rumorEl = document.querySelector('.rumor-ticker');
+    if (rumorEl && !document.getElementById('desktop-cockpit-hint')) {
+      var hint = document.createElement('div');
+      hint.id = 'desktop-cockpit-hint';
+      hint.className = 'desktop-cockpit-hint';
+      hint.innerHTML =
+        '<span>💻 桌面端效率优势：</span>' +
+        '<span><kbd>Space</kbd> 蓄力开包</span>' +
+        '<span><kbd>Ctrl</kbd>+<kbd>K</kbd> 聚光灯速搜</span>' +
+        '<span><kbd>~</kbd> 极客终端</span>' +
+        '<span>悬停 3D 全息反光 & 放大镜</span>';
+      rumorEl.insertAdjacentElement('afterend', hint);
+    }
+
+    // Theme switch advantage toast
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn && !themeBtn.dataset.advBound) {
+      themeBtn.dataset.advBound = '1';
+      themeBtn.addEventListener('click', function () {
+        setTimeout(function () {
+          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          if (isLight) {
+            showMiniToast('☀️ 白昼美术馆模式', '纸质装裱真实色彩赏画更护眼 · 线索手册可领每日阳光写生 +3 券');
+          } else {
+            showMiniToast('🌙 夜航星穹模式', '深空全息镀膜与霓虹抽卡演出拉满 · 22:00 后可领深夜咖啡 +4 券');
+          }
+        }, 40);
+      });
+    }
+
+    // 3. Ambient shooting star scheduler (only when motion not reduced)
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      setTimeout(function () { spawnShootingStar(false); }, 18000);
+      setInterval(function () {
+        if (Math.random() < 0.65) spawnShootingStar(false);
+      }, 36000);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDiscoveryFeatures);
+  else initDiscoveryFeatures();
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-open-rates]')) openRatesModal();
+    else if (e.target.closest('[data-open-buffs]')) openBuffsModal();
+    else if (e.target.closest('[data-open-clues]')) openCluesModal();
+  });
+
+  window.ZEZEZE_ECONOMY = {
+    getTickets: function () { return eco.tickets; },
+    isInfinite: function () { return hasBuff('grok'); },
+    hasBuff: hasBuff,
+    getBuffs: function () { return eco.buffs.slice(); },
+    getBuffDefs: function () { return AI_BUFF_DEFS; },
+    getWishCost: getWishCost,
+    getEffectiveRates: getEffectiveRates,
+    addTickets: addTickets,
+    unlockBuff: unlockBuff,
+    openRatesModal: openRatesModal,
+    openBuffsModal: openBuffsModal,
+    openNoTicketModal: openNoTicketModal,
+    openCluesModal: openCluesModal,
+    claimNightCoffee: claimNightCoffee,
+    claimDaylightSupply: claimDaylightSupply,
+    spawnShootingStar: spawnShootingStar,
+    getEggProgressCount: getEggProgressCount
+  };
+
+  window.ZEZEZE_CORE = {
+    schemaVersion: 15,
+    escHTML: escHTML,
+    getState: function () { return state; },
+    unlockCard: function (id) {
+      if (!id) return;
+      if (state.unlocked.indexOf(id) === -1) state.unlocked.push(id);
+      if (!state.counts || typeof state.counts !== 'object') state.counts = {};
+      state.counts[id] = (state.counts[id] || 0) + 1;
+      saveState(state);
+      updateGlobalCounters();
+      if (typeof syncGalleryLocks === 'function') syncGalleryLocks();
+    },
+    getShowcase: function () { return showcaseIds.slice(0, 3); },
+    setShowcase: function (ids) {
+      if (!Array.isArray(ids) || !ids.length) return;
+      showcaseIds = ids.slice(0, 3);
+      saveShowcase(showcaseIds);
+      if (typeof renderPedestal === 'function') renderPedestal();
+      window.dispatchEvent(new CustomEvent('zezeze:pedestal-change'));
+    },
+    pinToCenter: function (id) {
+      if (!id) return;
+      var next = showcaseIds.slice(0, 3);
+      while (next.length < 3) next.push('yao-long');
+      if (next.indexOf(id) === -1) next[1] = id;
+      else {
+        var idx = next.indexOf(id);
+        var tmp = next[1]; next[1] = next[idx]; next[idx] = tmp;
+      }
+      this.setShowcase(next);
+    },
+    managedStorageKeys: [
+      'theme',
+      'zezeze_ai_gacha_v8',
+      'zezeze_browse_mode',
+      'zezeze_gacha_history_v1',
+      'zezeze_gacha_state_v1',
+      'zezeze_l2d_unlocked_v2',
+      'zezeze_showcase_v1',
+      'zezeze_sound_on',
+      'zezeze_v10_eco_mode',
+      'zezeze_v10_onboarded',
+      'zezeze_v11_achievements',
+      'zezeze_v12_state',
+      'zezeze_v13_browse_mode',
+      'zezeze_v15_event',
+      'zezeze_v15_gallery',
+      'zezeze_v7_meta',
+      'zezeze_v7_notes',
+      'zezeze_v7_prefs',
+      'zezeze_v8_achievements',
+      'zezeze_v8_art_theme',
+      'zezeze_v8_assist',
+      'zezeze_v8_equipped_title',
+      'zezeze_v8_honorable_cheers',
+      'zezeze_v8_memorial_flowers',
+      'zezeze_v8_treasures',
+      'zezeze_v9_daily_fortune',
+      'zezeze_v9_guest_notes',
+      'zezeze_v9_view_mode',
+      'zezeze_v17_economy', 'zezeze_v17_claimed_gifts'
+    ],
+    exportBackupJSON: function () {
+      var storageDump = {};
+      var seen = new Set();
+      this.managedStorageKeys.forEach(function (k) {
+        seen.add(k);
+        try {
+          var v = localStorage.getItem(k);
+          if (v !== null) storageDump[k] = v;
+        } catch (e) {}
+      });
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || seen.has(k)) continue;
+          if (/^zezeze_/.test(k) || k === 'theme') {
+            var val = localStorage.getItem(k);
+            if (val !== null) storageDump[k] = val;
+          }
+        }
+      } catch (e) {}
+      return JSON.stringify({
+        schemaVersion: 15,
+        appVersion: window.ZEZEZE_VERSION || '15.4',
+        site: 'zezeze-night-gallery',
+        exportedAt: new Date().toISOString(),
+        collection: {
+          unlocked: state.unlocked.slice(),
+          counts: Object.assign({}, state.counts || {}),
+          showcase: showcaseIds.slice(0, 3)
+        },
+        gacha: {
+          pulls: state.pulls || 0,
+          pity: state.pity || 0
+        },
+        storage: storageDump
+      }, null, 2);
+    },
+    importBackupJSON: function (jsonText) {
+      var text = String(jsonText || '');
+      if (text.length > 2 * 1024 * 1024) {
+        throw new Error('存档文件超过 2 MB 上限，已拒绝导入');
+      }
+      var parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('存档格式无效：根节点必须为 JSON 对象');
+      }
+
+      // 显式迁移旧版 v8.1 ({ version: '8.1', data: { ... } })
+      if (!parsed.collection && parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+        var legacyRaw = {};
+        Object.keys(parsed.data).forEach(function (k) {
+          if (/^zezeze_/.test(k) || k === 'theme') {
+            legacyRaw[k] = typeof parsed.data[k] === 'string' ? parsed.data[k] : JSON.stringify(parsed.data[k]);
+          }
+        });
+        var legacyGacha = { unlocked: [], counts: {}, pulls: 0, pity: 0 };
+        try {
+          if (legacyRaw[STORAGE_KEY]) Object.assign(legacyGacha, JSON.parse(legacyRaw[STORAGE_KEY]));
+        } catch (e) {}
+        var legacyShowcase = [];
+        try {
+          if (legacyRaw[SHOWCASE_KEY]) {
+            var ls = JSON.parse(legacyRaw[SHOWCASE_KEY]);
+            if (Array.isArray(ls)) legacyShowcase = ls;
+          }
+        } catch (e) {}
+        parsed = {
+          schemaVersion: 15,
+          collection: {
+            unlocked: Array.isArray(legacyGacha.unlocked) ? legacyGacha.unlocked : [],
+            counts: (legacyGacha.counts && typeof legacyGacha.counts === 'object' && !Array.isArray(legacyGacha.counts)) ? legacyGacha.counts : {},
+            showcase: legacyShowcase
+          },
+          gacha: {
+            pulls: Number.isFinite(Number(legacyGacha.pulls)) ? Math.max(0, Math.floor(Number(legacyGacha.pulls))) : 0,
+            pity: Number.isFinite(Number(legacyGacha.pity)) ? Math.max(0, Math.floor(Number(legacyGacha.pity))) : 0
+          },
+          storage: legacyRaw
+        };
+      }
+
+      // 严格 Schema 校验
+      if (parsed.schemaVersion != null && (!Number.isFinite(Number(parsed.schemaVersion)) || Number(parsed.schemaVersion) > 15)) {
+        throw new Error('不支持的存档版本：schemaVersion=' + parsed.schemaVersion);
+      }
+      if (!parsed.collection || typeof parsed.collection !== 'object' || !Array.isArray(parsed.collection.unlocked)) {
+        throw new Error('存档格式无效：缺少 collection.unlocked 数组');
+      }
+      if (parsed.collection.counts !== undefined && (!parsed.collection.counts || typeof parsed.collection.counts !== 'object' || Array.isArray(parsed.collection.counts))) {
+        throw new Error('存档格式无效：collection.counts 必须为对象');
+      }
+      if (parsed.collection.showcase !== undefined && !Array.isArray(parsed.collection.showcase)) {
+        throw new Error('存档格式无效：collection.showcase 必须为数组');
+      }
+      if (!parsed.gacha || typeof parsed.gacha !== 'object') {
+        throw new Error('存档格式无效：缺少 gacha 核心字段');
+      }
+      var nextPulls = Number(parsed.gacha.pulls);
+      var nextPity = Number(parsed.gacha.pity);
+      if (!Number.isFinite(nextPulls) || nextPulls < 0 || !Number.isFinite(nextPity) || nextPity < 0) {
+        throw new Error('存档格式无效：gacha.pulls 与 gacha.pity 必须为非负数字');
+      }
+
+      var validSet = new Set(DATA.artworks.map(function (a) { return a.id; }));
+      var cleanUnlocked = [];
+      parsed.collection.unlocked.forEach(function (id) {
+        if (validSet.has(id) && cleanUnlocked.indexOf(id) === -1) cleanUnlocked.push(id);
+      });
+      var cleanCounts = {};
+      if (parsed.collection.counts) {
+        Object.keys(parsed.collection.counts).forEach(function (id) {
+          var n = Number(parsed.collection.counts[id]);
+          if (validSet.has(id) && Number.isFinite(n) && n > 0) cleanCounts[id] = Math.floor(n);
+        });
+      }
+
+      // 完整事务快照（含所有受管键 + 当前内存状态 + DOM 主题）
+      var prevState = JSON.stringify(state);
+      var prevShowcase = JSON.stringify(showcaseIds);
+      var prevThemeAttr = document.documentElement.dataset.theme;
+      var prevStorage = {};
+      var managedSet = new Set(this.managedStorageKeys);
+      try {
+        this.managedStorageKeys.forEach(function (k) {
+          var v = localStorage.getItem(k);
+          if (v !== null) prevStorage[k] = v;
+        });
+        for (var sIdx = 0; sIdx < localStorage.length; sIdx++) {
+          var sk = localStorage.key(sIdx);
+          if (sk && (/^zezeze_/.test(sk) || sk === 'theme')) {
+            prevStorage[sk] = localStorage.getItem(sk);
+          }
+        }
+      } catch (e) {
+        throw new Error('浏览器当前禁用了本地存储 (localStorage)，无法写入存档');
+      }
+
+      var rawMap = (parsed.storage && typeof parsed.storage === 'object' && !Array.isArray(parsed.storage))
+        ? parsed.storage
+        : (parsed.extra && typeof parsed.extra === 'object' && !Array.isArray(parsed.extra) ? parsed.extra : {});
+      var incomingKeys = new Set();
+      var restoredKeys = 0;
+
+      try {
+        // 1. 严格覆盖：清理受管注册表中备份未包含的残留旧键
+        this.managedStorageKeys.forEach(function (k) {
+          if (!(k in rawMap) && k !== STORAGE_KEY && k !== SHOWCASE_KEY) {
+            localStorage.removeItem(k);
+          }
+        });
+
+        // 2. 写入备份中的受管及合法前缀键
+        Object.keys(rawMap).forEach(function (k) {
+          if ((managedSet.has(k) || /^zezeze_/.test(k) || k === 'theme') && typeof rawMap[k] === 'string') {
+            localStorage.setItem(k, rawMap[k]);
+            incomingKeys.add(k);
+            restoredKeys++;
+          }
+        });
+
+        // 3. 写入经校验的核心抽卡与图鉴状态
+        state.unlocked = cleanUnlocked;
+        state.counts = cleanCounts;
+        state.pulls = Math.floor(nextPulls);
+        state.pity = Math.floor(nextPity);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        // 4. 区分明确空数组 showcase: [] 与字段缺失
+        if (Array.isArray(parsed.collection.showcase)) {
+          var sc = parsed.collection.showcase.filter(function (id) { return validSet.has(id); }).slice(0, 3);
+          showcaseIds = sc;
+          localStorage.setItem(SHOWCASE_KEY, JSON.stringify(showcaseIds));
+        } else if (rawMap[SHOWCASE_KEY]) {
+          try {
+            var fromRaw = JSON.parse(rawMap[SHOWCASE_KEY]);
+            if (Array.isArray(fromRaw)) {
+              showcaseIds = fromRaw.filter(function (id) { return validSet.has(id); }).slice(0, 3);
+              localStorage.setItem(SHOWCASE_KEY, JSON.stringify(showcaseIds));
+            }
+          } catch (e) {}
+        }
+
+        // 5. 同步主题 DOM
+        if (rawMap.theme === 'light' || rawMap.theme === 'dark') {
+          document.documentElement.dataset.theme = rawMap.theme;
+        } else if (DATA.siteConfig && DATA.siteConfig.defaultTheme) {
+          document.documentElement.dataset.theme = DATA.siteConfig.defaultTheme;
+        }
+
+        updateGlobalCounters();
+        if (typeof syncGalleryLocks === 'function') syncGalleryLocks();
+        if (typeof renderPedestal === 'function') renderPedestal();
+        window.dispatchEvent(new CustomEvent('zezeze:state-imported'));
+        return { unlockedCount: cleanUnlocked.length, pulls: state.pulls, restoredKeys: restoredKeys };
+      } catch (err) {
+        // 完整原子回滚：优先恢复内存状态与 DOM 主题，再逐键恢复 localStorage（单键失败不阻断其余回滚）
+        try { state = JSON.parse(prevState); } catch (e) {}
+        try { showcaseIds = JSON.parse(prevShowcase); } catch (e) {}
+        if (prevThemeAttr !== undefined) {
+          try { document.documentElement.dataset.theme = prevThemeAttr; } catch (e) {}
+        }
+        incomingKeys.forEach(function (k) {
+          if (!(k in prevStorage)) {
+            try { localStorage.removeItem(k); } catch (e) {}
+          }
+        });
+        Object.keys(prevStorage).forEach(function (k) {
+          try { localStorage.setItem(k, prevStorage[k]); } catch (e) {}
+        });
+        throw err;
+      }
+    }
+  };
 
   function getActiveBanner() {
     if (!DATA.banners || !DATA.banners.length) return null;
@@ -70,7 +1147,8 @@
       return DATA.artworks.some(function (a) { return a.id === id; });
     });
     var count = validUnlocked.length;
-    var left = Math.max(1, DATA.gachaConfig.pityMax - state.pity);
+    var eff = getEffectiveRates(getActiveBanner());
+    var left = Math.max(1, eff.pityMax - state.pity);
 
     document.querySelectorAll('[data-dex-count]').forEach(function (el) {
       el.textContent = count + ' / ' + total;
@@ -81,10 +1159,35 @@
     document.querySelectorAll('[data-total-pulls]').forEach(function (el) {
       el.textContent = state.pulls + ' 次';
     });
+    document.querySelectorAll('[data-ticket-count]').forEach(function (el) {
+      if (hasBuff('grok')) {
+        el.textContent = '∞ 无限';
+        el.classList.add('ticket-infinite');
+      } else {
+        el.textContent = eco.tickets + ' 张';
+        el.classList.remove('ticket-infinite');
+      }
+    });
+    document.querySelectorAll('[data-buff-count]').forEach(function (el) {
+      el.textContent = eco.buffs.length + '/' + AI_BUFF_DEFS.length;
+    });
+    document.querySelectorAll('[data-clue-count]').forEach(function (el) {
+      el.textContent = getEggProgressCount() + '/6';
+    });
+    var b10 = document.getElementById('wish-btn-10');
+    if (b10) {
+      var c10 = getWishCost(10);
+      b10.textContent = c10 === 0 ? '✦ 十连祈愿（Grok 无限免费）' : '✦ 十连祈愿（消耗 ' + c10 + ' 券）';
+    }
+    var b1 = document.getElementById('wish-btn-1');
+    if (b1) {
+      var c1 = getWishCost(1);
+      b1.textContent = c1 === 0 ? '✦ 单抽（免费）' : '✦ 单抽（1 券）';
+    }
     var fill = document.getElementById('dex-progress-fill');
     if (fill) fill.style.width = Math.round((count / total) * 100) + '%';
     var pityBar = document.getElementById('pity-bar-fill');
-    if (pityBar) pityBar.style.width = Math.min(100, Math.round((state.pity / DATA.gachaConfig.pityMax) * 100)) + '%';
+    if (pityBar) pityBar.style.width = Math.min(100, Math.round((state.pity / eff.pityMax) * 100)) + '%';
   }
 
   function showMiniToast(title, desc) {
@@ -169,41 +1272,49 @@
   /* ---------- 抽卡核心算法（支持多卡池 UP + SP 彩蛋卡 + 保底）---------- */
   function pickFromPool(rarity, banner) {
     var allOfRarity = DATA.artworks.filter(function (a) { return a.rarity === rarity; });
+    var eff = getEffectiveRates(banner);
+    var pool = allOfRarity;
     if (banner && Array.isArray(banner.upIds) && banner.upIds.length) {
       var upOfRarity = allOfRarity.filter(function (a) { return banner.upIds.indexOf(a.id) !== -1; });
-      if (upOfRarity.length && Math.random() < (DATA.gachaConfig.upBoost || 0.65)) {
-        return upOfRarity[Math.floor(Math.random() * upOfRarity.length)];
+      if (upOfRarity.length && Math.random() < eff.upBoost) {
+        pool = upOfRarity;
       }
     }
-    return allOfRarity[Math.floor(Math.random() * allOfRarity.length)] || DATA.artworks[0];
+    if (hasBuff('gemini') && (rarity === 'SP' || rarity === 'SSR')) {
+      var unowned = pool.filter(function (a) { return state.unlocked.indexOf(a.id) === -1; });
+      if (!unowned.length) unowned = allOfRarity.filter(function (a) { return state.unlocked.indexOf(a.id) === -1; });
+      if (unowned.length) return unowned[Math.floor(Math.random() * unowned.length)];
+    }
+    return pool[Math.floor(Math.random() * pool.length)] || DATA.artworks[0];
   }
 
   function rollOnce() {
     var banner = getActiveBanner();
+    var eff = getEffectiveRates(banner);
     state.pulls += 1;
     state.pity += 1;
     var rarity = 'R';
-    var spRate = DATA.gachaConfig.spRate || 0.06;
-    if (banner && banner.id === 'craft') spRate = 0.14;
 
-    if (state.pity >= DATA.gachaConfig.pityMax) {
-      rarity = Math.random() < 0.34 ? 'SP' : 'SSR';
+    if (state.pity >= eff.pityMax) {
+      rarity = Math.random() < eff.pitySpShare ? 'SP' : 'SSR';
       state.pity = 0;
     } else {
       var roll = Math.random();
-      if (roll < spRate) {
+      if (roll < eff.spRate) {
         rarity = 'SP';
         state.pity = 0;
-      } else if (roll < spRate + DATA.gachaConfig.ssrRate) {
+      } else if (roll < eff.spRate + eff.ssrRate) {
         rarity = 'SSR';
         state.pity = 0;
-      } else if (roll < spRate + DATA.gachaConfig.ssrRate + DATA.gachaConfig.srRate) {
+      } else if (roll < eff.spRate + eff.ssrRate + eff.srRate) {
         rarity = 'SR';
       }
     }
     var card = pickFromPool(rarity, banner);
     var isNew = state.unlocked.indexOf(card.id) === -1;
     if (isNew) state.unlocked.push(card.id);
+    if (!state.counts || typeof state.counts !== 'object') state.counts = {};
+    state.counts[card.id] = (state.counts[card.id] || 0) + 1;
     return { card: card, isNew: isNew };
   }
 
@@ -331,7 +1442,30 @@
     });
   }
 
-  /* ---------- 全屏祈愿（划开星轨封条 + 流星过场 + 3D 翻牌弹窗）---------- */
+  /* ---------- 双端自适应开包系统（电脑端蓄力启封 / 移动端银粉刮刮乐 + 划封拆包）---------- */
+  var PACK_MODE_KEY = 'zezeze_pack_mode_v1';
+  function isTouchDevice() {
+    return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      ('ontouchstart' in window && window.innerWidth <= 900);
+  }
+  function getPreferredPackMode() {
+    var touch = isTouchDevice();
+    try {
+      var saved = localStorage.getItem(PACK_MODE_KEY);
+      if (touch && (saved === 'scratch' || saved === 'tear')) return saved;
+      if (!touch && (saved === 'charge' || saved === 'tear')) return saved;
+    } catch (e) {}
+    return touch ? 'scratch' : 'charge';
+  }
+  function setPreferredPackMode(mode) {
+    try { localStorage.setItem(PACK_MODE_KEY, mode); } catch (e) {}
+  }
+  window.ZEZEZE_PACK_MODE = {
+    isTouch: isTouchDevice,
+    get: getPreferredPackMode,
+    set: setPreferredPackMode
+  };
+
   function ensureGachaModal() {
     var modal = document.getElementById('gacha-modal');
     if (modal) return modal;
@@ -342,8 +1476,19 @@
       '<div class="pack-tear-stage" id="pack-tear-stage">' +
         '<div class="pack-envelope" id="pack-envelope">' +
           '<span class="pack-envelope-badge" id="pack-badge">✦ 星轨限定卡包</span>' +
+          '<div class="pack-mode-tabs" id="pack-mode-tabs" role="tablist" aria-label="切换开包方式"></div>' +
           '<h3 id="pack-title">星轨封条已就绪</h3>' +
-          '<p>向右划开闪光封条，撕开本次祈愿结果</p>' +
+          '<p id="pack-hint">长按下方核心或键盘 Space 键蓄力破封</p>' +
+          '<div class="pack-charge-wrap" id="pack-charge-wrap">' +
+            '<button type="button" class="pack-charge-btn" id="pack-charge-btn">' +
+              '<span class="pack-charge-ring" id="pack-charge-ring"></span>' +
+              '<span class="pack-charge-core"><strong>✦ 长按蓄力启封</strong><small id="pack-charge-pct">按住鼠标或 Space 键</small></span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="pack-scratch-wrap" id="pack-scratch-wrap">' +
+            '<canvas class="pack-scratch-canvas" id="pack-scratch-canvas" width="280" height="112"></canvas>' +
+            '<div class="pack-scratch-prog" id="pack-scratch-prog">手指滑动刮开银粉涂层（0%）</div>' +
+          '</div>' +
           '<div class="tear-track" id="tear-track">' +
             '<div class="tear-progress" id="tear-progress"></div>' +
             '<div class="tear-label">向右滑动启封 ━━━▶</div>' +
@@ -364,6 +1509,7 @@
         '<div class="wish-grid" id="wish-grid"></div>' +
         '<div class="wish-footer">' +
           '<button type="button" class="btn-wish btn-wish-1" id="wish-flip-all">一键全部翻开</button>' +
+          '<button type="button" class="btn-wish btn-wish-ghost" id="wish-gift-btn">💌 火漆赠卡</button>' +
           '<button type="button" class="btn-wish btn-wish-ghost" id="wish-export-png">📸 保存欧气战报</button>' +
           '<button type="button" class="btn-wish btn-wish-10" id="wish-again">✦ 再来十连</button>' +
           '<button type="button" class="btn-wish btn-wish-ghost" id="wish-close">收进图鉴</button>' +
@@ -371,30 +1517,179 @@
       '</div>';
     document.body.appendChild(modal);
 
-    modal.querySelector('#wish-skip').addEventListener('click', function () {
-      modal.querySelector('#wish-cinema').classList.add('done');
-    });
-    modal.querySelector('#wish-flip-all').addEventListener('click', function () {
-      modal.querySelectorAll('.pull-card').forEach(function (c, idx) {
-        setTimeout(function () { c.classList.add('flipped'); }, idx * 50);
-      });
-    });
-    modal.querySelector('#wish-export-png').addEventListener('click', downloadLuckReport);
-    modal.querySelector('#wish-again').addEventListener('click', function () {
-      runWish(10);
-    });
-    modal.querySelector('#wish-close').addEventListener('click', function () {
-      modal.close();
-      syncGalleryLocks();
-    });
-
-    // 绑定划开封条手势
+    var env = modal.querySelector('#pack-envelope');
+    var tearStage = modal.querySelector('#pack-tear-stage');
+    var modeTabs = modal.querySelector('#pack-mode-tabs');
+    var hintEl = modal.querySelector('#pack-hint');
+    var chargeWrap = modal.querySelector('#pack-charge-wrap');
+    var chargeBtn = modal.querySelector('#pack-charge-btn');
+    var chargeRing = modal.querySelector('#pack-charge-ring');
+    var chargePctEl = modal.querySelector('#pack-charge-pct');
+    var scratchWrap = modal.querySelector('#pack-scratch-wrap');
+    var scratchCanvas = modal.querySelector('#pack-scratch-canvas');
+    var scratchProgEl = modal.querySelector('#pack-scratch-prog');
     var track = modal.querySelector('#tear-track');
     var handle = modal.querySelector('#tear-handle');
     var prog = modal.querySelector('#tear-progress');
+
+    var activePackMode = getPreferredPackMode();
     var dragging = false;
+    var charging = false;
+    var chargeVal = 0;
+    var chargeRaf = 0;
+    var chargeLastTs = 0;
+    var chargeLastSoundTs = 0;
+    var scratching = false;
+    var scratchDist = 0;
+    var scratchLastPt = null;
+    var revealed = false;
+
+    function stopChargeLoop() {
+      charging = false;
+      if (chargeRaf) { cancelAnimationFrame(chargeRaf); chargeRaf = 0; }
+      env.classList.remove('is-charging');
+    }
+
+    function updateChargeVisual() {
+      var p = Math.max(0, Math.min(100, Math.round(chargeVal * 100)));
+      chargeRing.style.setProperty('--charge-pct', p + '%');
+      chargePctEl.textContent = p > 0 ? ('星轨蓄能 ' + p + '%') : '按住鼠标或 Space 键';
+    }
+
+    function stepCharge(ts) {
+      if (!modal.open || tearStage.classList.contains('torn') || revealed || activePackMode !== 'charge') {
+        stopChargeLoop();
+        return;
+      }
+      if (!chargeLastTs) chargeLastTs = ts;
+      var dt = Math.min(60, ts - chargeLastTs);
+      chargeLastTs = ts;
+      if (charging) {
+        chargeVal = Math.min(1, chargeVal + dt / 820);
+        if (ts - chargeLastSoundTs > 92) {
+          chargeLastSoundTs = ts;
+          if (window.zezezePlayChargeTick) window.zezezePlayChargeTick(chargeVal);
+        }
+      } else {
+        chargeVal = Math.max(0, chargeVal - dt / 420);
+      }
+      updateChargeVisual();
+      if (chargeVal >= 1) {
+        revealed = true;
+        stopChargeLoop();
+        if (window.zezezePlayChargeBreak) window.zezezePlayChargeBreak();
+        if (modal._triggerReveal) modal._triggerReveal(false);
+        return;
+      }
+      if (charging || chargeVal > 0) {
+        chargeRaf = requestAnimationFrame(stepCharge);
+      } else {
+        chargeRaf = 0;
+      }
+    }
+
+    function startCharge() {
+      if (!modal.open || tearStage.classList.contains('torn') || revealed || activePackMode !== 'charge') return;
+      charging = true;
+      chargeLastTs = 0;
+      env.classList.add('is-charging');
+      if (!chargeRaf) chargeRaf = requestAnimationFrame(stepCharge);
+    }
+
+    function endCharge() {
+      if (!charging) return;
+      charging = false;
+      env.classList.remove('is-charging');
+    }
+
+    chargeBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (chargeBtn.setPointerCapture) { try { chargeBtn.setPointerCapture(e.pointerId); } catch (err) {} }
+      startCharge();
+    });
+    chargeBtn.addEventListener('pointerup', endCharge);
+    chargeBtn.addEventListener('pointercancel', endCharge);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.code === 'Space' && modal.open && !tearStage.classList.contains('torn') && activePackMode === 'charge') {
+        e.preventDefault();
+        if (!charging) startCharge();
+      }
+    });
+    document.addEventListener('keyup', function (e) {
+      if (e.code === 'Space' && charging) endCharge();
+    });
+
+    function initScratchSurface() {
+      scratchDist = 0;
+      scratchLastPt = null;
+      scratching = false;
+      scratchProgEl.textContent = '手指滑动刮开银粉涂层（0%）';
+      var ctx = scratchCanvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      var grd = ctx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
+      grd.addColorStop(0, '#94a3b8');
+      grd.addColorStop(0.5, '#e2e8f0');
+      grd.addColorStop(1, '#64748b');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      for (var i = 0; i < 45; i++) {
+        ctx.fillRect((i * 37) % 276, (i * 23) % 108, 3, 3);
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ 滑动刮开银粉涂层揭晓结果 ✦', scratchCanvas.width / 2, 62);
+    }
+
+    function applyScratch(ev) {
+      if (revealed || activePackMode !== 'scratch') return;
+      var rect = scratchCanvas.getBoundingClientRect();
+      var scaleX = scratchCanvas.width / (rect.width || 1);
+      var scaleY = scratchCanvas.height / (rect.height || 1);
+      var x = (ev.clientX - rect.left) * scaleX;
+      var y = (ev.clientY - rect.top) * scaleY;
+      var ctx = scratchCanvas.getContext('2d');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      if (scratchLastPt) {
+        var dx = x - scratchLastPt.x;
+        var dy = y - scratchLastPt.y;
+        scratchDist += Math.hypot(dx, dy);
+      } else {
+        scratchDist += 28;
+      }
+      scratchLastPt = { x: x, y: y };
+      var pct = Math.min(100, Math.round((scratchDist / 520) * 100));
+      scratchProgEl.textContent = pct >= 100 ? '✦ 涂层已破开，正在揭晓…' : ('手指滑动刮开银粉涂层（' + pct + '%）');
+      if (pct >= 100) {
+        revealed = true;
+        scratching = false;
+        if (modal._triggerReveal) modal._triggerReveal(false);
+      }
+    }
+
+    scratchCanvas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      scratching = true;
+      scratchLastPt = null;
+      if (scratchCanvas.setPointerCapture) { try { scratchCanvas.setPointerCapture(e.pointerId); } catch (err) {} }
+      applyScratch(e);
+    });
+    scratchCanvas.addEventListener('pointermove', function (e) {
+      if (!scratching) return;
+      e.preventDefault();
+      applyScratch(e);
+    });
+    scratchCanvas.addEventListener('pointerup', function () { scratching = false; scratchLastPt = null; });
+    scratchCanvas.addEventListener('pointercancel', function () { scratching = false; scratchLastPt = null; });
 
     function updateTear(clientX) {
+      if (revealed || activePackMode !== 'tear') return;
       var rect = track.getBoundingClientRect();
       var maxX = rect.width - 50;
       var x = Math.max(0, Math.min(maxX, clientX - rect.left - 25));
@@ -402,6 +1697,7 @@
       handle.style.left = (4 + x) + 'px';
       prog.style.width = Math.round(pct * 100) + '%';
       if (pct >= 0.78) {
+        revealed = true;
         dragging = false;
         if (modal._triggerReveal) modal._triggerReveal(false);
       }
@@ -409,7 +1705,7 @@
 
     track.addEventListener('pointerdown', function (e) {
       dragging = true;
-      if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      if (track.setPointerCapture) { try { track.setPointerCapture(e.pointerId); } catch (err) {} }
       updateTear(e.clientX);
     });
     track.addEventListener('pointermove', function (e) {
@@ -422,7 +1718,89 @@
       handle.style.left = '4px';
       prog.style.width = '0%';
     });
+    track.addEventListener('pointercancel', function () {
+      dragging = false;
+      handle.style.left = '4px';
+      prog.style.width = '0%';
+    });
+
+    function syncPackModeUI(mode) {
+      var touch = isTouchDevice();
+      if (mode) {
+        activePackMode = mode;
+        setPreferredPackMode(mode);
+      } else {
+        activePackMode = getPreferredPackMode();
+      }
+      if (touch && activePackMode === 'charge') activePackMode = 'scratch';
+      if (!touch && activePackMode === 'scratch') activePackMode = 'charge';
+
+      revealed = false;
+      dragging = false;
+      stopChargeLoop();
+      chargeVal = 0;
+      updateChargeVisual();
+      handle.style.left = '4px';
+      prog.style.width = '0%';
+
+      var tabs = touch
+        ? [{ id: 'scratch', label: '🪙 银粉刮刮乐' }, { id: 'tear', label: '✂️ 划封拆包' }]
+        : [{ id: 'charge', label: '⚡ 蓄力启封' }, { id: 'tear', label: '✂️ 划封拆包' }];
+      modeTabs.innerHTML = tabs.map(function (t) {
+        return '<button type="button" class="pack-mode-pill' + (activePackMode === t.id ? ' active' : '') + '" data-pack-mode="' + t.id + '">' + t.label + '</button>';
+      }).join('');
+      modeTabs.querySelectorAll('[data-pack-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          syncPackModeUI(btn.dataset.packMode);
+        });
+      });
+
+      chargeWrap.style.display = activePackMode === 'charge' ? 'flex' : 'none';
+      scratchWrap.style.display = activePackMode === 'scratch' ? 'flex' : 'none';
+      track.style.display = activePackMode === 'tear' ? '' : 'none';
+
+      if (activePackMode === 'charge') {
+        hintEl.textContent = '长按下方星轨核心或键盘 Space 键蓄力破封（电脑端专属）';
+      } else if (activePackMode === 'scratch') {
+        hintEl.textContent = '用手指滑动刮开银粉涂层，揭晓本次祈愿结果（移动端专属）';
+        initScratchSurface();
+      } else {
+        hintEl.textContent = '向右划开闪光封条，撕开本次祈愿结果';
+      }
+    }
+    modal._syncPackMode = syncPackModeUI;
+
+    modal.querySelector('#wish-skip').addEventListener('click', function () {
+      modal.querySelector('#wish-cinema').classList.add('done');
+    });
+    modal.querySelector('#wish-flip-all').addEventListener('click', function () {
+      modal.querySelectorAll('.pull-card').forEach(function (c, idx) {
+        setTimeout(function () {
+          if (!c.classList.contains('flipped')) {
+            c.classList.add('flipped');
+            window.dispatchEvent(new CustomEvent('zezeze:cardflip', { detail: { el: c, id: c.dataset.id, rarity: c.dataset.rarity, isNew: c.dataset.new === '1', batch: true } }));
+          }
+        }, idx * 55);
+      });
+    });
+    (function(){var gb=modal.querySelector('#wish-gift-btn');if(gb){gb.addEventListener('click',function(){if(window.ZEZEZE_GIFT&&modal._lastTopArtId){window.ZEZEZE_GIFT.openComposer(modal._lastTopArtId);}});}})();
+    modal.querySelector('#wish-export-png').addEventListener('click', downloadLuckReport);
+    modal.querySelector('#wish-again').addEventListener('click', function () {
+      runWish(10);
+    });
+    modal.querySelector('#wish-close').addEventListener('click', function () {
+      stopChargeLoop();
+      modal.close();
+      syncGalleryLocks();
+    });
+    modal.addEventListener('close', function () {
+      stopChargeLoop();
+      dragging = false;
+      scratching = false;
+    });
     modal.querySelector('#pack-quick-open').addEventListener('click', function () {
+      revealed = true;
+      stopChargeLoop();
       if (modal._triggerReveal) modal._triggerReveal(true);
     });
 
@@ -430,6 +1808,20 @@
   }
 
   function runWish(count) {
+    var cost = getWishCost(count);
+    if (cost > 0 && eco.tickets < cost) {
+      openNoTicketModal(cost);
+      return;
+    }
+    if (cost > 0) {
+      eco.tickets -= cost;
+      if (count === 10 && hasBuff('glm')) {
+        eco.tickets += 2;
+        eco.earnedTotal += 2;
+        showMiniToast('⚡ GLM 速切回能触发', '十连自动返还 +2 张星轨祈愿券！');
+      }
+      saveEconomy();
+    }
     var modal = ensureGachaModal();
     var results = [];
     for (var i = 0; i < count; i++) results.push(rollOnce());
@@ -451,8 +1843,7 @@
     env.style.setProperty('--pack-shadow', hasSP ? 'rgba(244,114,182,0.5)' : (hasSSR ? 'rgba(251,191,36,0.45)' : 'rgba(96,165,250,0.35)'));
     modal.querySelector('#pack-badge').textContent = '✦ ' + (banner ? banner.tab : '夜航卡池') + ' · ' + (count === 10 ? '十连星轨包' : '单抽星轨包');
     modal.querySelector('#pack-title').textContent = hasSP ? '卡封隐约透出炫彩虹光…' : (hasSSR ? '卡封边缘正在泛起金光！' : '星轨封条已就绪');
-    handle.style.left = '4px';
-    prog.style.width = '0%';
+    if (modal._syncPackMode) modal._syncPackMode();
     tearStage.classList.remove('torn');
 
     var cinema = modal.querySelector('#wish-cinema');
@@ -471,7 +1862,7 @@
     grid.innerHTML = results.map(function (r, idx) {
       var c = r.card;
       return (
-        '<div class="pull-card" data-idx="' + idx + '" data-id="' + c.id + '" style="--card-border:' + borderMap[c.rarity] + ';--card-glow:' + glowMap[c.rarity] + '">' +
+        '<div class="pull-card" data-idx="' + idx + '" data-id="' + c.id + '" data-rarity="' + c.rarity + '" data-new="' + (r.isNew ? '1' : '0') + '" style="--stagger:' + idx + ';--card-border:' + borderMap[c.rarity] + ';--card-glow:' + glowMap[c.rarity] + '">' +
           '<div class="pull-card-inner">' +
             '<div class="pull-back">' +
               '<div class="star-sigil">✦</div>' +
@@ -492,6 +1883,7 @@
       el.addEventListener('click', function () {
         if (!el.classList.contains('flipped')) {
           el.classList.add('flipped');
+          window.dispatchEvent(new CustomEvent('zezeze:cardflip', { detail: { el: el, id: el.dataset.id, rarity: el.dataset.rarity, isNew: el.dataset.new === '1' } }));
         } else {
           var art = DATA.artworks.find(function (a) { return a.id === el.dataset.id; });
           if (art) openLightboxById(art.id);
@@ -499,27 +1891,65 @@
       });
     });
 
+    var topRarity = hasSP ? 'SP' : (hasSSR ? 'SSR' : (hasSR ? 'SR' : 'R'));
+    var topArt = results.find(function (r) { return r.rarity === topRarity; }) || results[0];
+    modal._lastTopArtId = topArt ? topArt.id : '';
+    window.dispatchEvent(new CustomEvent('zezeze:pull', { detail: { count: count, topRarity: topRarity, results: results } }));
+
     modal._triggerReveal = function (skipAll) {
       tearStage.classList.add('torn');
       if (window.zezezePlaySound) window.zezezePlaySound(hasSP || hasSSR ? 'SSR' : (hasSR ? 'SR' : 'R'));
       if (skipAll) {
         cinema.classList.add('done');
+        grid.classList.add('v11-cascade');
         if (count === 1) {
           var first = grid.querySelector('.pull-card');
-          if (first) first.classList.add('flipped');
+          if (first) {
+            first.classList.add('flipped');
+            window.dispatchEvent(new CustomEvent('zezeze:cardflip', { detail: { el: first, id: first.dataset.id, rarity: first.dataset.rarity, isNew: first.dataset.new === '1' } }));
+          }
         }
         return;
       }
-      track.innerHTML = '<div class="meteor-beam" style="--beam-color:' + beamColor + '"></div>';
+      // 3-Stage Cinema: 1.蓄光 (Charge) -> 2.爆闪 (Flash) -> 3.卡牌揭晓 (Cascade)
+      grid.classList.remove('v11-cascade');
+      cinema.setAttribute('data-top-rarity', topRarity);
+      cinema.classList.remove('v11-phase-flash');
+      cinema.classList.add('v11-phase-charge');
+      track.innerHTML =
+        '<div class="v11-charge-stage" data-rarity="' + topRarity + '">' +
+          '<div class="v11-rings"><span></span><span></span><span></span></div>' +
+          '<div class="v11-core"></div>' +
+          '<div class="v11-charge-label">' + (hasSP ? '✦ 星穹异光汇聚中…' : (hasSSR ? '★ 鎏金星轨蓄光中…' : '· 星尘祈愿凝聚中…')) + '</div>' +
+        '</div>' +
+        '<div class="v11-flash-burst" data-rarity="' + topRarity + '"></div>';
+      if (window.ZEZEZE_V11 && window.ZEZEZE_V11.playCharge) window.ZEZEZE_V11.playCharge(topRarity);
+
       setTimeout(function () {
+        if (cinema.classList.contains('done')) return;
+        cinema.classList.remove('v11-phase-charge');
+        cinema.classList.add('v11-phase-flash');
+        if (hasSP || hasSSR) {
+          modal.classList.add('v11-shake');
+          setTimeout(function () { modal.classList.remove('v11-shake'); }, 360);
+        }
+        if (window.ZEZEZE_V11 && window.ZEZEZE_V11.playFlash) window.ZEZEZE_V11.playFlash(topRarity);
+      }, 620);
+
+      setTimeout(function () {
+        cinema.classList.remove('v11-phase-charge', 'v11-phase-flash');
         cinema.classList.add('done');
+        grid.classList.add('v11-cascade');
         if (count === 1) {
           setTimeout(function () {
             var first = grid.querySelector('.pull-card');
-            if (first) first.classList.add('flipped');
-          }, 160);
+            if (first && !first.classList.contains('flipped')) {
+              first.classList.add('flipped');
+              window.dispatchEvent(new CustomEvent('zezeze:cardflip', { detail: { el: first, id: first.dataset.id, rarity: first.dataset.rarity, isNew: first.dataset.new === '1' } }));
+            }
+          }, 240);
         }
-      }, 860);
+      }, 1020);
     };
 
     if (!modal.open) {
@@ -707,11 +2137,11 @@
                   '<span class="rarity-badge rarity-' + art.rarity + '">' + art.rarity + '</span>' +
                   '<button type="button" class="card-pin-btn' + (isPinned ? ' pinned' : '') + '" data-pin-id="' + art.id + '" title="钉选到首页本命三卡展柜" aria-label="钉选到本命展柜">' + (isPinned ? '★' : '☆') + '</button>' +
                   '<button type="button" class="card-flip-btn" title="翻转查看画作档案" aria-label="翻转查看画作档案">↻</button>' +
-                  (art.styleTag ? '<span class="style-chip">' + art.styleTag + '</span>' : '') +
-                  '<img src="' + imgBase + art.file + '" alt="' + art.desc + '" width="' + art.w + '" height="' + art.h + '" loading="lazy" decoding="async">' +
+                  (art.styleTag ? '<span class="style-chip">' + escHTML(art.styleTag) + '</span>' : '') +
+                  '<img src="' + imgBase + escHTML(art.file) + '" alt="' + escHTML(art.desc) + '" width="' + art.w + '" height="' + art.h + '" loading="lazy" decoding="async">' +
                   '<div class="holo-sheen"></div>' +
                   '<div class="card-meta-bar">' +
-                    '<h3><span>' + art.title + '</span><small>#' + art.no + '</small></h3>' +
+                    '<h3><span>' + escHTML(art.title) + '</span><small>#' + escHTML(art.no) + '</small></h3>' +
                   '</div>' +
                   '<div class="dex-lock-mask">' +
                     '<strong>? ? ?</strong>' +
@@ -722,10 +2152,10 @@
             '</div>' +
             '<div class="dex-back">' +
               '<div>' +
-                '<span class="rarity-badge rarity-' + art.rarity + '" style="position:static;display:inline-block">' + art.rarity + ' · #' + art.no + '</span>' +
-                '<h3>' + art.title + '</h3>' +
-                '<p>' + art.desc + '</p>' +
-                '<div class="dex-note"><strong>画师手记：</strong>' + art.note + '<br><small style="opacity:.7">分类：' + catName + ' · 风格：' + (art.styleTag || '精选') + ' · 尺寸：' + art.w + '×' + art.h + '</small></div>' +
+                '<span class="rarity-badge rarity-' + escHTML(art.rarity) + '" style="position:static;display:inline-block">' + escHTML(art.rarity) + ' · #' + escHTML(art.no) + '</span>' +
+                '<h3>' + escHTML(art.title) + '</h3>' +
+                '<p>' + escHTML(art.desc) + '</p>' +
+                '<div class="dex-note"><strong>画师手记：</strong>' + escHTML(art.note) + '<br><small style="opacity:.7">分类：' + escHTML(catName) + ' · 风格：' + escHTML(art.styleTag || '精选') + ' · 尺寸：' + art.w + '×' + art.h + '</small></div>' +
               '</div>' +
               '<div class="dex-back-actions">' +
                 '<button type="button" class="pill-btn gold dex-zoom-btn">查看大图</button>' +
@@ -760,12 +2190,21 @@
         e.stopPropagation();
         openLightboxById(wrap.dataset.id);
       });
+      front.setAttribute('tabindex', '0');
+      front.setAttribute('role', 'button');
+      front.setAttribute('aria-label', '查看作品大图');
       front.addEventListener('click', function () {
         if (grid.classList.contains('fog-mode') && wrap.classList.contains('locked')) {
           runWish(1);
           return;
         }
         openLightboxById(wrap.dataset.id);
+      });
+      front.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          front.click();
+        }
       });
     });
 
@@ -810,10 +2249,11 @@
     var unlockAll = document.getElementById('dex-unlock-all');
     if (unlockAll) {
       unlockAll.addEventListener('click', function () {
+        if (!window.confirm('确认一键解锁全部 ' + DATA.artworks.length + ' 幅图鉴？\n这会直接点亮所有未抽到的卡牌，若想保留抽卡收集过程请点「取消」（也可改用「自由赏画」模式无损看全图）。')) return;
         state.unlocked = DATA.artworks.map(function (a) { return a.id; });
         saveState(state);
         syncGalleryLocks();
-        showMiniToast('✦ 全图鉴已解锁', '35 幅画作已全部点亮');
+        showMiniToast('✦ 全图鉴已解锁', DATA.artworks.length + ' 幅画作已全部点亮');
       });
     }
 
@@ -836,6 +2276,7 @@
       '<div class="lb-toolbar">' +
         '<button type="button" class="lb-tool-btn" id="lb-loupe-btn">🔍 放大镜：关</button>' +
         '<button type="button" class="lb-tool-btn" id="lb-pin-btn">☆ 设为本命</button>' +
+        '<button type="button" class="lb-tool-btn" id="lb-gift-btn">💌 火漆赠卡</button>' +
       '</div>' +
       '<button class="lb-close" type="button" aria-label="关闭">×</button>' +
       '<button class="lb-nav lb-prev" type="button" aria-label="上一张">‹</button>' +
@@ -843,7 +2284,7 @@
         '<div class="lb-img-stage">' +
           '<img id="lightbox-img" alt="" title="点击放大/还原">' +
         '</div>' +
-        '<figcaption><span id="lightbox-cap"></span><span id="lightbox-desc" class="lb-desc"></span></figcaption>' +
+        '<figcaption><span id="lightbox-cap"></span><span id="lightbox-desc" class="lb-desc"></span><details class="lb-behind-note" id="lb-behind-wrap" hidden><summary>🎙️ 拆开创作者幕后小纸条</summary><p id="lb-behind-text"></p></details></figcaption>' +
       '</figure>' +
       '<button class="lb-nav lb-next" type="button" aria-label="下一张">›</button>' +
       '<div class="lb-loupe" id="lb-loupe"></div>';
@@ -875,6 +2316,16 @@
       pinBtn.classList.toggle('active', pinned);
       pinBtn.textContent = pinned ? '★ 已设本命' : '☆ 设为本命';
     });
+
+    var giftBtn = lb.querySelector('#lb-gift-btn');
+    if (giftBtn) {
+      giftBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var item = lbItems[lbCur];
+        if (!item || !item.id) return;
+        if (window.ZEZEZE_GIFT) window.ZEZEZE_GIFT.openComposer(item.id);
+      });
+    }
 
     img.addEventListener('pointermove', function (e) {
       if (!loupeOn) return;
@@ -936,6 +2387,22 @@
         pinBtn.style.display = 'none';
       }
     }
+    var giftBtn = lb.querySelector('#lb-gift-btn');
+    if (giftBtn) {
+      giftBtn.style.display = item.id ? '' : 'none';
+    }
+    var behindWrap = lb.querySelector('#lb-behind-wrap');
+    var behindText = lb.querySelector('#lb-behind-text');
+    if (behindWrap && behindText) {
+      if (item.behindNote) {
+        behindText.textContent = item.behindNote;
+        behindWrap.hidden = false;
+        behindWrap.open = false;
+      } else {
+        behindWrap.hidden = true;
+        behindWrap.open = false;
+      }
+    }
   }
 
   function openLightboxById(id) {
@@ -944,7 +2411,8 @@
         id: a.id,
         src: imgBase + a.file,
         title: '[' + a.rarity + '] ' + a.title + (a.styleTag ? ' · ' + a.styleTag : ''),
-        desc: a.desc + ' — ' + a.note
+        desc: a.desc + ' — ' + a.note,
+        behindNote: a.behindNote || ''
       };
     });
     var idx = DATA.artworks.findIndex(function (a) { return a.id === id; });
@@ -1463,7 +2931,7 @@
     function showCharBanter(charName, customText) {
       if (!banterEl) return;
       var p = getProfile(charName);
-      var aiBasePath = (document.body.dataset.root || '') + 'assets/ai/';
+      var aiBasePath = (document.body.dataset.root || '') + 'assets/media/ai/';
       var line = customText || p.banter[Math.floor(Math.random() * p.banter.length)];
       banterEl.innerHTML = '<img src="' + aiBasePath + p.file + '" alt=""><div><strong style="color:#fde68a">' + charName + '：</strong>' + line + '</div>';
       banterEl.classList.add('show');
@@ -1475,7 +2943,7 @@
     function openCharArchiveModal(name) {
       var p = getProfile(name);
       var lv = constellations[name] || 0;
-      var aiBasePath = (document.body.dataset.root || '') + 'assets/ai/';
+      var aiBasePath = (document.body.dataset.root || '') + 'assets/media/ai/';
       var d = document.getElementById('ai-char-archive-modal');
       if (!d) {
         d = document.createElement('dialog');
@@ -1844,7 +3312,7 @@
     }
 
     function renderTeamUI() {
-      var aiBasePath = (document.body.dataset.root || '') + 'assets/ai/';
+      var aiBasePath = (document.body.dataset.root || '') + 'assets/media/ai/';
       slotBoxes.forEach(function (box, idx) {
         var nm = team[idx];
         box.classList.toggle('is-selected', selectedSwapIdx === idx);
@@ -2201,6 +3669,26 @@
   initArticlePage();
     initBonusTheater();
   initToTop();
+
+  /* ---------- V15.2 统一卡牌交互控制器 (CardController) ---------- */
+  window.ZEZEZE_CARD_CONTROLLER = {
+    openLightbox: function (id) {
+      if (typeof openLightboxById === 'function') openLightboxById(id);
+    },
+    favorite: function (id) {
+      if (typeof togglePinShowcase === 'function') togglePinShowcase(id);
+    },
+    unlock: function (id) {
+      if (window.ZEZEZE_CORE) window.ZEZEZE_CORE.unlockCard(id);
+    },
+    wish: function (n) {
+      if (typeof runWish === 'function') runWish(n || 1);
+    },
+    flip: function (cardEl) {
+      if (cardEl && cardEl.classList) cardEl.classList.toggle('show-back');
+    },
+    toast: showMiniToast
+  };
 })();
 
 
@@ -2238,22 +3726,73 @@
     } catch (e) {}
   }
 
+  function isLightSoundTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  }
+
   window.zezezePlaySound = function (kind) {
+    var light = isLightSoundTheme();
     if (kind === 'SSR') {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-        playTone(f, i * 0.075, 0.45, 'triangle', 0.11);
-      });
+      if (light) {
+        // 白昼美术馆：清脆木琴 + 玻璃风铃泛音
+        [587.33, 739.99, 880, 1174.66, 1479.98].forEach(function (f, i) {
+          playTone(f, i * 0.065, 0.28, 'sine', 0.09);
+          playTone(f * 2, i * 0.065 + 0.01, 0.14, 'sine', 0.035);
+        });
+      } else {
+        // 夜航星穹：空灵星光合成器
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+          playTone(f, i * 0.075, 0.48, 'triangle', 0.11);
+        });
+      }
     } else if (kind === 'SR') {
-      [440, 554.37, 659.25, 880].forEach(function (f, i) {
-        playTone(f, i * 0.07, 0.35, 'sine', 0.08);
-      });
+      if (light) {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          playTone(f, i * 0.06, 0.22, 'sine', 0.075);
+        });
+      } else {
+        [440, 554.37, 659.25, 880].forEach(function (f, i) {
+          playTone(f, i * 0.07, 0.36, 'sine', 0.08);
+        });
+      }
     } else if (kind === 'flip') {
-      playTone(720, 0, 0.08, 'triangle', 0.05);
-      playTone(980, 0.03, 0.09, 'sine', 0.05);
+      if (light) {
+        playTone(987.77, 0, 0.06, 'sine', 0.05);
+        playTone(1318.5, 0.025, 0.08, 'sine', 0.04);
+      } else {
+        playTone(720, 0, 0.08, 'triangle', 0.05);
+        playTone(980, 0.03, 0.09, 'sine', 0.05);
+      }
+    } else if (kind === 'seal') {
+      playTone(320, 0, 0.09, 'triangle', 0.08);
+      playTone(640, 0.06, 0.18, 'sine', 0.07);
+      playTone(960, 0.12, 0.26, 'sine', 0.06);
     } else {
-      playTone(392, 0, 0.18, 'sine', 0.06);
-      playTone(523.25, 0.07, 0.22, 'sine', 0.06);
+      if (light) {
+        playTone(523.25, 0, 0.12, 'sine', 0.055);
+        playTone(659.25, 0.055, 0.16, 'sine', 0.055);
+      } else {
+        playTone(392, 0, 0.18, 'sine', 0.06);
+        playTone(523.25, 0.07, 0.22, 'sine', 0.06);
+      }
     }
+  };
+
+  window.zezezePlayChargeTick = function (progress) {
+    var p = Math.max(0, Math.min(1, Number(progress) || 0));
+    var freq = 240 + p * 480; // 240Hz -> 720Hz
+    var wave = isLightSoundTheme() ? 'sine' : 'triangle';
+    playTone(freq, 0, 0.07, wave, 0.045 + p * 0.035);
+    if (p > 0.65) {
+      playTone(freq * 1.5, 0.015, 0.06, 'sine', 0.025);
+    }
+  };
+
+  window.zezezePlayChargeBreak = function () {
+    var notes = isLightSoundTheme() ? [587.33, 880, 1174.66] : [523.25, 783.99, 1046.5];
+    notes.forEach(function (f, i) {
+      playTone(f, i * 0.035, 0.34, isLightSoundTheme() ? 'sine' : 'triangle', 0.085);
+    });
   };
 
   // Header sound toggle button
@@ -2363,4 +3902,843 @@
       window.zezezePlaySound('SSR');
     }
   });
+
+})();
+
+
+/* -------- Module: v7-cosmos.js -------- */
+/* ==========================================================================
+   zezeze · 夜航祈愿画廊 v7.0 — 视觉星穹、氛围取色与声波引擎 (assets/v7-cosmos.js)
+   覆盖：#1 动态星穹、#2 动态主色调氛围、#3 陀螺仪反光、#5 骨架屏、
+   #16 星空八音盒 BGM、#17 微音效、#37 真实时间天色、#38 离开标题彩蛋、
+   #42 静谧模式、#44 音频频谱星环、#46 题材音景、#51 中二翻译腔、#52 PWA
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var DATA = window.ZEZEZE_DATA;
+  if (!DATA) return;
+
+  var rootPrefix = document.body.dataset.root || '';
+  var PREF_KEY = 'zezeze_v7_prefs';
+  var prefs = { bgm: false, reduced: false, chuuni: false, cursorTrail: false, muted: false };
+  try {
+    Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  /* ---------- #52 PWA Service Worker 注册 ---------- */
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register(rootPrefix + 'sw.js').catch(function () {});
+  }
+
+  /* ---------- #37 真实时间同步天色与问候语 ---------- */
+  function getTimeContext() {
+    var h = new Date().getHours();
+    if (h >= 5 && h < 11) return { label: '清晨画室', greet: '早安！晨光正好，抽一张今日灵感卡开启新一天', tint: 'rgba(56, 189, 248, 0.18)', sky: 'rgba(253, 224, 71, 0.14)' };
+    if (h >= 11 && h < 17) return { label: '午后星窗', greet: '午安！午后适合配杯茶翻翻 35 张全息图鉴', tint: 'rgba(99, 102, 241, 0.18)', sky: 'rgba(56, 189, 248, 0.15)' };
+    if (h >= 17 && h < 20) return { label: '粉橙黄昏', greet: '傍晚好！天空正染上《黄昏》同款粉橙晚霞', tint: 'rgba(244, 114, 182, 0.22)', sky: 'rgba(251, 146, 60, 0.18)' };
+    return { label: '深夜夜航', greet: '夜航时间到 ✦ 深夜刷图鉴或抽发十连最解压', tint: 'rgba(129, 140, 248, 0.22)', sky: 'rgba(192, 132, 252, 0.16)' };
+  }
+  var timeCtx = getTimeContext();
+  document.documentElement.style.setProperty('--ambient-tint', timeCtx.tint);
+  document.documentElement.style.setProperty('--sky-accent', timeCtx.sky);
+
+  /* ---------- #1 动态星穹 Canvas 背景（昼夜双生态 + 点击涟漪）---------- */
+  var canvas = document.createElement('canvas');
+  canvas.id = 'cosmos-canvas';
+  document.body.prepend(canvas);
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, stars = [], ripples = [];
+  var mouse = { x: -999, y: -999 };
+
+  function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    var target = Math.min(95, Math.max(40, Math.floor((W * H) / 17000)));
+    stars = [];
+    for (var i = 0; i < target; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.26,
+        vy: (Math.random() - 0.5) * 0.22,
+        r: 0.7 + Math.random() * 1.9,
+        a: 0.25 + Math.random() * 0.65,
+        p: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  window.addEventListener('click', function (e) {
+    if (prefs.reduced) return;
+    ripples.push({ x: e.clientX, y: e.clientY, r: 4, a: 0.6 });
+    if (ripples.length > 8) ripples.shift();
+  });
+
+  var cosmosRafId = 0;
+  var sysReducedMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function isCosmosPaused() {
+    var sysReduced = !!(sysReducedMQ && sysReducedMQ.matches);
+    return !!prefs.reduced || sysReduced || document.hidden || document.documentElement.dataset.ecoMode === '1';
+  }
+  function syncCosmosLoop() {
+    if (isCosmosPaused()) {
+      if (cosmosRafId) {
+        cancelAnimationFrame(cosmosRafId);
+        cosmosRafId = 0;
+      }
+      if (prefs.reduced || document.documentElement.dataset.ecoMode === '1') {
+        ctx.clearRect(0, 0, W, H);
+      }
+      return;
+    }
+    if (!cosmosRafId) {
+      cosmosRafId = requestAnimationFrame(drawCosmos);
+    }
+  }
+  function drawCosmos() {
+    cosmosRafId = 0;
+    if (isCosmosPaused()) return;
+    ctx.clearRect(0, 0, W, H);
+    var isLight = document.documentElement.dataset.theme === 'light';
+
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      s.x += s.vx; s.y += s.vy; s.p += 0.025;
+      if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
+      if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
+      var alpha = s.a * (0.65 + 0.35 * Math.sin(s.p));
+      ctx.fillStyle = isLight
+        ? 'rgba(217, 119, 6, ' + (alpha * 0.36).toFixed(2) + ')'
+        : 'rgba(226, 232, 240, ' + alpha.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, isLight ? s.r * 1.35 : s.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      var dx = s.x - mouse.x, dy = s.y - mouse.y;
+      var d2 = dx * dx + dy * dy;
+      if (d2 < 16500) {
+        var lineA = (1 - Math.sqrt(d2) / 128) * (isLight ? 0.16 : 0.32);
+        ctx.strokeStyle = isLight ? 'rgba(217, 119, 6, ' + lineA.toFixed(2) + ')' : 'rgba(251, 191, 36, ' + lineA.toFixed(2) + ')';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.stroke();
+      }
+    }
+
+    for (var r = ripples.length - 1; r >= 0; r--) {
+      var rp = ripples[r];
+      rp.r += 2.6; rp.a *= 0.94;
+      if (rp.a < 0.02) { ripples.splice(r, 1); continue; }
+      ctx.strokeStyle = isLight ? 'rgba(244, 114, 182, ' + rp.a.toFixed(2) + ')' : 'rgba(251, 191, 36, ' + rp.a.toFixed(2) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (!isCosmosPaused()) {
+      cosmosRafId = requestAnimationFrame(drawCosmos);
+    }
+  }
+  syncCosmosLoop();
+  if (sysReducedMQ) { if (sysReducedMQ.addEventListener) sysReducedMQ.addEventListener('change', syncCosmosLoop); else if (sysReducedMQ.addListener) sysReducedMQ.addListener(syncCosmosLoop); }
+  if (window.MutationObserver) {
+    new MutationObserver(syncCosmosLoop).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-eco-mode']
+    });
+  }
+
+  /* ---------- #2 动态主色调氛围提取 ---------- */
+  window.zezezeSyncAmbient = function (imgSrc) {
+    if (!imgSrc) return;
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 16; c.height = 16;
+        var g = c.getContext('2d');
+        g.drawImage(im, 0, 0, 16, 16);
+        var d = g.getImageData(0, 0, 16, 16).data;
+        var r = 0, gr = 0, b = 0, n = 0;
+        for (var i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++;
+        }
+        if (n) {
+          r = Math.round(r / n); gr = Math.round(gr / n); b = Math.round(b / n);
+          document.documentElement.style.setProperty('--ambient-tint', 'rgba(' + r + ',' + gr + ',' + b + ',0.28)');
+        }
+      } catch (e) {}
+    };
+    im.src = imgSrc;
+  };
+
+  /* ---------- #3 手机陀螺仪全息倾角 ---------- */
+  if (window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientation', function (e) {
+      if (window.__ZEZEZE_GYRO_OWNER === 'v12' || isCosmosPaused() || e.beta == null || e.gamma == null) return;
+      var rx = Math.max(-12, Math.min(12, (e.beta - 45) * 0.25));
+      var ry = Math.max(-12, Math.min(12, e.gamma * 0.3));
+      document.querySelectorAll('.holo-card').forEach(function (card) {
+        card.style.setProperty('--rx', rx.toFixed(1) + 'deg');
+        card.style.setProperty('--ry', ry.toFixed(1) + 'deg');
+        card.style.setProperty('--gx', (50 + ry * 3).toFixed(1) + '%');
+        card.style.setProperty('--gy', (50 + rx * 3).toFixed(1) + '%');
+      });
+    }, { passive: true });
+  }
+
+  /* ---------- #5 骨架屏加载完成监听 ---------- */
+  function markLoadedImages() {
+    document.querySelectorAll('.dex-front img, .fan-card img, .pedestal-card img').forEach(function (img) {
+      if (img.complete) img.classList.add('img-loaded');
+      else img.addEventListener('load', function () { img.classList.add('img-loaded'); }, { once: true });
+    });
+  }
+  setTimeout(markLoadedImages, 200);
+  if (window.MutationObserver) {
+    var imgScanQueued = false;
+    new MutationObserver(function () {
+      if (imgScanQueued) return;
+      imgScanQueued = true;
+      requestAnimationFrame(function () {
+        imgScanQueued = false;
+        markLoadedImages();
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ---------- #16 星空八音盒 BGM + #44 音频频谱星环 + #46 题材音景 ---------- */
+  var audioCtx = null, analyser = null, bgmTimer = null, bgmPlaying = false;
+  var customAudioEl = null, customSource = null;
+
+  function getAC() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playNote(freq, dur, type, vol) {
+    if (prefs.muted) return;
+    var ac = getAC();
+    if (!ac) return;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, ac.currentTime);
+    gain.gain.setValueAtTime(0.0001, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.055, ac.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 1.2));
+    osc.connect(gain);
+    gain.connect(analyser || ac.destination);
+    osc.start();
+    osc.stop(ac.currentTime + (dur || 1.2) + 0.05);
+  }
+
+  var musicBoxScale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+  function toggleBGM(force) {
+    bgmPlaying = typeof force === 'boolean' ? force : !bgmPlaying;
+    prefs.bgm = bgmPlaying;
+    savePrefs();
+    clearInterval(bgmTimer);
+    if (bgmPlaying) {
+      getAC();
+      var step = 0;
+      bgmTimer = setInterval(function () {
+        if (!bgmPlaying || prefs.muted) return;
+        var f = musicBoxScale[(step * 3 + Math.floor(Math.random() * 2)) % musicBoxScale.length];
+        playNote(f, 1.8, 'triangle', 0.045);
+        if (step % 4 === 0) playNote(f / 2, 2.4, 'sine', 0.03);
+        step++;
+      }, 920);
+    }
+    document.querySelectorAll('[data-toggle-bgm]').forEach(function (b) {
+      b.classList.toggle('active', bgmPlaying);
+      b.textContent = bgmPlaying ? '♪ 八音盒：开' : '♪ 星空八音盒';
+    });
+  }
+  window.zezezeToggleBGM = toggleBGM;
+
+  // #46 题材音景前奏
+  window.zezezePlayCategorySound = function (cat) {
+    if (prefs.muted) return;
+    if (cat === 'craft') {
+      [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { playNote(f, 0.16, 'square', 0.028); }, i * 70); });
+    } else if (cat === 'myth') {
+      [440, 523, 659, 880].forEach(function (f, i) { setTimeout(function () { playNote(f, 0.75, 'triangle', 0.04); }, i * 110); });
+    } else if (cat === 'stage') {
+      [330, 440, 554, 659].forEach(function (f, i) { setTimeout(function () { playNote(f, 0.25, 'sawtooth', 0.022); }, i * 80); });
+    } else {
+      [392, 493, 587].forEach(function (f, i) { setTimeout(function () { playNote(f, 0.9, 'sine', 0.038); }, i * 130); });
+    }
+  };
+
+  // #44 音频频谱星轨光环（挂载到首页右侧展示卡）
+  var showcase = document.querySelector('.banner-showcase');
+  if (showcase) {
+    var vCan = document.createElement('canvas');
+    vCan.className = 'audio-viz-canvas';
+    vCan.width = 420; vCan.height = 520;
+    showcase.prepend(vCan);
+    var vCtx = vCan.getContext('2d');
+    var dataArr = new Uint8Array(32);
+
+    function drawRing() {
+      requestAnimationFrame(drawRing);
+      vCtx.clearRect(0, 0, vCan.width, vCan.height);
+      if (prefs.reduced || (!bgmPlaying && !customAudioEl)) return;
+      if (analyser) analyser.getByteFrequencyData(dataArr);
+      var cx = vCan.width / 2, cy = vCan.height / 2, baseR = 168;
+      for (var i = 0; i < 32; i++) {
+        var val = (dataArr[i] || 18) / 255;
+        var ang = (i / 32) * Math.PI * 2;
+        var len = 8 + val * 34;
+        vCtx.strokeStyle = i % 2 === 0 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(244, 114, 182, 0.5)';
+        vCtx.lineWidth = 3;
+        vCtx.beginPath();
+        vCtx.moveTo(cx + Math.cos(ang) * baseR, cy + Math.sin(ang) * baseR);
+        vCtx.lineTo(cx + Math.cos(ang) * (baseR + len), cy + Math.sin(ang) * (baseR + len));
+        vCtx.stroke();
+      }
+    }
+    drawRing();
+
+    // 支持拖入本地 MP3 到首页卡片共振播放
+    showcase.addEventListener('dragover', function (e) { e.preventDefault(); });
+    showcase.addEventListener('drop', function (e) {
+      e.preventDefault();
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f || !f.type.startsWith('audio/')) return;
+      var ac = getAC();
+      if (!customAudioEl) {
+        customAudioEl = new Audio();
+        customSource = ac.createMediaElementSource(customAudioEl);
+        customSource.connect(analyser);
+      }
+      customAudioEl.src = URL.createObjectURL(f);
+      customAudioEl.play();
+    });
+  }
+
+  /* ---------- 后台标签页自动暂停星穹动画（不再篡改标签页标题） ---------- */
+  document.addEventListener('visibilitychange', function () {
+    syncCosmosLoop();
+  });
+
+  /* ---------- #42 省电静谧模式 ---------- */
+  function applyReduced() {
+    document.body.classList.toggle('reduced-motion', !!prefs.reduced);
+    document.querySelectorAll('[data-toggle-reduced]').forEach(function (b) {
+      b.classList.toggle('active', !!prefs.reduced);
+      b.textContent = prefs.reduced ? '☾ 静谧省电：开' : '☾ 静谧模式';
+    });
+    syncCosmosLoop();
+  }
+  applyReduced();
+  window.zezezeToggleReduced = function () {
+    prefs.reduced = !prefs.reduced;
+    savePrefs();
+    applyReduced();
+  };
+
+  /* ---------- #51 二游中二翻译腔切换 ---------- */
+  var chuuniMap = [
+    ['.site-nav a[href$="index.html"]', '祈愿大厅', '星穹召唤祭坛'],
+    ['.site-nav a[href*="comfyui-gallery"]', '全图鉴', '星海圣遗物录'],
+    ['.site-nav a[href*="#posts"], .site-nav a[href*="ai-circle"]', '专栏随笔', '异界观测手记'],
+    ['#wish-btn-10', '✦ 十连祈愿（划封拆包）', '✦ 十连·星穹降临仪式'],
+    ['#wish-btn-1', '✦ 单抽一次', '✦ 单骑命运启示']
+  ];
+  function applyChuuni() {
+    chuuniMap.forEach(function (pair) {
+      document.querySelectorAll(pair[0]).forEach(function (el) {
+        el.textContent = prefs.chuuni ? pair[2] : pair[1];
+      });
+    });
+    document.querySelectorAll('[data-toggle-chuuni]').forEach(function (b) {
+      b.classList.toggle('active', !!prefs.chuuni);
+      b.textContent = prefs.chuuni ? '中二腔：开' : '中二翻译腔';
+    });
+  }
+  applyChuuni();
+  window.zezezeToggleChuuni = function () {
+    prefs.chuuni = !prefs.chuuni;
+    savePrefs();
+    applyChuuni();
+  };
+
+  /* ---------- 首页时间问候与快捷开关条 ---------- */
+  var gachaWrap = document.querySelector('.gacha-stage .wrap');
+  if (gachaWrap) {
+    var bar = document.createElement('div');
+    bar.className = 'sky-greeting-bar';
+    bar.innerHTML =
+      '<div><strong>✦ ' + timeCtx.label + '</strong> · ' + timeCtx.greet + '</div>' +
+      '<div class="sky-quick-pills">' +
+        '<button type="button" class="mini-chip-btn" data-toggle-bgm>♪ 星空八音盒</button>' +
+        '<button type="button" class="mini-chip-btn" data-open-daily>☀ 今日星象签</button>' +
+        '<button type="button" class="mini-chip-btn" data-toggle-chuuni>中二翻译腔</button>' +
+        '<button type="button" class="mini-chip-btn" data-toggle-reduced>☾ 静谧模式</button>' +
+        '<button type="button" class="mini-chip-btn" data-open-spotlight>⌘K 搜索</button>' +
+      '</div>';
+    gachaWrap.prepend(bar);
+    bar.querySelector('[data-toggle-bgm]').addEventListener('click', function () { toggleBGM(); });
+    bar.querySelector('[data-toggle-reduced]').addEventListener('click', window.zezezeToggleReduced);
+    bar.querySelector('[data-toggle-chuuni]').addEventListener('click', window.zezezeToggleChuuni);
+    applyReduced();
+    applyChuuni();
+  }
+})();
+
+
+/* ==========================================================================
+   V17.0 创意扩展：火漆明信片赠卡 (#gift=...) + 9位AI娘长尾情境吐槽
+   ========================================================================== */
+(function () {
+  var CLAIMED_GIFTS_KEY = 'zezeze_v17_claimed_gifts';
+
+  function b64UrlEncode(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64UrlDecode(str) {
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function getClaimedGifts() {
+    try { return JSON.parse(localStorage.getItem(CLAIMED_GIFTS_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function markGiftClaimed(code) {
+    var list = getClaimedGifts();
+    if (list.indexOf(code) === -1) {
+      list.push(code);
+      try { localStorage.setItem(CLAIMED_GIFTS_KEY, JSON.stringify(list.slice(-40))); } catch (e) {}
+    }
+  }
+
+  function getArtworkById(id) {
+    var list = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.artworks) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function getGalleryPrefix() {
+    return location.pathname.indexOf('/posts/') !== -1 ? '../assets/media/gallery/' : 'assets/media/gallery/';
+  }
+
+  function unlockArtworkForGift(artId) {
+    try {
+      var raw = localStorage.getItem('zezeze_gacha_state_v1');
+      var st = raw ? JSON.parse(raw) : { unlocked: [], pity: 0, total: 0, stardust: 0, shards: {} };
+      if (!Array.isArray(st.unlocked)) st.unlocked = [];
+      var newly = st.unlocked.indexOf(artId) === -1;
+      if (window.ZEZEZE_CORE && window.ZEZEZE_CORE.unlockCard) {
+        window.ZEZEZE_CORE.unlockCard(artId);
+      } else if (newly) {
+        st.unlocked.push(artId);
+        localStorage.setItem('zezeze_gacha_state_v1', JSON.stringify(st));
+      }
+      return newly;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function openGiftComposer(artId) {
+    var art = getArtworkById(artId);
+    if (!art) return;
+    var dlg = document.getElementById('gift-compose-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'gift-compose-modal';
+      dlg.className = 'gift-compose-modal';
+      dlg.innerHTML =
+        '<div class="gift-modal-head">' +
+          '<h3>💌 封存火漆明信片</h3>' +
+          '<button type="button" class="pill-btn" id="gc-close">关闭</button>' +
+        '</div>' +
+        '<div class="gift-preview-card">' +
+          '<img id="gc-thumb" alt="">' +
+          '<div><span class="gift-rarity-tag" id="gc-rarity"></span><strong id="gc-title"></strong><p>好友拆开火漆后可直接点亮这张图鉴，并获赠 +2 祈愿券。</p></div>' +
+        '</div>' +
+        '<div class="gift-form">' +
+          '<label>你的署名<input type="text" id="gc-from" maxlength="16" placeholder="夜航旅人"></label>' +
+          '<label>明信片寄语<input type="text" id="gc-msg" maxlength="48" placeholder="把这张欧气分你一半 ✦"></label>' +
+          '<div class="gift-presets" id="gc-presets">' +
+            '<button type="button" data-msg="把这张欧气分你一半 ✦">把这张欧气分你一半</button>' +
+            '<button type="button" data-msg="夜航路上顺手寄给你的藏品">夜航路上顺手寄给你</button>' +
+            '<button type="button" data-msg="白昼美术馆限定明信片，请查收">白昼美术馆限定</button>' +
+          '</div>' +
+          '<div class="gift-link-row"><input type="text" id="gc-url" readonly aria-label="明信片链接"><button type="button" class="pill-btn primary" id="gc-copy">复制赠卡链接</button></div>' +
+          '<div class="gift-actions"><button type="button" class="pill-btn" id="gc-preview-seal">✨ 预览拆封效果</button></div>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      dlg.querySelector('#gc-close').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.querySelector('#gc-presets').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-msg]');
+        if (!btn) return;
+        dlg.querySelector('#gc-msg').value = btn.getAttribute('data-msg');
+        updateLink();
+      });
+      dlg.querySelector('#gc-from').addEventListener('input', updateLink);
+      dlg.querySelector('#gc-msg').addEventListener('input', updateLink);
+      dlg.querySelector('#gc-copy').addEventListener('click', function () {
+        var urlEl = dlg.querySelector('#gc-url');
+        var val = urlEl.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).catch(function () {});
+        } else {
+          urlEl.select();
+          try { document.execCommand('copy'); } catch (e) {}
+        }
+        dlg.querySelector('#gc-copy').textContent = '✓ 已复制链接';
+        setTimeout(function () { dlg.querySelector('#gc-copy').textContent = '复制赠卡链接'; }, 1800);
+        if (window.zezezePlaySound) window.zezezePlaySound('flip');
+      });
+      dlg.querySelector('#gc-preview-seal').addEventListener('click', function () {
+        var code = dlg._currentCode;
+        dlg.close();
+        if (code) openGiftReceiver(code, true);
+      });
+    }
+
+    function updateLink() {
+      var from = (dlg.querySelector('#gc-from').value || '夜航旅人').trim().slice(0, 16);
+      var msg = (dlg.querySelector('#gc-msg').value || '把这张欧气分你一半 ✦').trim().slice(0, 48);
+      var payload = { id: art.id, from: from, msg: msg, t: Date.now() % 100000 };
+      var code = b64UrlEncode(payload);
+      dlg._currentCode = code;
+      var base = location.href.split('#')[0];
+      if (base.indexOf('/posts/') !== -1) base = base.replace(/\/posts\/.*$/, '/index.html');
+      dlg.querySelector('#gc-url').value = base + '#gift=' + code;
+    }
+
+    dlg.querySelector('#gc-thumb').src = getGalleryPrefix() + art.file;
+    dlg.querySelector('#gc-thumb').alt = art.title;
+    dlg.querySelector('#gc-rarity').textContent = art.rarity;
+    dlg.querySelector('#gc-title').textContent = art.title;
+    if (!dlg.querySelector('#gc-from').value) dlg.querySelector('#gc-from').value = '夜航旅人';
+    if (!dlg.querySelector('#gc-msg').value) dlg.querySelector('#gc-msg').value = '把这张欧气分你一半 ✦';
+    updateLink();
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  }
+
+  function openGiftReceiver(code, isPreview) {
+    var payload;
+    try { payload = b64UrlDecode(code); } catch (e) { return; }
+    if (!payload || !payload.id) return;
+    var art = getArtworkById(payload.id);
+    if (!art) return;
+
+    var dlg = document.getElementById('gift-seal-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'gift-seal-modal';
+      dlg.className = 'gift-seal-modal';
+      dlg.innerHTML =
+        '<div class="gift-envelope" id="gs-envelope">' +
+          '<button type="button" class="gift-close-x" id="gs-close" aria-label="关闭">×</button>' +
+          '<div class="gift-sealed-view" id="gs-sealed">' +
+            '<span class="gift-kicker">ZEZEZE · 夜航火漆明信片</span>' +
+            '<h3 id="gs-from-line"></h3>' +
+            '<blockquote class="gift-msg-quote" id="gs-msg-line"></blockquote>' +
+            '<button type="button" class="wax-seal-btn" id="gs-seal-btn">' +
+              '<span class="wax-seal-crest">✦</span>' +
+              '<small>点击火漆拆封</small>' +
+            '</button>' +
+            '<p class="gift-seal-hint">拆封后直接收录画作并获赠 +2 祈愿券</p>' +
+          '</div>' +
+          '<div class="gift-opened-view" id="gs-opened" hidden>' +
+            '<span class="gift-kicker" id="gs-reward-pill">✦ 已拆封收录</span>' +
+            '<img class="gift-opened-img" id="gs-art-img" alt="">' +
+            '<h3 id="gs-art-title"></h3>' +
+            '<p id="gs-art-note"></p>' +
+            '<div class="gift-opened-actions">' +
+              '<button type="button" class="pill-btn primary" id="gs-done">收进画廊</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      dlg.querySelector('#gs-close').addEventListener('click', function () { dlg.close(); });
+      dlg.querySelector('#gs-done').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
+
+    var sealedEl = dlg.querySelector('#gs-sealed');
+    var openedEl = dlg.querySelector('#gs-opened');
+    var sealBtn = dlg.querySelector('#gs-seal-btn');
+    sealedEl.hidden = false;
+    openedEl.hidden = true;
+    sealBtn.classList.remove('cracking');
+
+    dlg.querySelector('#gs-from-line').textContent = (payload.from || '夜航旅人') + ' 给你寄来了一张藏品';
+    dlg.querySelector('#gs-msg-line').textContent = '“' + (payload.msg || '把这张欧气分你一半 ✦') + '”';
+    dlg.querySelector('#gs-art-img').src = getGalleryPrefix() + art.file;
+    dlg.querySelector('#gs-art-img').alt = art.title;
+    dlg.querySelector('#gs-art-title').textContent = '[' + art.rarity + '] ' + art.title;
+    dlg.querySelector('#gs-art-note').textContent = art.behindNote || (art.desc + ' — ' + art.note);
+
+    sealBtn.onclick = function () {
+      sealBtn.classList.add('cracking');
+      if (window.zezezePlaySound) window.zezezePlaySound('seal');
+      setTimeout(function () {
+        sealedEl.hidden = true;
+        openedEl.hidden = false;
+        var alreadyClaimed = getClaimedGifts().indexOf(code) !== -1;
+        if (!isPreview) {
+          var newly = unlockArtworkForGift(art.id);
+          if (!alreadyClaimed) {
+            markGiftClaimed(code);
+            if (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.addTickets) {
+              window.ZEZEZE_ECONOMY.addTickets(2, '火漆明信片赠礼');
+            }
+            dlg.querySelector('#gs-reward-pill').textContent = newly ? '✦ 新图鉴已点亮 · 获赠 +2 祈愿券' : '✦ 藏品已签收 · 获赠 +2 祈愿券';
+          } else {
+            dlg.querySelector('#gs-reward-pill').textContent = '✦ 这封火漆明信片已签收过啦';
+          }
+          if (history.replaceState && location.hash.indexOf('#gift=') === 0) {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+        } else {
+          dlg.querySelector('#gs-reward-pill').textContent = '✨ 预览模式（好友打开可领 +2 祈愿券）';
+        }
+        if (window.zezezeMascotReact) {
+          window.zezezeMascotReact('火漆拆开啦！收到来自「' + (payload.from || '夜航旅人') + '」的《' + art.title + '》💌');
+        }
+      }, 340);
+    };
+
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  }
+
+  function checkGiftHash() {
+    var h = location.hash || '';
+    if (h.indexOf('#gift=') === 0) {
+      var code = h.slice(6).trim();
+      if (code) openGiftReceiver(code, false);
+    }
+  }
+
+  window.ZEZEZE_GIFT = {
+    openComposer: openGiftComposer,
+    openReceiver: openGiftReceiver,
+    checkHash: checkGiftHash
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(checkGiftHash, 260); });
+  } else {
+    setTimeout(checkGiftHash, 260);
+  }
+  window.addEventListener('hashchange', checkGiftHash);
+
+  /* ---------- 9位AI娘长尾情境吐槽（抽卡 + 主题切换） ---------- */
+  var lastQuipTs = 0;
+  function sayQuip(text) {
+    var now = Date.now();
+    if (now - lastQuipTs < 2400) return;
+    lastQuipTs = now;
+    if (window.zezezeMascotReact) window.zezezeMascotReact(text);
+  }
+
+  var PULL_QUIPS = {
+    grok: [
+      'Grok 掏出火星黑卡：随便十连，这点算力账单算我的 🚀',
+      'Grok：无限祈愿开着呢，今晚不把隐藏动图抽齐别想下班！'
+    ],
+    deepseek: [
+      'DeepSeek 推了推眼镜：8 券十连 + 星尘加码，这波性价比拉满 🐋',
+      'DeepSeek：已为你省下 20% 祈愿券开销，开源人的体面！'
+    ],
+    gpt: [
+      'GPT-5.4：8 抽小保底已生效，稳健推进图鉴进度条 ✦',
+      'GPT-5.4：从概率分布看，你离下一张金光只差临门一脚。'
+    ],
+    claude: [
+      'Claude：SP 概率已经调高了，顺便给你留了一杯温红茶 ☕',
+      'Claude：构图与留白都很耐看，抽到新卡记得点开大图细品。'
+    ],
+    gemini: [
+      'Gemini：多模态检索已锁定未收录高星，优先补齐你的图鉴缺口 ✨',
+      'Gemini：长上下文记着呢，绝不让你老歪同一张！'
+    ],
+    doubao: [
+      '豆包：抽完别忘了去小游戏双倍刷券，我帮你记分 🥟',
+      '豆包：十连手感火热！要不要顺手来一局像素猜画？'
+    ],
+    kimi: [
+      'Kimi：SSR 概率加成在线，慢慢翻卡，不急不急 🌙',
+      'Kimi：长文和画廊一样，都需要一点耐心才能翻出彩蛋。'
+    ],
+    qwen: [
+      '千问：当期 UP 锁定 90%，想要哪张主推直接冲就完事 ⚡',
+      '千问：全家桶算力已就位，保准把主推送到你手上！'
+    ],
+    glm: [
+      '智谱 GLM：十连返还 +2 祈愿券已入账，回血节奏稳得很 🧩',
+      '智谱 GLM：稳扎稳打的券流循环，越抽越宽裕。'
+    ]
+  };
+
+  window.addEventListener('zezeze:pull', function (e) {
+    var detail = (e && e.detail) || {};
+    var buffs = (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.getBuffs) ? window.ZEZEZE_ECONOMY.getBuffs() : [];
+    if (detail.topRarity === 'SP') {
+      sayQuip('✦ 异光破空！居然抽出了 SP 隐藏动态卡，快去灯箱拆创作者小纸条！');
+      return;
+    }
+    if (buffs.length) {
+      var pick = buffs[Math.floor(Math.random() * buffs.length)];
+      var lines = PULL_QUIPS[pick];
+      if (lines && lines.length) {
+        sayQuip(lines[Math.floor(Math.random() * lines.length)]);
+      }
+    }
+  });
+
+  var THEME_QUIPS_LIGHT = [
+    'Gemini：切到白昼美术馆啦，浅暖纸纹配画框色准极了 ☀️',
+    'Claude：阳光透进画廊了，白昼模式还藏着每日写生补给 +3 券哦 🎨',
+    '豆包：白昼模式音效也换成清脆木琴和风铃啦，听到了吗 🎐'
+  ];
+  var THEME_QUIPS_DARK = [
+    'Kimi：夜航星穹模式重启，欢迎回到午夜祈愿甲板 🌌',
+    'Grok：还是暗夜霓虹带感，顺便盯紧头顶随机划过的许愿流星 🌠',
+    'DeepSeek：暗色模式已切换星光合成器声景，护眼又省电 🐋'
+  ];
+
+  var lastTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  try {
+    var mo = new MutationObserver(function () {
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      if (cur === lastTheme) return;
+      lastTheme = cur;
+      var pool = cur === 'light' ? THEME_QUIPS_LIGHT : THEME_QUIPS_DARK;
+      sayQuip(pool[Math.floor(Math.random() * pool.length)]);
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) {}
+})();
+
+
+/* ==========================================================================
+   V17.1 数据驱动内容扩展板块：画集企划(#series) + 专栏筛选(#posts) + 碎碎念(#journal)
+   ========================================================================== */
+(function () {
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderContentHubs() {
+    var D = window.ZEZEZE_DATA || {};
+
+    // 1. 画集企划展厅 (#series-grid)
+    var seriesEl = document.getElementById('series-grid');
+    if (seriesEl && Array.isArray(D.series) && D.series.length) {
+      seriesEl.innerHTML = D.series.map(function (s) {
+        var isUpcoming = s.status !== 'open' || !s.href;
+        var tag = isUpcoming ? 'div' : 'a';
+        var hrefAttr = isUpcoming ? '' : (' href="' + esc(s.href) + '"');
+        var coverHtml = s.cover
+          ? '<img src="' + esc(s.cover) + '" alt="' + esc(s.title) + '" loading="lazy">'
+          : '<div class="series-placeholder"><span>✦</span><small>待布展席位</small></div>';
+        return '<' + tag + ' class="series-card' + (isUpcoming ? ' is-upcoming' : '') + '"' + hrefAttr + '>' +
+          '<div class="series-cover">' + coverHtml + '<span class="series-vol">' + esc(s.vol || 'VOL') + '</span></div>' +
+          '<div class="series-body">' +
+            '<div class="series-meta">' + esc(s.countText || '') + '</div>' +
+            '<h3>' + esc(s.title) + '</h3>' +
+            '<p>' + esc(s.desc || '') + '</p>' +
+          '</div>' +
+        '</' + tag + '>';
+      }).join('');
+    }
+
+    // 2. 专栏与随笔 (#posts-grid + #posts-filter-bar)
+    var postsEl = document.getElementById('posts-grid');
+    var filterBar = document.getElementById('posts-filter-bar');
+    if (postsEl && Array.isArray(D.posts) && D.posts.length) {
+      var activeCat = 'all';
+      function drawPosts() {
+        var items = D.posts.filter(function (p) {
+          return activeCat === 'all' || p.category === activeCat;
+        });
+        if (!items.length) {
+          postsEl.innerHTML = '<div class="post-card is-draft"><div><h3>该栏目暂时虚位以待</h3><p>后续在 admin.html 的「专栏与内容板块」添加该分类文章并导出 site-data.js 即可自动展示。</p></div></div>';
+          return;
+        }
+        postsEl.innerHTML = items.map(function (p) {
+          var isDraft = p.status !== 'published' || !p.href;
+          var tag = isDraft ? 'div' : 'a';
+          var hrefAttr = isDraft ? '' : (' href="' + esc(p.href) + '"');
+          return '<' + tag + ' class="post-card' + (isDraft ? ' is-draft' : '') + '"' + hrefAttr + '>' +
+            '<div>' +
+              '<div class="post-card-meta"><time>' + esc(p.date || '待落笔') + '</time><span class="tag">' + esc(p.tag || p.categoryLabel || '随笔') + '</span></div>' +
+              '<h3>' + esc(p.title) + '</h3>' +
+              '<p>' + esc(p.summary || '') + '</p>' +
+            '</div>' +
+            '<div class="post-card-foot"><span>' + esc(p.cta || (isDraft ? '席位已预留' : '阅读全文')) + '</span><span>' + (isDraft ? '✦' : '→') + '</span></div>' +
+          '</' + tag + '>';
+        }).join('');
+      }
+      drawPosts();
+      if (filterBar) {
+        filterBar.addEventListener('click', function (e) {
+          var btn = e.target.closest('.posts-cat-pill[data-cat]');
+          if (!btn) return;
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          filterBar.querySelectorAll('.posts-cat-pill').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          drawPosts();
+        });
+      }
+    }
+
+    // 3. 夜航碎碎念 (#journal-timeline)
+    var journalEl = document.getElementById('journal-timeline');
+    if (journalEl && Array.isArray(D.journal) && D.journal.length) {
+      journalEl.innerHTML = D.journal.map(function (j) {
+        return '<article class="journal-item">' +
+          '<div class="journal-head"><time>' + esc(j.date || '') + '</time><span class="journal-mood">' + esc(j.mood || '✦ 随手记') + '</span></div>' +
+          '<p>' + esc(j.text || '') + '</p>' +
+        '</article>';
+      }).join('');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderContentHubs);
+  } else {
+    renderContentHubs();
+  }
 })();
