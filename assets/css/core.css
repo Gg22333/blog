@@ -7236,3 +7236,110 @@ html[data-view-mode="mobile"] .v18-theater-grid { grid-template-columns: 1fr !im
   font-weight: 700;
   color: var(--muted);
 }
+
+/* ==========================================================================
+   V18.3 移动端零溢出、扇形卡组间距、画集企划对称居中与页脚避让精修
+   ========================================================================== */
+/* 1. 扇形卡组：加大底部留白，确保外侧旋转卡底角与提示文字保持安全距离 */
+.fan-stage {
+  min-height: 496px;
+  padding: 2.2rem 1rem 6.4rem;
+}
+.fan-hint {
+  bottom: 0.95rem;
+  z-index: 2;
+  max-width: calc(100% - 1.5rem);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* 2. 画集企划区：桌面端 3 + 2 居中对称排布，消除第 5 张落单空缺 */
+.series-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+.series-card {
+  flex: 0 1 calc(33.333% - 0.67rem);
+  min-width: 260px;
+}
+
+/* 3. 页脚右侧避让右下角吉祥物悬浮层 */
+.footer-inner {
+  padding: 1.5rem 7.5rem 2.2rem 0;
+}
+
+/* 4. 真实移动端 (<= 720px) 导航自动折行 + 扇形提示流式排布 + 0 横向溢出 */
+@media (max-width: 720px) {
+  .header-inner {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 0.55rem 0.85rem;
+    gap: 0.45rem;
+  }
+  .site-nav {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    overflow: visible;
+  }
+  .site-nav a,
+  .site-nav button {
+    font-size: 0.8rem;
+    padding: 0.28rem 0.54rem;
+  }
+  .fan-stage {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem 0.65rem 1.25rem;
+  }
+  .fan-hint {
+    position: static !important;
+    transform: none !important;
+    display: block;
+    margin: 0.85rem auto 0;
+    width: auto;
+    max-width: 100%;
+    white-space: normal !important;
+    text-align: center;
+  }
+  .series-card {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .footer-inner {
+    padding: 1.4rem 0 4.8rem;
+  }
+}
+
+/* 5. 桌面模拟移动视图 (html[data-view-mode="mobile"]) 同步修齐 */
+html[data-view-mode="mobile"] .fan-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 0.9rem 0.55rem 1.15rem !important;
+}
+html[data-view-mode="mobile"] .fan-hint {
+  position: static !important;
+  transform: none !important;
+  display: block !important;
+  margin: 0.8rem auto 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+html[data-view-mode="mobile"] .series-card {
+  flex: 1 1 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html[data-view-mode="mobile"] .footer-inner {
+  padding: 1.4rem 0 4.8rem !important;
+}

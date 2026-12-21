@@ -566,6 +566,19 @@
     return (DATA && DATA.interactApi) ? String(DATA.interactApi).trim() : '';
   }
 
+  var _bootPromise = null;
+  function getBootData() {
+    var apiBase = getInteractApi();
+    if (!apiBase) return Promise.resolve(null);
+    if (_bootPromise) return _bootPromise;
+    var pollId = (DATA && DATA.poll && DATA.poll.id) ? DATA.poll.id : 'poll-2026-winter';
+    _bootPromise = fetch(apiBase + '?type=boot&pollId=' + encodeURIComponent(pollId), { mode: 'cors' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { return (res && res.ok) ? res : null; })
+      .catch(function () { return null; });
+    return _bootPromise;
+  }
+
   function mountPollSection() {
     var poll = DATA.poll;
     if (!poll || !Array.isArray(poll.options) || !poll.options.length) return;
@@ -665,15 +678,13 @@
     anchor.parentNode.insertBefore(sec, anchor.nextSibling);
 
     if (apiBase) {
-      fetch(apiBase + '?type=poll&pollId=' + encodeURIComponent(poll.id), { mode: 'cors' })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (res && res.ok && res.counts) {
-            remoteCounts = res.counts;
-            isLive = true;
-            renderPoll();
-          }
-        }).catch(function () {});
+      getBootData().then(function (res) {
+        if (res && res.poll) {
+          remoteCounts = res.poll;
+          isLive = true;
+          renderPoll();
+        }
+      });
     }
   }
 
@@ -892,6 +903,12 @@
         var author = sec.querySelector('#v18-gb-author').value.trim() || '夜航旅人';
         var text = sec.querySelector('#v18-gb-text').value.trim();
         if (!text) return;
+        var lastPost = Number(sessionStorage.getItem('zezeze_v18_gb_ts') || 0);
+        if (Date.now() - lastPost < 15000) {
+          showToast('⏳ 刚刚贴过便签啦，请稍等几秒再发～');
+          return;
+        }
+        sessionStorage.setItem('zezeze_v18_gb_ts', String(Date.now()));
         if (apiBase) {
           fetch(apiBase, {
             method: 'POST',
@@ -929,15 +946,13 @@
     pollSec.parentNode.insertBefore(sec, pollSec.nextSibling);
 
     if (apiBase) {
-      fetch(apiBase + '?type=notes', { mode: 'cors' })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (res && res.ok && Array.isArray(res.notes)) {
-            notes = res.notes;
-            isLive = true;
-            renderWall();
-          }
-        }).catch(function () {});
+      getBootData().then(function (res) {
+        if (res && Array.isArray(res.notes)) {
+          notes = res.notes;
+          isLive = true;
+          renderWall();
+        }
+      });
     }
   }
 
@@ -947,6 +962,11 @@
   function setupGlobalGachaTelemetry() {
     var apiBase = getInteractApi();
     if (!apiBase) return;
+
+    var latestStats = { pulls: 0, sp: 0, ssr: 0, l2d: 0 };
+    var pending = { pulls: 0, sp: 0, ssr: 0, l2d: 0 };
+    var flushTimer = null;
+    var FLUSH_MS = 30000; // 30 秒合并批量上报一次，避免高频抽卡消耗 KV 免费写入额度
 
     function updateGlobalBadge(stats) {
       if (!stats || !stats.pulls) return;
@@ -963,22 +983,67 @@
       pill.textContent = '🌐 全站累计祈愿 ' + stats.pulls + ' 抽 · 累计出货 SP ' + (stats.sp || 0) + ' / 隐藏动态 ' + (stats.l2d || 0);
     }
 
-    fetch(apiBase + '?type=gacha', { mode: 'cors' })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.ok && res.stats) updateGlobalBadge(res.stats); })
-      .catch(function () {});
-
-    window.addEventListener('zezeze:gacha-pull', function (e) {
-      var d = (e && e.detail) || {};
+    function flushPending(useKeepalive) {
+      if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      if (!pending.pulls) return;
+      var payload = {
+        type: 'gacha',
+        pulls: pending.pulls,
+        sp: pending.sp,
+        ssr: pending.ssr,
+        l2d: pending.l2d
+      };
+      pending = { pulls: 0, sp: 0, ssr: 0, l2d: 0 };
       fetch(apiBase, {
         method: 'POST',
         mode: 'cors',
+        keepalive: !!useKeepalive,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'gacha', pulls: d.pulls || 1, sp: d.sp || 0, ssr: d.ssr || 0, l2d: d.l2d || 0 })
+        body: JSON.stringify(payload)
       }).then(function (r) { return r.json(); }).then(function (res) {
-        if (res && res.ok && res.stats) updateGlobalBadge(res.stats);
+        if (res && res.ok && res.stats) {
+          latestStats = res.stats;
+          updateGlobalBadge({
+            pulls: latestStats.pulls + pending.pulls,
+            sp: (latestStats.sp || 0) + pending.sp,
+            ssr: (latestStats.ssr || 0) + pending.ssr,
+            l2d: (latestStats.l2d || 0) + pending.l2d
+          });
+        }
       }).catch(function () {});
+    }
+
+    getBootData().then(function (res) {
+      if (res && res.gachaGlobal) {
+        latestStats = res.gachaGlobal;
+        updateGlobalBadge(latestStats);
+      }
     });
+
+    window.addEventListener('zezeze:gacha-pull', function (e) {
+      var d = (e && e.detail) || {};
+      pending.pulls += (d.pulls || 1);
+      pending.sp += (d.sp || 0);
+      pending.ssr += (d.ssr || 0);
+      pending.l2d += (d.l2d || 0);
+      updateGlobalBadge({
+        pulls: (latestStats.pulls || 0) + pending.pulls,
+        sp: (latestStats.sp || 0) + pending.sp,
+        ssr: (latestStats.ssr || 0) + pending.ssr,
+        l2d: (latestStats.l2d || 0) + pending.l2d
+      });
+      if (!flushTimer) {
+        flushTimer = setTimeout(function () { flushPending(false); }, FLUSH_MS);
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flushPending(true);
+    });
+    window.addEventListener('pagehide', function () { flushPending(true); });
   }
 
   /* ========================================================================
@@ -1004,11 +1069,15 @@
           });
         }).catch(function () {});
 
+      var cheerCooldown = {};
       document.addEventListener('click', function (e) {
         var btn = e.target.closest && e.target.closest(selector);
         if (!btn) return;
         var id = btn.getAttribute(attr);
         if (!id) return;
+        var now = Date.now();
+        if (cheerCooldown[id] && now - cheerCooldown[id] < 3000) return;
+        cheerCooldown[id] = now;
         fetch(apiBase, {
           method: 'POST',
           mode: 'cors',
