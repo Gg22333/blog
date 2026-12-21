@@ -1031,3 +1031,677 @@ html[data-view-mode="mobile"] body.mobile-dock-open .v7-dock {
 html[data-view-mode="mobile"] body.mobile-dock-open .mascot-widget {
   bottom: 8.8rem; opacity: 1; pointer-events: auto; transform: none;
 }
+
+/* ==========================================================================
+   14. Live2D 2.5D 动态隐藏款鉴赏台与抽卡觉醒特效 (v9.4)
+   ========================================================================== */
+@keyframes l2dPrismBorder {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+.pull-card.l2d-hidden-pull {
+  --card-border: #facc15;
+  --card-glow: rgba(244, 114, 182, 0.65);
+  box-shadow: 0 0 26px rgba(244, 114, 182, 0.55), 0 0 42px rgba(56, 189, 248, 0.35) !important;
+  animation: l2dPrismBorder 4.5s linear infinite;
+}
+.rarity-badge.rarity-L2D {
+  background: linear-gradient(120deg, #fde047, #f472b6, #38bdf8) !important;
+  color: #0b1020 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 12px rgba(244, 114, 182, 0.55);
+}
+.l2d-lb-trigger {
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.2), rgba(244, 114, 182, 0.25), rgba(56, 189, 248, 0.22)) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  color: #fef08a !important;
+  font-weight: 800;
+}
+.l2d-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(5, 8, 20, 0.84);
+  backdrop-filter: blur(14px);
+  display: none;
+  place-items: center;
+  padding: 1rem;
+}
+.l2d-modal-backdrop.open { display: grid; }
+.l2d-modal-card {
+  width: min(520px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 1rem 1.1rem 1.15rem;
+  background: linear-gradient(160deg, rgba(16, 22, 46, 0.96), rgba(9, 13, 28, 0.98));
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+}
+.l2d-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.l2d-pill-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid #facc15;
+  color: #fef08a;
+  margin-bottom: 0.25rem;
+}
+.l2d-modal-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.l2d-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.l2d-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.l2d-tab-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.l2d-tab-btn.active {
+  background: linear-gradient(120deg, #fde047, #f472b6);
+  color: #0b1020;
+  border-color: transparent;
+}
+.l2d-stage-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #090d1e;
+  cursor: pointer;
+  user-select: none;
+}
+#l2d-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 58vh;
+  object-fit: cover;
+}
+.l2d-speech-bubble {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.58rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(10, 14, 30, 0.84);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #fef9c3;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+@keyframes l2dPop {
+  0% { transform: translateY(6px) scale(0.96); opacity: 0.4; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.l2d-speech-bubble.pop { animation: l2dPop 0.26s ease-out; }
+.l2d-lock-banner {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(10, 14, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cbd5e1;
+  pointer-events: none;
+}
+.l2d-lock-banner.unlocked {
+  background: rgba(250, 204, 21, 0.2);
+  border-color: rgba(250, 204, 21, 0.7);
+  color: #fef08a;
+}
+.l2d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.l2d-tip { font-size: 0.74rem; color: #94a3b8; }
+.l2d-btn-group { display: flex; gap: 0.35rem; }
+.l2d-ctrl-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.l2d-ctrl-btn.active {
+  background: #38bdf8;
+  color: #0b1020;
+  border-color: transparent;
+}
+.l2d-toast {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  transform: translate(-50%, -12px);
+  opacity: 0;
+  z-index: 10200;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(15, 23, 42, 0.96), rgba(49, 20, 74, 0.96));
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+.l2d-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+html[data-view-mode="mobile"] .wish-results-wrap {
+  justify-content: flex-start !important;
+  padding: 3.6rem 0.85rem 3.5rem !important;
+}
+html[data-view-mode="mobile"] .wish-results-wrap > .wish-header {
+  margin-top: 0 !important;
+  margin-bottom: 0.9rem !important;
+}
+html[data-view-mode="mobile"] .wish-grid {
+  max-width: 400px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.65rem !important;
+}
+
+/* ==========================================================================
+   15. 导航栏与底部悬浮工具坞 UI 精修 (v9.6 — 彻底消除默认灰框，统一星穹磨砂玻璃)
+   ========================================================================== */
+.site-header {
+  background: rgba(9, 13, 28, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="light"] .site-header {
+  background: rgba(250, 247, 240, 0.86) !important;
+  border-bottom-color: rgba(28, 32, 44, 0.1) !important;
+  box-shadow: 0 6px 24px rgba(28, 32, 44, 0.06);
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.site-nav a {
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.86);
+  border: 1px solid transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.site-nav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-decoration: none;
+}
+.site-nav a[aria-current="page"] {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(244, 114, 182, 0.18));
+  border-color: rgba(250, 204, 21, 0.42);
+  color: #fef08a;
+}
+html[data-theme="light"] .site-nav a {
+  color: #334155;
+}
+html[data-theme="light"] .site-nav a:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+html[data-theme="light"] .site-nav a[aria-current="page"] {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.14));
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #92400e;
+}
+.site-nav .nav-view-toggle,
+.site-nav button.sound-toggle,
+.site-nav button.history-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+.site-nav .nav-view-toggle:hover,
+.site-nav button.sound-toggle:hover,
+.site-nav button.history-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #f0f9ff;
+  transform: translateY(-1px);
+}
+html[data-theme="light"] .site-nav .nav-view-toggle,
+html[data-theme="light"] .site-nav button.sound-toggle,
+html[data-theme="light"] .site-nav button.history-btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+
+/* 底部星穹悬浮工具坞：统一样式覆盖所有注入按钮，彻底告别浏览器默认灰底方框 */
+.v7-dock {
+  background: linear-gradient(135deg, rgba(12, 17, 36, 0.88), rgba(22, 24, 52, 0.86)) !important;
+  border: 1px solid rgba(250, 204, 21, 0.22) !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  padding: 0.4rem 0.52rem !important;
+  gap: 0.36rem !important;
+}
+.v7-dock button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.74rem !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: #e2e8f0 !important;
+  font-family: inherit !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease !important;
+}
+.v7-dock button:hover {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(244, 114, 182, 0.2)) !important;
+  border-color: rgba(250, 204, 21, 0.45) !important;
+  color: #fef08a !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.18);
+}
+.v7-dock button.active {
+  background: linear-gradient(120deg, #facc15, #f472b6) !important;
+  border-color: transparent !important;
+  color: #0b1020 !important;
+}
+html[data-theme="light"] .v7-dock {
+  background: rgba(255, 253, 248, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] .v7-dock button {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #1e293b !important;
+}
+html[data-theme="light"] .v7-dock button:hover {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(217, 119, 6, 0.38) !important;
+  color: #92400e !important;
+}
+
+/* ==========================================================================
+   16. v10.0 隐藏款全屏觉醒演出 + 色系筛选 + 展柜分享 + 省电模式 + 新手轻引导
+   ========================================================================== */
+@keyframes l2dBeamSweep {
+  0%   { transform: translateX(-120%) skewX(-24deg); opacity: 0; }
+  35%  { opacity: 0.95; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+@keyframes l2dRingBurst {
+  0%   { transform: scale(0.25); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes l2dCardReveal {
+  0%   { transform: perspective(900px) rotateY(-95deg) scale(0.75); opacity: 0; }
+  55%  { transform: perspective(900px) rotateY(8deg) scale(1.04); opacity: 1; }
+  100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+}
+.l2d-cutscene {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, rgba(46, 22, 92, 0.95), rgba(6, 9, 22, 0.98));
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  overflow: hidden;
+  padding: 1rem;
+}
+.l2d-cutscene.active { opacity: 1; }
+.l2d-cs-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.l2d-cs-beams span {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 24%;
+  filter: blur(22px);
+  animation: l2dBeamSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.l2d-cs-beams span:nth-child(1) { left: 0; background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.7), transparent); animation-delay: 0s; }
+.l2d-cs-beams span:nth-child(2) { left: 10%; background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.72), transparent); animation-delay: 0.14s; }
+.l2d-cs-beams span:nth-child(3) { left: 20%; background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.7), transparent); animation-delay: 0.26s; }
+.l2d-cs-ring {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 3px solid rgba(250, 204, 21, 0.85);
+  box-shadow: 0 0 60px rgba(244, 114, 182, 0.65);
+  pointer-events: none;
+  animation: l2dRingBurst 1.15s ease-out forwards;
+}
+.l2d-cs-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+}
+.l2d-cs-kicker {
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #fef08a;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  margin-bottom: 0.9rem;
+}
+.l2d-cs-card-frame {
+  position: relative;
+  width: min(300px, 76vw);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid var(--accent, #facc15);
+  box-shadow: 0 0 42px rgba(250, 204, 21, 0.42), 0 0 80px rgba(244, 114, 182, 0.35);
+  background: #090d1e;
+  animation: l2dCardReveal 0.85s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.l2d-cs-img, .l2d-cs-vid {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: cover;
+}
+.l2d-cs-badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  background: linear-gradient(120deg, #fde047, #f472b6, #38bdf8);
+  color: #0b1020;
+}
+.l2d-cs-title {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 1.35rem;
+  color: #ffffff;
+}
+.l2d-cs-quote {
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+.l2d-cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.l2d-cs-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.l2d-cs-btn.primary {
+  background: linear-gradient(120deg, #facc15, #f472b6);
+  color: #0b1020;
+  border-color: transparent;
+  font-weight: 900;
+}
+.l2d-cs-btn.ghost {
+  background: transparent;
+  color: #94a3b8;
+}
+
+/* 展柜/图鉴实时动态徽章 */
+.l2d-live-chip {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 8;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: linear-gradient(120deg, #fde047, #f472b6, #38bdf8);
+  color: #0b1020;
+  box-shadow: 0 2px 10px rgba(244, 114, 182, 0.45);
+  pointer-events: none;
+}
+
+/* 好友展柜分享横幅 */
+.v10-shared-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.14), rgba(56, 189, 248, 0.14));
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #fef08a;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.v10-shared-banner button {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 0.3rem 0.78rem;
+  background: #facc15;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 全图鉴按色系找画筛选条 */
+.v10-color-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.6rem 0 1.2rem;
+  padding: 0.58rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+html[data-theme="light"] .v10-color-bar {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+.v10-color-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+.v10-swatch-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.v10-swatch-btn i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.v10-swatch-btn.active {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+}
+html[data-theme="light"] .v10-swatch-btn.active {
+  background: rgba(245, 158, 11, 0.18);
+  color: #92400e;
+}
+.dex-card-wrap.v10-color-hidden { display: none !important; }
+
+/* 省电流畅模式 */
+html[data-eco-mode="1"] #cosmos-canvas,
+html[data-eco-mode="1"] .cosmos-canvas { display: none !important; }
+html[data-eco-mode="1"] *,
+html[data-eco-mode="1"] *::before,
+html[data-eco-mode="1"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.08s !important;
+}
+
+/* 新手首次进站 3 步轻引导气泡 */
+.v10-onboard-pill {
+  position: fixed;
+  right: 1rem;
+  bottom: 5.2rem;
+  z-index: 900;
+  max-width: min(360px, calc(100vw - 2rem));
+  padding: 0.72rem 0.9rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.94));
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: #e2e8f0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.v10-onboard-pill.show { opacity: 1; transform: translateY(0); }
+.v10-ob-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.84rem;
+  color: #fef08a;
+}
+.v10-ob-head button {
+  appearance: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.v10-ob-steps {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+/* === v10.1 Native Dialog Top-Layer Fix === */
+dialog.l2d-modal-backdrop,
+dialog.l2d-cutscene {
+  border: none;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  box-sizing: border-box;
+}
+dialog.l2d-modal-backdrop::backdrop,
+dialog.l2d-cutscene::backdrop {
+  background: transparent;
+}
+dialog.l2d-modal-backdrop:not([open]),
+dialog.l2d-cutscene:not([open]) {
+  display: none;
+}
+dialog.l2d-modal-backdrop[open] {
+  display: grid;
+}
+dialog.l2d-cutscene[open] {
+  display: grid;
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v9.3-new-icon-20261221';
+const CACHE_NAME = 'zezeze-night-gallery-v10.2-final-20261221';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,9 @@ const CORE_ASSETS = [
   './assets/v7-arcade.js',
   './assets/v8-fusion.js',
   './assets/v9-extras.js',
+  './assets/v9-live2d.js',
+  './assets/v10-polish.js',
+  './assets/site-qr.png',
   './manifest.json'
 ];
 

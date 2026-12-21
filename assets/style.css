@@ -621,10 +621,13 @@ main { flex: 1; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 4rem 1.5rem 2.2rem;
+  justify-content: flex-start;
+  padding: 4.2rem 1rem 3rem;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
+.wish-results-wrap > .wish-header { margin-top: auto; }
+.wish-results-wrap > .wish-actions { margin-bottom: auto; padding-bottom: 1.5rem; }
 .wish-header {
   text-align: center;
   margin-bottom: 1.4rem;
