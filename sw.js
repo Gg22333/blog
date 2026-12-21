@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v17.5-20261221';
+const CACHE_NAME = 'zezeze-night-gallery-v18.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './assets/js/gallery-arcade.js',
   './assets/js/experience-suite.js',
   './assets/js/universe.js',
+  './assets/js/v18-voyage.js',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -50,35 +51,39 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const isNavigation = event.request.mode === 'navigate' ||
-    (event.request.headers.get('accept') || '').includes('text/html');
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
+
+  const isNavigation = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html');
   if (isNavigation) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' }).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
+        if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
         return res;
       }).catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))
+        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))
       )
     );
     return;
   }
+
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(event.request, { cache: 'no-cache' })
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(req, { cache: 'no-cache' }).then((res) => {
+        if (res && res.ok && url.origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => Response.error());
     })
   );
 });

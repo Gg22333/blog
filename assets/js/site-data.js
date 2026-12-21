@@ -1,12 +1,12 @@
 /* ==========================================================================
-   zezeze · 夜航祈愿画廊 v17.5 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
+   zezeze · 夜航祈愿画廊 v17.0 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
    --------------------------------------------------------------------------
    二次开发说明：
    - 新增/修改画作、调整稀有度 (SP/SSR/SR/R)、切换或新增卡池、修改保底与概率、
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '17.5';
+window.ZEZEZE_VERSION = '18.2';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -487,5 +487,83 @@ window.ZEZEZE_DATA = {
     "mood": "✍️ 长文落笔",
     "text": "第一篇可玩长文《AI圈，本质上就是一个大型二游圈》上线！顺手把 9 位 AI 娘做成了首页值班看板和问答彩蛋。"
   }
-]
+],
+  interactApi: "https://zezeze-blog.pages.dev/api/interact",
+  eventBanner: {
+  "enabled": true,
+  "badge": "限时活动池 · 冬季星穹祭",
+  "title": "「织进毛巾的画 × 动态隐藏」双倍感召祈愿",
+  "subtitle": "活动期间 SP 与动态隐藏卡感召率同步强化，集齐本命三卡可导出专属夜航馆长护照。",
+  "endAt": "2027-01-31T23:59:59+08:00"
+},
+  theater: [
+  {
+    "id": "th-xiangsu-monv",
+    "title": "像素魔女 · 霓虹动态立绘",
+    "type": "webp",
+    "orient": "portrait",
+    "src": "assets/media/live2d/xiangsu-monv.webp",
+    "poster": "assets/media/gallery/xiangsu-monv.webp",
+    "duration": "LOOP · 20帧",
+    "note": "像素点阵与魔法粒子结合的竖屏动态隐藏卡，保留低噪点清透像素边沿。"
+  },
+  {
+    "id": "th-shouhui-shuishou",
+    "title": "踢腿水手服 · 纸感手绘动效",
+    "type": "webp",
+    "orient": "portrait",
+    "src": "assets/media/live2d/shouhui-shuishou.webp",
+    "poster": "assets/media/gallery/shouhui-shuishou.webp",
+    "duration": "LOOP · 20帧",
+    "note": "保留速写纸纹与轻盈踢腿节奏的竖屏动态隐藏卡。"
+  },
+  {
+    "id": "th-baifa-xizhuang",
+    "title": "白发西装 · 宽银幕剧场动态",
+    "type": "webp",
+    "orient": "landscape",
+    "src": "assets/media/live2d/baifa-xizhuang.webp",
+    "poster": "assets/media/gallery/baifa-xizhuang.webp",
+    "duration": "LOOP · 20帧",
+    "note": "16:9 宽画幅电影感动态卡，冷调光影与领带微动细节。"
+  },
+  {
+    "id": "th-slot-mp4",
+    "title": "2D 动画短片展位 · 筹备中",
+    "type": "upcoming",
+    "orient": "landscape",
+    "src": "",
+    "poster": "",
+    "duration": "待上映 · MP4/WebM",
+    "note": "已原生支持轻量 .mp4 / .webm 动画短片（静音预览 + 点开有声剧场），可随时在 admin.html 上架。"
+  }
+],
+  poll: {
+  "id": "poll-2026-winter",
+  "eyebrow": "READER POLL · 读者共创",
+  "title": "下期你想先看哪一组新企划？",
+  "subtitle": "投一票记录你的期待，还可以一键复制催更口令贴到留言板。",
+  "options": [
+    {
+      "id": "opt-a",
+      "label": "🎨 新一批 AI 娘 Q 版蜡笔立绘 & 隐藏动图",
+      "seedVotes": 18
+    },
+    {
+      "id": "opt-b",
+      "label": "🎬 30 秒 2D 手绘蜡笔风原创动画小短片",
+      "seedVotes": 24
+    },
+    {
+      "id": "opt-c",
+      "label": "📝 下一篇深度随笔：ComfyUI / 本地生图避坑实录",
+      "seedVotes": 15
+    },
+    {
+      "id": "opt-d",
+      "label": "✨ 节日限定主题卡池 + 新彩蛋互动",
+      "seedVotes": 11
+    }
+  ]
+}
 };

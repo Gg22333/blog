@@ -1828,6 +1828,17 @@
     lastPullResults = results;
     saveState(state);
     updateGlobalCounters();
+    try {
+      var _hSet = { 'xiangsu-monv': 1, 'shouhui-shuishou': 1, 'baifa-xizhuang': 1 };
+      window.dispatchEvent(new CustomEvent('zezeze:gacha-pull', {
+        detail: {
+          pulls: results.length,
+          sp: results.filter(function (r) { return r.card && r.card.rarity === 'SP'; }).length,
+          ssr: results.filter(function (r) { return r.card && r.card.rarity === 'SSR'; }).length,
+          l2d: results.filter(function (r) { return r.card && !!_hSet[r.card.id]; }).length
+        }
+      }));
+    } catch (e) {}
 
     var hasSP = results.some(function (r) { return r.card.rarity === 'SP'; });
     var hasSSR = results.some(function (r) { return r.card.rarity === 'SSR'; });

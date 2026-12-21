@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   zezeze · 夜航祈愿画廊 V18.0 — 远航生态扩展模块 (assets/js/v18-voyage.js)
+   1. 跨设备「星轨引继码 (ZEZ18-...)」与「夜航馆长护照 PNG」导出
+   2. 限时主题活动池倒计时条 (eventBanner)
+   3. 「动态放映厅 / 剧场模式」原生支持动图 WebP 与轻量 MP4/WebM 短片
+   4. 访客轻互动：下期共创投票卡 + 画作灯箱「点亮星光 & 手绘贴纸」
+   5. 前台「🧭 夜航控制台」统一收纳抽屉（给界面做减法）
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var ROOT = (document.body && document.body.dataset && document.body.dataset.root) || '';
+  var DATA = window.ZEZEZE_DATA || {};
+  var TRANSFER_PREFIX = 'ZEZ18-';
+  var POLL_STORAGE_KEY = 'zezeze_v18_poll_votes';
+  var REACT_STORAGE_KEY = 'zezeze_v18_art_reacts';
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function safeParse(raw, fb) {
+    try { return raw ? JSON.parse(raw) : fb; } catch (e) { return fb; }
+  }
+
+  function showToast(msg) {
+    var host = document.getElementById('v18-toast-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'v18-toast-host';
+      host.className = 'v18-toast-host';
+      document.body.appendChild(host);
+    }
+    var item = document.createElement('div');
+    item.className = 'v18-toast';
+    item.textContent = msg;
+    host.appendChild(item);
+    setTimeout(function () { item.classList.add('show'); }, 20);
+    setTimeout(function () {
+      item.classList.remove('show');
+      setTimeout(function () { if (item.parentNode) item.parentNode.removeChild(item); }, 280);
+    }, 2600);
+  }
+
+  /* ---- UTF-8 Safe Base64URL 编解码（星轨引继码） ---- */
+  function encodeTransferPayload(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return TRANSFER_PREFIX + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeTransferPayload(code) {
+    var clean = String(code || '').trim();
+    if (clean.indexOf('#transfer=') !== -1) {
+      clean = clean.split('#transfer=')[1].split('&')[0].trim();
+    }
+    if (clean.indexOf(TRANSFER_PREFIX) !== 0) {
+      throw new Error('引继码格式不正确，需以 ' + TRANSFER_PREFIX + ' 开头');
+    }
+    var b64 = clean.slice(TRANSFER_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var json = new TextDecoder().decode(bytes);
+    var parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object' || !parsed.kv) {
+      throw new Error('引继码数据已损坏或版本不兼容');
+    }
+    return parsed;
+  }
+
+  function collectArchiveSnapshot() {
+    var kv = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('zezeze_') === 0) {
+        kv[k] = localStorage.getItem(k);
+      }
+    }
+    return { v: 18, ts: Date.now(), kv: kv };
+  }
+
+  function restoreArchiveSnapshot(parsed) {
+    var keys = Object.keys(parsed.kv || {});
+    var applied = 0;
+    keys.forEach(function (k) {
+      if (k.indexOf('zezeze_') === 0 && typeof parsed.kv[k] === 'string') {
+        localStorage.setItem(k, parsed.kv[k]);
+        applied++;
+      }
+    });
+    return applied;
+  }
+
+  function getArchiveStats() {
+    var artworks = DATA.artworks || [];
+    var totalArt = artworks.length || 35;
+    var st = safeParse(localStorage.getItem('zezeze_gacha_state_v1'), null) || {};
+    var counts = (st.counts && typeof st.counts === 'object') ? st.counts : {};
+    var unlockedList = Array.isArray(st.unlocked) ? st.unlocked : [];
+    var unlockedSet = {};
+    unlockedList.forEach(function (id) { unlockedSet[id] = true; });
+    Object.keys(counts).forEach(function (id) { if (counts[id] > 0) unlockedSet[id] = true; });
+    var unlockedIds = Object.keys(unlockedSet);
+    var maxedCount = Object.keys(counts).filter(function (id) { return counts[id] >= 6; }).length;
+    var l2d = safeParse(localStorage.getItem('zezeze_l2d_unlocked_v2'), []);
+    var totalPulls = Number(st.totalPulls || st.pulls || 0);
+    if (!totalPulls) {
+      var hist = safeParse(localStorage.getItem('zezeze_gacha_history_v1'), []);
+      if (Array.isArray(hist)) totalPulls = hist.length;
+    }
+    var showcase = safeParse(localStorage.getItem('zezeze_showcase_v1'), []);
+    var pinned = Array.isArray(showcase) ? showcase.filter(Boolean) : [];
+    if (!pinned.length) pinned = unlockedIds.slice(0, 3);
+    var ratio = totalArt ? Math.round((unlockedIds.length / totalArt) * 100) : 0;
+    var rank = ratio >= 90 ? '✦ 星穹传奇馆长' : (ratio >= 50 ? '✦ 夜航资深策展人' : (ratio >= 20 ? '✦ 见习星轨画师' : '✦ 初登甲板旅人'));
+    return {
+      totalArt: totalArt,
+      unlockedCount: unlockedIds.length,
+      ratio: ratio,
+      maxedCount: maxedCount,
+      l2dCount: Array.isArray(l2d) ? l2d.length : 0,
+      totalPulls: totalPulls,
+      pinned: pinned.slice(0, 3),
+      rank: rank
+    };
+  }
+
+  /* ========================================================================
+     1. 跨设备「星轨引继码」+「夜航馆长护照 PNG」弹窗
+     ======================================================================== */
+  function drawPassportCanvas(stats, callback) {
+    var W = 1080, H = 1350;
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+    // Background gradient
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isLight) {
+      bg.addColorStop(0, '#fbf8f1');
+      bg.addColorStop(0.55, '#f4efe6');
+      bg.addColorStop(1, '#ebe4d8');
+    } else {
+      bg.addColorStop(0, '#070b18');
+      bg.addColorStop(0.55, '#111834');
+      bg.addColorStop(1, '#1b1438');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle decorative frame
+    ctx.strokeStyle = isLight ? 'rgba(180, 120, 40, 0.35)' : 'rgba(250, 204, 21, 0.38)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    // Header
+    ctx.fillStyle = isLight ? '#b45309' : '#fde047';
+    ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText('ZEZEZE · NIGHT VOYAGE PASSPORT', 84, 118);
+
+    ctx.fillStyle = isLight ? '#181c28' : '#f8fafc';
+    ctx.font = '800 58px system-ui, -apple-system, sans-serif';
+    ctx.fillText('夜航馆长护照', 84, 192);
+
+    ctx.fillStyle = isLight ? '#475569' : '#cbd5e1';
+    ctx.font = '600 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(stats.rank + '  ·  收集率 ' + stats.ratio + '%', 84, 248);
+
+    // 4 KPI Cards
+    var kpis = [
+      { label: '图鉴点亮', val: stats.unlockedCount + ' / ' + stats.totalArt },
+      { label: '满命藏品', val: stats.maxedCount + ' 张' },
+      { label: '动态隐藏', val: stats.l2dCount + ' / 3' },
+      { label: '累计祈愿', val: stats.totalPulls + ' 抽' }
+    ];
+    kpis.forEach(function (k, idx) {
+      var x = 84 + idx * 234;
+      var y = 296;
+      ctx.fillStyle = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.07)';
+      ctx.fillRect(x, y, 214, 138);
+      ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, 214, 138);
+
+      ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
+      ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(k.label, x + 22, y + 46);
+
+      ctx.fillStyle = isLight ? '#0f172a' : '#fef08a';
+      ctx.font = '800 38px system-ui, -apple-system, sans-serif';
+      ctx.fillText(k.val, x + 22, y + 104);
+    });
+
+    // Featured 3 artworks section
+    ctx.fillStyle = isLight ? '#334155' : '#e2e8f0';
+    ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText('本命三卡展柜 · FEATURED TRIO', 84, 502);
+
+    var artworks = DATA.artworks || [];
+    var chosen = stats.pinned.map(function (id) {
+      return artworks.find(function (a) { return a.id === id; });
+    }).filter(Boolean);
+    if (!chosen.length) chosen = artworks.slice(0, 3);
+
+    var loaded = 0;
+    var totalToLoad = chosen.length;
+
+    function finish() {
+      // Footer
+      ctx.fillStyle = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)';
+      ctx.fillRect(84, 1170, W - 168, 2);
+
+      var today = new Date().toISOString().slice(0, 10);
+      ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+      ctx.font = '600 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText('zezeze.bbroot.com  ·  签发日期 ' + today, 84, 1234);
+
+      ctx.fillStyle = isLight ? '#b45309' : '#38bdf8';
+      ctx.font = '700 24px system-ui, -apple-system, sans-serif';
+      ctx.fillText('✦ 扫一扫或导入星轨引继码，跨设备无缝续档', 84, 1276);
+
+      callback(canvas.toDataURL('image/png'));
+    }
+
+    if (!totalToLoad) { finish(); return; }
+
+    chosen.forEach(function (art, idx) {
+      var x = 84 + idx * 314;
+      var y = 536;
+      var cw = 286, ch = 560;
+      ctx.fillStyle = isLight ? '#e2e8f0' : 'rgba(255,255,255,0.06)';
+      ctx.fillRect(x, y, cw, ch);
+
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        // Cover crop
+        var ir = img.naturalWidth / img.naturalHeight;
+        var cr = cw / ch;
+        var sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (ir > cr) { sw = img.naturalHeight * cr; sx = (img.naturalWidth - sw) / 2; }
+        else { sh = img.naturalWidth / cr; sy = (img.naturalHeight - sh) * 0.2; }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, cw, ch);
+        // Bottom caption bar
+        ctx.fillStyle = 'rgba(7, 11, 24, 0.78)';
+        ctx.fillRect(x, y + ch - 76, cw, 76);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 24px system-ui, -apple-system, sans-serif';
+        ctx.fillText(art.title.slice(0, 10), x + 16, y + ch - 30);
+        loaded++;
+        if (loaded === totalToLoad) finish();
+      };
+      img.onerror = function () {
+        loaded++;
+        if (loaded === totalToLoad) finish();
+      };
+      img.src = ROOT + 'assets/media/gallery/' + art.file;
+    });
+  }
+
+  function openPassportModal(prefillCode) {
+    var dlg = document.getElementById('v18-passport-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'v18-passport-modal';
+      dlg.className = 'v18-modal';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
+    var stats = getArchiveStats();
+    var code = encodeTransferPayload(collectArchiveSnapshot());
+    var shareUrl = (location.origin && location.origin !== 'null' ? location.origin + location.pathname : 'https://zezeze.bbroot.com/') + '#transfer=' + code;
+
+    dlg.innerHTML =
+      '<div class="v18-modal-head">' +
+        '<div><span class="v18-eyebrow">STARLIGHT PASSPORT & SYNC</span><h3>🪪 夜航馆长护照 · 跨设备引继码</h3></div>' +
+        '<button type="button" class="v18-close" id="v18-pass-close" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<div class="v18-kpi-grid">' +
+        '<div class="v18-kpi"><span>图鉴点亮</span><strong>' + stats.unlockedCount + ' / ' + stats.totalArt + '</strong></div>' +
+        '<div class="v18-kpi"><span>满命藏品</span><strong>' + stats.maxedCount + ' 张</strong></div>' +
+        '<div class="v18-kpi"><span>隐藏动态</span><strong>' + stats.l2dCount + ' / 3</strong></div>' +
+        '<div class="v18-kpi"><span>馆长称号</span><strong class="v18-rank">' + esc(stats.rank) + '</strong></div>' +
+      '</div>' +
+      '<div class="v18-pass-actions">' +
+        '<button type="button" class="v18-btn primary" id="v18-export-png">🎴 导出夜航馆长护照 PNG</button>' +
+        '<button type="button" class="v18-btn" id="v18-copy-link">🔗 复制跨设备直达同步链接</button>' +
+      '</div>' +
+      '<div class="v18-sync-box">' +
+        '<div class="v18-cloud-sync-bar">' +
+          '<div><strong>☁️ 6 位云存档短码（推荐 · 30 天有效）</strong><small style="display:block;color:var(--muted);font-size:0.74rem;">生成类似 SKY-4829 的短码，手机直接手输 6 个字符即可跨设备续档</small></div>' +
+          '<button type="button" class="v18-btn primary" id="v18-gen-short">☁️ 生成短码</button>' +
+        '</div>' +
+        '<div id="v18-short-result" class="v18-short-result" style="display:none;"></div>' +
+        '<label style="margin-top:0.75rem;">离线完整引继码（永久有效 · 无需联网）</label>' +
+        '<div class="v18-code-row">' +
+          '<input type="text" id="v18-code-out" readonly value="' + esc(code) + '">' +
+          '<button type="button" class="v18-btn" id="v18-copy-code">复制</button>' +
+        '</div>' +
+        '<label style="margin-top:0.75rem;">导入存档恢复进度（支持 6 位云短码如 SKY-4829 或 ZEZ18-... 离线码）</label>' +
+        '<div class="v18-code-row">' +
+          '<input type="text" id="v18-code-in" placeholder="输入 SKY-4829 或粘贴 ZEZ18-..." value="' + esc(prefillCode || '') + '">' +
+          '<button type="button" class="v18-btn primary" id="v18-import-code">立即恢复</button>' +
+        '</div>' +
+      '</div>';
+
+    dlg.querySelector('#v18-pass-close').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('#v18-copy-code').addEventListener('click', function () {
+      var el = dlg.querySelector('#v18-code-out');
+      el.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(function () {});
+      else document.execCommand('copy');
+      showToast('✦ 星轨引继码已复制，换设备粘贴即可续档');
+    });
+    dlg.querySelector('#v18-copy-link').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).catch(function () {});
+      showToast('🔗 跨设备同步链接已复制，在手机浏览器打开即可恢复进度');
+    });
+    var genShortBtn = dlg.querySelector('#v18-gen-short');
+    if (genShortBtn) {
+      genShortBtn.addEventListener('click', function () {
+        var apiBase = getInteractApi();
+        if (!apiBase) { showToast('本地离线预览无法连云端，请使用下方离线引继码'); return; }
+        genShortBtn.disabled = true;
+        genShortBtn.textContent = '上传中…';
+        fetch(apiBase, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'sync', payload: collectArchiveSnapshot() })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          genShortBtn.disabled = false;
+          genShortBtn.textContent = '☁️ 生成短码';
+          if (res && res.ok && res.code) {
+            var box = dlg.querySelector('#v18-short-result');
+            box.style.display = 'flex';
+            box.innerHTML = '<span>你的云存档短码：<b>' + esc(res.code) + '</b>（30天内有效）</span><button type="button" class="v18-btn" id="v18-cp-short">复制</button>';
+            box.querySelector('#v18-cp-short').addEventListener('click', function () {
+              if (navigator.clipboard) navigator.clipboard.writeText(res.code).catch(function () {});
+              showToast('☁️ 已复制短码 ' + res.code);
+            });
+            showToast('☁️ 云存档已上传！短码：' + res.code);
+          } else {
+            showToast('云存档暂未开启（请先在 Cloudflare 绑定 ZEZEZE_KV），可使用下方离线码');
+          }
+        }).catch(function () {
+          genShortBtn.disabled = false;
+          genShortBtn.textContent = '☁️ 生成短码';
+          showToast('连网失败，请使用下方离线引继码');
+        });
+      });
+    }
+
+    dlg.querySelector('#v18-import-code').addEventListener('click', function () {
+      var val = dlg.querySelector('#v18-code-in').value.trim();
+      if (!val) { showToast('请先输入 6 位云短码或 ZEZ18- 引继码'); return; }
+      function applyAndReload(parsed) {
+        var n = restoreArchiveSnapshot(parsed);
+        showToast('✦ 已成功恢复 ' + n + ' 项存档数据，正在刷新页面…');
+        setTimeout(function () {
+          if (location.hash && location.hash.indexOf('#transfer=') === 0) {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+          location.reload();
+        }, 800);
+      }
+      // 判断是否为 6 位云短码（如 SKY-4829）
+      if (/^[A-Za-z]{3,4}-[A-Za-z0-9]{4}$/.test(val)) {
+        var apiBase = getInteractApi();
+        if (!apiBase) { showToast('当前为本地离线环境，无法拉取云短码'); return; }
+        fetch(apiBase + '?type=sync&code=' + encodeURIComponent(val.toUpperCase()), { mode: 'cors' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok && res.payload) applyAndReload(res.payload);
+            else showToast('恢复失败：' + ((res && res.message) || '短码不存在或已过期'));
+          }).catch(function () { showToast('云端拉取失败，请检查网络'); });
+        return;
+      }
+      try {
+        applyAndReload(decodeTransferPayload(val));
+      } catch (err) {
+        showToast('恢复失败：' + err.message);
+      }
+    });
+    dlg.querySelector('#v18-export-png').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = '正在绘制护照…';
+      drawPassportCanvas(stats, function (dataUrl) {
+        var a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'zezeze-passport.png';
+        a.click();
+        btn.disabled = false;
+        btn.textContent = '🎴 导出夜航馆长护照 PNG';
+        showToast('🎴 夜航馆长护照 PNG 已保存');
+      });
+    });
+
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function checkTransferHash() {
+    if (location.hash && location.hash.indexOf('#transfer=ZEZ18-') === 0) {
+      var code = location.hash.slice('#transfer='.length);
+      setTimeout(function () {
+        openPassportModal(code);
+        showToast('检测到跨设备星轨引继码，点击「立即恢复」即可同步存档');
+      }, 600);
+    }
+  }
+
+  /* ========================================================================
+     2. 限时主题活动池倒计时条 (eventBanner)
+     ======================================================================== */
+  function mountEventBanner() {
+    var ev = DATA.eventBanner;
+    if (!ev || !ev.enabled) return;
+    var endTs = ev.endAt ? Date.parse(ev.endAt) : 0;
+    if (endTs && endTs <= Date.now()) return;
+
+    var info = document.querySelector('.banner-info');
+    if (!info || document.getElementById('v18-event-ribbon')) return;
+
+    var ribbon = document.createElement('div');
+    ribbon.id = 'v18-event-ribbon';
+    ribbon.className = 'v18-event-ribbon';
+    ribbon.innerHTML =
+      '<div class="v18-ev-left">' +
+        '<span class="v18-ev-badge">' + esc(ev.badge || '限时活动池') + '</span>' +
+        '<strong class="v18-ev-title">' + esc(ev.title || '') + '</strong>' +
+      '</div>' +
+      (endTs ? '<span class="v18-ev-timer" id="v18-ev-timer">计算中…</span>' : '');
+    info.insertBefore(ribbon, info.firstChild);
+
+    if (endTs) {
+      var timerEl = ribbon.querySelector('#v18-ev-timer');
+      function tick() {
+        var diff = Math.max(0, endTs - Date.now());
+        if (diff <= 0) {
+          ribbon.style.display = 'none';
+          return;
+        }
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        timerEl.textContent = '余 ' + d + '天 ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+  }
+
+  /* ========================================================================
+     3. 动态放映厅 / 剧场模式 (支持 WebP 动图与原生 MP4/WebM 短片)
+     ======================================================================== */
+  function openTheaterModal(item) {
+    if (!item || item.type === 'upcoming') {
+      showToast('🎬 该短片展位已预留，可在 admin.html 的 V18 面板随时上架 MP4/WebM');
+      return;
+    }
+    var dlg = document.getElementById('v18-theater-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'v18-theater-modal';
+      dlg.className = 'v18-modal v18-theater-modal';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) {
+        if (e.target === dlg) {
+          var v = dlg.querySelector('video');
+          if (v) v.pause();
+          dlg.close();
+        }
+      });
+    }
+    var isVideo = item.type === 'video' || /\.(mp4|webm)$/i.test(item.src || '');
+    var mediaSrc = ROOT + (item.src || '');
+    var posterSrc = item.poster ? ROOT + item.poster : '';
+    var mediaHtml = isVideo
+      ? '<video id="v18-th-video" class="v18-th-media" src="' + esc(mediaSrc) + '" poster="' + esc(posterSrc) + '" controls autoplay loop playsinline></video>'
+      : '<img class="v18-th-media" src="' + esc(mediaSrc) + '" alt="' + esc(item.title) + '">';
+
+    dlg.innerHTML =
+      '<div class="v18-modal-head">' +
+        '<div><span class="v18-eyebrow">NIGHT THEATER · ' + esc(item.duration || 'LOOP') + '</span><h3>🎬 ' + esc(item.title) + '</h3></div>' +
+        '<button type="button" class="v18-close" id="v18-th-close" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<div class="v18-th-stage" data-orient="' + esc(item.orient || 'landscape') + '">' + mediaHtml + '</div>' +
+      '<div class="v18-th-note"><strong>🎙️ 放映笔记：</strong>' + esc(item.note || '夜航画廊动态典藏作品。') + '</div>';
+
+    dlg.querySelector('#v18-th-close').addEventListener('click', function () {
+      var v = dlg.querySelector('video');
+      if (v) v.pause();
+      dlg.close();
+    });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function mountTheaterSection() {
+    var list = DATA.theater;
+    if (!Array.isArray(list) || !list.length) return;
+    var anchor = document.getElementById('series') || document.getElementById('posts');
+    if (!anchor || document.getElementById('v18-theater')) return;
+
+    var sec = document.createElement('section');
+    sec.id = 'v18-theater';
+    sec.className = 'wrap section v18-theater-sec';
+    sec.innerHTML =
+      '<div class="sec-head">' +
+        '<div><span class="sec-eyebrow">MOTION THEATER · 动态放映厅</span><h2 class="sec-title">动态立绘与短片剧场</h2></div>' +
+        '<span class="v18-sec-hint">原生支持动图 WebP 与 MP4/WebM 短片</span>' +
+      '</div>' +
+      '<div class="v18-theater-grid">' +
+        list.map(function (item, idx) {
+          var isUpcoming = item.type === 'upcoming';
+          var isVideo = !isUpcoming && (item.type === 'video' || /\.(mp4|webm)$/i.test(item.src || ''));
+          var thumbHtml = isUpcoming
+            ? '<div class="v18-th-placeholder"><span>🎬</span><small>MP4 / WebM 短片展位</small></div>'
+            : (isVideo
+                ? '<video src="' + esc(ROOT + item.src) + '" poster="' + esc(ROOT + (item.poster || '')) + '" muted loop playsinline preload="metadata"></video>'
+                : '<img src="' + esc(ROOT + (item.poster || item.src)) + '" alt="' + esc(item.title) + '" loading="lazy">');
+          return (
+            '<article class="v18-th-card' + (isUpcoming ? ' is-upcoming' : '') + '" data-th-idx="' + idx + '" tabindex="0" role="button">' +
+              '<div class="v18-th-cover">' +
+                thumbHtml +
+                '<span class="v18-th-pill">' + esc(item.duration || 'LOOP') + '</span>' +
+                (!isUpcoming ? '<span class="v18-th-play">▶</span>' : '') +
+              '</div>' +
+              '<div class="v18-th-body">' +
+                '<h3>' + esc(item.title) + '</h3>' +
+                '<p>' + esc(item.note || '') + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('') +
+      '</div>';
+
+    anchor.parentNode.insertBefore(sec, anchor);
+
+    sec.querySelectorAll('.v18-th-card').forEach(function (card) {
+      var idx = Number(card.getAttribute('data-th-idx'));
+      var item = list[idx];
+      card.addEventListener('click', function () { openTheaterModal(item); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTheaterModal(item); }
+      });
+    });
+  }
+
+  /* ========================================================================
+     4. 读者共创投票卡 (#v18-poll) + 画作灯箱「点亮星光 & 贴纸」
+     ======================================================================== */
+  function getInteractApi() {
+    if (location.protocol === 'file:') return '';
+    return (DATA && DATA.interactApi) ? String(DATA.interactApi).trim() : '';
+  }
+
+  function mountPollSection() {
+    var poll = DATA.poll;
+    if (!poll || !Array.isArray(poll.options) || !poll.options.length) return;
+    var anchor = document.getElementById('journal') || document.getElementById('posts');
+    if (!anchor || document.getElementById('v18-poll')) return;
+
+    var sec = document.createElement('section');
+    sec.id = 'v18-poll';
+    sec.className = 'wrap section v18-poll-sec';
+    var remoteCounts = null;
+    var isLive = false;
+    var apiBase = getInteractApi();
+
+    function renderPoll() {
+      var saved = safeParse(localStorage.getItem(POLL_STORAGE_KEY), {});
+      var myPick = saved[poll.id] || '';
+      var total = poll.options.reduce(function (acc, o) {
+        if (isLive && remoteCounts) return acc + (Number(remoteCounts[o.id]) || 0);
+        return acc + (myPick === o.id ? 1 : 0);
+      }, 0);
+      var denom = total || 1;
+      var statusLabel = isLive ? '🌐 全站实时统计 · ' + total + ' 票' : '💾 本地预览 · 绑定 KV 后自动汇总全站';
+
+      sec.innerHTML =
+        '<div class="v18-poll-card">' +
+          '<div class="v18-poll-head">' +
+            '<div><span class="sec-eyebrow">' + esc(poll.eyebrow || 'READER POLL') + '</span><h2 class="sec-title" style="margin:0.15rem 0 0;">' + esc(poll.title) + '</h2></div>' +
+            '<span class="v18-poll-total">' + statusLabel + '</span>' +
+          '</div>' +
+          '<p class="v18-poll-sub">' + esc(poll.subtitle || '') + '</p>' +
+          '<div class="v18-poll-list">' +
+            poll.options.map(function (o) {
+              var votes = isLive && remoteCounts ? (Number(remoteCounts[o.id]) || 0) : (myPick === o.id ? 1 : 0);
+              var pct = total > 0 ? Math.round((votes / denom) * 100) : 0;
+              var active = myPick === o.id;
+              return (
+                '<button type="button" class="v18-poll-opt' + (active ? ' voted' : '') + '" data-opt="' + esc(o.id) + '">' +
+                  '<span class="v18-poll-bar" style="width:' + ((myPick || isLive) ? pct : 0) + '%"></span>' +
+                  '<span class="v18-poll-label">' + (active ? '✓ ' : '') + esc(o.label) + '</span>' +
+                  '<span class="v18-poll-pct">' + ((myPick || isLive) ? (pct + '% · ' + votes + '票') : '点我投票') + '</span>' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div class="v18-poll-foot">' +
+            '<span class="v18-poll-tip">' + (myPick ? (isLive ? '已实时同步至全站统计，随时可改投。' : '已记录本地偏好，随时可改投。') : '投一票看看大家最期待什么～') + '</span>' +
+            '<button type="button" class="v18-btn" id="v18-poll-copy">📋 复制催更口令</button>' +
+          '</div>' +
+        '</div>';
+
+      sec.querySelectorAll('.v18-poll-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var oid = btn.getAttribute('data-opt');
+          var cur = safeParse(localStorage.getItem(POLL_STORAGE_KEY), {});
+          var prev = cur[poll.id] || '';
+          if (prev === oid) return;
+          cur[poll.id] = oid;
+          localStorage.setItem(POLL_STORAGE_KEY, JSON.stringify(cur));
+          if (apiBase) {
+            fetch(apiBase, {
+              method: 'POST',
+              mode: 'cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type: 'poll', pollId: poll.id, optionId: oid, prevOptionId: prev })
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              if (res && res.ok && res.counts) {
+                remoteCounts = res.counts;
+                isLive = true;
+              }
+              renderPoll();
+              showToast(isLive ? '🌐 真实投票已同步到全站统计！' : '🗳️ 投票已记录！');
+            }).catch(function () {
+              renderPoll();
+              showToast('🗳️ 投票已暂存本地');
+            });
+          } else {
+            renderPoll();
+            showToast('🗳️ 投票已记录！');
+          }
+        });
+      });
+
+      var copyBtn = sec.querySelector('#v18-poll-copy');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var picked = poll.options.find(function (o) { return o.id === myPick; });
+          var txt = picked
+            ? '【夜航催更票】我投给了「' + picked.label + '」！来自 zezeze.bbroot.com'
+            : '【夜航催更】打卡 zezeze.bbroot.com，期待下期新画与新随笔！';
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+          showToast('📋 催更口令已复制，可直接贴到评论区或群里');
+        });
+      }
+    }
+
+    renderPoll();
+    anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+
+    if (apiBase) {
+      fetch(apiBase + '?type=poll&pollId=' + encodeURIComponent(poll.id), { mode: 'cors' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok && res.counts) {
+            remoteCounts = res.counts;
+            isLive = true;
+            renderPoll();
+          }
+        }).catch(function () {});
+    }
+  }
+
+  function setupLightboxReactions() {
+    var lb = document.getElementById('lightbox');
+    if (!lb) return;
+    var stickers = [
+      { id: 'star', label: '✨ 点亮星光', base: 12 },
+      { id: 'comp', label: '🎨 神仙构图', base: 5 },
+      { id: 'color', label: '🌈 配色好绝', base: 4 },
+      { id: 'more', label: '🔥 再来一张', base: 6 }
+    ];
+
+    function getCurrentArtKey() {
+      var img = lb.querySelector('#lb-img, img');
+      var src = img ? (img.getAttribute('src') || '') : '';
+      return src.split('/').pop().split('?')[0] || 'default';
+    }
+
+    function renderBar() {
+      var host = lb.querySelector('.lb-caption') || lb.querySelector('.lb-inner') || lb;
+      var bar = lb.querySelector('#v18-lb-react');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'v18-lb-react';
+        bar.className = 'v18-lb-react';
+        host.appendChild(bar);
+      }
+      var artKey = getCurrentArtKey();
+      var apiBase = getInteractApi();
+      var store = safeParse(localStorage.getItem(REACT_STORAGE_KEY), {});
+      var my = store[artKey] || {};
+      var liveMap = (bar._liveCounts && bar._liveArtKey === artKey) ? bar._liveCounts : null;
+
+      function paint() {
+        bar.innerHTML = stickers.map(function (st) {
+          var active = !!my[st.id];
+          var cnt = liveMap ? (Number(liveMap[st.id]) || 0) : (active ? 1 : 0);
+          return '<button type="button" class="v18-react-btn' + (active ? ' active' : '') + '" data-rk="' + st.id + '">' +
+            st.label + ' <b>' + cnt + '</b></button>';
+        }).join('');
+
+        bar.querySelectorAll('.v18-react-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var rk = btn.getAttribute('data-rk');
+            var cur = safeParse(localStorage.getItem(REACT_STORAGE_KEY), {});
+            if (!cur[artKey]) cur[artKey] = {};
+            var nextOn = !cur[artKey][rk];
+            cur[artKey][rk] = nextOn;
+            localStorage.setItem(REACT_STORAGE_KEY, JSON.stringify(cur));
+            my = cur[artKey];
+            if (liveMap) liveMap[rk] = Math.max(0, (Number(liveMap[rk]) || 0) + (nextOn ? 1 : -1));
+            paint();
+            if (nextOn) showToast('✨ 已为这幅画贴上「' + btn.textContent.replace(/\d+$/, '').trim() + '」');
+            if (apiBase) {
+              fetch(apiBase, {
+                method: 'POST',
+                mode: 'cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'react', artKey: artKey, reactKey: rk, delta: nextOn ? 1 : -1 })
+              }).then(function (r) { return r.json(); }).then(function (res) {
+                if (res && res.ok && res.counts) {
+                  bar._liveArtKey = artKey;
+                  bar._liveCounts = res.counts;
+                  liveMap = res.counts;
+                  paint();
+                }
+              }).catch(function () {});
+            }
+          });
+        });
+      }
+      paint();
+
+      if (apiBase && bar._liveArtKey !== artKey) {
+        fetch(apiBase + '?type=react&artKey=' + encodeURIComponent(artKey), { mode: 'cors' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok && res.counts) {
+              bar._liveArtKey = artKey;
+              bar._liveCounts = res.counts;
+              liveMap = res.counts;
+              paint();
+            }
+          }).catch(function () {});
+      }
+    }
+
+    var mo = new MutationObserver(function () {
+      if (lb.hasAttribute('open')) renderBar();
+    });
+    mo.observe(lb, { attributes: true, attributeFilter: ['open'] });
+    var lbImg = lb.querySelector('#lb-img, img');
+    if (lbImg) {
+      var imgMo = new MutationObserver(function () {
+        if (lb.hasAttribute('open')) renderBar();
+      });
+      imgMo.observe(lbImg, { attributes: true, attributeFilter: ['src'] });
+    }
+  }
+
+  /* ========================================================================
+     5. 前台减法：「🧭 夜航控制台」统一收纳抽屉
+     ======================================================================== */
+  function openVoyageConsole() {
+    var dlg = document.getElementById('v18-console-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'v18-console-modal';
+      dlg.className = 'v18-modal v18-console-modal';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
+    var stats = getArchiveStats();
+    dlg.innerHTML =
+      '<div class="v18-modal-head">' +
+        '<div><span class="v18-eyebrow">VOYAGE CONSOLE · 站内中枢</span><h3>🧭 夜航控制台</h3></div>' +
+        '<button type="button" class="v18-close" id="v18-con-close" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<p class="v18-con-sub">当前称号：<b>' + esc(stats.rank) + '</b> · 图鉴 ' + stats.unlockedCount + '/' + stats.totalArt + '</p>' +
+      '<div class="v18-con-grid">' +
+        '<button type="button" class="v18-con-tile" data-act="passport"><span>🪪</span><strong>馆长护照与引继码</strong><small>跨设备同步进度 / 导出分享卡</small></button>' +
+        '<button type="button" class="v18-con-tile" data-act="theater"><span>🎬</span><strong>动态放映厅</strong><small>查看动态隐藏卡与动画短片</small></button>' +
+        '<button type="button" class="v18-con-tile" data-act="poll"><span>🗳️</span><strong>读者共创投票</strong><small>投票决定下期新画与随笔</small></button>' +
+        '<button type="button" class="v18-con-tile" data-act="theme"><span>🌗</span><strong>切换浅色 / 深色</strong><small>双主题声景与质感联动</small></button>' +
+        '<button type="button" class="v18-con-tile" data-act="view"><span>📱</span><strong>桌面 / 移动视图</strong><small>随时预览双端排版效果</small></button>' +
+        '<a class="v18-con-tile" href="' + esc(ROOT + 'admin.html') + '"><span>🛠️</span><strong>站主管理后台</strong><small>压图转 WebP / 发新画与文章</small></a>' +
+      '</div>';
+
+    dlg.querySelector('#v18-con-close').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelectorAll('button.v18-con-tile').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var act = btn.getAttribute('data-act');
+        dlg.close();
+        if (act === 'passport') openPassportModal();
+        else if (act === 'theater') {
+          var sec = document.getElementById('v18-theater');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else location.href = ROOT + 'index.html#v18-theater';
+        } else if (act === 'poll') {
+          var psec = document.getElementById('v18-poll');
+          if (psec) psec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else location.href = ROOT + 'index.html#v18-poll';
+        } else if (act === 'theme') {
+          var tbtn = document.getElementById('theme-toggle');
+          if (tbtn) tbtn.click();
+        } else if (act === 'view') {
+          var vbtn = document.getElementById('v9-view-toggle');
+          if (vbtn) vbtn.click();
+        }
+      });
+    });
+
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function mountConsoleTrigger() {
+    if (document.getElementById('v18-console-btn')) return;
+    var dock = document.querySelector('.v7-dock');
+    var nav = document.querySelector('.site-nav');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'v18-console-btn';
+    btn.className = 'v18-console-trigger';
+    btn.title = '打开夜航控制台（引继码 / 馆长护照 / 放映厅 / 投票）';
+    btn.innerHTML = '🧭 控制台';
+    btn.addEventListener('click', openVoyageConsole);
+    if (dock) {
+      dock.insertBefore(btn, dock.firstChild);
+    } else if (nav) {
+      nav.appendChild(btn);
+    }
+  }
+
+
+  /* ========================================================================
+     6. V18.2 全站公开访客便签墙 (#v18-guestbook) — Cloudflare KV 真实共享
+     ======================================================================== */
+  function mountGuestbookWall() {
+    var pollSec = document.getElementById('v18-poll') || document.getElementById('journal');
+    if (!pollSec || document.getElementById('v18-guestbook')) return;
+
+    var sec = document.createElement('section');
+    sec.id = 'v18-guestbook';
+    sec.className = 'wrap section v18-gb-sec';
+    var apiBase = getInteractApi();
+    var isLive = false;
+    var notes = safeParse(localStorage.getItem('zezeze_v9_guest_notes'), []);
+    if (!Array.isArray(notes)) notes = [];
+
+    function renderWall() {
+      var badge = isLive ? '🌐 全站公开共享 · 最新 ' + notes.length + ' 条' : '💾 本地预览 · 绑定 KV 后全站互通';
+      sec.innerHTML =
+        '<div class="v18-poll-card">' +
+          '<div class="v18-poll-head">' +
+            '<div><span class="sec-eyebrow">NIGHT GUESTBOOK · 访客便签墙</span><h2 class="sec-title" style="margin:0.15rem 0 0;">给夜航画廊留一张小纸条</h2></div>' +
+            '<span class="v18-poll-total">' + badge + '</span>' +
+          '</div>' +
+          '<form class="v18-gb-form" id="v18-gb-form">' +
+            '<input type="text" id="v18-gb-author" maxlength="20" placeholder="你的昵称（选填）">' +
+            '<input type="text" id="v18-gb-text" maxlength="140" placeholder="写一句逛展感想、催更或欧气打卡（140字内）…" required>' +
+            '<button type="submit" class="v18-btn primary">📌 贴上便签墙</button>' +
+          '</form>' +
+          '<div class="v18-gb-list">' +
+            (notes.length
+              ? notes.slice(0, 12).map(function (n) {
+                  return '<div class="v18-gb-item"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + '</b><span>' + esc(n.date || '') + '</span></div><p>' + esc(n.text || '') + '</p></div>';
+                }).join('')
+              : '<p class="v18-poll-tip" style="margin:0.4rem 0 0;">还没有便签，来当第一位留下足迹的访客吧～</p>') +
+          '</div>' +
+        '</div>';
+
+      sec.querySelector('#v18-gb-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var author = sec.querySelector('#v18-gb-author').value.trim() || '夜航旅人';
+        var text = sec.querySelector('#v18-gb-text').value.trim();
+        if (!text) return;
+        if (apiBase) {
+          fetch(apiBase, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'notes', author: author, text: text })
+          }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && res.ok && Array.isArray(res.notes)) {
+              notes = res.notes;
+              isLive = true;
+              renderWall();
+              showToast('🌐 便签已贴上全站公开墙！');
+            } else {
+              notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+              localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
+              renderWall();
+              showToast('📌 便签已暂存本地');
+            }
+          }).catch(function () {
+            notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+            localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
+            renderWall();
+            showToast('📌 便签已暂存本地');
+          });
+        } else {
+          notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+          localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
+          renderWall();
+          showToast('📌 便签已记录！');
+        }
+      });
+    }
+
+    renderWall();
+    pollSec.parentNode.insertBefore(sec, pollSec.nextSibling);
+
+    if (apiBase) {
+      fetch(apiBase + '?type=notes', { mode: 'cors' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok && Array.isArray(res.notes)) {
+            notes = res.notes;
+            isLive = true;
+            renderWall();
+          }
+        }).catch(function () {});
+    }
+  }
+
+  /* ========================================================================
+     7. V18.2 全站累计祈愿大盘（抽卡匿名上报 + 首页实时展示）
+     ======================================================================== */
+  function setupGlobalGachaTelemetry() {
+    var apiBase = getInteractApi();
+    if (!apiBase) return;
+
+    function updateGlobalBadge(stats) {
+      if (!stats || !stats.pulls) return;
+      var ribbon = document.getElementById('v18-event-ribbon');
+      var host = ribbon || document.querySelector('.banner-info');
+      if (!host) return;
+      var pill = document.getElementById('v18-global-gacha');
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'v18-global-gacha';
+        pill.className = 'v18-global-gacha';
+        host.parentNode.insertBefore(pill, host.nextSibling);
+      }
+      pill.textContent = '🌐 全站累计祈愿 ' + stats.pulls + ' 抽 · 累计出货 SP ' + (stats.sp || 0) + ' / 隐藏动态 ' + (stats.l2d || 0);
+    }
+
+    fetch(apiBase + '?type=gacha', { mode: 'cors' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (res && res.ok && res.stats) updateGlobalBadge(res.stats); })
+      .catch(function () {});
+
+    window.addEventListener('zezeze:gacha-pull', function (e) {
+      var d = (e && e.detail) || {};
+      fetch(apiBase, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'gacha', pulls: d.pulls || 1, sp: d.sp || 0, ssr: d.ssr || 0, l2d: d.l2d || 0 })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok && res.stats) updateGlobalBadge(res.stats);
+      }).catch(function () {});
+    });
+  }
+
+  /* ========================================================================
+     8. V18.2 AI 圈随笔：老模型献花 & 编外强者应援全站 KV 真计数同步
+     ======================================================================== */
+  function setupEssayCheersSync() {
+    if (location.pathname.indexOf('ai-circle') === -1) return;
+    var apiBase = getInteractApi();
+    if (!apiBase) return;
+
+    function syncGroup(group, selector, attr) {
+      fetch(apiBase + '?type=cheer&group=' + encodeURIComponent(group), { mode: 'cors' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !res.counts) return;
+          document.querySelectorAll(selector).forEach(function (btn) {
+            var id = btn.getAttribute(attr);
+            if (!id || res.counts[id] == null) return;
+            var cntEl = btn.querySelector('b, strong, .cnt, span:last-child');
+            if (cntEl && /^\d+$/.test(cntEl.textContent.trim())) {
+              cntEl.textContent = String(res.counts[id]);
+            }
+          });
+        }).catch(function () {});
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest(selector);
+        if (!btn) return;
+        var id = btn.getAttribute(attr);
+        if (!id) return;
+        fetch(apiBase, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'cheer', group: group, itemId: id })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (res && res.ok && res.counts && res.counts[id] != null) {
+            var cntEl = btn.querySelector('b, strong, .cnt, span:last-child');
+            if (cntEl && /^\d+$/.test(cntEl.textContent.trim())) {
+              cntEl.textContent = String(res.counts[id]);
+            }
+          }
+        }).catch(function () {});
+      });
+    }
+
+    setTimeout(function () {
+      syncGroup('memorial', '[data-mem-id]', 'data-mem-id');
+      syncGroup('honorable', '[data-hon-id]', 'data-hon-id');
+    }, 600);
+  }
+
+  function boot() {
+    mountEventBanner();
+    mountTheaterSection();
+    mountPollSection();
+    mountGuestbookWall();
+    setupLightboxReactions();
+    setupGlobalGachaTelemetry();
+    setupEssayCheersSync();
+    setTimeout(mountConsoleTrigger, 350);
+    checkTransferHash();
+  }
+
+  window.ZEZEZE_V18 = {
+    openPassport: openPassportModal,
+    openConsole: openVoyageConsole,
+    openTheater: openTheaterModal,
+    encodeTransfer: encodeTransferPayload,
+    decodeTransfer: decodeTransferPayload
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
