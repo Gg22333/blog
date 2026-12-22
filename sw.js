@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v18.5';
+const CACHE_NAME = 'zezeze-night-gallery-v18.6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -56,7 +56,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
-
   const isNavigation = req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html');
   if (isNavigation) {
@@ -73,7 +72,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;

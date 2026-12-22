@@ -579,6 +579,136 @@
     return _bootPromise;
   }
 
+  /* ========================================================================
+     3.5 V18.6 全局管理员模式（口令验证 + 悬浮管理条 + 首页直删便签 + 站主认证徽章）
+     ======================================================================== */
+  var ADMIN_TOKEN_KEY = 'zezeze_admin_token';
+
+  function getAdminToken() {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  }
+
+  function isAdminActive() {
+    return !!getAdminToken();
+  }
+
+  function setAdminToken(token, persist) {
+    if (token) {
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+      if (persist) localStorage.setItem(ADMIN_TOKEN_KEY, token);
+      else localStorage.removeItem(ADMIN_TOKEN_KEY);
+    } else {
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+    syncAdminBar();
+    window.dispatchEvent(new CustomEvent('zezeze:admin-change', { detail: { active: !!token } }));
+  }
+
+  function syncAdminBar() {
+    var existing = document.getElementById('v18-admin-bar');
+    if (!isAdminActive()) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
+    var bar = document.createElement('div');
+    bar.id = 'v18-admin-bar';
+    bar.className = 'v18-admin-bar';
+    bar.innerHTML =
+      '<span class="v18-admin-badge">👑 站主管理员模式</span>' +
+      '<a class="v18-admin-link" href="' + ROOT + 'admin.html">⚙️ 进入管理后台</a>' +
+      '<button type="button" class="v18-admin-exit" id="v18-admin-exit">退出</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#v18-admin-exit').addEventListener('click', function () {
+      setAdminToken('', false);
+      showToast('已退出管理员模式');
+    });
+  }
+
+  function openAdminLoginModal() {
+    if (isAdminActive()) {
+      location.href = ROOT + 'admin.html';
+      return;
+    }
+    var old = document.getElementById('v18-admin-login-modal');
+    if (old) old.remove();
+    var dlg = document.createElement('dialog');
+    dlg.id = 'v18-admin-login-modal';
+    dlg.className = 'v18-modal';
+    dlg.innerHTML =
+      '<div class="v18-modal-head">' +
+        '<div><span class="v18-eyebrow">ADMIN AUTH · 站主身份验证</span><h3>进入管理员模式</h3></div>' +
+        '<button type="button" class="v18-close" id="v18-adm-close" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<p class="v18-con-sub">输入你在 Cloudflare Pages 环境变量中设置的 <code>ADMIN_TOKEN</code> 口令。验证通过后，全站将显示站主管理条、发便签自动带 <b>👑 站主</b> 认证徽章，并可一键直达后台或直接删除便签。</p>' +
+      '<form id="v18-adm-form" style="display:flex;flex-direction:column;gap:0.65rem;">' +
+        '<input type="password" id="v18-adm-input" placeholder="输入管理员口令…" autocomplete="current-password" required style="padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);color:var(--fg);font-size:0.9rem;">' +
+        '<label style="display:flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);cursor:pointer;">' +
+          '<input type="checkbox" id="v18-adm-remember"> 在此设备上记住管理员登录（公共电脑请勿勾选）' +
+        '</label>' +
+        '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.2rem;">' +
+          '<button type="submit" class="v18-btn primary" id="v18-adm-submit">🔑 验证并开启管理员模式</button>' +
+          '<button type="button" class="v18-btn" id="v18-adm-go-direct">直接打开后台页</button>' +
+        '</div>' +
+      '</form>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('#v18-adm-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.querySelector('#v18-adm-go-direct').addEventListener('click', function () {
+      dlg.close();
+      location.href = ROOT + 'admin.html';
+    });
+    dlg.querySelector('#v18-adm-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var tk = dlg.querySelector('#v18-adm-input').value.trim();
+      var rem = dlg.querySelector('#v18-adm-remember').checked;
+      var btn = dlg.querySelector('#v18-adm-submit');
+      if (!tk) return;
+      var apiBase = getInteractApi();
+      if (!apiBase) {
+        setAdminToken(tk, rem);
+        dlg.close();
+        showToast('👑 已开启本地管理员模式');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '验证中…';
+      fetch(apiBase, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': tk },
+        body: JSON.stringify({ type: 'auth_check' })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        btn.disabled = false;
+        btn.textContent = '🔑 验证并开启管理员模式';
+        if (res && res.ok && res.isAdmin) {
+          setAdminToken(tk, rem);
+          dlg.close();
+          showToast('👑 验证通过！已进入站主管理员模式');
+        } else {
+          showToast('❌ ' + ((res && res.message) || '口令验证失败'));
+        }
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = '🔑 验证并开启管理员模式';
+        showToast('网络验证失败，请稍后重试');
+      });
+    });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    setTimeout(function () { var inp = dlg.querySelector('#v18-adm-input'); if (inp) inp.focus(); }, 60);
+  }
+
+  function setupAdminShortcut() {
+    syncAdminBar();
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        openAdminLoginModal();
+      }
+    });
+  }
+
   function mountPollSection() {
     var poll = DATA.poll;
     if (!poll || !Array.isArray(poll.options) || !poll.options.length) return;
@@ -812,7 +942,7 @@
         '<button type="button" class="v18-con-tile" data-act="poll"><span>🗳️</span><strong>读者共创投票</strong><small>投票决定下期新画与随笔</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="theme"><span>🌗</span><strong>切换浅色 / 深色</strong><small>双主题声景与质感联动</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="view"><span>📱</span><strong>桌面 / 移动视图</strong><small>随时预览双端排版效果</small></button>' +
-        '<a class="v18-con-tile" href="' + esc(ROOT + 'admin.html') + '"><span>🛠️</span><strong>站主管理后台</strong><small>压图转 WebP / 发新画与文章</small></a>' +
+        '<button type="button" class="v18-con-tile" data-act="admin"><span>' + (isAdminActive() ? '👑' : '🔑') + '</span><strong>' + (isAdminActive() ? '站主管理后台（已认证）' : '管理员模式 / 后台') + '</strong><small>' + (isAdminActive() ? '直达后台与便签管理（Ctrl+Shift+A）' : '输入口令开启站主权限（Ctrl+Shift+A）') + '</small></button>' +
       '</div>';
 
     dlg.querySelector('#v18-con-close').addEventListener('click', function () { dlg.close(); });
@@ -832,7 +962,8 @@
         } else if (act === 'theme') {
           var tbtn = document.getElementById('theme-toggle');
           if (tbtn) tbtn.click();
-        } else if (act === 'view') {
+        } else if (act === 'admin') { if (isAdminActive()) location.href = ROOT + 'admin.html'; else openAdminLoginModal(); }
+        else if (act === 'view') {
           var vbtn = document.getElementById('v9-view-toggle');
           if (vbtn) vbtn.click();
         }
@@ -891,8 +1022,10 @@
           '</form>' +
           '<div class="v18-gb-list">' +
             (notes.length
-              ? notes.slice(0, 12).map(function (n) {
-                  return '<div class="v18-gb-item"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + '</b><span>' + esc(n.date || '') + '</span></div><p>' + esc(n.text || '') + '</p></div>';
+              ? notes.slice(0, 12).map(function (n, idx) {
+                  var ownerTag = n.isAdmin ? '<span class="v18-owner-tag">👑 站主</span>' : '';
+                  var delBtn = isAdminActive() ? '<button type="button" class="v18-gb-del" data-gb-del-id="' + esc(n.id || '') + '" data-gb-del-idx="' + idx + '" title="管理员删除">删除</button>' : '';
+                  return '<div class="v18-gb-item' + (n.isAdmin ? ' is-owner' : '') + '"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + ownerTag + '</b><span class="v18-gb-right">' + esc(n.date || '') + delBtn + '</span></div><p>' + esc(n.text || '') + '</p></div>';
                 }).join('')
               : '<p class="v18-poll-tip" style="margin:0.4rem 0 0;">还没有便签，来当第一位留下足迹的访客吧～</p>') +
           '</div>' +
@@ -913,7 +1046,7 @@
           fetch(apiBase, {
             method: 'POST',
             mode: 'cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: Object.assign({ 'Content-Type': 'application/json' }, isAdminActive() ? { 'X-Admin-Token': getAdminToken() } : {}),
             body: JSON.stringify({ type: 'notes', author: author, text: text })
           }).then(function (r) { return r.json(); }).then(function (res) {
             if (res && res.ok && Array.isArray(res.notes)) {
@@ -940,8 +1073,37 @@
           showToast('📌 便签已记录！');
         }
       });
+
+      sec.querySelectorAll('.v18-gb-del').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!apiBase || !isAdminActive()) return;
+          if (!confirm('确定删除这条访客便签吗？')) return;
+          var nid = btn.getAttribute('data-gb-del-id') || '';
+          var nidx = Number(btn.getAttribute('data-gb-del-idx'));
+          btn.disabled = true;
+          fetch(apiBase, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Token': getAdminToken() },
+            body: JSON.stringify({ type: 'delete_note', noteId: nid, noteIndex: nidx })
+          }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && res.ok && Array.isArray(res.notes)) {
+              notes = res.notes;
+              renderWall();
+              showToast('🗑️ 已删除该条访客便签');
+            } else {
+              btn.disabled = false;
+              showToast('删除失败：' + ((res && res.message) || '口令无效'));
+            }
+          }).catch(function () {
+            btn.disabled = false;
+            showToast('删除请求失败');
+          });
+        });
+      });
     }
 
+    window.addEventListener('zezeze:admin-change', renderWall);
     renderWall();
     pollSec.parentNode.insertBefore(sec, pollSec.nextSibling);
 
@@ -1101,6 +1263,7 @@
   }
 
   function boot() {
+    setupAdminShortcut();
     mountEventBanner();
     mountTheaterSection();
     mountPollSection();

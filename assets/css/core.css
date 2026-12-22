@@ -7441,3 +7441,82 @@ html {
   border-color: rgba(15, 23, 42, 0.16);
   color: #334155;
 }
+
+/* ==========================================================================
+   V18.6 站主管理员模式悬浮条、站主认证徽章与首页直删按钮
+   ========================================================================== */
+.v18-admin-bar {
+  position: fixed;
+  top: 0.7rem;
+  right: 0.9rem;
+  z-index: 2200;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.58);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.v18-admin-badge { white-space: nowrap; }
+.v18-admin-link {
+  color: #0f172a;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v18-admin-link:hover { filter: brightness(1.06); }
+.v18-admin-exit {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 0.14rem 0.5rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.v18-admin-exit:hover { background: rgba(248, 113, 113, 0.2); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
+.v18-owner-tag {
+  display: inline-block;
+  margin-left: 0.38rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #0f172a;
+  vertical-align: middle;
+}
+.v18-gb-item.is-owner {
+  border-color: rgba(250, 204, 21, 0.48);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(15, 23, 42, 0.55));
+}
+[data-theme="light"] .v18-gb-item.is-owner {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.7), rgba(255, 255, 255, 0.92));
+  border-color: rgba(217, 119, 6, 0.42);
+}
+.v18-gb-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.v18-gb-del {
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+  border-radius: 6px;
+  padding: 0.08rem 0.38rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v18-gb-del:hover { background: rgba(248, 113, 113, 0.28); }

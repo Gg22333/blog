@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V18.5)
+ * Cloudflare Pages Function: /api/interact (V18.6)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）
@@ -31,7 +31,7 @@ function corsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Token',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -59,6 +59,29 @@ function genShortCode() {
     s += chars[Math.floor(Math.random() * chars.length)];
   }
   return 'SKY-' + s;
+}
+
+function timingSafeEqual(a, b) {
+  const s1 = String(a || '');
+  const s2 = String(b || '');
+  if (!s1.length || s1.length !== s2.length) return false;
+  let diff = 0;
+  for (let i = 0; i < s1.length; i++) {
+    diff |= s1.charCodeAt(i) ^ s2.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function checkAdminAuth(request, env, body) {
+  const expected = String((env && env.ADMIN_TOKEN) || '').trim();
+  if (!expected) {
+    return { ok: false, status: 503, message: '尚未在 Cloudflare Pages 环境变量中设置 ADMIN_TOKEN' };
+  }
+  const provided = String(request.headers.get('X-Admin-Token') || (body && body.adminToken) || '').trim();
+  if (!timingSafeEqual(provided, expected)) {
+    return { ok: false, status: 403, message: '管理员口令错误' };
+  }
+  return { ok: true };
 }
 
 async function safeKvPut(env, key, value, opts) {
@@ -159,6 +182,7 @@ export async function onRequestGet({ request, env }) {
       poll: pollRaw ? JSON.parse(pollRaw) : {},
       gachaGlobal: gachaRaw ? JSON.parse(gachaRaw) : { pulls: 0, sp: 0, ssr: 0, l2d: 0 },
       notesCount: notesRaw ? JSON.parse(notesRaw).length : 0,
+      notes: notesRaw ? JSON.parse(notesRaw) : [],
       memorialCheers: memRaw ? JSON.parse(memRaw) : {},
       honorableCheers: honRaw ? JSON.parse(honRaw) : {},
       totalReacts,
@@ -180,6 +204,45 @@ export async function onRequestPost({ request, env }) {
     return jsonResp(request, { ok: false, message: 'Invalid JSON' }, 400);
   }
   const type = body && body.type;
+
+  if (type === 'auth_check') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, isAdmin: false, message: auth.message }, auth.status);
+    return jsonResp(request, { ok: true, configured: true, isAdmin: true });
+  }
+
+  if (type === 'delete_note') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
+    const noteId = String(body.noteId || '').trim();
+    const noteIndex = Number.isInteger(body.noteIndex) ? body.noteIndex : -1;
+    const raw = await env.ZEZEZE_KV.get('notes:wall');
+    const list = raw ? JSON.parse(raw) : [];
+    let next;
+    if (noteId) {
+      next = list.filter((it) => String(it && it.id || '') !== noteId);
+    } else if (noteIndex >= 0 && noteIndex < list.length) {
+      next = list.filter((_, idx) => idx !== noteIndex);
+    } else {
+      return jsonResp(request, { ok: false, message: '缺少要删除的便签标识' }, 400);
+    }
+    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify(next));
+    if (!putRes.ok) {
+      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再删除' }, 429);
+    }
+    return jsonResp(request, { ok: true, configured: true, removed: list.length - next.length, notes: next });
+  }
+
+  if (type === 'clear_notes') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
+    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify([]));
+    if (!putRes.ok) {
+      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再清空' }, 429);
+    }
+    return jsonResp(request, { ok: true, configured: true, notes: [] });
+  }
+
 
   if (type === 'poll') {
     const pollId = sanitizeKey(body.pollId || 'default');
@@ -241,11 +304,13 @@ export async function onRequestPost({ request, env }) {
     if (!text) return jsonResp(request, { ok: false, message: '留言不能为空' }, 400);
     const raw = await env.ZEZEZE_KV.get('notes:wall');
     const list = raw ? JSON.parse(raw) : [];
+    const isOwner = checkAdminAuth(request, env, body).ok;
     const item = {
       id: Date.now().toString(36),
-      author,
+      author: isOwner && author === '夜航旅人' ? 'zezeze' : author,
       text,
       date: new Date().toISOString().slice(0, 10),
+      isAdmin: isOwner ? true : undefined,
     };
     list.unshift(item);
     const trimmed = list.slice(0, 50);
