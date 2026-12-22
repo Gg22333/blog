@@ -580,7 +580,7 @@
   }
 
   /* ========================================================================
-     3.5 V18.6 全局管理员模式（口令验证 + 悬浮管理条 + 首页直删便签 + 站主认证徽章）
+     3.5 V18.7 全局管理员模式（口令验证 + 悬浮管理条 + 首页直删便签 + 站主认证徽章）
      ======================================================================== */
   var ADMIN_TOKEN_KEY = 'zezeze_admin_token';
 
@@ -649,29 +649,20 @@
         '</label>' +
         '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.2rem;">' +
           '<button type="submit" class="v18-btn primary" id="v18-adm-submit">🔑 验证并开启管理员模式</button>' +
-          '<button type="button" class="v18-btn" id="v18-adm-go-direct">直接打开后台页</button>' +
+          
         '</div>' +
       '</form>';
     document.body.appendChild(dlg);
     dlg.querySelector('#v18-adm-close').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.querySelector('#v18-adm-go-direct').addEventListener('click', function () {
-      dlg.close();
-      location.href = ROOT + 'admin.html';
-    });
+
     dlg.querySelector('#v18-adm-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var tk = dlg.querySelector('#v18-adm-input').value.trim();
       var rem = dlg.querySelector('#v18-adm-remember').checked;
       var btn = dlg.querySelector('#v18-adm-submit');
       if (!tk) return;
-      var apiBase = getInteractApi();
-      if (!apiBase) {
-        setAdminToken(tk, rem);
-        dlg.close();
-        showToast('👑 已开启本地管理员模式');
-        return;
-      }
+      var apiBase = getInteractApi() || ((DATA && DATA.interactApi) ? String(DATA.interactApi).trim() : 'https://zezeze-blog.pages.dev/api/interact');
       btn.disabled = true;
       btn.textContent = '验证中…';
       fetch(apiBase, {
@@ -706,6 +697,21 @@
         e.preventDefault();
         openAdminLoginModal();
       }
+    });
+    // 手机端暗门：2.5 秒内连续点按页脚版权区 5 次，弹出管理员口令验证框
+    var tapCount = 0;
+    var tapTimer = null;
+    document.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('.site-footer') : null;
+      if (!target) return;
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdminLoginModal();
+        return;
+      }
+      tapTimer = setTimeout(function () { tapCount = 0; }, 2500);
     });
   }
 
@@ -942,7 +948,7 @@
         '<button type="button" class="v18-con-tile" data-act="poll"><span>🗳️</span><strong>读者共创投票</strong><small>投票决定下期新画与随笔</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="theme"><span>🌗</span><strong>切换浅色 / 深色</strong><small>双主题声景与质感联动</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="view"><span>📱</span><strong>桌面 / 移动视图</strong><small>随时预览双端排版效果</small></button>' +
-        '<button type="button" class="v18-con-tile" data-act="admin"><span>' + (isAdminActive() ? '👑' : '🔑') + '</span><strong>' + (isAdminActive() ? '站主管理后台（已认证）' : '管理员模式 / 后台') + '</strong><small>' + (isAdminActive() ? '直达后台与便签管理（Ctrl+Shift+A）' : '输入口令开启站主权限（Ctrl+Shift+A）') + '</small></button>' +
+        (isAdminActive() ? '<button type="button" class="v18-con-tile" data-act="admin"><span>👑</span><strong>站主管理后台（已认证）</strong><small>直达后台与便签管理</small></button>' : '') +
       '</div>';
 
     dlg.querySelector('#v18-con-close').addEventListener('click', function () { dlg.close(); });

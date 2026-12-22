@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>v18.6 站长可视化工作台 · zezeze 夜航祈愿画廊</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=18.6">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=18.6">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=18.6">
-  <link rel="stylesheet" href="assets/css/core.css?v=18.6">
+  <title>v18.7 站长可视化工作台 · zezeze 夜航祈愿画廊</title>
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=18.7">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=18.7">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=18.7">
+  <link rel="stylesheet" href="assets/css/core.css?v=18.7">
   <script>
     (function () {
       try {
@@ -64,14 +64,82 @@
   input, select, textarea, pre, code { max-width: 100% !important; box-sizing: border-box !important; }
   .card, .panel, section { max-width: 100% !important; overflow-x: auto; box-sizing: border-box !important; }
 }
+
+/* V18.7 站主后台口令锁屏遮罩（未通过验证时不显示工作台） */
+body.adm-locked { overflow: hidden; }
+body.adm-locked > :not(#adm-lock-screen):not(script):not(style) { visibility: hidden !important; pointer-events: none !important; }
+#adm-lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.14), rgba(8, 12, 26, 0.98) 60%);
+  color: #e2e8f0;
+}
+html[data-theme="light"] #adm-lock-screen {
+  background: radial-gradient(circle at 30% 20%, rgba(251, 191, 36, 0.18), rgba(241, 245, 249, 0.99) 60%);
+  color: #0f172a;
+}
+.adm-lock-card {
+  width: min(420px, 100%);
+  padding: 1.8rem 1.6rem;
+  border-radius: 20px;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+html[data-theme="light"] .adm-lock-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(217, 119, 6, 0.35);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+.adm-lock-card h2 { margin: 0.2rem 0 0.4rem; font-size: 1.25rem; }
+.adm-lock-card p { margin: 0 0 1rem; font-size: 0.84rem; opacity: 0.8; line-height: 1.55; }
+.adm-lock-card input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(8, 12, 26, 0.65);
+  color: inherit;
+  font-size: 0.92rem;
+  margin-bottom: 0.7rem;
+}
+html[data-theme="light"] .adm-lock-card input[type="password"] { background: #fff; }
+.adm-lock-err { min-height: 1.2em; font-size: 0.8rem; color: #f87171; margin: 0.35rem 0 0; }
+.adm-lock-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.45rem; }
 </style>
 </head>
-<body>
+<body class="adm-locked">
+  <div id="adm-lock-screen" role="dialog" aria-modal="true" aria-label="站主口令验证">
+    <div class="adm-lock-card">
+      <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.12em;color:#f59e0b;">ADMIN ONLY · 站主专属后台</div>
+      <h2>🔒 请输入站主口令解锁</h2>
+      <p>本页面仅限站主本人访问。口令通过 Cloudflare 后端实时校验，未验证前不会展示任何后台内容。</p>
+      <form id="adm-lock-form">
+        <input type="password" id="adm-lock-input" placeholder="输入 ADMIN_TOKEN 口令…" autocomplete="current-password" required>
+        <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;opacity:0.82;margin-bottom:0.65rem;cursor:pointer;">
+          <input type="checkbox" id="adm-lock-remember"> 在此设备上记住登录状态（公共电脑勿选）
+        </label>
+        <div class="adm-lock-actions">
+          <button type="submit" class="adm-btn primary" id="adm-lock-btn">🔑 验证并进入后台</button>
+          <a class="adm-btn" href="./index.html" style="text-decoration:none;">← 返回画廊首页</a>
+        </div>
+        <div class="adm-lock-err" id="adm-lock-err"></div>
+      </form>
+    </div>
+  </div>
   <div class="adm-toast" id="adm-toast"></div>
   <main class="adm-wrap">
     <div class="adm-head">
       <div>
-        <span class="sec-eyebrow">Visual Site CMS · v18.6</span>
+        <span class="sec-eyebrow">Visual Site CMS · v18.7</span>
         <h1 style="margin:.2rem 0">站长可视化工作台 (admin.html)</h1>
         <p style="margin:0;color:var(--muted);font-size:0.88rem">拖图自动转 WebP、行内改稀有度/主推、更新 AI 旗舰与编外强者、开启 Giscus 留言墙，一键导出 <code>site-data.js</code> 与破缓存 <code>sw.js</code>。</p>
       </div>
@@ -346,7 +414,7 @@
 
   </main>
 
-  <script src="assets/js/site-data.js?v=18.6"></script>
+  <script src="assets/js/site-data.js?v=18.7"></script>
   <script>
     (function () {
       var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
@@ -685,7 +753,7 @@
           category: document.getElementById('g-cat').value.trim() || 'Announcements',
           categoryId: document.getElementById('g-catid').value.trim()
         };
-        var out = '/* Generated by zezeze v18.6 admin.html */\nwindow.ZEZEZE_VERSION = \'18.6\';\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+        var out = '/* Generated by zezeze v18.7 admin.html */\nwindow.ZEZEZE_VERSION = \'18.7\';\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
         var blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -695,13 +763,95 @@
       });
 
       document.getElementById('adm-export-sw').addEventListener('click', function () {
-        var ver = 'zezeze-night-gallery-v18.6-' + Date.now().toString(36);
+        var ver = 'zezeze-night-gallery-v18.7-' + Date.now().toString(36);
         var swCode =
           "const CACHE_NAME = '" + ver + "';\n" +
-          "const CORE_ASSETS = ['./','./index.html','./404.html','./posts/comfyui-gallery.html','./posts/ai-circle.html','./assets/css/core.css','./assets/css/universe.css','./assets/js/site-data.js','./assets/js/core-engine.js','./assets/js/gallery-arcade.js','./assets/js/experience-suite.js','./assets/js/universe.js','./assets/js/v18-voyage.js','./assets/brand/og-cover.jpg','./assets/brand/brand-icon.webp','./assets/brand/favicon-256.png','./assets/brand/favicon.ico','./assets/brand/apple-touch-icon.png','./assets/brand/site-qr.png','./manifest.json'];\n" +
-          "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => Promise.all(CORE_ASSETS.map(u => fetch(new Request(u, {cache:'no-cache'})).then(r => { if (r && r.ok) return c.put(u, r); }).catch(() => {}))))); self.skipWaiting(); });\n" +
-          "self.addEventListener('activate', e => { e.waitUntil((async () => { const ks = await caches.keys(); const old = ks.filter(k => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME); await Promise.all(old.map(k => caches.delete(k))); await self.clients.claim(); if (old.length) { const cs = await self.clients.matchAll({type:'window'}); cs.forEach(c => { if (c.navigate) c.navigate(c.url).catch(() => {}); }); } })()); });\n" +
-          "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); if (u.origin !== self.location.origin || u.pathname.startsWith('/api/')) return; const isNav = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html'); if (isNav) { e.respondWith(fetch(e.request, {cache:'no-cache'}).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(c => c || caches.match('./index.html')))); return; } e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(c => { if (c) return c; return fetch(e.request, {cache:'no-cache'}).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => Response.error()); })); });\n";
+          "const CORE_ASSETS = [\n" +
+          "  './',\n" +
+          "  './index.html',\n" +
+          "  './404.html',\n" +
+          "  './posts/comfyui-gallery.html',\n" +
+          "  './posts/ai-circle.html',\n" +
+          "  './assets/css/core.css',\n" +
+          "  './assets/css/universe.css',\n" +
+          "  './assets/js/site-data.js',\n" +
+          "  './assets/js/core-engine.js',\n" +
+          "  './assets/js/gallery-arcade.js',\n" +
+          "  './assets/js/experience-suite.js',\n" +
+          "  './assets/js/universe.js',\n" +
+          "  './assets/js/v18-voyage.js',\n" +
+          "  './assets/brand/og-cover.jpg',\n" +
+          "  './assets/brand/brand-icon.webp',\n" +
+          "  './assets/brand/favicon-256.png',\n" +
+          "  './assets/brand/favicon.ico',\n" +
+          "  './assets/brand/apple-touch-icon.png',\n" +
+          "  './assets/brand/site-qr.png',\n" +
+          "  './manifest.json'\n" +
+          "];\n" +
+          "\n" +
+          "self.addEventListener('install', (event) => {\n" +
+          "  event.waitUntil(\n" +
+          "    caches.open(CACHE_NAME).then((cache) =>\n" +
+          "      Promise.all(CORE_ASSETS.map((url) =>\n" +
+          "        fetch(new Request(url, { cache: 'no-cache' }))\n" +
+          "          .then((res) => { if (res && res.ok) return cache.put(url, res); })\n" +
+          "          .catch(() => {})\n" +
+          "      ))\n" +
+          "    )\n" +
+          "  );\n" +
+          "  self.skipWaiting();\n" +
+          "});\n" +
+          "\n" +
+          "self.addEventListener('activate', (event) => {\n" +
+          "  event.waitUntil((async () => {\n" +
+          "    const keys = await caches.keys();\n" +
+          "    const oldKeys = keys.filter((k) => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME);\n" +
+          "    await Promise.all(oldKeys.map((k) => caches.delete(k)));\n" +
+          "    await self.clients.claim();\n" +
+          "    if (oldKeys.length) {\n" +
+          "      const clients = await self.clients.matchAll({ type: 'window' });\n" +
+          "      clients.forEach((client) => {\n" +
+          "        if (client.navigate) client.navigate(client.url).catch(() => {});\n" +
+          "      });\n" +
+          "    }\n" +
+          "  })());\n" +
+          "});\n" +
+          "\n" +
+          "self.addEventListener('fetch', (event) => {\n" +
+          "  const req = event.request;\n" +
+          "  if (req.method !== 'GET') return;\n" +
+          "  const url = new URL(req.url);\n" +
+          "  if (url.origin !== self.location.origin) return;\n" +
+          "  if (url.pathname.startsWith('/api/')) return;\n" +
+          "  const isNavigation = req.mode === 'navigate' ||\n" +
+          "    (req.headers.get('accept') || '').includes('text/html');\n" +
+          "  if (isNavigation) {\n" +
+          "    event.respondWith(\n" +
+          "      fetch(req, { cache: 'no-cache' }).then((res) => {\n" +
+          "        if (res && res.ok) {\n" +
+          "          const copy = res.clone();\n" +
+          "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));\n" +
+          "        }\n" +
+          "        return res;\n" +
+          "      }).catch(() =>\n" +
+          "        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))\n" +
+          "      )\n" +
+          "    );\n" +
+          "    return;\n" +
+          "  }\n" +
+          "  event.respondWith(\n" +
+          "    caches.match(req, { ignoreSearch: true }).then((cached) => {\n" +
+          "      if (cached) return cached;\n" +
+          "      return fetch(req, { cache: 'no-cache' }).then((res) => {\n" +
+          "        if (res && res.ok && url.origin === self.location.origin) {\n" +
+          "          const copy = res.clone();\n" +
+          "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));\n" +
+          "        }\n" +
+          "        return res;\n" +
+          "      }).catch(() => Response.error());\n" +
+          "    })\n" +
+          "  );\n" +
+          "});\n";
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript;charset=utf-8' }));
         a.download = 'sw.js';
@@ -821,7 +971,7 @@
         if (!slug || !title) { toast('请填写英文文件名和文章标题'); return; }
         var fileName = slug + '.html';
         var catLabel = CAT_MAP[cat] || '创作随笔';
-        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 夜航祈愿画廊</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=18.6">\n  <link rel="stylesheet" href="../assets/css/core.css?v=18.6">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=18.6">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">祈愿大厅</a><a href="comfyui-gallery.html">全图鉴</a><a href="../index.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../index.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=18.6" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=18.6" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=18.6" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=18.6" defer><\/script>\n  <script src="../assets/js/universe.js?v=18.6" defer><\/script>\n</body>\n</html>\n';
+        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 夜航祈愿画廊</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=18.7">\n  <link rel="stylesheet" href="../assets/css/core.css?v=18.7">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=18.7">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">祈愿大厅</a><a href="comfyui-gallery.html">全图鉴</a><a href="../index.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../index.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=18.7" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=18.7" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=18.7" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=18.7" defer><\/script>\n  <script src="../assets/js/universe.js?v=18.7" defer><\/script>\n</body>\n</html>\n';
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }));
         a.download = fileName;
@@ -1073,6 +1223,71 @@
           });
         }
       })();
+    })();
+  </script>
+
+  <script>
+    (function initAdminLockGate() {
+      var KEY = 'zezeze_admin_token';
+      var API = 'https://zezeze-blog.pages.dev/api/interact';
+      var lockEl = document.getElementById('adm-lock-screen');
+      var form = document.getElementById('adm-lock-form');
+      var input = document.getElementById('adm-lock-input');
+      var rem = document.getElementById('adm-lock-remember');
+      var errEl = document.getElementById('adm-lock-err');
+      var btn = document.getElementById('adm-lock-btn');
+
+      function unlock(tk, persist) {
+        if (tk) {
+          sessionStorage.setItem(KEY, tk);
+          if (persist) localStorage.setItem(KEY, tk);
+          else localStorage.removeItem(KEY);
+          var tkInp = document.getElementById('v18-admin-token');
+          if (tkInp) tkInp.value = tk;
+        }
+        document.body.classList.remove('adm-locked');
+        if (lockEl) lockEl.remove();
+      }
+
+      function verify(tk, persist, silent) {
+        if (!tk) return;
+
+        var apiUrlEl = document.getElementById('v18-api-url');
+        var endpoint = (apiUrlEl && apiUrlEl.value.trim()) || API;
+        if (!silent && btn) { btn.disabled = true; btn.textContent = '验证中…'; }
+        if (errEl) errEl.textContent = '';
+        fetch(endpoint, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Token': tk },
+          body: JSON.stringify({ type: 'auth_check' })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (btn) { btn.disabled = false; btn.textContent = '🔑 验证并进入后台'; }
+          if (res && res.ok && res.isAdmin) {
+            unlock(tk, persist);
+          } else {
+            sessionStorage.removeItem(KEY);
+            localStorage.removeItem(KEY);
+            if (!silent && errEl) errEl.textContent = (res && res.message) || '口令错误，请重试';
+          }
+        }).catch(function () {
+          if (btn) { btn.disabled = false; btn.textContent = '🔑 验证并进入后台'; }
+          if (!silent && errEl) errEl.textContent = '网络验证失败，请稍后重试';
+        });
+      }
+
+      var saved = sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '';
+      if (saved) verify(saved, !!localStorage.getItem(KEY), true);
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var tk = input ? input.value.trim() : '';
+          if (!tk) return;
+          verify(tk, !!(rem && rem.checked), false);
+        });
+      }
+      if (input) setTimeout(function () { input.focus(); }, 80);
     })();
   </script>
 </body>
