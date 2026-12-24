@@ -855,6 +855,7 @@
     getWishCost: getWishCost,
     getEffectiveRates: getEffectiveRates,
     addTickets: addTickets,
+    getTickets: function () { return hasBuff('grok') ? '∞' : eco.tickets; },
     unlockBuff: unlockBuff,
     openRatesModal: openRatesModal,
     openBuffsModal: openBuffsModal,

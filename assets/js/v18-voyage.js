@@ -580,7 +580,7 @@
   }
 
   /* ========================================================================
-     3.5 V18.7 全局管理员模式（口令验证 + 悬浮管理条 + 首页直删便签 + 站主认证徽章）
+     3.5 V18.6 全局管理员模式（口令验证 + 悬浮管理条 + 首页直删便签 + 站主认证徽章）
      ======================================================================== */
   var ADMIN_TOKEN_KEY = 'zezeze_admin_token';
 
@@ -943,6 +943,7 @@
       '</div>' +
       '<p class="v18-con-sub">当前称号：<b>' + esc(stats.rank) + '</b> · 图鉴 ' + stats.unlockedCount + '/' + stats.totalArt + '</p>' +
       '<div class="v18-con-grid">' +
+        '<button type="button" class="v18-con-tile v19-con-highlight" data-act="arcade"><span>⚔️</span><strong>夜航游乐场（赚券）</strong><small>PK / 拼图 / 猜画 / 欧皇对决领祈愿券</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="passport"><span>🪪</span><strong>馆长护照与引继码</strong><small>跨设备同步进度 / 导出分享卡</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="theater"><span>🎬</span><strong>动态放映厅</strong><small>查看动态隐藏卡与动画短片</small></button>' +
         '<button type="button" class="v18-con-tile" data-act="poll"><span>🗳️</span><strong>读者共创投票</strong><small>投票决定下期新画与随笔</small></button>' +
@@ -956,7 +957,10 @@
       btn.addEventListener('click', function () {
         var act = btn.getAttribute('data-act');
         dlg.close();
-        if (act === 'passport') openPassportModal();
+        if (act === 'arcade') {
+          if (typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
+          else location.href = ROOT + 'index.html';
+        } else if (act === 'passport') openPassportModal();
         else if (act === 'theater') {
           var sec = document.getElementById('v18-theater');
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1023,7 +1027,7 @@
           '</div>' +
           '<form class="v18-gb-form" id="v18-gb-form">' +
             '<input type="text" id="v18-gb-author" maxlength="20" placeholder="你的昵称（选填）">' +
-            '<input type="text" id="v18-gb-text" maxlength="140" placeholder="写一句逛展感想、催更或欧气打卡（140字内）…" required>' +
+            '<input type="text" id="v18-gb-text" maxlength="140" placeholder="写句逛展感想或欧气打卡（140字内）…" required>' +
             '<button type="submit" class="v18-btn primary">📌 贴上便签墙</button>' +
           '</form>' +
           '<div class="v18-gb-list">' +
@@ -1268,9 +1272,163 @@
     }, 600);
   }
 
+
+  /* ======================================================================
+     7. V19.3 首页吸顶导览条 (#v19-hub-nav) + 逛展重点地图 (#v19-guide-hub)
+        解决“找不到重点、引导不足、自主探索门槛高”与移动端顶栏遮挡
+     ====================================================================== */
+  function syncHubStickyTop() {
+    var nav = document.getElementById('v19-hub-nav');
+    var hdr = document.querySelector('.site-header');
+    if (!nav || !hdr) return;
+    var h = Math.ceil(hdr.getBoundingClientRect().height);
+    if (h > 30) nav.style.top = h + 'px';
+  }
+
+  function mountQuickHubNav() {
+    if (document.getElementById('v19-hub-nav')) return;
+    var gachaSec = document.querySelector('section.gacha-stage');
+    if (!gachaSec || !gachaSec.parentNode) return;
+
+    // 7a. 吸顶分区快跳条
+    var nav = document.createElement('nav');
+    nav.id = 'v19-hub-nav';
+    nav.className = 'v19-hub-nav';
+    nav.setAttribute('aria-label', '站内板块快捷导览');
+    nav.innerHTML =
+      '<div class="v19-hub-inner">' +
+        '<span class="v19-hub-label">导览</span>' +
+        '<button type="button" class="v19-hub-pill" data-jump="gacha">✦ 抽卡祭坛</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="guide">🗺️ 逛展地图</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="showcase">🖼 精选画廊</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="series">📚 系列画集</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="posts">📝 AI 随笔</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="theater">🎬 放映厅</button>' +
+        '<button type="button" class="v19-hub-pill" data-jump="guestbook">💬 便签墙</button>' +
+        '<button type="button" class="v19-hub-pill v19-hub-arcade" data-jump="arcade">🎟️ 游乐场赚券</button>' +
+      '</div>';
+    gachaSec.parentNode.insertBefore(nav, gachaSec.nextSibling);
+
+    // 7b. 紧贴首屏下方的「站内逛展地图 + 新手 3 步路线」
+    var stats = getArchiveStats();
+    var tickets = (window.ZEZEZE_ECONOMY && typeof window.ZEZEZE_ECONOMY.getTickets === 'function')
+      ? window.ZEZEZE_ECONOMY.getTickets() : 15;
+    var hasPulled = stats.totalPulls > 0 || stats.unlockedCount > 0;
+    var guideCollapsed = false;
+    try { guideCollapsed = localStorage.getItem('zezeze_v19_steps_hide') === '1'; } catch (e) {}
+
+    var hub = document.createElement('section');
+    hub.id = 'v19-guide-hub';
+    hub.className = 'wrap v19-guide-hub';
+    hub.setAttribute('aria-label', '全站核心板块导览');
+    hub.innerHTML =
+      '<div class="v19-guide-head">' +
+        '<div>' +
+          '<span class="v19-guide-eyebrow">QUICK START · 一眼看懂全站重点</span>' +
+          '<h2>不知道先逛哪？从这 4 个核心入口开始</h2>' +
+        '</div>' +
+        '<button type="button" class="v19-steps-toggle" id="v19-steps-toggle">' + (guideCollapsed ? '展开新手路线 ▾' : '收起新手路线 ▴') + '</button>' +
+      '</div>' +
+      '<div class="v19-steps-bar' + (guideCollapsed ? ' is-hidden' : '') + '" id="v19-steps-bar">' +
+        '<button type="button" class="v19-step-chip' + (hasPulled ? ' is-done' : '') + '" data-step="pull">' +
+          '<span class="v19-step-num">' + (hasPulled ? '✓' : '1') + '</span>' +
+          '<span><strong>先抽一发十连</strong><small>体验抽卡与隐藏动态觉醒</small></span>' +
+        '</button>' +
+        '<button type="button" class="v19-step-chip" data-step="arcade">' +
+          '<span class="v19-step-num">2</span>' +
+          '<span><strong>去游乐场赚券</strong><small>玩 PK / 拼图 / 猜画白嫖祈愿券</small></span>' +
+        '</button>' +
+        '<button type="button" class="v19-step-chip" data-step="guestbook">' +
+          '<span class="v19-step-num">3</span>' +
+          '<span><strong>看画集或留便签</strong><small>给喜欢的画作投票打卡</small></span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="v19-pillars-grid">' +
+        '<article class="v19-pillar-card" data-pillar="album">' +
+          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🎴</span><span class="v19-pillar-badge">已收集 ' + stats.unlockedCount + ' / ' + stats.totalArt + '</span></div>' +
+          '<h3>抽卡与星穹全图鉴</h3>' +
+          '<p>收录 35 幅原创画作与 3 张隐藏动态异画，随时查图鉴与真实掉落概率。</p>' +
+          '<span class="v19-pillar-cta">打开完整图鉴 →</span>' +
+        '</article>' +
+        '<article class="v19-pillar-card v19-pillar-accent" data-pillar="arcade">' +
+          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🎮</span><span class="v19-pillar-badge" id="v19-hub-tkt">余券 ' + tickets + ' 张 · 最高+5</span></div>' +
+          '<h3>夜航游乐场（赚券）</h3>' +
+          '<p>没券了来这里！审美擂台、拼图、猜画与双人欧皇对决，玩完直接发券。</p>' +
+          '<span class="v19-pillar-cta">立即玩小游戏 →</span>' +
+        '</article>' +
+        '<article class="v19-pillar-card" data-pillar="series">' +
+          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🖼</span><span class="v19-pillar-badge">5 大画集 · 剧场</span></div>' +
+          '<h3>主题画廊与放映厅</h3>' +
+          '<p>不想抽卡也能直接赏画：本命 3D 展柜、五大主题画集与 20 帧动态立绘。</p>' +
+          '<span class="v19-pillar-cta">直达主题画集 →</span>' +
+        '</article>' +
+        '<article class="v19-pillar-card" data-pillar="posts">' +
+          '<div class="v19-pillar-top"><span class="v19-pillar-ico">📝</span><span class="v19-pillar-badge">随笔 · 投票 · 便签</span></div>' +
+          '<h3>AI 随笔与访客互动</h3>' +
+          '<p>读 AI 圈观察长文与创作手记，参与下期企划投票并在公开便签墙打卡。</p>' +
+          '<span class="v19-pillar-cta">去读随笔与留言 →</span>' +
+        '</article>' +
+      '</div>';
+
+    nav.parentNode.insertBefore(hub, nav.nextSibling);
+
+    function jumpTo(target) {
+      if (target === 'arcade') {
+        if (typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
+        return;
+      }
+      if (target === 'album') {
+        if (window.ZEZEZE_V16 && typeof window.ZEZEZE_V16.open === 'function') { window.ZEZEZE_V16.open('album'); return; }
+        var dexBtn = document.querySelector('[data-open-album], #open-dex-btn');
+        if (dexBtn) { dexBtn.click(); return; }
+      }
+      var el = null;
+      if (target === 'gacha' || target === 'pull') el = document.querySelector('section.gacha-stage');
+      else if (target === 'guide') el = document.getElementById('v19-guide-hub');
+      else if (target === 'showcase') el = document.querySelector('section.showcase-sec');
+      else if (target === 'series') el = document.getElementById('series');
+      else if (target === 'posts') el = document.getElementById('posts');
+      else if (target === 'theater') el = document.getElementById('v18-theater');
+      else if (target === 'guestbook') el = document.getElementById('v18-guestbook');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target === 'pull') {
+        var btn10 = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent.indexOf('十连祈愿') !== -1; });
+        if (btn10) {
+          btn10.classList.add('v19-cta-pulse');
+          setTimeout(function () { btn10.classList.remove('v19-cta-pulse'); }, 2200);
+        }
+      }
+    }
+
+    nav.querySelectorAll('.v19-hub-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () { jumpTo(btn.getAttribute('data-jump')); });
+    });
+    hub.querySelectorAll('.v19-step-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () { jumpTo(btn.getAttribute('data-step')); });
+    });
+    hub.querySelectorAll('.v19-pillar-card').forEach(function (card) {
+      card.addEventListener('click', function () { jumpTo(card.getAttribute('data-pillar')); });
+    });
+
+    var toggleBtn = hub.querySelector('#v19-steps-toggle');
+    var stepsBar = hub.querySelector('#v19-steps-bar');
+    if (toggleBtn && stepsBar) {
+      toggleBtn.addEventListener('click', function () {
+        var hidden = stepsBar.classList.toggle('is-hidden');
+        toggleBtn.textContent = hidden ? '展开新手路线 ▾' : '收起新手路线 ▴';
+        try { localStorage.setItem('zezeze_v19_steps_hide', hidden ? '1' : '0'); } catch (e) {}
+      });
+    }
+
+    syncHubStickyTop();
+    window.addEventListener('resize', syncHubStickyTop, { passive: true });
+    setTimeout(syncHubStickyTop, 450);
+  }
+
   function boot() {
     setupAdminShortcut();
     mountEventBanner();
+    mountQuickHubNav();
     mountTheaterSection();
     mountPollSection();
     mountGuestbookWall();

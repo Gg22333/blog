@@ -4796,23 +4796,54 @@ dialog.l2d-cutscene[open] {
   opacity: 0.95;
 }
 
-/* ---------- #14 卡背皮肤（星穹深蓝 / 鎏金复古 / 像素暗夜） ---------- */
+/* ---------- #14 卡背皮肤（星穹深蓝 / 鎏金复古 / 像素暗夜）— V19.0 保留各稀有度专属边框/星芒/裂光升阶色 ---------- */
 html[data-cardback="gilded"] .pull-card .pull-back {
-  background: radial-gradient(circle at 50% 35%, #422006, #1c1004 78%) !important;
-  border: 2px solid #f59e0b !important;
-  box-shadow: inset 0 0 0 3px rgba(254, 240, 138, 0.25), 0 0 18px rgba(245, 158, 11, 0.35) !important;
+  background-color: #1c1004;
+  background-image: radial-gradient(circle at 50% 35%, rgba(120, 53, 15, 0.92), rgba(28, 16, 4, 0.96) 78%);
 }
-html[data-cardback="gilded"] .pull-card .pull-back .star-sigil { color: #fde047 !important; }
-
 html[data-cardback="pixel"] .pull-card .pull-back {
-  background:
-    repeating-linear-gradient(0deg, rgba(168, 85, 247, 0.12) 0 4px, transparent 4px 8px),
-    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0 4px, transparent 4px 8px),
-    #09071a !important;
-  border: 2px dashed #38bdf8 !important;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.38) !important;
+  background-color: #09071a;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(168, 85, 247, 0.14) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0 4px, transparent 4px 8px);
 }
-html[data-cardback="pixel"] .pull-card .pull-back .star-sigil { color: #38bdf8 !important; }
+
+/* 稀有度卡背边框、光晕与星芒色在所有卡背皮肤下均清晰生效 */
+html .pull-card[data-rarity="SP"] .pull-back {
+  border: 2.5px solid transparent !important;
+  background-image:
+    linear-gradient(#0b1024, #0b1024),
+    linear-gradient(125deg, #fde047, #f472b6, #a855f7, #38bdf8, #34d399, #fde047) !important;
+  background-origin: border-box !important;
+  background-clip: padding-box, border-box !important;
+  background-size: 100% 100%, 280% 280% !important;
+  animation: v11PrismBorder 3.6s linear infinite, v11SpPulse 2.8s ease-in-out infinite !important;
+}
+html .pull-card[data-rarity="SP"] .pull-back .star-sigil { color: #f472b6 !important; text-shadow: 0 0 14px rgba(244, 114, 182, 0.85); }
+
+html .pull-card[data-rarity="SSR"] .pull-back {
+  border: 2.5px solid #f59e0b !important;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.55), inset 0 0 14px rgba(254, 240, 138, 0.28) !important;
+}
+html .pull-card[data-rarity="SSR"] .pull-back .star-sigil { color: #fde047 !important; text-shadow: 0 0 12px rgba(250, 204, 21, 0.85); }
+
+html .pull-card[data-rarity="SR"] .pull-back {
+  border: 2px solid #c084fc !important;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.42), inset 0 0 10px rgba(192, 132, 252, 0.2) !important;
+}
+html .pull-card[data-rarity="SR"] .pull-back .star-sigil { color: #c084fc !important; text-shadow: 0 0 10px rgba(192, 132, 252, 0.75); }
+
+html .pull-card[data-rarity="R"] .pull-back {
+  border: 1.5px solid rgba(96, 165, 250, 0.65) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22) !important;
+}
+html .pull-card[data-rarity="R"] .pull-back .star-sigil { color: #60a5fa !important; }
+
+/* 裂光升阶特效优先级最高（不被卡背皮肤压住） */
+html .pull-card.v12-upgrading .pull-back {
+  box-shadow: 0 0 38px #f472b6, 0 0 70px #fde047, inset 0 0 28px #ffffff !important;
+  border-color: #ffffff !important;
+}
 
 /* ---------- #9 随时间微调的天色氛围 ---------- */
 html[data-sky="dawn"] body {
@@ -5451,7 +5482,7 @@ dialog.v13-term-dialog::backdrop {
 
 /* === v14.0 底部工具坞瘦身收口（保留 6 个不重叠核心入口，进阶工具已收纳进游艺箱） === */
 .v7-dock [data-hub],
-.v7-dock [data-arcade],
+/* V19.0: 保留底部 ⚔ 游乐场 入口直接可见 */
 .v7-dock [data-open-cinema],
 .v7-dock [data-open-spotlight],
 .v7-dock [data-open-term],
@@ -7443,7 +7474,7 @@ html {
 }
 
 /* ==========================================================================
-V18.7 站主管理员模式悬浮条、站主认证徽章与首页直删按钮
+   V18.6 站主管理员模式悬浮条、站主认证徽章与首页直删按钮
    ========================================================================== */
 .v18-admin-bar {
   position: fixed;
@@ -7520,3 +7551,624 @@ V18.7 站主管理员模式悬浮条、站主认证徽章与首页直删按钮
   cursor: pointer;
 }
 .v18-gb-del:hover { background: rgba(248, 113, 113, 0.28); }
+
+
+/* ======================================================================
+   V19.0 体验精修：概率弹窗修复、游乐场赚券提示条、首页导览条、移动端紧凑化
+   ====================================================================== */
+
+/* 1. 修复概率公示弹窗中 .rarity-badge (R · 隐藏 / SSR · 隐藏) 脱离卡片飞到左上角遮挡标题 */
+.v7-modal .rarity-badge,
+.eco-modal .rarity-badge,
+.hidden-slot-card .rarity-badge {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  margin-bottom: 0.2rem;
+}
+
+/* 2. 修复 .v7-modal / #zezeze-rates-modal 底部截断且无法向下滚动 */
+dialog.v7-modal[open] {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(88dvh, 88vh) !important;
+  overflow: hidden !important;
+}
+dialog.v7-modal .v7-modal-head {
+  flex: 0 0 auto !important;
+  position: relative;
+  z-index: 2;
+}
+dialog.v7-modal .v7-modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2rem !important;
+}
+
+/* 3. 游乐场顶部祈愿券余额与赚券规则提示条 */
+.v19-arcade-ticket-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  padding: 0.65rem 0.95rem;
+  margin-bottom: 0.9rem;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.14), rgba(168, 85, 247, 0.14));
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #f8fafc;
+}
+.v19-arcade-ticket-bar strong {
+  color: #fde047;
+  font-weight: 800;
+}
+.v19-arcade-rules {
+  color: #cbd5e1;
+  font-size: 0.78rem;
+}
+html[data-theme="light"] .v19-arcade-ticket-bar {
+  background: linear-gradient(120deg, rgba(245, 158, 11, 0.12), rgba(139, 92, 246, 0.1));
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #1e293b;
+}
+html[data-theme="light"] .v19-arcade-ticket-bar strong {
+  color: #b45309;
+}
+html[data-theme="light"] .v19-arcade-rules {
+  color: #475569;
+}
+
+/* 4. 控制台游乐场高亮瓷贴 */
+.v18-con-tile.v19-con-highlight {
+  border-color: rgba(250, 204, 21, 0.45);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.12), rgba(168, 85, 247, 0.1));
+}
+
+/* 5. 首页吸顶分区导览条 (#v19-hub-nav) — 清晰呈现全站重点与游乐场直达 */
+.v19-hub-nav {
+  position: sticky;
+  top: 3.7rem;
+  z-index: 38;
+  width: 100%;
+  padding: 0.5rem 0;
+  margin: 0 auto 0.5rem;
+  background: rgba(8, 12, 24, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+html[data-theme="light"] .v19-hub-nav {
+  background: rgba(250, 246, 238, 0.88);
+  border-top-color: rgba(15, 23, 42, 0.06);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+.v19-hub-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.v19-hub-inner::-webkit-scrollbar {
+  display: none;
+}
+.v19-hub-label {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted, #94a3b8);
+  padding-right: 0.25rem;
+}
+.v19-hub-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.v19-hub-pill:hover {
+  border-color: rgba(192, 132, 252, 0.5);
+  background: rgba(168, 85, 247, 0.16);
+  transform: translateY(-1px);
+}
+.v19-hub-pill.v19-hub-arcade {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: linear-gradient(120deg, rgba(250, 204, 21, 0.2), rgba(244, 114, 182, 0.2));
+  color: #fef08a;
+  font-weight: 700;
+}
+html[data-theme="light"] .v19-hub-pill {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1e293b;
+}
+html[data-theme="light"] .v19-hub-pill.v19-hub-arcade {
+  border-color: rgba(217, 119, 6, 0.45);
+  background: linear-gradient(120deg, rgba(251, 191, 36, 0.22), rgba(244, 114, 182, 0.16));
+  color: #92400e;
+}
+
+/* 6. 移动端紧凑排布优化：缩短过长纵向留白、突出分区重点 */
+@media (max-width: 768px) {
+  .v19-hub-nav {
+    top: 3.35rem;
+    padding: 0.42rem 0;
+  }
+  .v19-hub-pill {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.75rem;
+  }
+  .section,
+  .wrap.section {
+    padding-top: 2.1rem !important;
+    padding-bottom: 2.1rem !important;
+  }
+  .sec-head {
+    margin-bottom: 1.15rem !important;
+  }
+  .sec-head h2 {
+    font-size: 1.32rem !important;
+  }
+  .sec-head p {
+    font-size: 0.84rem !important;
+    line-height: 1.55 !important;
+  }
+  .gacha-stage {
+    padding-top: 1.1rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  .banner-sub {
+    font-size: 0.84rem !important;
+    line-height: 1.55 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fan-stage {
+    padding-top: 2.4rem !important;
+  }
+  dialog.v7-modal[open] {
+    width: 96vw !important;
+    max-height: 86dvh !important;
+    border-radius: 18px !important;
+  }
+  dialog.v7-modal .v7-modal-head {
+    padding: 0.85rem 1rem !important;
+  }
+  dialog.v7-modal .v7-modal-body {
+    padding: 1rem 1rem 1.8rem !important;
+  }
+}
+html[data-view-mode="mobile"] .section,
+html[data-view-mode="mobile"] .wrap.section {
+  padding-top: 2.1rem !important;
+  padding-bottom: 2.1rem !important;
+}
+
+
+/* ======================================================================
+   V19.1 引导体系与移动端减长：逛展地图 4 大核心卡、新手 3 步路线、
+         移动端横向滑动卡片轨、清理遮挡浮窗与桌面 Dock 精简
+   ====================================================================== */
+
+/* 1. 隐藏会遮挡移动端顶栏的旧浮窗新手气泡（已由文流内「新手 3 步逛展路线」取代） */
+.v10-onboard-pill {
+  display: none !important;
+}
+
+/* 2. 桌面底部 Dock 精简：收起低频省电与重复漫游，聚焦核心高频入口 */
+.v7-dock #v10-dock-eco,
+.v7-dock #dock-v12-roam {
+  display: none !important;
+}
+
+/* 3. 引导高亮脉冲（点击“① 先抽一发十连”时提醒主按钮） */
+@keyframes v19CtaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); transform: scale(1.04); }
+}
+.v19-cta-pulse {
+  animation: v19CtaPulse 0.7s ease-in-out 3 !important;
+}
+
+/* 4. 首页逛展重点地图 (#v19-guide-hub) */
+.v19-guide-hub {
+  padding-top: 1.5rem;
+  padding-bottom: 1.75rem;
+}
+.v19-guide-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.v19-guide-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #c084fc;
+  margin-bottom: 0.2rem;
+}
+.v19-guide-head h2 {
+  margin: 0;
+  font-size: 1.32rem;
+  line-height: 1.3;
+}
+.v19-steps-toggle {
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted, #94a3b8);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.v19-steps-toggle:hover {
+  color: #f8fafc;
+  border-color: rgba(192, 132, 252, 0.45);
+}
+
+/* 新手 3 步路线条 */
+.v19-steps-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+.v19-steps-bar.is-hidden {
+  display: none;
+}
+.v19-step-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.68rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.55);
+  color: #f1f5f9;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+.v19-step-chip:hover {
+  border-color: rgba(250, 204, 21, 0.48);
+  background: rgba(30, 41, 59, 0.75);
+  transform: translateY(-1px);
+}
+.v19-step-num {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: #fff;
+}
+.v19-step-chip.is-done .v19-step-num {
+  background: linear-gradient(135deg, #22c55e, #10b981);
+}
+.v19-step-chip strong {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.v19-step-chip small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted, #94a3b8);
+  margin-top: 2px;
+}
+
+/* 4 大核心板块入口卡 */
+.v19-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.v19-pillar-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(160deg, rgba(20, 27, 50, 0.78), rgba(11, 16, 32, 0.86));
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.v19-pillar-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(192, 132, 252, 0.52);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.v19-pillar-card.v19-pillar-accent {
+  border-color: rgba(250, 204, 21, 0.42);
+  background: linear-gradient(155deg, rgba(66, 32, 6, 0.42), rgba(20, 18, 46, 0.88));
+}
+.v19-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+.v19-pillar-ico {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.v19-pillar-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.v19-pillar-accent .v19-pillar-badge {
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+}
+.v19-pillar-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  color: #f8fafc;
+}
+.v19-pillar-card p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #94a3b8;
+  flex: 1 1 auto;
+}
+.v19-pillar-cta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #c084fc;
+}
+.v19-pillar-accent .v19-pillar-cta {
+  color: #fde047;
+}
+
+/* 浅色主题适配 */
+html[data-theme="light"] .v19-guide-eyebrow { color: #7e22ce; }
+html[data-theme="light"] .v19-steps-toggle {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.75);
+  color: #475569;
+}
+html[data-theme="light"] .v19-step-chip {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+html[data-theme="light"] .v19-step-chip small { color: #64748b; }
+html[data-theme="light"] .v19-pillar-card {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-theme="light"] .v19-pillar-card.v19-pillar-accent {
+  background: linear-gradient(155deg, rgba(254, 243, 199, 0.75), rgba(255, 255, 255, 0.92));
+  border-color: rgba(217, 119, 6, 0.38);
+}
+html[data-theme="light"] .v19-pillar-card h3 { color: #0f172a; }
+html[data-theme="light"] .v19-pillar-card p { color: #475569; }
+html[data-theme="light"] .v19-pillar-badge {
+  background: rgba(15, 23, 42, 0.06);
+  color: #334155;
+}
+html[data-theme="light"] .v19-pillar-accent .v19-pillar-badge {
+  background: rgba(217, 119, 6, 0.16);
+  color: #92400e;
+}
+html[data-theme="light"] .v19-pillar-cta { color: #7e22ce; }
+html[data-theme="light"] .v19-pillar-accent .v19-pillar-cta { color: #b45309; }
+
+/* 5. 移动端紧凑排布 + 三大超长区块改横向滑动轨（整页大瘦身） */
+@media (max-width: 960px) {
+  .v19-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .v19-steps-bar {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+}
+@media (max-width: 768px) {
+  .v19-guide-hub {
+    padding-top: 1.15rem;
+    padding-bottom: 1.25rem;
+  }
+  .v19-guide-head h2 {
+    font-size: 1.14rem;
+  }
+  .v19-pillar-card {
+    padding: 0.78rem 0.82rem;
+    border-radius: 14px;
+  }
+  .v19-pillar-card h3 {
+    font-size: 0.9rem;
+  }
+  .v19-pillar-card p {
+    font-size: 0.74rem;
+    line-height: 1.45;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .v19-pillar-badge {
+    font-size: 0.64rem;
+    padding: 0.14rem 0.42rem;
+  }
+
+  /* 三大超长区块在移动端改横向吸附滑动轨（右侧露出下一张提示可滑动） */
+  .pedestal-grid,
+  #series-grid,
+  .v18-theater-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    gap: 0.85rem !important;
+    padding-bottom: 0.55rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .pedestal-grid > *,
+  #series-grid > *,
+  .v18-theater-grid > * {
+    flex: 0 0 78% !important;
+    max-width: 78% !important;
+    scroll-snap-align: start;
+    margin: 0 !important;
+  }
+}
+
+
+/* ======================================================================
+   V19.2 全站卡片角标零重叠最终规范：.l2d-live-chip 移至右下 #编号 上方独立槽位
+   彻底杜绝 ✦ 隐藏动态 与 ☆ / ↻ / ✦ MAX / 稀有度 / 风格标签 重叠
+   ====================================================================== */
+.dex-front .l2d-live-chip,
+.pull-front .l2d-live-chip,
+.pedestal-card .l2d-live-chip,
+.fan-card .l2d-live-chip,
+.banner-card .l2d-live-chip,
+.l2d-live-chip {
+  top: auto !important;
+  left: auto !important;
+  bottom: 2.55rem !important;
+  right: 0.72rem !important;
+  z-index: 6 !important;
+}
+@media (max-width: 480px) {
+  .dex-front .l2d-live-chip,
+  .l2d-live-chip {
+    bottom: 2.35rem !important;
+    right: 0.55rem !important;
+    font-size: 0.6rem !important;
+    padding: 0.12rem 0.42rem !important;
+  }
+}
+html[data-view-mode="mobile"] .dex-front .l2d-live-chip,
+html[data-view-mode="mobile"] .l2d-live-chip {
+  bottom: 2.35rem !important;
+  right: 0.55rem !important;
+  font-size: 0.6rem !important;
+  padding: 0.12rem 0.42rem !important;
+}
+
+
+/* ======================================================================
+   V19.3 彻底修复「切移动版 (data-view-mode="mobile")」与真机窄屏下的导览卡挤压溢出
+   ====================================================================== */
+.v19-pillar-card,
+.v19-step-chip {
+  min-width: 0;
+  overflow: hidden;
+}
+.v19-pillar-top {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.v19-pillar-badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 同步所有移动端导览与横滑规则到桌面「📱 切移动版」预览模式 */
+html[data-view-mode="mobile"] .v19-guide-hub {
+  padding-top: 1.15rem !important;
+  padding-bottom: 1.25rem !important;
+}
+html[data-view-mode="mobile"] .v19-guide-head h2 {
+  font-size: 1.14rem !important;
+}
+html[data-view-mode="mobile"] .v19-steps-bar {
+  grid-template-columns: 1fr !important;
+  gap: 0.45rem !important;
+}
+html[data-view-mode="mobile"] .v19-pillars-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.65rem !important;
+}
+html[data-view-mode="mobile"] .v19-pillar-card {
+  padding: 0.78rem 0.82rem !important;
+  border-radius: 14px !important;
+}
+html[data-view-mode="mobile"] .v19-pillar-card h3 {
+  font-size: 0.9rem !important;
+}
+html[data-view-mode="mobile"] .v19-pillar-card p {
+  font-size: 0.74rem !important;
+  line-height: 1.45 !important;
+  margin-bottom: 0.5rem !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-view-mode="mobile"] .v19-pillar-badge {
+  font-size: 0.64rem !important;
+  padding: 0.14rem 0.42rem !important;
+}
+html[data-view-mode="mobile"] .pedestal-grid,
+html[data-view-mode="mobile"] #series-grid,
+html[data-view-mode="mobile"] .v18-theater-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scroll-snap-type: x mandatory;
+  gap: 0.85rem !important;
+  padding-bottom: 0.55rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+html[data-view-mode="mobile"] .pedestal-grid > *,
+html[data-view-mode="mobile"] #series-grid > *,
+html[data-view-mode="mobile"] .v18-theater-grid > * {
+  flex: 0 0 78% !important;
+  max-width: 78% !important;
+  scroll-snap-align: start;
+  margin: 0 !important;
+}

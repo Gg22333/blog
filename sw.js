@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v18.7';
+const CACHE_NAME = 'zezeze-night-gallery-v19.3';
 const CORE_ASSETS = [
   './',
   './index.html',

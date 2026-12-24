@@ -602,17 +602,30 @@
 
   /* ---------- 游乐场中心弹窗（#11 PK、#12 拼图、#54 猜画、#53 双人对决、#29 拼贴墙、#14 对比滑杆）---------- */
   function openArcadeModal(tab, targetArtId) {
-    var d = ensureV7Modal('v7-arcade-modal', '⚔ 夜航游乐场 · PK / 拼图 / 猜画 / 对决 / 拼贴墙');
+    tab = tab || 'pk';
+    var d = ensureV7Modal('v7-arcade-modal', '⚔ 夜航游乐场 · 玩小游戏赚祈愿券');
     var body = d.querySelector('.v7-modal-body');
+    var curTk = (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.getTickets) ? window.ZEZEZE_ECONOMY.getTickets() : '—';
     body.innerHTML =
+      '<div class="v19-arcade-ticket-bar">' +
+        '<span>🎟️ 当前祈愿券：<strong id="v19-arcade-tk">' + curTk + '</strong> 张</span>' +
+        '<span class="v19-arcade-rule">完成 <b>审美擂台(+3)</b> / <b>滑块拼图(+5)</b> / <b>像素猜画(+2/题)</b> / <b>双人欧皇对决(+3)</b> 即自动发券</span>' +
+      '</div>' +
       '<div class="v7-tabs">' +
-        '<button type="button" class="pill-btn' + (tab==='pk'?' active':'') + '" data-atab="pk">⚔ 审美擂台</button>' +
-        '<button type="button" class="pill-btn' + (tab==='puzzle'?' active':'') + '" data-atab="puzzle">🧩 滑块拼图</button>' +
-        '<button type="button" class="pill-btn' + (tab==='quiz'?' active':'') + '" data-atab="quiz">🎭 马赛克猜画</button>' +
-        '<button type="button" class="pill-btn' + (tab==='duel'?' active':'') + '" data-atab="duel">🎲 双人欧皇对决</button>' +
-        '<button type="button" class="pill-btn' + (tab==='collage'?' active':'') + '" data-atab="collage">🖼 DIY 拼贴壁纸墙</button>' +
+        '<button type="button" class="pill-btn' + (tab==='pk'?' active':'') + '" data-atab="pk">⚔ 审美擂台 <small>+3券</small></button>' +
+        '<button type="button" class="pill-btn' + (tab==='puzzle'?' active':'') + '" data-atab="puzzle">🧩 滑块拼图 <small>+5券</small></button>' +
+        '<button type="button" class="pill-btn' + (tab==='quiz'?' active':'') + '" data-atab="quiz">🎭 马赛克猜画 <small>+2券</small></button>' +
+        '<button type="button" class="pill-btn' + (tab==='duel'?' active':'') + '" data-atab="duel">🎲 欧皇对决 <small>+3券</small></button>' +
+        '<button type="button" class="pill-btn' + (tab==='collage'?' active':'') + '" data-atab="collage">🖼 拼贴壁纸墙</button>' +
         '<button type="button" class="pill-btn' + (tab==='ba'?' active':'') + '" data-atab="ba">◧ 质感对比镜</button>' +
       '</div><div id="arcade-stage"></div>';
+    if (!d._v19TkBound) {
+      d._v19TkBound = true;
+      window.addEventListener('zezeze:economy-change', function (ev) {
+        var el = d.querySelector('#v19-arcade-tk');
+        if (el && ev && ev.detail && typeof ev.detail.tickets !== 'undefined') el.textContent = String(ev.detail.tickets);
+      });
+    }
     body.querySelectorAll('[data-atab]').forEach(function (b) {
       b.addEventListener('click', function () { openArcadeModal(b.dataset.atab); });
     });
@@ -628,9 +641,11 @@
     if (!d.open) d.showModal();
   }
 
+  window.ZEZEZE_OPEN_PLAYGROUND = function (t) { openArcadeModal(t || 'pk'); };
+
   // #11 审美擂台 PK
   function mountPK(stage) {
-    var round = 0, maxR = 6, scores = {};
+    var round = 0, maxR = 4, scores = {};
     function nextPair() {
       if (round >= maxR) {
         var ranked = Object.keys(scores).sort(function (a, b) { return scores[b] - scores[a]; });
@@ -639,7 +654,7 @@
         earnMedal('pk-master', '星轨审美裁判');
           if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(3, '完成审美二选一 PK', true);
         stage.innerHTML =
-          '<div class="v7-box"><h3 style="margin-top:0;color:#fbbf24">✦ 你的画风雷达：最偏爱「' + (DATA.categories[topCat] || topCat) + '」</h3>' +
+          '<div class="v7-box"><div class="v19-tk-earned">🎟️ 本轮审美 PK 完成，+3 张祈愿券已自动发放到账！</div><h3 style="margin-top:0.4rem;color:#fbbf24">✦ 你的画风雷达：最偏爱「' + (DATA.categories[topCat] || topCat) + '」</h3>' +
           '<div class="v7-grid-3">' + recs.map(function (r) {
             return '<div style="text-align:center"><img src="' + imgBase + r.file + '" alt="' + (r.title || '') + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><p style="margin:.4rem 0 0;font-weight:700">' + r.title + '</p></div>';
           }).join('') + '</div>' +
@@ -789,9 +804,13 @@
       p.sum += res.pts;
       var pLabel = playerKey === 'p1' ? '玩家 1' : '玩家 2';
       state.lastLog = '✦ ' + pLabel + ' 第 ' + p.list.length + ' 抽翻出 [' + res.art.rarity + '] 《' + res.art.title + '》（+' + res.pts + ' 战力）';
-      if (state.p1.list.length === 10 && state.p2.list.length === 10) {
+      if (state.p1.list.length === 10 && state.p2.list.length === 10 && !state.finished) {
         state.finished = true;
         stopTimers();
+        if (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.addTickets) {
+          window.ZEZEZE_ECONOMY.addTickets(3, '完成双人欧皇对决', true);
+        }
+        state.lastLog += ' · 🎟️ 对决结算完成，+3 张祈愿券已到账！';
       }
       render();
       return true;
@@ -990,8 +1009,7 @@
       { label: '✧ 打开星辉兑换屋与存档码', sub: '系统模块', run: function () { d.close(); openHubModal('shop'); } },
       { label: '⚔ 进入夜航游乐场（PK / 拼图 / 猜画 / 拼贴）', sub: '互动玩法', run: function () { d.close(); openArcadeModal('pk'); } },
       { label: '🎞 启动数字画框放映厅', sub: '沉浸赏画', run: function () { d.close(); openCinema(); } },
-      { label: '☀ 切换夜航深空 / 暖纸画室主题', sub: '外观切换', run: function () { d.close(); var t = document.getElementById('theme-toggle'); if (t) t.click(); } },
-      { label: '⚙ 打开本地站长配置器 (admin.html)', sub: '二次开发', run: function () { location.href = rootPrefix + 'admin.html'; } }
+      { label: '☀ 切换夜航深空 / 暖纸画室主题', sub: '外观切换', run: function () { d.close(); var t = document.getElementById('theme-toggle'); if (t) t.click(); } }
     ];
     function renderList(q) {
       q = (q || '').trim().toLowerCase();

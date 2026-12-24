@@ -1,7 +1,0 @@
-﻿name = "zezeze-blog"
-compatibility_date = "2026-12-21"
-pages_build_output_dir = "."
-
-[[kv_namespaces]]
-binding = "ZEZEZE_KV"
-id = "566135218abf443e848bf88bbf512314"
