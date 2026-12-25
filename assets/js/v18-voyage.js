@@ -223,7 +223,7 @@
       var today = new Date().toISOString().slice(0, 10);
       ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
       ctx.font = '600 26px system-ui, -apple-system, sans-serif';
-      ctx.fillText('zezeze.bbroot.com  ·  签发日期 ' + today, 84, 1234);
+      ctx.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + '  ·  签发日期 ' + today, 84, 1234);
 
       ctx.fillStyle = isLight ? '#b45309' : '#38bdf8';
       ctx.font = '700 24px system-ui, -apple-system, sans-serif';
@@ -662,7 +662,7 @@
       var rem = dlg.querySelector('#v18-adm-remember').checked;
       var btn = dlg.querySelector('#v18-adm-submit');
       if (!tk) return;
-      var apiBase = getInteractApi() || ((DATA && DATA.interactApi) ? String(DATA.interactApi).trim() : 'https://zezeze-blog.pages.dev/api/interact');
+      var apiBase = getInteractApi() || (window.ZEZEZE_GET_API ? window.ZEZEZE_GET_API() : '/api/interact');
       btn.disabled = true;
       btn.textContent = '验证中…';
       fetch(apiBase, {
@@ -802,8 +802,8 @@
         copyBtn.addEventListener('click', function () {
           var picked = poll.options.find(function (o) { return o.id === myPick; });
           var txt = picked
-            ? '【夜航催更票】我投给了「' + picked.label + '」！来自 zezeze.bbroot.com'
-            : '【夜航催更】打卡 zezeze.bbroot.com，期待下期新画与新随笔！';
+            ? '【夜航催更票】我投给了「' + picked.label + '」！来自 ' + (window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com')
+            : '【夜航催更】打卡 ' + (window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + '，期待下期新画与新随笔！';
           if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
           showToast('📋 催更口令已复制，可直接贴到评论区或群里');
         });
@@ -959,16 +959,16 @@
         dlg.close();
         if (act === 'arcade') {
           if (typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
-          else location.href = ROOT + 'index.html';
+          else location.href = ROOT + 'gallery.html';
         } else if (act === 'passport') openPassportModal();
         else if (act === 'theater') {
           var sec = document.getElementById('v18-theater');
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          else location.href = ROOT + 'index.html#v18-theater';
+          else location.href = ROOT + 'gallery.html#v18-theater';
         } else if (act === 'poll') {
           var psec = document.getElementById('v18-poll');
           if (psec) psec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          else location.href = ROOT + 'index.html#v18-poll';
+          else location.href = ROOT + 'gallery.html#v18-poll';
         } else if (act === 'theme') {
           var tbtn = document.getElementById('theme-toggle');
           if (tbtn) tbtn.click();
@@ -1028,19 +1028,20 @@
           '<form class="v18-gb-form" id="v18-gb-form">' +
             '<input type="text" id="v18-gb-author" maxlength="20" placeholder="你的昵称（选填）">' +
             '<input type="text" id="v18-gb-text" maxlength="140" placeholder="写句逛展感想或欧气打卡（140字内）…" required>' +
-            '<button type="submit" class="v18-btn primary">📌 贴上便签墙</button>' +
-          '</form>' +
+            '<button type="button" class="v18-btn" id="v18-doodle-toggle">🎨 附带像素涂鸦</button><button type="submit" class="v18-btn primary">📌 贴上便签墙</button>' +
+          '<div id="v18-doodle-box" style="display:none;margin-top:.65rem;padding:.7rem;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(9,13,28,.55)"><div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem;font-size:.78rem"><span>🎨 16×16 迷你像素涂鸦（随手画个表情贴在便签上）</span><div style="display:flex;gap:.3rem;align-items:center" id="v18-doodle-pal"><button type="button" data-col="1" style="width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#fbbf24;cursor:pointer"></button><button type="button" data-col="2" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#f472b6;cursor:pointer"></button><button type="button" data-col="3" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#38bdf8;cursor:pointer"></button><button type="button" data-col="4" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#34d399;cursor:pointer"></button><button type="button" data-col="5" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#f8fafc;cursor:pointer"></button><button type="button" data-col="0" style="width:20px;height:20px;border-radius:50%;border:1px solid #94a3b8;background:#1e293b;cursor:pointer"></button><button type="button" id="v18-doodle-clear" class="v18-btn" style="padding:.15rem .45rem;font-size:.72rem">清空</button></div></div><canvas id="v18-doodle-cv" width="192" height="192" style="border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0f172a;cursor:crosshair;touch-action:none;display:block"></canvas></div></form>' +
           '<div class="v18-gb-list">' +
             (notes.length
               ? notes.slice(0, 12).map(function (n, idx) {
                   var ownerTag = n.isAdmin ? '<span class="v18-owner-tag">👑 站主</span>' : '';
                   var delBtn = isAdminActive() ? '<button type="button" class="v18-gb-del" data-gb-del-id="' + esc(n.id || '') + '" data-gb-del-idx="' + idx + '" title="管理员删除">删除</button>' : '';
-                  return '<div class="v18-gb-item' + (n.isAdmin ? ' is-owner' : '') + '"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + ownerTag + '</b><span class="v18-gb-right">' + esc(n.date || '') + delBtn + '</span></div><p>' + esc(n.text || '') + '</p></div>';
+                  var dUrl = (n.doodle && window._ZEZEZE_DOODLE_TO_URL) ? window._ZEZEZE_DOODLE_TO_URL(n.doodle) : ''; var dImg = dUrl ? '<img src="' + dUrl + '" alt="像素涂鸦" style="width:44px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f172a;image-rendering:pixelated;flex-shrink:0;">' : ''; return '<div class="v18-gb-item' + (n.isAdmin ? ' is-owner' : '') + '"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + ownerTag + '</b><span class="v18-gb-right">' + esc(n.date || '') + delBtn + '</span></div><div style="display:flex;align-items:flex-start;gap:.65rem;">' + dImg + '<p style="margin:0;flex:1;">' + esc(n.text || '') + '</p></div></div>';
                 }).join('')
               : '<p class="v18-poll-tip" style="margin:0.4rem 0 0;">还没有便签，来当第一位留下足迹的访客吧～</p>') +
           '</div>' +
         '</div>';
 
+      if (window._ZEZEZE_BIND_DOODLE_PAD) window._ZEZEZE_BIND_DOODLE_PAD();
       sec.querySelector('#v18-gb-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var author = sec.querySelector('#v18-gb-author').value.trim() || '夜航旅人';
@@ -1052,32 +1053,39 @@
           return;
         }
         sessionStorage.setItem('zezeze_v18_gb_ts', String(Date.now()));
+        var doodleVal = window._ZEZEZE_GET_DOODLE ? window._ZEZEZE_GET_DOODLE() : '';
+        var nowD = new Date();
+        var localDate = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+        var localNote = { author: author, text: text, doodle: doodleVal || undefined, date: localDate };
         if (apiBase) {
           fetch(apiBase, {
             method: 'POST',
             mode: 'cors',
             headers: Object.assign({ 'Content-Type': 'application/json' }, isAdminActive() ? { 'X-Admin-Token': getAdminToken() } : {}),
-            body: JSON.stringify({ type: 'notes', author: author, text: text })
+            body: JSON.stringify({ type: 'notes', author: author, text: text, doodle: doodleVal || undefined })
           }).then(function (r) { return r.json(); }).then(function (res) {
+            if (window._ZEZEZE_RESET_DOODLE) window._ZEZEZE_RESET_DOODLE();
             if (res && res.ok && Array.isArray(res.notes)) {
               notes = res.notes;
               isLive = true;
               renderWall();
               showToast('🌐 便签已贴上全站公开墙！');
             } else {
-              notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+              notes.unshift(localNote);
               localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
               renderWall();
               showToast('📌 便签已暂存本地');
             }
           }).catch(function () {
-            notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+            if (window._ZEZEZE_RESET_DOODLE) window._ZEZEZE_RESET_DOODLE();
+            notes.unshift(localNote);
             localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
             renderWall();
             showToast('📌 便签已暂存本地');
           });
         } else {
-          notes.unshift({ author: author, text: text, date: new Date().toISOString().slice(0, 10) });
+          if (window._ZEZEZE_RESET_DOODLE) window._ZEZEZE_RESET_DOODLE();
+          notes.unshift(localNote);
           localStorage.setItem('zezeze_v9_guest_notes', JSON.stringify(notes.slice(0, 30)));
           renderWall();
           showToast('📌 便签已记录！');
@@ -1274,7 +1282,7 @@
 
 
   /* ======================================================================
-     7. V19.3 首页吸顶导览条 (#v19-hub-nav) + 逛展重点地图 (#v19-guide-hub)
+     7. V23.0 首页吸顶导览条 (#v19-hub-nav) + 逛展重点地图 (#v19-guide-hub)
         解决“找不到重点、引导不足、自主探索门槛高”与移动端顶栏遮挡
      ====================================================================== */
   function syncHubStickyTop() {
@@ -1425,15 +1433,226 @@
     setTimeout(syncHubStickyTop, 450);
   }
 
+
+  /* ======================================================================
+     8. V23.0 个人创作基地整合：身份名片 + 5 大分区视图 + 自研作品/Steam展位 (#v20-works)
+        零功能削减，全面撑起画廊 / 独立游戏宣发 / 随笔 / 互动玩法长期扩展
+     ====================================================================== */
+  function mountSiteClarityHeader() {
+    if (document.getElementById('v20-site-intro')) return;
+    var mainEl = document.getElementById('main');
+    var gachaSec = document.querySelector('section.gacha-stage');
+    if (!mainEl || !gachaSec) return;
+
+    // 8a. 顶部个人创作基地名片 + 5 大视图切换
+    var intro = document.createElement('section');
+    intro.id = 'v20-site-intro';
+    intro.className = 'wrap v20-site-intro';
+    intro.setAttribute('aria-label', '站点简介与分区视图切换');
+    intro.innerHTML =
+      '<div class="v20-intro-box">' +
+        '<div class="v20-intro-identity">' +
+          '<div class="v20-intro-kicker">ZEZEZE CREATOR HUB · 画廊 · 独立游戏 · 随笔 · 互动玩具</div>' +
+          '<p class="v20-intro-desc"><strong>zezeze 的个人创作基地</strong> —— 收录个人画作、动态立绘、AI 观察随笔，以及未来的自研独立游戏与宣传页，顺带做了一套抽卡图鉴与 AI 电子斗蛐蛐小玩法。</p>' +
+        '</div>' +
+        '<div class="v20-view-bar" role="tablist" aria-label="切换浏览视图">' +
+          '<button type="button" class="v20-vbtn active" data-v20-view="all">🏠 全部总览</button>' +
+          '<button type="button" class="v20-vbtn" data-v20-view="works">🚀 自研作品</button>' +
+          '<button type="button" class="v20-vbtn" data-v20-view="gallery">🖼 纯享画廊</button>' +
+          '<button type="button" class="v20-vbtn" data-v20-view="play">🎴 抽卡与玩法</button>' +
+          '<button type="button" class="v20-vbtn" data-v20-view="blog">📝 随笔与互动</button>' +
+          '<button type="button" class="v20-vbtn v20-copy-view" id="v20-copy-view-btn" title="复制当前视图直达链接发给朋友">🔗 分享此视图</button>' +
+        '</div>' +
+      '</div>';
+    mainEl.insertBefore(intro, gachaSec);
+
+    // 8b. 数据驱动的「🚀 自研作品与创作企划 (#v20-works)」（支持未来无缝接入 Steam 商店链接与宣传页）
+    var works = Array.isArray(DATA.works) ? DATA.works : [];
+    var worksSec = null;
+    if (works.length && !document.getElementById('v20-works')) {
+      worksSec = document.createElement('section');
+      worksSec.id = 'v20-works';
+      worksSec.className = 'wrap section v20-works-sec';
+      worksSec.setAttribute('data-v20-zone', 'works');
+      worksSec.innerHTML =
+        '<div class="sec-head">' +
+          '<div>' +
+            '<span class="eyebrow">CREATOR WORKS · 自研作品与项目展厅</span>' +
+            '<h2>🚀 自研作品与未来企划</h2>' +
+            '<p>这里集中展示我的个人制作——后续开发的独立游戏 Steam 商店页、宣传 PV 与工具项目都会直接挂在这里。</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="v20-works-grid">' +
+          works.map(function (w) {
+            var steamBtn = w.steamUrl
+              ? '<a class="v20-work-btn steam" href="' + esc(w.steamUrl) + '" target="_blank" rel="noopener">🎮 前往 Steam 商店页 ↗</a>'
+              : '';
+            var actBtn = w.actionLabel
+              ? '<button type="button" class="v20-work-btn" data-work-act="' + esc(w.actionType || '') + '">' + esc(w.actionLabel) + '</button>'
+              : '';
+            return (
+              '<article class="v20-work-card is-' + esc(w.status || 'live') + '">' +
+                '<div class="v20-work-top"><span class="v20-work-badge">' + esc(w.badge || '自研项目') + '</span></div>' +
+                '<h3>' + esc(w.title) + '</h3>' +
+                '<p>' + esc(w.summary) + '</p>' +
+                '<div class="v20-work-tags">' + (w.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+                '<div class="v20-work-actions">' + steamBtn + actBtn + '</div>' +
+              '</article>'
+            );
+          }).join('') +
+        '</div>';
+      var showcaseEl = document.querySelector('section.showcase-sec');
+      if (showcaseEl && showcaseEl.parentNode) showcaseEl.parentNode.insertBefore(worksSec, showcaseEl);
+      else mainEl.appendChild(worksSec);
+
+      worksSec.querySelectorAll('[data-work-act]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var act = btn.getAttribute('data-work-act');
+          if (act === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
+          else if (act === 'guestbook') {
+            applyView('all', false);
+            var gb = document.getElementById('v18-guestbook');
+            if (gb) gb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (act && act.indexOf('view:') === 0) {
+            applyView(act.slice(5), true);
+          }
+        });
+      });
+    }
+
+    // 8c. 在「🎴 抽卡与玩法」专注视图中附带「三大核心玩法直达栏」
+    var playBar = document.createElement('section');
+    playBar.id = 'v20-play-hub';
+    playBar.className = 'wrap v20-play-hub';
+    playBar.setAttribute('data-v20-zone', 'play');
+    playBar.innerHTML =
+      '<div class="v20-play-grid">' +
+        '<button type="button" class="v20-play-card" data-play-go="arcade"><span>🎮</span><div><strong>夜航游乐场（赚祈愿券）</strong><small>审美 PK / 拼图 / 猜画 / 欧皇对决</small></div></button>' +
+        '<button type="button" class="v20-play-card" data-play-go="arena"><span>🏟</span><div><strong>AI 演武场（电子斗蛐蛐）</strong><small>9 位 AI 娘 1v1 / 3v3 · 面板机制 · 押注赢券</small></div></button>' +
+        '<button type="button" class="v20-play-card" data-play-go="album"><span>🌌</span><div><strong>星穹馆藏（35 张全图鉴）</strong><small>收藏册 · 虚拟画廊 · 月报海报 · 存档箱</small></div></button>' +
+      '</div>';
+    if (gachaSec.nextSibling) gachaSec.parentNode.insertBefore(playBar, gachaSec.nextSibling);
+    else gachaSec.parentNode.appendChild(playBar);
+
+    playBar.querySelectorAll('[data-play-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var go = btn.getAttribute('data-play-go');
+        if (go === 'arcade' && typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
+        else if (go === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
+        else if (go === 'album' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
+      });
+    });
+
+    function tagZones() {
+      var map = [
+        [document.querySelector('section.gacha-stage'), 'play'],
+        [document.getElementById('v20-play-hub'), 'play'],
+        [document.getElementById('v19-guide-hub'), 'all-only'],
+        [document.getElementById('v20-works'), 'works'],
+        [document.querySelector('section.showcase-sec'), 'gallery'],
+        [document.getElementById('fan-deck') ? document.getElementById('fan-deck').closest('section') : null, 'gallery'],
+        [document.getElementById('v18-theater'), 'gallery'],
+        [document.getElementById('series'), 'gallery'],
+        [document.getElementById('posts'), 'blog'],
+        [document.getElementById('journal'), 'blog'],
+        [document.getElementById('v18-poll'), 'blog'],
+        [document.getElementById('v18-guestbook'), 'blog']
+      ];
+      map.forEach(function (pair) {
+        if (pair[0] && !pair[0].getAttribute('data-v20-zone')) {
+          pair[0].setAttribute('data-v20-zone', pair[1]);
+        }
+      });
+    }
+
+    var currentView = 'all';
+    function applyView(view, updateHash) {
+      tagZones();
+      if (['all', 'works', 'gallery', 'play', 'blog'].indexOf(view) === -1) view = 'all';
+      currentView = view;
+      document.documentElement.setAttribute('data-v20-view', view);
+      intro.querySelectorAll('[data-v20-view]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-v20-view') === view);
+      });
+      document.querySelectorAll('[data-v20-zone]').forEach(function (sec) {
+        var z = sec.getAttribute('data-v20-zone');
+        var show = false;
+        if (view === 'all') {
+          show = (sec.id !== 'v20-play-hub'); // play-hub only shows in focused play view so all-view stays clean
+        } else {
+          show = (z === view);
+        }
+        sec.classList.toggle('v20-zone-hidden', !show);
+      });
+      if (updateHash && window.history && history.replaceState) {
+        var newHash = view === 'all' ? '' : '#view=' + view;
+        if (location.hash !== newHash) {
+          history.replaceState(null, '', location.pathname + location.search + newHash);
+        }
+      }
+      syncHubStickyTop();
+    }
+
+    intro.querySelectorAll('[data-v20-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyView(b.getAttribute('data-v20-view'), true);
+      });
+    });
+
+    var copyBtn = intro.querySelector('#v20-copy-view-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var shareUrl = location.origin + location.pathname + (currentView === 'all' ? '' : '#view=' + currentView);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).catch(function () {});
+        }
+        var old = copyBtn.textContent;
+        copyBtn.textContent = '✓ 链接已复制';
+        setTimeout(function () { copyBtn.textContent = old; }, 1600);
+      });
+    }
+
+    var hubNav = document.getElementById('v19-hub-nav');
+    if (hubNav) {
+      hubNav.addEventListener('click', function (e) {
+        var btn = e.target.closest('.v19-hub-pill');
+        if (!btn) return;
+        var j = btn.getAttribute('data-jump');
+        if (j && j !== 'arcade' && currentView !== 'all') applyView('all', false);
+      }, true);
+    }
+
+    setTimeout(function () {
+      tagZones();
+      var hStr = String(location.hash || '');
+      var m = hStr.match(/view=(all|works|gallery|play|blog)/i);
+      applyView(m ? m[1].toLowerCase() : 'all', false);
+      var om = hStr.match(/open=(arena|arcade|album)/i);
+      if (om) {
+        var mod = om[1].toLowerCase();
+        setTimeout(function () {
+          if (mod === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
+          else if (mod === 'album' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
+          else if (mod === 'arcade' && typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
+        }, 380);
+      }
+    }, 220);
+
+    window.ZEZEZE_SET_VIEW = function (v) { applyView(v, true); };
+  }
+
   function boot() {
     setupAdminShortcut();
+    try { var fh = window.ZEZEZE_GET_HOST && window.ZEZEZE_GET_HOST(); if (fh) document.querySelectorAll('.site-footer p').forEach(function (p) { if (p.textContent.trim() === 'zezeze.bbroot.com') p.textContent = fh; }); } catch (e) {}
+
     mountEventBanner();
+    mountSiteClarityHeader();
     mountQuickHubNav();
     mountTheaterSection();
     mountPollSection();
     mountGuestbookWall();
     setupLightboxReactions();
-    setupGlobalGachaTelemetry();
+    // V24.1: 已移除全站抽卡云端上报，抽卡统计改为纯本地，节省 Cloudflare KV 免费额度
     setupEssayCheersSync();
     setTimeout(mountConsoleTrigger, 350);
     checkTransferHash();
@@ -1449,4 +1668,42 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* === V25.0 便签墙 16x16 迷你像素涂鸦 === */
+  (function () {
+    var PAL = ['transparent', '#fbbf24', '#f472b6', '#38bdf8', '#34d399', '#f8fafc', '#a78bfa'];
+    var grid = new Array(256).fill(0), curCol = 1, drawing = false, hasDrawn = false;
+    window._ZEZEZE_GET_DOODLE = function () { return hasDrawn ? grid.join('') : ''; };
+    window._ZEZEZE_RESET_DOODLE = function () { grid.fill(0); hasDrawn = false; drawGrid(); };
+    window._ZEZEZE_RENDER_DOODLE_URL = function (str) {
+      if (!str || str.length !== 256) return '';
+      var c = document.createElement('canvas'); c.width = 48; c.height = 48;
+      var x = c.getContext('2d');
+      for (var i = 0; i < 256; i++) { var v = Number(str[i]); if (v > 0 && PAL[v]) { x.fillStyle = PAL[v]; x.fillRect((i % 16) * 3, Math.floor(i / 16) * 3, 3, 3); } }
+      return c.toDataURL();
+    };
+    function drawGrid() {
+      var cv = document.getElementById('v18-doodle-cv'); if (!cv) return;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 192, 192);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (var g = 0; g <= 16; g++) { ctx.beginPath(); ctx.moveTo(g * 12, 0); ctx.lineTo(g * 12, 192); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, g * 12); ctx.lineTo(192, g * 12); ctx.stroke(); }
+      for (var i = 0; i < 256; i++) { if (grid[i] > 0) { ctx.fillStyle = PAL[grid[i]] || '#fbbf24'; ctx.fillRect((i % 16) * 12 + 1, Math.floor(i / 16) * 12 + 1, 10, 10); } }
+    }
+    window._ZEZEZE_BIND_DOODLE_PAD = function () {
+      var tog = document.getElementById('v18-doodle-toggle'), box = document.getElementById('v18-doodle-box'), cv = document.getElementById('v18-doodle-cv'), pal = document.getElementById('v18-doodle-pal'), clr = document.getElementById('v18-doodle-clear');
+      if (!tog || !box || !cv || tog.dataset.doodleBound === '1') return;
+      tog.dataset.doodleBound = '1';
+      tog.addEventListener('click', function () { box.style.display = box.style.display === 'none' ? 'block' : 'none'; if (box.style.display === 'block') drawGrid(); });
+      if (pal) pal.addEventListener('click', function (e) { var c = e.target.getAttribute('data-col'); if (c !== null) curCol = Number(c); });
+      if (clr) clr.addEventListener('click', window._ZEZEZE_RESET_DOODLE);
+      function paintAt(ev) { var r = cv.getBoundingClientRect(); var cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left, cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top; var gx = Math.floor(cx / (r.width / 16)), gy = Math.floor(cy / (r.height / 16)); if (gx >= 0 && gx < 16 && gy >= 0 && gy < 16) { grid[gy * 16 + gx] = curCol; hasDrawn = grid.some(function (v) { return v > 0; }); drawGrid(); } }
+      cv.addEventListener('pointerdown', function (e) { drawing = true; paintAt(e); });
+      cv.addEventListener('pointermove', function (e) { if (drawing) paintAt(e); });
+      window.addEventListener('pointerup', function () { drawing = false; });
+      drawGrid();
+    };
+    setTimeout(window._ZEZEZE_BIND_DOODLE_PAD, 400);
+  })();
+
 })();

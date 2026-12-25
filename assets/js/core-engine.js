@@ -944,7 +944,7 @@
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i);
           if (!k || seen.has(k)) continue;
-          if (/^zezeze_/.test(k) || k === 'theme') {
+          if ((/^zezeze_/.test(k) || k === 'theme') && !/^zezeze_(admin_token|owner_mode|owner_status_cache)/.test(k)) {
             var val = localStorage.getItem(k);
             if (val !== null) storageDump[k] = val;
           }
@@ -1381,7 +1381,7 @@
     function finish() {
       ctx.fillStyle = 'rgba(148,163,184,0.75)';
       ctx.font = '16px sans-serif';
-      ctx.fillText('zezeze.bbroot.com · ComfyUI 集换画廊战报', 44, H - 24);
+      ctx.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · ComfyUI 集换画廊战报', 44, H - 24);
       try {
         var link = document.createElement('a');
         link.download = 'zezeze-gacha-report.png';
@@ -2316,6 +2316,8 @@
 
     function setLoupe(on) {
       loupeOn = on;
+      lb.classList.toggle('loupe-active', on);
+      img.style.touchAction = on ? 'none' : '';
       loupeBtn.classList.toggle('active', on);
       loupeBtn.textContent = on ? '🔍 放大镜：开' : '🔍 放大镜：关';
       if (!on) loupe.classList.remove('visible');
@@ -2346,28 +2348,55 @@
       });
     }
 
-    img.addEventListener('pointermove', function (e) {
+    function updateLoupeAt(clientX, clientY, isTouch) {
       if (!loupeOn) return;
       var rect = img.getBoundingClientRect();
-      var x = e.clientX - rect.left;
-      var y = e.clientY - rect.top;
+      var x = clientX - rect.left;
+      var y = clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
         loupe.classList.remove('visible');
         return;
       }
-      var zoom = 2.4;
+      var size = isTouch ? 156 : 196;
+      var half = size / 2;
+      var zoom = 2.5;
+      loupe.style.width = size + 'px';
+      loupe.style.height = size + 'px';
       loupe.style.backgroundImage = 'url("' + img.src + '")';
       loupe.style.backgroundSize = (rect.width * zoom) + 'px ' + (rect.height * zoom) + 'px';
-      loupe.style.backgroundPosition = (-(x * zoom - 98)) + 'px ' + (-(y * zoom - 98)) + 'px';
-      loupe.style.left = (e.clientX - 98) + 'px';
-      loupe.style.top = (e.clientY - 98) + 'px';
+      loupe.style.backgroundPosition = (-(x * zoom - half)) + 'px ' + (-(y * zoom - half)) + 'px';
+      var left = Math.max(8, Math.min(window.innerWidth - size - 8, clientX - half));
+      var top = isTouch
+        ? Math.max(58, clientY - size - 26)
+        : Math.max(8, Math.min(window.innerHeight - size - 8, clientY - half));
+      loupe.style.left = left + 'px';
+      loupe.style.top = top + 'px';
       loupe.classList.add('visible');
+    }
+    img.addEventListener('pointerdown', function (e) {
+      if (!loupeOn) return;
+      if (e.pointerType === 'touch') e.preventDefault();
+      updateLoupeAt(e.clientX, e.clientY, e.pointerType === 'touch');
     });
-    img.addEventListener('pointerleave', function () {
-      loupe.classList.remove('visible');
+    img.addEventListener('pointermove', function (e) {
+      if (!loupeOn) return;
+      if (e.pointerType === 'touch') e.preventDefault();
+      updateLoupeAt(e.clientX, e.clientY, e.pointerType === 'touch');
     });
+    img.addEventListener('touchmove', function (e) {
+      if (!loupeOn || !e.touches || !e.touches[0]) return;
+      e.preventDefault();
+      updateLoupeAt(e.touches[0].clientX, e.touches[0].clientY, true);
+    }, { passive: false });
+    img.addEventListener('pointerup', function () { loupe.classList.remove('visible'); });
+    img.addEventListener('pointercancel', function () { loupe.classList.remove('visible'); });
+    img.addEventListener('pointerleave', function () { loupe.classList.remove('visible'); });
 
-    img.addEventListener('click', function (e) { e.stopPropagation(); img.classList.toggle('zoomed'); });
+    img.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (loupeOn) return;
+      img.classList.toggle('zoomed');
+    });
     lb.querySelector('.lb-close').addEventListener('click', function () { setLoupe(false); lb.close(); });
     lb.querySelector('.lb-prev').addEventListener('click', function (e) { e.stopPropagation(); showLb(lbCur - 1); });
     lb.querySelector('.lb-next').addEventListener('click', function (e) { e.stopPropagation(); showLb(lbCur + 1); });
@@ -3511,7 +3540,7 @@
           g.strokeStyle = 'rgba(251,191,36,0.45)'; g.lineWidth = 2; g.strokeRect(18, 18, 924, 544);
 
           g.fillStyle = '#fbbf24'; g.font = 'bold 25px sans-serif';
-          g.fillText('✦ 2026 AI 圈深渊配队战报（12★检定）· zezeze.bbroot.com', 40, 58);
+          g.fillText('✦ 2026 AI 圈深渊配队战报（12★检定）· ' + (window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com'), 40, 58);
           g.fillStyle = res.tier.color; g.font = 'bold 46px sans-serif';
           g.fillText(res.tier.grade, 40, 124);
           g.fillStyle = '#f8fafc'; g.font = 'bold 24px sans-serif';

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="页面未找到 — 返回 zezeze · 夜航祈愿画廊首页。">
-  <title>404 · 星轨迷航 · zezeze 夜航祈愿画廊</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=19.3">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=19.3">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=19.3">
-  <link rel="stylesheet" href="assets/css/core.css?v=19.3">
+  <meta name="description" content="页面未找到 — 返回 zezeze · 个人创作基地首页。">
+  <title>404 · 星轨迷航 · zezeze 个人创作基地</title>
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=25.0">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=25.0">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=25.0">
+  <link rel="stylesheet" href="assets/css/core.css?v=25.0">
   <script>
     (function () {
       try {
@@ -134,6 +134,8 @@
       background: rgba(180, 122, 34, 0.13);
       border-color: rgba(180, 122, 34, 0.32);
     }
+  @keyframes kickLandBounce{0%{transform:translateY(-42px) scale(0.86) rotate(-5deg);opacity:0}55%{transform:translateY(10px) scale(1.03) rotate(2deg);opacity:1}80%{transform:translateY(-4px) scale(0.99)}100%{transform:none;opacity:1}}
+    .lost-card.is-kicked-in{animation:kickLandBounce .62s cubic-bezier(.22,1,.36,1) both;border-color:rgba(248,113,113,.65);box-shadow:0 24px 64px rgba(239,68,68,.28)}
   </style>
 </head>
 <body>
@@ -148,10 +150,12 @@
     <p class="lost-quote" id="lost-quote">「这页画作还没被抽出来，先回主舰桥吧！」</p>
     <div class="lost-rescue-msg" id="lost-rescue-msg" role="status"></div>
     <div class="lost-actions">
-      <a class="pill-btn primary" href="index.html">✦ 返回夜航首页</a>
+      <a class="pill-btn primary" href="index.html">🏠 返回引导首页</a>
+      <a class="pill-btn" href="gallery.html">🎴 进入抽卡画廊</a>
       <a class="pill-btn" href="posts/comfyui-gallery.html">🎴 去逛作品图鉴</a>
       <a class="pill-btn" href="posts/ai-circle.html">⚔️ 看 AI 圈长文</a>
     </div>
+      <p style="margin:1.1rem 0 0;font-size:.7rem;color:var(--muted);opacity:.55">✦ 隐藏暗号碎片 CLUE #2：<code>404</code>（集齐三段去首页输入框敲进去试试）</p>
   </main>
   <script>
     (function () {
@@ -171,6 +175,23 @@
       imgEl.src = pick.img;
       imgEl.alt = pick.name;
       document.getElementById('lost-quote').textContent = pick.q;
+
+      // V25.0 联动：被首页吉祥物红温踹进 404 的专属闭环彩蛋
+      if (String(location.search || '').indexOf('from=mascot_angry') !== -1) {
+        var codeEl = document.querySelector('.lost-code');
+        var subEl = codeEl && codeEl.nextElementSibling;
+        var cardEl = document.querySelector('.lost-card'); if (cardEl) cardEl.classList.add('is-kicked-in');
+        if (subEl) subEl.textContent = '💥 砰！你把首页吉祥物惹毛，被一脚踹进 404 啦！';
+        document.getElementById('lost-quote').textContent = '【' + pick.name + '】别怕别怕，首页那位就是嘴硬心软～先戳上面头像领安慰券，点下面回去道个歉，她还会倒贴你和好礼呢！';
+        var acts = document.querySelector('.lost-actions');
+        if (acts) {
+          acts.innerHTML =
+            '<a class="pill-btn primary" href="index.html?apologize=1">💐 回去向吉祥物道歉（领和好礼）</a>' +
+            '<a class="pill-btn" href="gallery.html">🎴 先溜去抽卡画廊</a>' +
+            '<a class="pill-btn" href="posts/ai-circle.html">⚔️ 看 AI 圈长文</a>';
+        }
+      }
+
 
       // 主题切换同步
       var themeBtn = document.getElementById('lost-theme-btn');

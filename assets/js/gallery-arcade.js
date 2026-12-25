@@ -538,7 +538,7 @@
         g.fillText('专属编号：NO.' + String(daySeed).slice(-6), 54, 232);
         g.fillText('馆员手写签绘：', 54, 290);
         g.drawImage(sig, 54, 310, 420, 158);
-        g.fillStyle = '#64748b'; g.font = '16px sans-serif'; g.fillText('zezeze.bbroot.com', 680, 488);
+        g.fillStyle = '#64748b'; g.font = '16px sans-serif'; g.fillText(window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com', 680, 488);
         var a = document.createElement('a'); a.download = 'zezeze-curator-cert.png'; a.href = c.toDataURL('image/png'); a.click();
         earnMedal('curator', '荣誉馆员');
       });
@@ -570,7 +570,7 @@
       g.fillStyle = '#1e293b'; g.font = 'bold 30px sans-serif'; g.fillText('[' + art.rarity + '] ' + art.title + '  #' + art.no, 72, 860);
       g.fillStyle = '#fbbf24'; g.font = 'bold 22px sans-serif'; g.fillText(subtitle || (art.styleTag || '夜航典藏'), 52, 965);
       g.fillStyle = '#cbd5e1'; g.font = '18px sans-serif'; g.fillText(art.note.slice(0, 34), 52, 1005);
-      g.fillStyle = '#64748b'; g.font = '16px sans-serif'; g.fillText('zezeze.bbroot.com', 52, 1044);
+      g.fillStyle = '#64748b'; g.font = '16px sans-serif'; g.fillText(window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com', 52, 1044);
       try { var a = document.createElement('a'); a.download = 'zezeze-' + art.id + '.png'; a.href = c.toDataURL('image/png'); a.click(); } catch (e) {}
     };
     im.src = imgBase + art.file;
@@ -595,7 +595,7 @@
     });
     g.fillStyle = '#94a3b8'; g.font = '20px sans-serif';
     g.fillText('SP 炫彩 4 幅 · SSR 鎏金 7 幅 · SR 紫晶 12 幅 · R 湛蓝 12 幅', 56, y + 36);
-    g.fillText('zezeze.bbroot.com · 夜航祈愿画廊', 56, 1140);
+    g.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · 夜航祈愿画廊', 56, 1140);
     var a = document.createElement('a'); a.download = 'zezeze-2026-annual.png'; a.href = c.toDataURL('image/png'); a.click();
     toast('📜 年度巡礼长图已生成', '');
   }
@@ -1299,12 +1299,27 @@
       toast('🔗 直达链接已复制', '#card=' + art.id);
     });
 
-    // 手机端左右滑动切图
-    var sx = 0;
-    lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    // 手机端左右滑动切图（V23.0：放大镜开启 / 放大态 / 划工具栏 / 斜划时绝不误触翻页）
+    var sx = 0, sy = 0, swipeBlocked = false;
+    lb.addEventListener('touchstart', function (e) {
+      var imgEl = lb.querySelector('#lightbox-img');
+      swipeBlocked = !e.touches || e.touches.length > 1 ||
+        lb.classList.contains('loupe-active') ||
+        (imgEl && imgEl.classList.contains('zoomed')) ||
+        !!(e.target && e.target.closest && e.target.closest('.lb-toolbar, .v7-lb-studio, button, details'));
+      if (!swipeBlocked) {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }
+    }, { passive: true });
     lb.addEventListener('touchend', function (e) {
+      if (swipeBlocked || lb.classList.contains('loupe-active') || !e.changedTouches || !e.changedTouches[0]) return;
       var dx = e.changedTouches[0].clientX - sx;
-      if (Math.abs(dx) > 55) (dx > 0 ? lb.querySelector('.lb-prev') : lb.querySelector('.lb-next')).click();
+      var dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 85 && Math.abs(dy) < Math.abs(dx) * 0.65) {
+        var navBtn = dx > 0 ? lb.querySelector('.lb-prev') : lb.querySelector('.lb-next');
+        if (navBtn) navBtn.click();
+      }
     });
   }
   enhanceLightbox();
@@ -1438,7 +1453,7 @@
     tierSec.querySelector('#tier-export').addEventListener('click', function () {
       var c = document.createElement('canvas'); c.width = 960; c.height = 560;
       var g = c.getContext('2d'); g.fillStyle = '#090d1b'; g.fillRect(0, 0, 960, 560);
-      g.fillStyle = '#fbbf24'; g.font = 'bold 26px sans-serif'; g.fillText('我的 2026 AI 圈强度节奏榜 · zezeze.bbroot.com', 36, 52);
+      g.fillStyle = '#fbbf24'; g.font = 'bold 26px sans-serif'; g.fillText('我的 2026 AI 圈强度节奏榜 · ' + (window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com'), 36, 52);
       tiers.forEach(function (t, i) {
         var y = 82 + i * 112;
         g.fillStyle = t.bg; g.fillRect(36, y, 130, 94);
@@ -2022,7 +2037,7 @@
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '24px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('生成日期：' + new Date().toLocaleDateString('zh-CN') + '  ·  zezeze.bbroot.com' + (eqTitleObj ? ('  ·  称号：【' + eqTitleObj.title + '】') : ''), 72, 222);
+    ctx.fillText('生成日期：' + new Date().toLocaleDateString('zh-CN') + '  ·  ' + (window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + (eqTitleObj ? ('  ·  称号：【' + eqTitleObj.title + '】') : ''), 72, 222);
 
     // 区块 1：当前 4 人深渊配队
     ctx.fillStyle = 'rgba(255,255,255,0.05)';
@@ -2697,7 +2712,7 @@
 
     function finish() {
       ctx.fillStyle = '#64748b'; ctx.font = '22px "PingFang SC", sans-serif';
-      ctx.fillText('zezeze.bbroot.com · 每日星轨签筒', 68, H - 62);
+      ctx.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · 每日星轨签筒', 68, H - 62);
       var a = document.createElement('a');
       a.download = 'zezeze-fortune-' + f.date + '.png';
       a.href = cv.toDataURL('image/png');
@@ -3801,7 +3816,7 @@
   'use strict';
 
   var ROOT = (document.body && document.body.dataset && document.body.dataset.root) || '';
-  var SITE_URL = 'https://zezeze.bbroot.com/';
+  var SITE_URL = (window.ZEZEZE_GET_ORIGIN ? window.ZEZEZE_GET_ORIGIN() : 'https://zezeze.bbroot.com') + '/';
   var ECO_KEY = 'zezeze_v10_eco_mode';
   var ONBOARD_KEY = 'zezeze_v10_onboarded';
   var SHOWCASE_KEY = 'zezeze_showcase_v1';
@@ -3853,7 +3868,7 @@
             ctx.fillStyle = '#0f172a';
             ctx.font = 'bold 11px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('zezeze.bbroot.com', x + boxW / 2, y + boxH - 7);
+            ctx.fillText(window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com', x + boxW / 2, y + boxH - 7);
             ctx.restore();
             this.dataset.qrStamped = '1';
           }

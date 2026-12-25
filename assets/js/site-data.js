@@ -6,7 +6,7 @@
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '19.3';
+window.ZEZEZE_VERSION = '19.0';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -475,6 +475,43 @@ window.ZEZEZE_DATA = {
     "desc": "留给后续的动画分镜、动效切片或联动条漫企划，支持随时替换封面并绑定独立页面。"
   }
 ],
+  /* ---------- V25.0 自研作品与创作企划（支持 Steam 链接 / 宣传页 / 互动作品无限扩展） ---------- */
+  works: [
+    {
+      id: 'indie-game-upcoming',
+      badge: '🎮 独立游戏 · 开发中',
+      status: 'coming',
+      title: '自研独立游戏企划（筹备中）',
+      summary: '正在打磨中的个人独立游戏作品。后续将在这里首发 Steam 商店页愿望单入口、实机宣传 PV 与开发日志（Devlog）。',
+      tags: ['独立开发', 'Steam 筹备', 'Devlog'],
+      steamUrl: '',
+      actionLabel: '🗳️ 投票催更 / 留建议',
+      actionType: 'guestbook'
+    },
+    {
+      id: 'zezeze-web-hub',
+      badge: '🌌 互动 Web · 已上线',
+      status: 'live',
+      title: 'zezeze · 互动画廊与 AI 电子斗蛐蛐',
+      summary: '零构建自研个人互动站：集成 35 幅集换式画廊、20 帧隐藏动态异画、游乐场小游戏与 9 位 AI 娘完整回合制演武场。',
+      tags: ['前端自研', '互动体验', 'AI 斗蛐蛐'],
+      steamUrl: '',
+      actionLabel: '🏟 进入 AI 演武场',
+      actionType: 'arena'
+    },
+    {
+      id: 'art-motion-archive',
+      badge: '🎨 视觉企划 · 持续更新',
+      status: 'live',
+      title: '个人原创画作与动态立绘档案',
+      summary: '收录 5 大主题画集、毛巾织物/像素/漫画实验作品与 3 张 20 帧循环动态立绘，支持无裁切灯箱与细节放大镜鉴赏。',
+      tags: ['视觉实验', '35 幅收录', '动态立绘'],
+      steamUrl: '',
+      actionLabel: '🖼 切至纯享画廊',
+      actionType: 'view:gallery'
+    }
+  ],
+
   journal: [
   {
     "date": "2026-12-21",
@@ -570,4 +607,32 @@ window.ZEZEZE_DATA = {
     }
   ]
 }
+};
+
+/* ======================================================================
+   V25.0 全站可迁移与多域名自适应助手（挂载多域名 / 换域名 / 换服务器零改代码）
+   ====================================================================== */
+window.ZEZEZE_GET_HOST = function () {
+  try {
+    if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.host) {
+      return location.host;
+    }
+  } catch (e) {}
+  return (window.ZEZEZE_DATA && window.ZEZEZE_DATA.defaultHost) || 'zezeze.bbroot.com';
+};
+window.ZEZEZE_GET_ORIGIN = function () {
+  try {
+    if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && location.origin && location.origin !== 'null') {
+      return location.origin;
+    }
+  } catch (e) {}
+  return 'https://' + window.ZEZEZE_GET_HOST();
+};
+window.ZEZEZE_GET_API = function () {
+  var d = window.ZEZEZE_DATA || {};
+  var cfg = d.interactApi ? String(d.interactApi).trim() : '';
+  if (cfg === 'auto' || !cfg) {
+    return window.ZEZEZE_GET_ORIGIN() + '/api/interact';
+  }
+  return cfg;
 };

@@ -1,10 +1,13 @@
-const CACHE_NAME = 'zezeze-night-gallery-v19.3';
+const CACHE_NAME = 'zezeze-night-gallery-v25.2';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './gallery.html',
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
+  './assets/css/home.css?v=25.0',
+  './assets/js/home.js?v=25.0',
   './assets/css/core.css',
   './assets/css/universe.css',
   './assets/js/site-data.js',
@@ -13,9 +16,11 @@ const CORE_ASSETS = [
   './assets/js/experience-suite.js',
   './assets/js/universe.js',
   './assets/js/v18-voyage.js',
+  './assets/js/mascot-copilot.js',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
+  './assets/brand/mascot-live.webp',
   './assets/brand/favicon.ico',
   './assets/brand/apple-touch-icon.png',
   './assets/brand/site-qr.png',

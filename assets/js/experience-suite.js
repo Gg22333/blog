@@ -1816,7 +1816,7 @@
       // Footer
       ctx.fillStyle = '#94a3b8';
       ctx.font = '18px sans-serif';
-      ctx.fillText('zezeze.bbroot.com  ·  ' + new Date().toISOString().slice(0, 10), 52, H - 36);
+      ctx.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + '  ·  ' + new Date().toISOString().slice(0, 10), 52, H - 36);
 
       var a = document.createElement('a');
       a.download = 'zezeze-collection-card.png';

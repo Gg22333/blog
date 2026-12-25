@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V19.3)
+ * Cloudflare Pages Function: /api/interact (V25.2)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）
@@ -16,18 +16,24 @@
  * Variable name = ZEZEZE_KV
  */
 
-const ALLOWED_ORIGINS = [
-  'https://zezeze.bbroot.com',
-  'https://zezeze-blog.pages.dev',
-  'http://localhost:8788',
-  'http://127.0.0.1:8788',
-];
+// V20.2 可迁移多域名 CORS：支持挂载任意 HTTPS 域名免改代码接入；如设置了环境变量 ALLOWED_ORIGINS（逗号分隔），自动切为严格白名单
+let _envAllowedOrigins = null;
+function setEnvOrigins(env) {
+  if (env && env.ALLOWED_ORIGINS) {
+    _envAllowedOrigins = String(env.ALLOWED_ORIGINS).split(',').map(s => s.trim()).filter(Boolean);
+  } else {
+    _envAllowedOrigins = null;
+  }
+}
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const allow = ALLOWED_ORIGINS.includes(origin) || origin.endsWith('.zezeze-blog.pages.dev')
-    ? origin
-    : 'https://zezeze.bbroot.com';
+  let allow = '*';
+  if (_envAllowedOrigins && _envAllowedOrigins.length > 0) {
+    allow = _envAllowedOrigins.includes(origin) ? origin : _envAllowedOrigins[0];
+  } else if (origin && (origin.startsWith('https://') || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1'))) {
+    allow = origin;
+  }
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -50,6 +56,10 @@ function jsonResp(request, data, status = 200, cacheSec = 0) {
 
 function sanitizeKey(str, maxLen = 64) {
   return String(str || '').replace(/[^a-zA-Z0-9._:-]/g, '').slice(0, maxLen);
+}
+
+function cleanText(str, maxLen = 64) {
+  return String(str || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
 }
 
 function genShortCode() {
@@ -94,11 +104,13 @@ async function safeKvPut(env, key, value, opts) {
   }
 }
 
-export async function onRequestOptions({ request }) {
+export async function onRequestOptions({ request, env }) {
+  setEnvOrigins(env);
   return new Response(null, { status: 204, headers: corsHeaders(request) });
 }
 
 export async function onRequestGet({ request, env }) {
+  setEnvOrigins(env);
   if (!env || !env.ZEZEZE_KV) {
     return jsonResp(request, { ok: false, configured: false, message: 'ZEZEZE_KV 未绑定' }, 503);
   }
@@ -107,17 +119,17 @@ export async function onRequestGet({ request, env }) {
 
   if (type === 'boot') {
     const pollId = sanitizeKey(url.searchParams.get('pollId') || 'poll-2026-winter');
-    const [pollRaw, notesRaw, gachaRaw] = await Promise.all([
+    const [pollRaw, notesRaw] = await Promise.all([
       env.ZEZEZE_KV.get('poll:' + pollId),
       env.ZEZEZE_KV.get('notes:wall'),
-      env.ZEZEZE_KV.get('gacha:global'),
+      Promise.resolve(null),
     ]);
     return jsonResp(request, {
       ok: true,
       configured: true,
       poll: pollRaw ? JSON.parse(pollRaw) : {},
       notes: notesRaw ? JSON.parse(notesRaw) : [],
-      gachaGlobal: gachaRaw ? JSON.parse(gachaRaw) : { pulls: 0, sp: 0, ssr: 0, l2d: 0 },
+      gachaGlobal: { pulls: 0, sp: 0, ssr: 0, l2d: 0, disabled: true },
     }, 200, 15);
   }
 
@@ -152,17 +164,20 @@ export async function onRequestGet({ request, env }) {
     return jsonResp(request, { ok: true, configured: true, group, counts: raw ? JSON.parse(raw) : {} }, 200, 15);
   }
 
+  if (type === 'owner_status') {
+    const raw = await env.ZEZEZE_KV.get('owner:status');
+    const st = raw ? JSON.parse(raw) : { dot: 'green', label: '爆肝写独立游戏中', note: '欢迎随便逛，有好点子去便签墙砸我！', updatedAt: '' };
+    return jsonResp(request, { ok: true, configured: true, status: st }, 200, 60);
+  }
+
   if (type === 'gacha') {
-    const raw = await env.ZEZEZE_KV.get('gacha:global');
-    const stats = raw ? JSON.parse(raw) : { pulls: 0, sp: 0, ssr: 0, l2d: 0 };
-    return jsonResp(request, { ok: true, configured: true, stats }, 200, 15);
+    return jsonResp(request, { ok: true, configured: true, disabled: true, stats: { pulls: 0, sp: 0, ssr: 0, l2d: 0 } }, 200, 60);
   }
 
   if (type === 'summary') {
     const pollId = sanitizeKey(url.searchParams.get('pollId') || 'poll-2026-winter');
-    const [pollRaw, gachaRaw, notesRaw, memRaw, honRaw, reactList] = await Promise.all([
+    const [pollRaw, notesRaw, memRaw, honRaw, reactList] = await Promise.all([
       env.ZEZEZE_KV.get('poll:' + pollId),
-      env.ZEZEZE_KV.get('gacha:global'),
       env.ZEZEZE_KV.get('notes:wall'),
       env.ZEZEZE_KV.get('cheer:memorial'),
       env.ZEZEZE_KV.get('cheer:honorable'),
@@ -180,7 +195,7 @@ export async function onRequestGet({ request, env }) {
       ok: true,
       configured: true,
       poll: pollRaw ? JSON.parse(pollRaw) : {},
-      gachaGlobal: gachaRaw ? JSON.parse(gachaRaw) : { pulls: 0, sp: 0, ssr: 0, l2d: 0 },
+      gachaGlobal: { pulls: 0, sp: 0, ssr: 0, l2d: 0, disabled: true },
       notesCount: notesRaw ? JSON.parse(notesRaw).length : 0,
       notes: notesRaw ? JSON.parse(notesRaw) : [],
       memorialCheers: memRaw ? JSON.parse(memRaw) : {},
@@ -194,6 +209,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  setEnvOrigins(env);
   if (!env || !env.ZEZEZE_KV) {
     return jsonResp(request, { ok: false, configured: false, message: 'ZEZEZE_KV 未绑定' }, 503);
   }
@@ -304,10 +320,13 @@ export async function onRequestPost({ request, env }) {
     const raw = await env.ZEZEZE_KV.get('notes:wall');
     const list = raw ? JSON.parse(raw) : [];
     const isOwner = checkAdminAuth(request, env, body).ok;
+    const rawDoodle = typeof body.doodle === 'string' ? body.doodle.trim() : '';
+    const doodle = /^[0-5]{256}$/.test(rawDoodle) && /[1-5]/.test(rawDoodle) ? rawDoodle : undefined;
     const item = {
       id: Date.now().toString(36),
       author: isOwner && author === '夜航旅人' ? 'zezeze' : author,
       text,
+      doodle,
       date: new Date().toISOString().slice(0, 10),
       isAdmin: isOwner ? true : undefined,
     };
@@ -335,22 +354,21 @@ export async function onRequestPost({ request, env }) {
     return jsonResp(request, { ok: true, configured: true, group, counts });
   }
 
+  if (type === 'owner_status') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message || 'Unauthorized' }, auth.status || 401);
+    const dot = ['green', 'amber', 'purple', 'sleep'].includes(body.dot) ? body.dot : 'green';
+    const label = cleanText(body.label || '爆肝创作中', 24);
+    const note = cleanText(body.note || '', 48);
+    const st = { dot, label, note, updatedAt: new Date().toISOString() };
+    const putRes = await safeKvPut(env, 'owner:status', JSON.stringify(st));
+    if (!putRes.ok) return jsonResp(request, { ok: false, quotaExceeded: true }, 429);
+    return jsonResp(request, { ok: true, configured: true, status: st });
+  }
+
   if (type === 'gacha') {
-    const pulls = Math.min(500, Math.max(0, Number(body.pulls) || 0));
-    const sp = Math.min(500, Math.max(0, Number(body.sp) || 0));
-    const ssr = Math.min(500, Math.max(0, Number(body.ssr) || 0));
-    const l2d = Math.min(500, Math.max(0, Number(body.l2d) || 0));
-    const raw = await env.ZEZEZE_KV.get('gacha:global');
-    const stats = raw ? JSON.parse(raw) : { pulls: 0, sp: 0, ssr: 0, l2d: 0 };
-    stats.pulls += pulls;
-    stats.sp += sp;
-    stats.ssr += ssr;
-    stats.l2d += l2d;
-    const putRes = await safeKvPut(env, 'gacha:global', JSON.stringify(stats));
-    if (!putRes.ok) {
-      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, stats }, 429);
-    }
-    return jsonResp(request, { ok: true, configured: true, stats });
+    // V24.1: 已关闭全站抽卡云端写入，避免消耗免费 KV 额度
+    return jsonResp(request, { ok: true, configured: true, disabled: true });
   }
 
   return jsonResp(request, { ok: false, message: 'Unknown type' }, 400);

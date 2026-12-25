@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>v19.3 站长可视化工作台 · zezeze 夜航祈愿画廊</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=19.3">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=19.3">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=19.3">
-  <link rel="stylesheet" href="assets/css/core.css?v=19.3">
+  <title>站长可视化工作台 · zezeze 个人创作基地</title>
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=25.0">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=25.0">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=25.0">
+  <link rel="stylesheet" href="assets/css/core.css?v=25.0">
   <script>
     (function () {
       try {
@@ -65,7 +65,7 @@
   .card, .panel, section { max-width: 100% !important; overflow-x: auto; box-sizing: border-box !important; }
 }
 
-/* V19.3 站主后台口令锁屏遮罩（未通过验证时不显示工作台） */
+/* V25.0 站主后台口令锁屏遮罩（未通过验证时不显示工作台） */
 body.adm-locked { overflow: hidden; }
 body.adm-locked > :not(#adm-lock-screen):not(script):not(style) { visibility: hidden !important; pointer-events: none !important; }
 #adm-lock-screen {
@@ -129,7 +129,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         </label>
         <div class="adm-lock-actions">
           <button type="submit" class="adm-btn primary" id="adm-lock-btn">🔑 验证并进入后台</button>
-          <a class="adm-btn" href="./index.html" style="text-decoration:none;">← 返回画廊首页</a>
+          <a class="adm-btn" href="./index.html" style="text-decoration:none;">← 返回引导首页</a>
         </div>
         <div class="adm-lock-err" id="adm-lock-err"></div>
       </form>
@@ -139,12 +139,13 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
   <main class="adm-wrap">
     <div class="adm-head">
       <div>
-        <span class="sec-eyebrow">Visual Site CMS · v19.3</span>
+        <span class="sec-eyebrow">Visual Site CMS · v25.2</span>
         <h1 style="margin:.2rem 0">站长可视化工作台 (admin.html)</h1>
         <p style="margin:0;color:var(--muted);font-size:0.88rem">拖图自动转 WebP、行内改稀有度/主推、更新 AI 旗舰与编外强者、开启 Giscus 留言墙，一键导出 <code>site-data.js</code> 与破缓存 <code>sw.js</code>。</p>
       </div>
       <div style="display:flex;gap:.55rem;flex-wrap:wrap">
-        <a class="pill-btn" href="index.html">← 返回首页</a>
+        <a class="pill-btn" href="index.html">🏠 引导首页</a>
+        <a class="pill-btn" href="gallery.html">🎴 抽卡画廊</a>
         <button type="button" class="pill-btn" id="adm-theme-btn">☀️ 白昼模式</button>
         <button type="button" class="pill-btn primary" id="adm-export">⬇ 导出新版 site-data.js</button>
         <button type="button" class="pill-btn" id="adm-export-sw">🔄 导出破缓存 sw.js</button>
@@ -155,6 +156,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
       <button type="button" class="adm-tab active" data-tab="art">🖼 画作图鉴 &amp; 拖图转 WebP</button>
       <button type="button" class="adm-tab" data-tab="pool">🎰 卡池概率与保底</button>
       <button type="button" class="adm-tab" data-tab="ai">🤖 AI 圈模型 &amp; 编外强者</button>
+      <button type="button" class="adm-tab" data-tab="works">🎮 自研作品 &amp; Steam</button>
       <button type="button" class="adm-tab" data-tab="content">📝 专栏、画集与碎碎念</button>
       <button type="button" class="adm-tab" data-tab="site">⚙️ 站点公告 &amp; Giscus 留言墙</button>
       <button type="button" class="adm-tab" data-tab="v18">🚀 V18 活动池 · 放映厅 · 投票</button>
@@ -258,6 +260,46 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
     </div>
 
     <!-- TAB 5: 专栏文章、画集企划与夜航碎碎念 -->
+        <div class="adm-panel" id="tab-works">
+      <div class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">🎮 新增自研作品 / Steam 商店页 / 宣传企划</h2>
+        <p style="margin:0 0 .85rem;color:var(--muted);font-size:.84rem">这里登记的作品会<strong>同时自动显示在全新引导首页（index.html）与画廊主馆（gallery.html#view=works）</strong>。填写 Steam 商店链接后，卡片会自动渲染「前往 Steam / 查看详情」直达按钮。</p>
+        <div class="adm-grid">
+          <div><label>作品标题<input id="wk-title" placeholder="例如：星轨夜航（独立游戏 Demo）"></label></div>
+          <div><label>状态徽章<input id="wk-badge" placeholder="例如：🎮 独立游戏 · Steam 商店已开"></label></div>
+          <div>
+            <label>状态类型
+              <select id="wk-status">
+                <option value="live">已上线 / 持续更新 (live)</option>
+                <option value="coming">开发中 / 筹备中 (coming)</option>
+              </select>
+            </label>
+          </div>
+          <div><label>Steam 商店 / 宣传外链（可选）<input id="wk-steam" placeholder="https://store.steampowered.com/app/..."></label></div>
+          <div><label>卡片按钮文案<input id="wk-action-label" placeholder="例如：🎮 前往 Steam 加愿望单"></label></div>
+          <div>
+            <label>无外链时的站内动作
+              <select id="wk-action-type">
+                <option value="guestbook">跳至留言墙 / 催更</option>
+                <option value="arena">直开 AI 演武场</option>
+                <option value="arcade">直开游乐场小游戏</option>
+                <option value="view:gallery">跳至纯享画廊</option>
+                <option value="link">仅外链</option>
+              </select>
+            </label>
+          </div>
+          <div style="grid-column:1 / -1"><label>标签（英文逗号分隔）<input id="wk-tags" placeholder="独立开发, Steam, 实机 PV, Devlog"></label></div>
+          <div style="grid-column:1 / -1"><label>一句话简介<textarea id="wk-summary" rows="2" placeholder="介绍这款作品的核心玩法、进展或宣传看点..."></textarea></label></div>
+        </div>
+        <button type="button" class="pill-btn primary" id="adm-add-work" style="margin-top:.75rem">＋ 添加到自研作品列表</button>
+      </div>
+
+      <div class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">📦 已登记的自研作品（实时编辑，点右上角「导出新版 site-data.js」生效）</h2>
+        <div id="adm-works-list" style="display:grid;gap:.8rem"></div>
+      </div>
+    </div>
+
     <div class="adm-panel" id="tab-content">
       <section class="adm-card">
         <h2 style="margin-top:0;font-size:1.02rem">✍️ 一键生成新文章页面（自动带双主题、目录与灯箱）</h2>
@@ -324,6 +366,26 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
 
     <!-- TAB 4: 站点基础 & Giscus 留言墙 -->
     <div class="adm-panel" id="tab-site">
+      <div class="adm-card">
+        <h2 style="margin-top:0;font-size:1.02rem">🟢 站长实时状态灯（Cloudflare KV 同步，仅保存时写 1 次）</h2>
+        <p style="margin:0 0 .75rem;color:var(--muted);font-size:.84rem">切换后首页顶部会实时展示你的在线状态，首页向导娘也会根据你的状态自动联动台词。</p>
+        <div class="adm-grid">
+          <div>
+            <label>状态灯颜色
+              <select id="ost-dot">
+                <option value="green">🟢 绿灯 · 在线爆肝中</option>
+                <option value="amber">🟠 橙灯 · 喝咖啡摸鱼</option>
+                <option value="purple">🟣 紫灯 · 调画 / 做动效</option>
+                <option value="sleep">🌙 休眠 · 熬夜补觉中</option>
+              </select>
+            </label>
+          </div>
+          <div><label>状态标签（24字内）<input id="ost-label" value="爆肝写独立游戏中" placeholder="例如：爆肝写独立游戏中"></label></div>
+          <div style="grid-column:1 / -1"><label>今日碎碎念（可选，48字内）<input id="ost-note" value="欢迎随便逛，有好点子去便签墙砸我！" placeholder="例如：刚调完新的动态立绘！"></label></div>
+        </div>
+        <button type="button" class="pill-btn primary" id="ost-save-btn" style="margin-top:.7rem">💾 同步站长状态到首页</button>
+      </div>
+
       <section class="adm-card">
         <h2 style="margin-top:0;font-size:1.02rem">📢 站点全局公告栏</h2>
         <div class="adm-field">
@@ -414,7 +476,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
 
   </main>
 
-  <script src="assets/js/site-data.js?v=19.3"></script>
+  <script src="assets/js/site-data.js?v=25.0"></script>
   <script>
     (function () {
       var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
@@ -753,7 +815,23 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           category: document.getElementById('g-cat').value.trim() || 'Announcements',
           categoryId: document.getElementById('g-catid').value.trim()
         };
-        var out = '/* Generated by zezeze v19.3 admin.html */\nwindow.ZEZEZE_VERSION = \'19.3\';\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+        var portabilityHelpers =
+          '\n/* V25.0 全站可迁移与多域名自适应助手 */\n' +
+          'window.ZEZEZE_GET_HOST = function () {\n' +
+          '  try { if (typeof location !== "undefined" && /^https?:$/.test(location.protocol) && location.host) return location.host; } catch (e) {}\n' +
+          '  return (window.ZEZEZE_DATA && window.ZEZEZE_DATA.defaultHost) || "zezeze.bbroot.com";\n' +
+          '};\n' +
+          'window.ZEZEZE_GET_ORIGIN = function () {\n' +
+          '  try { if (typeof location !== "undefined" && /^https?:$/.test(location.protocol) && location.origin && location.origin !== "null") return location.origin; } catch (e) {}\n' +
+          '  return "https://" + window.ZEZEZE_GET_HOST();\n' +
+          '};\n' +
+          'window.ZEZEZE_GET_API = function () {\n' +
+          '  var d = window.ZEZEZE_DATA || {};\n' +
+          '  var cfg = d.interactApi ? String(d.interactApi).trim() : "";\n' +
+          '  if (cfg === "auto" || !cfg) return window.ZEZEZE_GET_ORIGIN() + "/api/interact";\n' +
+          '  return cfg;\n' +
+          '};\n';
+        var out = '/* Generated by zezeze v25.0 admin.html */\nwindow.ZEZEZE_VERSION = \'21.0\';\nwindow.ZEZEZE_DATA = ' + JSON.stringify(data, null, 2) + ';\n' + portabilityHelpers;
         var blob = new Blob([out], { type: 'application/javascript;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -763,15 +841,18 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
       });
 
       document.getElementById('adm-export-sw').addEventListener('click', function () {
-        var ver = 'zezeze-night-gallery-v19.3-' + Date.now().toString(36);
+        var ver = 'zezeze-night-gallery-v25.2-' + Date.now().toString(36);
         var swCode =
           "const CACHE_NAME = '" + ver + "';\n" +
           "const CORE_ASSETS = [\n" +
           "  './',\n" +
           "  './index.html',\n" +
+          "  './gallery.html',\n" +
           "  './404.html',\n" +
           "  './posts/comfyui-gallery.html',\n" +
           "  './posts/ai-circle.html',\n" +
+          "  './assets/css/home.css?v=25.0',\n" +
+          "  './assets/js/home.js?v=25.0',\n" +
           "  './assets/css/core.css',\n" +
           "  './assets/css/universe.css',\n" +
           "  './assets/js/site-data.js',\n" +
@@ -780,9 +861,11 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           "  './assets/js/experience-suite.js',\n" +
           "  './assets/js/universe.js',\n" +
           "  './assets/js/v18-voyage.js',\n" +
+          "  './assets/js/mascot-copilot.js',\n" +
           "  './assets/brand/og-cover.jpg',\n" +
           "  './assets/brand/brand-icon.webp',\n" +
           "  './assets/brand/favicon-256.png',\n" +
+          "  './assets/brand/mascot-live.webp',\n" +
           "  './assets/brand/favicon.ico',\n" +
           "  './assets/brand/apple-touch-icon.png',\n" +
           "  './assets/brand/site-qr.png',\n" +
@@ -971,7 +1054,8 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         if (!slug || !title) { toast('请填写英文文件名和文章标题'); return; }
         var fileName = slug + '.html';
         var catLabel = CAT_MAP[cat] || '创作随笔';
-        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 夜航祈愿画廊</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=19.3">\n  <link rel="stylesheet" href="../assets/css/core.css?v=19.3">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=19.3">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">祈愿大厅</a><a href="comfyui-gallery.html">全图鉴</a><a href="../index.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../index.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=19.3" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=19.3" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=19.3" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=19.3" defer><\/script>\n  <script src="../assets/js/universe.js?v=19.3" defer><\/script>\n</body>\n</html>\n';
+        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 个人创作基地</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=25.0">\n  <link rel="stylesheet" href="../assets/css/core.css?v=25.0">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=25.0">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">首页</a>' +
+          '      <a href="../gallery.html">抽卡画廊</a><a href="comfyui-gallery.html">全图鉴</a><a href="../gallery.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../gallery.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=25.0" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=25.0" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=25.0" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=25.0" defer><\/script>\n  <script src="../assets/js/universe.js?v=25.0" defer><\/script>\n</body>\n</html>\n';
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }));
         a.download = fileName;
@@ -992,7 +1076,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         var apiInput = document.getElementById('v18-api-url');
         var apiOut = document.getElementById('v18-api-out');
         if (apiInput) {
-          apiInput.value = data.interactApi || 'https://zezeze-blog.pages.dev/api/interact';
+          apiInput.value = data.interactApi || (window.ZEZEZE_GET_API ? window.ZEZEZE_GET_API() : '');
           document.getElementById('v18-api-save').addEventListener('click', function () {
             data.interactApi = apiInput.value.trim();
             toast('✓ 互动接口地址已保存，导出 site-data.js 后生效');
@@ -1229,7 +1313,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
   <script>
     (function initAdminLockGate() {
       var KEY = 'zezeze_admin_token';
-      var API = 'https://zezeze-blog.pages.dev/api/interact';
+      var API = (window.ZEZEZE_GET_API ? window.ZEZEZE_GET_API() : (window.ZEZEZE_DATA && window.ZEZEZE_DATA.interactApi) || (location.origin + '/api/interact'));
       var lockEl = document.getElementById('adm-lock-screen');
       var form = document.getElementById('adm-lock-form');
       var input = document.getElementById('adm-lock-input');
@@ -1245,6 +1329,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           var tkInp = document.getElementById('v18-admin-token');
           if (tkInp) tkInp.value = tk;
         }
+        try { localStorage.setItem('zezeze_owner_mode', '1'); } catch (e) {}
         document.body.classList.remove('adm-locked');
         if (lockEl) lockEl.remove();
       }
@@ -1290,5 +1375,157 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
       if (input) setTimeout(function () { input.focus(); }, 80);
     })();
   </script>
+<script>
+  /* === V25.0 自研作品 & Steam 宣传管理 === */
+  (function () {
+    var listEl = document.getElementById('adm-works-list');
+    var addBtn = document.getElementById('adm-add-work');
+    if (!listEl || !addBtn || !window.ZEZEZE_DATA) return;
+    if (!Array.isArray(window.ZEZEZE_DATA.works)) window.ZEZEZE_DATA.works = [];
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function notify(msg) {
+      var t = document.getElementById('adm-toast');
+      if (t) { t.textContent = msg; t.classList.add('show'); clearTimeout(window._wkToast); window._wkToast = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+    }
+
+    function renderWorks() {
+      var works = window.ZEZEZE_DATA.works;
+      if (!works.length) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:.86rem;margin:0">还没有登记自研作品，可在上方表单添加。</p>';
+        return;
+      }
+      listEl.innerHTML = works.map(function (w, i) {
+        var tagsStr = Array.isArray(w.tags) ? w.tags.join(', ') : '';
+        return '<div class="adm-row" style="display:grid;gap:.55rem;padding:.85rem;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.02)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">' +
+            '<strong style="font-size:.92rem">#' + (i + 1) + ' ' + esc(w.title || '未命名作品') + '</strong>' +
+            '<div style="display:flex;gap:.35rem">' +
+              '<button type="button" class="adm-btn-sm" data-wk-mv="up" data-i="' + i + '">↑</button>' +
+              '<button type="button" class="adm-btn-sm" data-wk-mv="dn" data-i="' + i + '">↓</button>' +
+              '<button type="button" class="adm-del" data-wk-del="' + i + '">删除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="adm-grid">' +
+            '<label>标题<input data-wk-f="title" data-i="' + i + '" value="' + esc(w.title || '') + '"></label>' +
+            '<label>徽章<input data-wk-f="badge" data-i="' + i + '" value="' + esc(w.badge || '') + '"></label>' +
+            '<label>状态<select data-wk-f="status" data-i="' + i + '">' +
+              '<option value="live"' + (w.status === 'live' ? ' selected' : '') + '>已上线 (live)</option>' +
+              '<option value="coming"' + (w.status !== 'live' ? ' selected' : '') + '>开发中 (coming)</option>' +
+            '</select></label>' +
+            '<label>Steam / 外链 URL<input data-wk-f="steamUrl" data-i="' + i + '" value="' + esc(w.steamUrl || '') + '" placeholder="https://store.steampowered.com/..."></label>' +
+            '<label>按钮文案<input data-wk-f="actionLabel" data-i="' + i + '" value="' + esc(w.actionLabel || '') + '"></label>' +
+            '<label>标签（逗号分隔）<input data-wk-f="tags" data-i="' + i + '" value="' + esc(tagsStr) + '"></label>' +
+            '<label style="grid-column:1 / -1">简介<textarea data-wk-f="summary" data-i="' + i + '" rows="2">' + esc(w.summary || '') + '</textarea></label>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    listEl.addEventListener('input', function (e) {
+      var el = e.target;
+      var f = el.getAttribute('data-wk-f');
+      if (!f) return;
+      var i = Number(el.getAttribute('data-i'));
+      var w = window.ZEZEZE_DATA.works[i];
+      if (!w) return;
+      if (f === 'tags') {
+        w.tags = el.value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      } else {
+        w[f] = el.value.trim();
+      }
+    });
+    listEl.addEventListener('change', function (e) {
+      var el = e.target;
+      var f = el.getAttribute('data-wk-f');
+      if (f === 'status') {
+        var i = Number(el.getAttribute('data-i'));
+        if (window.ZEZEZE_DATA.works[i]) window.ZEZEZE_DATA.works[i].status = el.value;
+      }
+    });
+    listEl.addEventListener('click', function (e) {
+      var del = e.target.getAttribute('data-wk-del');
+      if (del !== null) {
+        window.ZEZEZE_DATA.works.splice(Number(del), 1);
+        renderWorks();
+        notify('🗑 已移除该作品（记得导出 site-data.js）');
+        return;
+      }
+      var mv = e.target.getAttribute('data-wk-mv');
+      if (mv) {
+        var i = Number(e.target.getAttribute('data-i'));
+        var arr = window.ZEZEZE_DATA.works;
+        var t = mv === 'up' ? i - 1 : i + 1;
+        if (t >= 0 && t < arr.length) {
+          var tmp = arr[i]; arr[i] = arr[t]; arr[t] = tmp;
+          renderWorks();
+        }
+      }
+    });
+
+    addBtn.addEventListener('click', function () {
+      var title = document.getElementById('wk-title').value.trim();
+      if (!title) { notify('⚠️ 请先填写作品标题'); return; }
+      var badge = document.getElementById('wk-badge').value.trim() || '🎮 自研作品';
+      var status = document.getElementById('wk-status').value;
+      var steamUrl = document.getElementById('wk-steam').value.trim();
+      var actionLabel = document.getElementById('wk-action-label').value.trim() || (steamUrl ? '🎮 前往 Steam 商店 →' : '✨ 查看详情');
+      var actionType = document.getElementById('wk-action-type').value;
+      var tags = document.getElementById('wk-tags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var summary = document.getElementById('wk-summary').value.trim() || '个人自研作品企划。';
+      window.ZEZEZE_DATA.works.unshift({
+        id: 'work-' + Date.now().toString(36),
+        badge: badge,
+        status: status,
+        title: title,
+        summary: summary,
+        tags: tags,
+        steamUrl: steamUrl,
+        actionLabel: actionLabel,
+        actionType: actionType
+      });
+      ['wk-title', 'wk-badge', 'wk-steam', 'wk-action-label', 'wk-tags', 'wk-summary'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      renderWorks();
+      notify('✅ 已添加到自研作品列表，点右上角「导出新版 site-data.js」即可同步全站！');
+    });
+
+    renderWorks();
+  })();
+</script>
+<script>
+  /* === V25.0 站长实时状态灯同步 === */
+  (function () {
+    var btn = document.getElementById('ost-save-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var dot = document.getElementById('ost-dot').value;
+      var label = document.getElementById('ost-label').value.trim() || '爆肝创作中';
+      var note = document.getElementById('ost-note').value.trim();
+      var api = (document.getElementById('v18-api-url') && document.getElementById('v18-api-url').value.trim()) || (window.ZEZEZE_GET_API && window.ZEZEZE_GET_API()) || '';
+      var tk = (document.getElementById('v18-admin-token') && document.getElementById('v18-admin-token').value.trim()) || sessionStorage.getItem('zezeze_admin_token_v18') || localStorage.getItem('zezeze_admin_token_v18') || '';
+      try { localStorage.setItem('zezeze_owner_status_cache', JSON.stringify({ dot: dot, label: label, note: note })); } catch (e) {}
+      if (!api || !tk) {
+        var t = document.getElementById('adm-toast');
+        if (t) { t.textContent = '💾 已保存本地状态预览（线上同步请先解锁管理员口令）'; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); }
+        return;
+      }
+      fetch(api, {
+        method: 'POST', mode: 'cors',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': tk },
+        body: JSON.stringify({ type: 'owner_status', dot: dot, label: label, note: note })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        var t = document.getElementById('adm-toast');
+        if (t) {
+          t.textContent = (res && res.ok) ? '✅ 站长实时状态已同步到全站首页！' : ('⚠️ 同步失败：' + ((res && res.message) || '请检查口令'));
+          t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600);
+        }
+      }).catch(function () { var t = document.getElementById('adm-toast'); if (t) { t.textContent = '⚠️ 网络请求失败，已保留本地预览'; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); } });
+    });
+  })();
+</script>
 </body>
 </html>

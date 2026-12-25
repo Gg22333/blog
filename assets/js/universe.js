@@ -249,54 +249,120 @@
     try { localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryCfg)); } catch (e) {}
   }
 
-  /* ---------- AI 演武场角色数据 ---------- */
+  /* ---------- AI 演武场角色数据（V23.0 完整电子斗蛐蛐：六维面板 + 专属被动 + 4 招技能与满怒奥义） ---------- */
   var AI_FIGHTERS = [
-    { id: 'gpt', name: 'GPT 龙娘', file: 'gpt.webp', hp: 120, atk: 24, spd: 16, crit: 0.22,
+    {
+      id: 'gpt', name: 'GPT 龙娘', file: 'gpt.webp', camp: '闭源霸主', role: '全能续航 / 画饼充能',
+      hp: 268, atk: 34, def: 14, spd: 16, crit: 0.22,
+      trait: { id: 'gpt_pie', icon: '🥧', name: '画饼充能', desc: '每回合额外 +12 怒气；生命首次低于 40% 时触发「发布会延期盾」获得 42 点护盾。' },
       skills: [
-        { name: '先画大饼 · 期货暴击', mult: 1.35, desc: '发布一张年底才上线的 PPT，造成高额精神冲击' },
-        { name: '全生态护盾', heal: 22, desc: '靠庞大插件与记忆生态回复生命值' }
-      ] },
-    { id: 'claude', name: 'Claude 大小姐', file: 'claude.webp', hp: 112, atk: 27, spd: 18, crit: 0.26,
+        { name: '先画大饼 · 期货冲击', type: 'debuff', mult: 1.28, debuff: 'burn', tag: '🔥 灼烧', desc: '放出年底才上线的 PPT 造成精神冲击，并附加 2 回合【灼烧】持续掉血。' },
+        { name: '全生态插件护盾', type: 'shield', shield: 36, heal: 22, tag: '🛡 盾奶', desc: '展开庞大插件与记忆生态，回复生命并套上高额护盾。' },
+        { name: 'Memory 记忆锁定', type: 'debuff', mult: 1.18, debuff: 'break', tag: '📉 破防', desc: '翻出对手三年前黑历史，附加 2 回合【破防】（受伤害 +25%）。' },
+        { name: 'Sora 期货降维打击', ult: true, mult: 2.05, debuff: 'silence', tag: '💥 满怒奥义', cry: '「下周一定上线！吃我期货终结技！」', desc: '消耗 100 怒气召唤未实装神级演示片，造成毁灭打击并概率【沉默】对手。' }
+      ]
+    },
+    {
+      id: 'claude', name: 'Claude 大小姐', file: 'claude.webp', camp: '闭源刺客', role: '高暴风控 / 封号沉默',
+      hp: 244, atk: 40, def: 11, spd: 19, crit: 0.28,
+      trait: { id: 'claude_ban', icon: '🚫', name: '风控红框', desc: '暴击伤害额外 +25%；每次攻击有 25% 概率给目标挂上【封号沉默】（下回合只能平 A）。' },
       skills: [
-        { name: 'Account Disabled 铁拳', mult: 1.48, desc: '弹出红框封号警告并顺手收走 20 美元' },
-        { name: '代码优雅重构', mult: 1.25, desc: '写出零 Bug 的丝滑代码精准收割' }
-      ] },
-    { id: 'gemini', name: 'Gemini 双子星', file: 'gemini.webp', hp: 124, atk: 23, spd: 19, crit: 0.2,
+        { name: 'Account Disabled 铁拳', type: 'debuff', mult: 1.38, debuff: 'silence', tag: '🚫 沉默', desc: '弹出冰冷红框警告并顺手扣走 20 美元，高概率【沉默】目标。' },
+        { name: '优雅重构二连斩', type: 'multi', mult: 0.72, hits: 2, tag: '⚔ 2连击', desc: '写出零 Bug 的丝滑代码，对目标发起连续 2 段精准斩击。' },
+        { name: '礼貌拒答结界', type: 'shield', shield: 40, tag: '🛡 护盾', desc: '「作为 AI 我无法满足该请求」——竖起 40 点高额风控护盾。' },
+        { name: '红框封号 · 没收 20 刀', ult: true, mult: 1.95, trueDmg: true, tag: '💥 满怒奥义', cry: '「您的账号已被永久停用，且不予退款！」', desc: '消耗 100 怒气无视 60% 防御直击要害，暴击时直接秒杀残血。' }
+      ]
+    },
+    {
+      id: 'gemini', name: 'Gemini 双子星', file: 'gemini.webp', camp: '闭源大核', role: '长文叠层 / 后期真神',
+      hp: 274, atk: 33, def: 15, spd: 19, crit: 0.21,
+      trait: { id: 'gemini_ctx', icon: '📚', name: '200 万长文本', desc: '每经过 2 回合自动叠加 1 层【上下文增益】，攻击力永久 +12%（可无限叠层）。' },
       skills: [
-        { name: '200 万上下文碾压', mult: 1.38, desc: '把整本源码仓库直接砸向对手' },
-        { name: '多模态星轨共鸣', heal: 20, desc: '图文音视频全线协同恢复状态' }
-      ] },
-    { id: 'deepseek', name: 'DeepSeek 鲸鱼少女', file: 'deepseek.webp', hp: 116, atk: 26, spd: 17, crit: 0.28,
+        { name: '整仓源码砸脸', type: 'debuff', mult: 1.30, debuff: 'break', tag: '📉 破防', desc: '把 200 万 Token 的完整项目仓库直接砸向对手并造成【破防】。' },
+        { name: '多模态星轨共鸣', type: 'heal', heal: 32, enr: 22, tag: '💚 回血回怒', desc: '图文音视频全线协同，回复生命并额外积攒 22 点怒气。' },
+        { name: '双子星双轨射线', type: 'multi', mult: 0.68, hits: 2, tag: '⚔ 2连击', desc: '双子协同发射两道星轨射线，触发双段判定。' },
+        { name: '超新星 · 全模态坍缩', ult: true, mult: 1.98, shield: 28, tag: '💥 满怒奥义', cry: '「图文音视全线同步——超新星坍缩！」', desc: '消耗 100 怒气引爆全模态能量，造成巨额伤害并为自己套上星轨护盾。' }
+      ]
+    },
+    {
+      id: 'deepseek', name: 'DeepSeek 鲸鱼少女', file: 'deepseek.webp', camp: '开源刺客', role: '极限暴击 / 破防掀桌',
+      hp: 250, atk: 39, def: 11, spd: 18, crit: 0.30,
+      trait: { id: 'ds_mit', icon: '🐋', name: 'MIT 开源掀桌', desc: '暴击时无视目标 50% 防御，并立刻附加 2 回合【破防】（受伤害 +25%）。' },
       skills: [
-        { name: '开源权重掀桌', mult: 1.45, desc: 'MIT 协议直接开源，把闭源定价按在地上摩擦' },
-        { name: '深度思考 CoT', mult: 1.3, desc: '展开超长思维链精准寻找破绽' }
-      ] },
-    { id: 'grok', name: 'Grok 朋克骑士', file: 'grok.webp', hp: 115, atk: 25, spd: 20, crit: 0.25,
+        { name: '开源权重直接掀桌', type: 'debuff', mult: 1.40, debuff: 'break', tag: '📉 破防爆发', desc: 'MIT 协议公开全部权重，把闭源定价按在地上摩擦。' },
+        { name: '深度思考 CoT 蓄力', type: 'buff', heal: 18, enr: 28, insight: true, tag: '🎯 必暴蓄力', desc: '展开超长思维链锁定破绽，回复少量生命、+28 怒气且下次攻击【必暴击】！' },
+        { name: 'MoE 稀疏专家突袭', type: 'multi', mult: 0.70, hits: 2, tag: '⚔ 2连击', desc: '仅激活部分专家参数发起高速 2 连刺杀。' },
+        { name: 'R1 终极掀桌 · 算力平权', ult: true, mult: 2.12, trueDmg: true, tag: '💥 满怒奥义', cry: '「代码权重全开源！今天把桌子掀翻！」', desc: '消耗 100 怒气打出无视半数防御的核爆级暴击，专克高防高血目标。' }
+      ]
+    },
+    {
+      id: 'grok', name: 'Grok 朋克骑士', file: 'grok.webp', camp: '狂战快攻', role: '高速追击 / 毒舌吸血',
+      hp: 248, atk: 37, def: 11, spd: 22, crit: 0.26,
+      trait: { id: 'grok_chase', icon: '🪓', name: '热梗嘴炮追击', desc: '全图顶速！每次攻击有 32% 概率触发【毒舌追击】，额外补上一刀 55% 伤害。' },
       skills: [
-        { name: '实时吃瓜嘴炮', mult: 1.36, desc: '同步全网热梗发起毫不留情的毒舌连击' },
-        { name: '十万卡集群冲锋', mult: 1.32, desc: '暴力算力平推防线' }
-      ] },
-    { id: 'qwen', name: 'Qwen 通义千问', file: 'qwen.webp', hp: 122, atk: 23, spd: 16, crit: 0.21,
+        { name: '实时吃瓜毒舌连喷', type: 'debuff', mult: 1.28, debuff: 'burn', tag: '🔥 灼烧', desc: '同步全网热梗毫不留情地开喷，给对手挂上 2 回合【红温灼烧】。' },
+        { name: '大斧狂战嗜血劈', type: 'lifesteal', mult: 1.25, lifesteal: 0.45, tag: '🩸 吸血', desc: '挥舞巨斧暴力劈砍，并将造成伤害的 45% 转化为自身生命。' },
+        { name: '十万卡集群冲锋', type: 'atk', mult: 1.42, tag: '⚡ 暴力输出', desc: '十万张算力卡硬核平推，简单粗暴的高倍率直伤。' },
+        { name: 'X 平台 · 全网挂人处刑', ult: true, mult: 0.78, hits: 3, tag: '💥 满怒奥义', cry: '「已截屏发 X！吃我十万卡三连斧！」', desc: '消耗 100 怒气连续劈出 3 段狂暴大斧，段段独立判定暴击！' }
+      ]
+    },
+    {
+      id: 'qwen', name: 'Qwen 通义千问', file: 'qwen.webp', camp: '开源全能', role: '人海重装 / 减伤续航',
+      hp: 278, atk: 33, def: 16, spd: 16, crit: 0.20,
+      trait: { id: 'qwen_fam', icon: '👥', name: '模型海轮换', desc: '每回合开始自动回复 10 HP；受到单次超过 42 点的重击时自动减免 25% 伤害。' },
       skills: [
-        { name: '开源模型海战术', mult: 1.34, desc: '同时放出 0.5B 到 72B 全尺寸家族围攻' },
-        { name: '全能均衡姿态', heal: 19, desc: '代码数学多模态稳扎稳打回复状态' }
-      ] },
-    { id: 'kimi', name: 'Kimi 月之暗面', file: 'kimi.webp', hp: 114, atk: 24, spd: 18, crit: 0.23,
+        { name: '0.5B~72B 家族围殴', type: 'multi', mult: 0.48, hits: 3, tag: '⚔ 3连击', desc: '放出全尺寸开源家族轮番上阵，发起 3 段人海围攻。' },
+        { name: '全能均衡姿态', type: 'shield', heal: 26, shield: 28, tag: '🛡 盾奶', desc: '代码、数学、多模态全面兜底，稳扎稳打回复并加盾。' },
+        { name: '开源基准榜精准拆解', type: 'debuff', mult: 1.22, debuff: 'break', tag: '📉 破防', desc: '掏出满屏评测榜单精准打脸，附加【破防】。' },
+        { name: '开源宇宙 · 全家桶降临', ult: true, mult: 1.88, heal: 34, tag: '💥 满怒奥义', cry: '「全尺寸家族集合！开源宇宙降临！」', desc: '消耗 100 怒气发动全家桶总攻，重创对手的同时大幅回复自身生命。' }
+      ]
+    },
+    {
+      id: 'kimi', name: 'Kimi 月之暗面', file: 'kimi.webp', camp: '国产狙击', role: '受击反杀 / 必暴洞察',
+      hp: 252, atk: 36, def: 13, spd: 19, crit: 0.24,
+      trait: { id: 'kimi_eye', icon: '🌙', name: '受击弱点洞察', desc: '每次受到伤害后自动标记对手获得【🎯必暴洞察】，下一次攻击必定暴击！' },
       skills: [
-        { name: '长文档吞噬术', mult: 1.36, desc: '一口气读完 50 份 PDF 精准反击' },
-        { name: 'K2 强化推理', mult: 1.3, desc: '深度检索加推理锁定弱点' }
-      ] },
-    { id: 'doubao', name: '豆包 语音精灵', file: 'doubao.webp', hp: 118, atk: 22, spd: 21, crit: 0.2,
+        { name: '50 份 PDF 吞噬反击', type: 'atk', mult: 1.32, enr: 15, tag: '⚡ 伤害回怒', desc: '一口气读完 50 份财报精准反击，并额外恢复 15 点怒气。' },
+        { name: 'K2 强化推理穿甲', type: 'atk', mult: 1.24, trueDmg: true, tag: '🗡 穿甲', desc: '深度检索加强化推理直击逻辑漏洞，无视 55% 防御。' },
+        { name: '月影检索护幕', type: 'shield', shield: 34, heal: 18, tag: '🛡 盾奶', desc: '展开静谧月影屏障，稳住血线等待反杀。' },
+        { name: '月之暗面 · 终极降维检索', ult: true, mult: 2.02, debuff: 'break', tag: '💥 满怒奥义', cry: '「全部漏洞已检索完毕——月陨终结！」', desc: '消耗 100 怒气发动月影必杀狙击，配合被动必暴一击定乾坤。' }
+      ]
+    },
+    {
+      id: 'doubao', name: '豆包 语音精灵', file: 'doubao.webp', camp: '国产快攻', role: '极致抢速 / 无限续杯',
+      hp: 256, atk: 32, def: 13, spd: 23, crit: 0.21,
+      trait: { id: 'db_fast', icon: '⚡', name: '超低延迟抢答', desc: '全图最快！每次放技能有 35% 概率触发【⚡提速】（SPD +6）并偷回 12 HP。' },
       skills: [
-        { name: '超低延迟连珠炮', mult: 1.3, desc: '抢在对手开口前完成两段语音输出' },
-        { name: '高性价比续航', heal: 24, desc: '白菜价 Token 无限续杯回复生命' }
-      ] },
-    { id: 'glm', name: 'GLM 智谱学院', file: 'glm.webp', hp: 118, atk: 24, spd: 17, crit: 0.22,
+        { name: '超低延迟连珠炮', type: 'multi', mult: 0.68, hits: 2, tag: '⚔ 2连击', desc: '抢在对手开口前完成两段极速语音连发。' },
+        { name: '白菜价 Token 无限续杯', type: 'heal', heal: 42, tag: '💚 大口回血', desc: '超高性价比无限续杯，瞬间回复 42 点生命！' },
+        { name: '语音抢答打断施法', type: 'debuff', mult: 1.16, debuff: 'silence', tag: '🚫 沉默', desc: '抢在对手吟唱前直接打断，附加【封号沉默】。' },
+        { name: '全网语音 · 无限连击轰炸', ult: true, mult: 0.74, hits: 3, lifesteal: 0.35, tag: '💥 满怒奥义', cry: '「您好我在呢！三连语音轰炸启动！」', desc: '消耗 100 怒气打出 3 段极速连击并附带 35% 吸血，越打越满血！' }
+      ]
+    },
+    {
+      id: 'glm', name: 'GLM 智谱学院', file: 'glm.webp', camp: '国产控场', role: '偷怒护盾 / 桌面接管',
+      hp: 262, atk: 35, def: 15, spd: 17, crit: 0.22,
+      trait: { id: 'glm_hijack', icon: '🖥️', name: '桌面自动接管', desc: '放技能有 30% 概率替对手点「取消」，偷走目标 22 点怒气并给自己套 18 点护盾。' },
       skills: [
-        { name: 'Agent 自动操作', mult: 1.35, desc: '直接接管桌面替对手点下投降键' },
-        { name: '学术底蕴护盾', heal: 18, desc: '稳固防线回复状态' }
-      ] }
-  ];
+        { name: 'Agent 替你点投降', type: 'steal', mult: 1.26, stealEnr: 24, tag: '🔋 偷怒', desc: '接管对手鼠标一顿乱点，造成伤害并吸走 24 点怒气！' },
+        { name: '学术底蕴重盾', type: 'shield', shield: 44, tag: '🛡 高额护盾', desc: '掏出厚厚一叠顶会论文挡在身前，获得 44 点超厚护盾。' },
+        { name: '工具链连锁调用', type: 'multi', mult: 0.66, hits: 2, debuff: 'burn', tag: '⚔ 2连+灼烧', desc: '连续调用两个外部工具轰炸并附加【灼烧】。' },
+        { name: '全自动接管 · 强制关机', ult: true, mult: 1.92, stealEnr: 45, debuff: 'break', tag: '💥 满怒奥义', cry: '「已获取桌面权限——正在为你强制关机！」', desc: '消耗 100 怒气重击对手、附加破防并直接清空对方 45 点怒气！' }
+      ]
+    }
+  ,
+    {
+      id: 'mascot', name: '向导娘·隐藏Boss', cls: '星轨看门人', color: '#f472b6', img: 'assets/brand/mascot-live.webp',
+      hp: 108, atk: 24, def: 13, spd: 20, crit: 24, eva: 16,
+      passiveName: '红温反击', passiveDesc: '每承受 1 次伤害额外积攒 +10 怒气，血量低于 45% 时暴击率翻倍！',
+      skills: [
+        { name: '假 AI 敷衍报错', type: 'atk', mult: 1.05, msg: '抛出「Error 429 排队 99,999+」让对手CPU当场过载！' },
+        { name: '冰美式续命', type: 'heal', val: 22, shield: 14, msg: '吨吨灌下一大口冰美式，恢复血量并套上星光护盾！' },
+        { name: '摸头电荷反冲', type: 'debuff', mult: 0.92, status: 'burn', msg: '静电火花噼啪炸开，给对手挂上【红温灼烧】！' }
+      ],
+      ult: { name: '404 冷静室遣返飞踢！', mult: 1.88, msg: '红温满格！一脚把对手踢向 404 失联星域，造成毁灭打击！' }
+    }
+];
 
   /* ---------- Dialog Hub 管理 ---------- */
   var dialogEl = null;
@@ -371,6 +437,8 @@
     mode: '1v1',
     teamA: ['gpt'],
     teamB: ['claude'],
+    inspectedId: 'gpt',
+    bet: '',
     running: false,
     speed: 1,
     timer: null
@@ -849,7 +917,7 @@
     });
   }
 
-  /* ==================== 3. AI 角色轻量化演武场 ==================== */
+  /* ==================== 3. AI 角色完整「电子斗蛐蛐」演武场 (V23.0) ==================== */
   function stopArenaTimer() {
     if (arenaState.timer) {
       clearInterval(arenaState.timer);
@@ -860,6 +928,94 @@
 
   function findFighter(id) {
     return AI_FIGHTERS.find(function (f) { return f.id === id; }) || AI_FIGHTERS[0];
+  }
+
+  var ARENA_EVENTS = [
+    { icon: '🔥', title: '突发大瓜：算力机房着火！', desc: '全场所有角色生命 -10%，但本轮怒气 +25！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) {
+            u.curHp = Math.max(1, u.curHp - Math.round(u.hp * 0.10));
+            u.enr = Math.min(100, u.enr + 25);
+          }
+        });
+      }
+    },
+    { icon: '💸', title: '突发大瓜：API 定价腰斩内卷！', desc: '全场所有角色怒气瞬间 +40，大招乱飞预警！',
+      apply: function (all) {
+        all.forEach(function (u) { if (u.curHp > 0) u.enr = Math.min(100, u.enr + 40); });
+      }
+    },
+    { icon: '☕', title: '突发事件：站主投喂冰美式！', desc: '全场残血角色回复 24 HP 并套上 20 点护盾！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0 && u.curHp < u.hp * 0.7) {
+            u.curHp = Math.min(u.hp, u.curHp + 24);
+            u.shield = Math.min(90, u.shield + 20);
+          }
+        });
+      }
+    },
+    { icon: '🧱', title: '突发事故：神秘 429 限流降临！', desc: '全场护盾削半，所有存活角色下回合攻击力 +15%！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) {
+            u.shield = Math.floor(u.shield * 0.5);
+            u.atkBonus = (u.atkBonus || 0) + 0.15;
+          }
+        });
+      }
+    }
+  ];
+
+  function renderInspectorHTML(id) {
+    var f = findFighter(id);
+    var inA = arenaState.teamA.indexOf(f.id) !== -1;
+    var inB = arenaState.teamB.indexOf(f.id) !== -1;
+    function statBar(label, val, maxVal, txt, color) {
+      var pct = Math.min(100, Math.round((val / maxVal) * 100));
+      return (
+        '<div class="v19-stat-row">' +
+          '<span class="v19-stat-lbl">' + label + '</span>' +
+          '<div class="v19-stat-track"><div class="v19-stat-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+          '<span class="v19-stat-val">' + txt + '</span>' +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="v19-insp-head">' +
+        '<img class="v19-insp-ava" src="' + aiBase + esc(f.file) + '" alt="' + esc(f.name) + '">' +
+        '<div class="v19-insp-meta">' +
+          '<div class="v19-insp-title"><strong>' + esc(f.name) + '</strong><span class="v19-camp-pill">' + esc(f.camp) + '</span></div>' +
+          '<div class="v19-insp-role">' + esc(f.role) + '</div>' +
+          '<div class="v19-insp-actions">' +
+            '<button type="button" class="v15-btn' + (inA ? ' active' : '') + '" data-assign-side="a" data-fid="' + esc(f.id) + '">' + (inA ? '✓ 已在蓝方' : '🔵 派上蓝方') + '</button>' +
+            '<button type="button" class="v15-btn' + (inB ? ' active' : '') + '" data-assign-side="b" data-fid="' + esc(f.id) + '">' + (inB ? '✓ 已在红方' : '🔴 派上红方') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v19-insp-stats">' +
+        statBar('生命 HP', f.hp, 290, f.hp, '#34d399') +
+        statBar('攻击 ATK', f.atk, 44, f.atk, '#f43f5e') +
+        statBar('防御 DEF', f.def, 20, f.def, '#38bdf8') +
+        statBar('速度 SPD', f.spd, 25, f.spd, '#fbbf24') +
+        statBar('暴击 CRIT', Math.round(f.crit * 100), 35, Math.round(f.crit * 100) + '%', '#c084fc') +
+      '</div>' +
+      '<div class="v19-trait-box">' +
+        '<span class="v19-trait-tag">' + f.trait.icon + ' 专属被动 · ' + esc(f.trait.name) + '</span>' +
+        '<p>' + esc(f.trait.desc) + '</p>' +
+      '</div>' +
+      '<div class="v19-skills-grid">' +
+        f.skills.map(function (sk) {
+          return (
+            '<div class="v19-skill-card' + (sk.ult ? ' is-ult' : '') + '">' +
+              '<div class="v19-skill-top"><strong>' + esc(sk.name) + '</strong><span class="v19-skill-tag">' + esc(sk.tag) + '</span></div>' +
+              '<p>' + esc(sk.desc) + '</p>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
   }
 
   function renderArena() {
@@ -879,11 +1035,18 @@
     function fighterCard(id, side) {
       var f = findFighter(id);
       return (
-        '<div class="v15-fighter" data-side="' + side + '" data-fid="' + esc(f.id) + '">' +
+        '<div class="v15-fighter v19-fighter" data-side="' + side + '" data-fid="' + esc(f.id) + '">' +
+          '<div class="v19-fx-layer"></div>' +
           '<img src="' + aiBase + esc(f.file) + '" alt="' + esc(f.name) + '">' +
           '<div class="v15-fighter-info">' +
-            '<div class="v15-fighter-name"><span>' + esc(f.name) + '</span><span class="v15-hp-text">' + f.hp + '/' + f.hp + '</span></div>' +
-            '<div class="v15-hp-track"><div class="v15-hp-fill" style="width:100%"></div></div>' +
+            '<div class="v15-fighter-name">' +
+              '<span>' + esc(f.name) + '</span>' +
+              '<button type="button" class="v19-mini-insp" data-inspect="' + esc(f.id) + '" title="查看详细面板与4招技能">📋 面板</button>' +
+            '</div>' +
+            '<div class="v19-bar-meta"><span class="v15-hp-text">HP ' + f.hp + '/' + f.hp + '</span><span class="v19-shield-text"></span></div>' +
+            '<div class="v15-hp-track"><div class="v15-hp-fill" style="width:100%"></div><div class="v19-shield-fill" style="width:0%"></div></div>' +
+            '<div class="v19-enr-track" title="怒气满 100 自动释放终极奥义"><div class="v19-enr-fill" style="width:20%"></div><span class="v19-enr-text">⚡ 20/100</span></div>' +
+            '<div class="v19-status-row"><span class="v19-st-pill trait">' + f.trait.icon + ' ' + esc(f.trait.name) + '</span></div>' +
           '</div>' +
         '</div>'
       );
@@ -893,40 +1056,74 @@
       '<div class="v15-toolbar">' +
         '<div class="v15-toolbar-group">' +
           '<button type="button" class="v15-btn' + (arenaState.mode === '1v1' ? ' active' : '') + '" data-amode="1v1">1v1 宿命单挑</button>' +
-          '<button type="button" class="v15-btn' + (arenaState.mode === '3v3' ? ' active' : '') + '" data-amode="3v3">3v3 小队乱斗</button>' +
+          '<button type="button" class="v15-btn' + (arenaState.mode === '3v3' ? ' active' : '') + '" data-amode="3v3">3v3 电子斗蛐蛐</button>' +
           '<button type="button" class="v15-btn" data-apreset="classic">🔥 GPT vs Claude</button>' +
           '<button type="button" class="v15-btn" data-apreset="open">🐋 开源 vs 闭源三巨头</button>' +
           '<button type="button" class="v15-btn" data-apreset="random">🎲 随机乱斗</button>' +
         '</div>' +
         '<div class="v15-toolbar-group">' +
+          '<button type="button" class="v15-btn' + (arenaState.bet === 'a' ? ' active' : '') + '" data-bet="a">🪙 押蓝方 (+2券)</button>' +
+          '<button type="button" class="v15-btn' + (arenaState.bet === 'b' ? ' active' : '') + '" data-bet="b">🪙 押红方 (+2券)</button>' +
           '<button type="button" class="v15-btn" id="v15-arena-speed">倍速：' + arenaState.speed + 'x</button>' +
-          '<button type="button" class="v15-btn primary" id="v15-arena-start">⚔️ 开始对战</button>' +
+          '<button type="button" class="v15-btn primary" id="v15-arena-start">⚔️ 开始斗蛐蛐</button>' +
         '</div>' +
       '</div>' +
-      '<div class="v15-arena-wrap">' +
-        '<div class="v15-arena-stage">' +
-          '<div style="font-size:.78rem;opacity:.78">点选下方角色可轮换蓝方/红方阵容：</div>' +
+      '<div class="v15-arena-wrap v19-arena-wrap">' +
+        '<div class="v15-arena-stage v19-arena-stage" id="v19-arena-stage">' +
+          '<div class="v19-ult-banner" id="v19-ult-banner" aria-live="polite"></div>' +
+          '<div class="v19-roster-tip">点击下方任意 AI 娘可查看<strong>六维面板、专属被动与 4 招技能</strong>，并自由指派进蓝方/红方：</div>' +
           '<div class="v15-roster-bar">' +
             AI_FIGHTERS.map(function (f) {
-              var cls = arenaState.teamA.indexOf(f.id) !== -1 ? ' in-a' : (arenaState.teamB.indexOf(f.id) !== -1 ? ' in-b' : '');
+              var cls = (arenaState.teamA.indexOf(f.id) !== -1 ? ' in-a' : (arenaState.teamB.indexOf(f.id) !== -1 ? ' in-b' : '')) +
+                        (arenaState.inspectedId === f.id ? ' is-inspected' : '');
               return '<button type="button" class="v15-roster-chip' + cls + '" data-pick-fighter="' + esc(f.id) + '"><img src="' + aiBase + esc(f.file) + '" alt="">' + esc(f.name.split(' ')[0]) + '</button>';
             }).join('') +
           '</div>' +
           '<div class="v15-arena-teams">' +
-            '<div class="v15-team-col" id="v15-team-a">' + arenaState.teamA.map(function (id) { return fighterCard(id, 'a'); }).join('') + '</div>' +
+            '<div class="v15-team-col" id="v15-team-a"><div class="v19-team-hdr blue">🔵 蓝方阵容</div>' + arenaState.teamA.map(function (id) { return fighterCard(id, 'a'); }).join('') + '</div>' +
             '<div class="v15-vs-badge">VS</div>' +
-            '<div class="v15-team-col" id="v15-team-b">' + arenaState.teamB.map(function (id) { return fighterCard(id, 'b'); }).join('') + '</div>' +
+            '<div class="v15-team-col" id="v15-team-b"><div class="v19-team-hdr red">🔴 红方阵容</div>' + arenaState.teamB.map(function (id) { return fighterCard(id, 'b'); }).join('') + '</div>' +
           '</div>' +
+          '<div class="v19-inspector" id="v15-fighter-inspector">' + renderInspectorHTML(arenaState.inspectedId) + '</div>' +
         '</div>' +
         '<div class="v15-battle-log" id="v15-battle-log">' +
-          '<div class="v15-log-entry">✦ 演武场已就绪！选好阵容后点击「⚔️ 开始对战」，看看谁才是今晚的 AI 圈版本答案。</div>' +
+          '<div class="v15-log-entry">✦ 电子斗蛐蛐演武场已就绪！先点选角色看面板机制、可免费押注蓝/红方（猜中额外 +2 祈愿券），点「⚔️ 开始斗蛐蛐」开打！</div>' +
         '</div>' +
       '</div>';
+
+    function bindInspectorActions() {
+      var insp = body.querySelector('#v15-fighter-inspector');
+      if (!insp) return;
+      insp.querySelectorAll('[data-assign-side]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (arenaState.running) return;
+          var side = btn.getAttribute('data-assign-side');
+          var fid = btn.getAttribute('data-fid');
+          var targetTeam = side === 'a' ? arenaState.teamA : arenaState.teamB;
+          var otherTeam = side === 'a' ? arenaState.teamB : arenaState.teamA;
+          if (targetTeam.indexOf(fid) !== -1) return;
+          var oi = otherTeam.indexOf(fid);
+          if (oi !== -1) otherTeam.splice(oi, 1);
+          if (targetTeam.length >= maxPerTeam) targetTeam.shift();
+          targetTeam.push(fid);
+          renderArena();
+        });
+      });
+    }
+    bindInspectorActions();
 
     body.querySelectorAll('[data-amode]').forEach(function (b) {
       b.addEventListener('click', function () {
         stopArenaTimer();
         arenaState.mode = b.dataset.amode;
+        renderArena();
+      });
+    });
+    body.querySelectorAll('[data-bet]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (arenaState.running) return;
+        var side = b.getAttribute('data-bet');
+        arenaState.bet = arenaState.bet === side ? '' : side;
         renderArena();
       });
     });
@@ -948,22 +1145,23 @@
           arenaState.teamA = pool.slice(0, n);
           arenaState.teamB = pool.slice(n, n * 2);
         }
+        arenaState.inspectedId = arenaState.teamA[0];
         renderArena();
       });
     });
-    body.querySelectorAll('[data-pick-fighter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (arenaState.running) return;
-        var id = btn.dataset.pickFighter;
-        if (arenaState.teamA.indexOf(id) !== -1 || arenaState.teamB.indexOf(id) !== -1) return;
-        if (Math.random() < 0.5) {
-          arenaState.teamA.shift();
-          arenaState.teamA.push(id);
-        } else {
-          arenaState.teamB.shift();
-          arenaState.teamB.push(id);
+    body.querySelectorAll('[data-pick-fighter], [data-inspect]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var id = btn.getAttribute('data-pick-fighter') || btn.getAttribute('data-inspect');
+        arenaState.inspectedId = id;
+        var insp = body.querySelector('#v15-fighter-inspector');
+        if (insp) {
+          insp.innerHTML = renderInspectorHTML(id);
+          bindInspectorActions();
+          body.querySelectorAll('.v15-roster-chip').forEach(function (c) {
+            c.classList.toggle('is-inspected', c.getAttribute('data-pick-fighter') === id);
+          });
         }
-        renderArena();
       });
     });
     body.querySelector('#v15-arena-speed').addEventListener('click', function () {
@@ -977,16 +1175,32 @@
     stopArenaTimer();
     var body = dialogEl.querySelector('#v15-hub-body');
     var logEl = body.querySelector('#v15-battle-log');
+    var stageEl = body.querySelector('#v19-arena-stage');
+    var ultBanner = body.querySelector('#v19-ult-banner');
     logEl.innerHTML = '';
 
-    var unitsA = arenaState.teamA.map(function (id) {
+    function makeUnit(id, side) {
       var base = findFighter(id);
-      return Object.assign({}, base, { side: 'a', curHp: base.hp });
-    });
-    var unitsB = arenaState.teamB.map(function (id) {
-      var base = findFighter(id);
-      return Object.assign({}, base, { side: 'b', curHp: base.hp });
-    });
+      return Object.assign({}, base, {
+        side: side,
+        curHp: base.hp,
+        shield: 0,
+        enr: 20,
+        burn: 0,
+        brk: 0,
+        silence: 0,
+        spdBoost: 0,
+        insight: false,
+        ctxStacks: 0,
+        atkBonus: 0,
+        pieUsed: false,
+        totalDmg: 0,
+        totalHeal: 0
+      });
+    }
+
+    var unitsA = arenaState.teamA.map(function (id) { return makeUnit(id, 'a'); });
+    var unitsB = arenaState.teamB.map(function (id) { return makeUnit(id, 'b'); });
 
     function appendLog(html, cls) {
       var div = document.createElement('div');
@@ -996,67 +1210,284 @@
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    function spawnFloat(u, text, cls) {
+      var el = body.querySelector('.v15-fighter[data-side="' + u.side + '"][data-fid="' + u.id + '"] .v19-fx-layer');
+      if (!el) return;
+      var sp = document.createElement('span');
+      sp.className = 'v19-float-num ' + (cls || 'dmg');
+      sp.textContent = text;
+      sp.style.left = (28 + Math.random() * 44) + '%';
+      el.appendChild(sp);
+      setTimeout(function () { sp.remove(); }, 920);
+    }
+
+    function showUltBanner(actor, skill) {
+      if (!ultBanner) return;
+      ultBanner.innerHTML =
+        '<img src="' + aiBase + esc(actor.file) + '" alt="">' +
+        '<div><span>💥 终极奥义 · ' + esc(actor.name) + '</span><strong>【' + esc(skill.name) + '】</strong><small>' + esc(skill.cry || skill.desc) + '</small></div>';
+      ultBanner.classList.remove('show');
+      void ultBanner.offsetWidth;
+      ultBanner.classList.add('show');
+      if (stageEl) {
+        stageEl.classList.remove('v19-shake');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('v19-shake');
+        setTimeout(function () { stageEl.classList.remove('v19-shake'); }, 450);
+      }
+      setTimeout(function () { ultBanner.classList.remove('show'); }, Math.round(1350 / arenaState.speed));
+    }
+
     function syncUnitUI(u, animCls) {
       var el = body.querySelector('.v15-fighter[data-side="' + u.side + '"][data-fid="' + u.id + '"]');
       if (!el) return;
       el.classList.toggle('ko', u.curHp <= 0);
-      var pct = Math.max(0, Math.round((u.curHp / u.hp) * 100));
+      var hpPct = Math.max(0, Math.round((u.curHp / u.hp) * 100));
+      var shPct = Math.min(100, Math.round((u.shield / u.hp) * 100));
       var fill = el.querySelector('.v15-hp-fill');
+      var shFill = el.querySelector('.v19-shield-fill');
       var txt = el.querySelector('.v15-hp-text');
-      if (fill) {
-        fill.style.width = pct + '%';
-        fill.classList.toggle('low', pct <= 30);
+      var shTxt = el.querySelector('.v19-shield-text');
+      var enrFill = el.querySelector('.v19-enr-fill');
+      var enrTxt = el.querySelector('.v19-enr-text');
+      var stRow = el.querySelector('.v19-status-row');
+      if (fill) { fill.style.width = hpPct + '%'; fill.classList.toggle('low', hpPct <= 30); }
+      if (shFill) shFill.style.width = shPct + '%';
+      if (txt) txt.textContent = 'HP ' + Math.max(0, u.curHp) + '/' + u.hp;
+      if (shTxt) shTxt.textContent = u.shield > 0 ? ('🛡 ' + u.shield) : '';
+      if (enrFill) {
+        enrFill.style.width = Math.min(100, u.enr) + '%';
+        enrFill.classList.toggle('full', u.enr >= 100);
       }
-      if (txt) txt.textContent = Math.max(0, u.curHp) + '/' + u.hp;
+      if (enrTxt) enrTxt.textContent = u.enr >= 100 ? '💥 满怒待发' : ('⚡ ' + u.enr + '/100');
+      if (stRow) {
+        var pills = [];
+        if (u.shield > 0) pills.push('<span class="v19-st-pill sh">🛡 盾 ' + u.shield + '</span>');
+        if (u.silence > 0) pills.push('<span class="v19-st-pill deb">🚫 沉默</span>');
+        if (u.brk > 0) pills.push('<span class="v19-st-pill deb">📉 破防</span>');
+        if (u.burn > 0) pills.push('<span class="v19-st-pill burn">🔥 灼烧</span>');
+        if (u.insight) pills.push('<span class="v19-st-pill buf">🎯 必暴</span>');
+        if (u.ctxStacks > 0) pills.push('<span class="v19-st-pill buf">📚 ×' + u.ctxStacks + '</span>');
+        if (u.spdBoost > 0) pills.push('<span class="v19-st-pill buf">⚡ 提速</span>');
+        if (!pills.length) pills.push('<span class="v19-st-pill trait">' + u.trait.icon + ' ' + esc(u.trait.name) + '</span>');
+        stRow.innerHTML = pills.join('');
+      }
       if (animCls) {
-        el.classList.remove('hit', 'atk');
+        el.classList.remove('hit', 'atk', 'crit-hit');
         void el.offsetWidth;
         el.classList.add(animCls);
-        setTimeout(function () { el.classList.remove(animCls); }, 360);
+        setTimeout(function () { el.classList.remove(animCls); }, 420);
       }
+    }
+
+    function dealDamage(actor, target, rawDmg, opts) {
+      opts = opts || {};
+      var effDef = target.def * (opts.trueDmg ? 0.42 : (opts.ignoreDef ? 0.5 : 1));
+      var dmg = Math.max(8, Math.round(rawDmg - effDef * 0.55));
+      if (target.brk > 0) dmg = Math.round(dmg * 1.25);
+      if (target.trait.id === 'qwen_fam' && dmg > 42) dmg = Math.round(dmg * 0.75);
+      var absorbed = Math.min(target.shield, dmg);
+      target.shield -= absorbed;
+      var hpLoss = dmg - absorbed;
+      target.curHp = Math.max(0, target.curHp - hpLoss);
+      actor.totalDmg += dmg;
+      target.enr = Math.min(100, target.enr + 14);
+      // Kimi passive: gain guaranteed crit insight when hit
+      if (target.curHp > 0 && target.trait.id === 'kimi_eye' && hpLoss > 0) target.insight = true;
+      // GPT passive: emergency shield below 40% HP once
+      if (target.curHp > 0 && target.trait.id === 'gpt_pie' && !target.pieUsed && target.curHp <= target.hp * 0.4) {
+        target.pieUsed = true;
+        target.shield += 42;
+        spawnFloat(target, '+42 🛡延期盾', 'shield');
+        appendLog('🥧 <strong>' + esc(target.name) + '</strong> 触发被动【发布会延期盾】，紧急套上 <span style="color:#38bdf8">42 点护盾</span>！');
+      }
+      spawnFloat(target, (opts.isCrit ? '⚡-' : '-') + dmg + (absorbed > 0 ? ' (盾挡' + absorbed + ')' : ''), opts.isCrit ? 'crit' : 'dmg');
+      syncUnitUI(target, opts.isCrit ? 'crit-hit' : 'hit');
+      return dmg;
     }
 
     unitsA.concat(unitsB).forEach(function (u) { syncUnitUI(u); });
     arenaState.running = true;
     var round = 0;
-    appendLog('⚔️ 对战开始！<strong>蓝方</strong> vs <strong>红方</strong> 正式交锋！');
+    var betText = arenaState.bet === 'a' ? '（已押注 🔵 蓝方）' : (arenaState.bet === 'b' ? '（已押注 🔴 红方）' : '');
+    appendLog('⚔️ 电子斗蛐蛐开锣！<strong>蓝方</strong> vs <strong>红方</strong> 正式交锋！' + betText);
 
     arenaState.timer = setInterval(function () {
       var aliveA = unitsA.filter(function (u) { return u.curHp > 0; });
       var aliveB = unitsB.filter(function (u) { return u.curHp > 0; });
-      if (!aliveA.length || !aliveB.length) {
+      if (!aliveA.length || !aliveB.length || round >= 40) {
         stopArenaTimer();
-        var winText = aliveA.length ? '🏆 蓝方获胜！' : '🏆 红方获胜！';
-          if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(4, '完成 AI 角色演武场对战', true);
-        appendLog(winText + ' 经过 ' + round + ' 回合激战分出胜负。', 'win');
+        var aWin = aliveA.length > aliveB.length || (aliveA.length === aliveB.length && aliveA.reduce(function (s, u) { return s + u.curHp; }, 0) >= aliveB.reduce(function (s, u) { return s + u.curHp; }, 0));
+        var winSide = aWin ? 'a' : 'b';
+        var allUnits = unitsA.concat(unitsB).sort(function (x, y) { return y.totalDmg - x.totalDmg; });
+        var mvp = allUnits[0];
+        var betWon = arenaState.bet && arenaState.bet === winSide;
+        var reward = 4 + (betWon ? 2 : 0);
+        if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(reward, betWon ? 'AI 演武场对战 + 押注猜中' : '完成 AI 角色演武场对战', true);
+        var betLine = arenaState.bet ? (betWon ? ' · 🎉 押注神预测！额外 +2 祈愿券！' : ' · 💨 毒奶翻车，下次再押！') : '';
+        appendLog(
+          '🏆 ' + (aWin ? '<strong>蓝方获胜！</strong>' : '<strong>红方获胜！</strong>') +
+          ' 共激战 ' + round + ' 回合 · 👑 MVP：<strong>' + esc(mvp.name) + '</strong>（总输出 ' + mvp.totalDmg + '）' +
+          ' · 已发放 <strong>+' + reward + ' 祈愿券</strong>' + betLine,
+          'win'
+        );
         markEventDone('arena');
         return;
       }
 
       round++;
-      var order = aliveA.concat(aliveB).sort(function (x, y) { return (y.spd + Math.random() * 6) - (x.spd + Math.random() * 6); });
+      var allAlive = aliveA.concat(aliveB);
+
+      // Every 3 rounds: random AI-circle chaos event!
+      if (round % 3 === 0 && Math.random() < 0.72) {
+        var ev = ARENA_EVENTS[Math.floor(Math.random() * ARENA_EVENTS.length)];
+        ev.apply(allAlive);
+        allAlive.forEach(function (u) { syncUnitUI(u); });
+        appendLog(ev.icon + ' <strong>' + ev.title + '</strong> ' + ev.desc, 'event');
+      }
+
+      // Gemini context stack every 2 rounds
+      if (round % 2 === 0) {
+        allAlive.forEach(function (u) {
+          if (u.trait.id === 'gemini_ctx') {
+            u.ctxStacks++;
+            u.atkBonus += 0.12;
+            syncUnitUI(u);
+          }
+        });
+      }
+
+      var order = allAlive.sort(function (x, y) { return (y.spd + y.spdBoost + Math.random() * 6) - (x.spd + x.spdBoost + Math.random() * 6); });
       var actor = order[0];
       var enemies = (actor.side === 'a' ? aliveB : aliveA);
       var target = enemies[Math.floor(Math.random() * enemies.length)];
-      var skill = actor.skills[Math.floor(Math.random() * actor.skills.length)];
+
+      // Start-of-turn passives & burn tick
+      if (actor.trait.id === 'gpt_pie') actor.enr = Math.min(100, actor.enr + 12);
+      if (actor.trait.id === 'qwen_fam' && actor.curHp < actor.hp) {
+        var qh = Math.min(actor.hp - actor.curHp, 10);
+        actor.curHp += qh; actor.totalHeal += qh;
+        spawnFloat(actor, '+' + qh, 'heal');
+      }
+      if (actor.burn > 0) {
+        actor.burn--;
+        var bd = 14;
+        actor.curHp = Math.max(1, actor.curHp - bd);
+        spawnFloat(actor, '🔥-' + bd, 'burn');
+        appendLog('🔥 <strong>' + esc(actor.name) + '</strong> 受到红温灼烧 <span style="color:#fb923c">-' + bd + '</span>');
+      }
+      if (actor.brk > 0) actor.brk--;
+
+      var ultSkill = actor.skills.find(function (s) { return s.ult; });
+      var normals = actor.skills.filter(function (s) { return !s.ult; });
+      var skill;
+      var silencedNow = actor.silence > 0;
+      if (silencedNow) {
+        actor.silence--;
+        skill = { name: '普通平 A（被封号沉默）', type: 'atk', mult: 0.85, desc: '被风控沉默，只能先平 A 一记' };
+      } else if (actor.enr >= 100 && ultSkill) {
+        skill = ultSkill;
+        actor.enr = 0;
+        showUltBanner(actor, skill);
+      } else {
+        // Smart AI pick: favor heal/shield when below 60% HP
+        var defSkill = normals.find(function (s) { return s.heal || s.shield; });
+        if (defSkill && actor.curHp < actor.hp * 0.6 && Math.random() < 0.55) skill = defSkill;
+        else skill = normals[Math.floor(Math.random() * normals.length)];
+        actor.enr = Math.min(100, actor.enr + 24);
+      }
 
       syncUnitUI(actor, 'atk');
-      if (skill.heal && actor.curHp < actor.hp * 0.85) {
-        var healVal = Math.min(actor.hp - actor.curHp, skill.heal + Math.floor(Math.random() * 8));
-        actor.curHp += healVal;
-        syncUnitUI(actor);
-        appendLog('R' + round + ' · <strong>' + esc(actor.name) + '</strong> 发动【' + esc(skill.name) + '】，回复 <span style="color:#34d399">+' + healVal + ' HP</span>（' + esc(skill.desc) + '）');
+
+      // Apply heal / shield / energy / insight self-effects
+      if (skill.heal) {
+        var hv = Math.min(actor.hp - actor.curHp, skill.heal + Math.floor(Math.random() * 8));
+        if (hv > 0) {
+          actor.curHp += hv; actor.totalHeal += hv;
+          spawnFloat(actor, '+' + hv, 'heal');
+        }
+      }
+      if (skill.shield) {
+        actor.shield = Math.min(95, actor.shield + skill.shield);
+        spawnFloat(actor, '+' + skill.shield + ' 🛡', 'shield');
+      }
+      if (skill.enr) actor.enr = Math.min(100, actor.enr + skill.enr);
+      if (skill.insight) actor.insight = true;
+
+      if (!skill.mult) {
+        appendLog('R' + round + ' · <strong>' + esc(actor.name) + '</strong> 发动【' + esc(skill.name) + '】' +
+          (skill.heal ? ' 回复 <span style="color:#34d399">+' + skill.heal + ' HP</span>' : '') +
+          (skill.shield ? ' 获得 <span style="color:#38bdf8">+' + skill.shield + ' 护盾</span>' : '') +
+          (skill.insight ? ' 并锁定 <span style="color:#fde047">🎯 下次必暴</span>' : ''));
       } else {
-        var isCrit = Math.random() < actor.crit;
-        var dmg = Math.round(actor.atk * (skill.mult || 1.2) * (0.9 + Math.random() * 0.22) * (isCrit ? 1.45 : 1));
-        target.curHp = Math.max(0, target.curHp - dmg);
-        syncUnitUI(target, 'hit');
+        var hits = skill.hits || 1;
+        var totalHitDmg = 0;
+        var anyCrit = false;
+        for (var h = 0; h < hits; h++) {
+          if (target.curHp <= 0) break;
+          var isCrit = actor.insight || (Math.random() < actor.crit);
+          if (actor.insight) actor.insight = false;
+          if (isCrit) anyCrit = true;
+          var critMult = isCrit ? (actor.trait.id === 'claude_ban' ? 1.72 : 1.48) : 1;
+          var raw = actor.atk * (1 + actor.atkBonus) * skill.mult * (0.92 + Math.random() * 0.18) * critMult;
+          var d = dealDamage(actor, target, raw, {
+            isCrit: isCrit,
+            trueDmg: !!skill.trueDmg,
+            ignoreDef: isCrit && actor.trait.id === 'ds_mit'
+          });
+          totalHitDmg += d;
+          if (isCrit && actor.trait.id === 'ds_mit') target.brk = Math.max(target.brk, 2);
+        }
+        if (skill.lifesteal && totalHitDmg > 0) {
+          var ls = Math.min(actor.hp - actor.curHp, Math.round(totalHitDmg * skill.lifesteal));
+          if (ls > 0) { actor.curHp += ls; actor.totalHeal += ls; spawnFloat(actor, '+' + ls + ' 🩸', 'heal'); }
+        }
+        if (skill.stealEnr && target.curHp > 0) {
+          var st = Math.min(target.enr, skill.stealEnr);
+          target.enr -= st; actor.enr = Math.min(100, actor.enr + st);
+        }
+        // Debuffs
+        var debNote = '';
+        if (target.curHp > 0) {
+          if (skill.debuff === 'burn') { target.burn = 2; debNote = ' 🔥挂灼烧'; }
+          else if (skill.debuff === 'break') { target.brk = 2; debNote = ' 📉挂破防'; }
+          else if (skill.debuff === 'silence' && Math.random() < 0.55) { target.silence = 1; debNote = ' 🚫封号沉默'; }
+          else if (actor.trait.id === 'claude_ban' && Math.random() < 0.25) { target.silence = 1; debNote = ' 🚫触发风控沉默'; }
+        }
+
+        // Grok chase passive
+        var chaseNote = '';
+        if (actor.trait.id === 'grok_chase' && target.curHp > 0 && Math.random() < 0.32) {
+          var cd = dealDamage(actor, target, actor.atk * 0.65, { isCrit: false });
+          chaseNote = ' · 🪓嘴炮追击 -' + cd;
+        }
+        // Doubao speed passive
+        if (actor.trait.id === 'db_fast' && Math.random() < 0.35) {
+          actor.spdBoost = Math.min(12, actor.spdBoost + 6);
+          var dh = Math.min(actor.hp - actor.curHp, 12);
+          if (dh > 0) { actor.curHp += dh; spawnFloat(actor, '+' + dh, 'heal'); }
+        }
+        // GLM hijack passive
+        if (actor.trait.id === 'glm_hijack' && target.curHp > 0 && Math.random() < 0.30) {
+          var gSt = Math.min(target.enr, 22);
+          target.enr -= gSt; actor.enr = Math.min(100, actor.enr + gSt);
+          actor.shield = Math.min(95, actor.shield + 18);
+          spawnFloat(actor, '+18 🛡接管', 'shield');
+        }
+
         appendLog(
-          'R' + round + ' · <strong>' + esc(actor.name) + '</strong> 使出【' + esc(skill.name) + '】击中 <strong>' + esc(target.name) + '</strong>，造成 <span style="color:#f43f5e">-' + dmg + '</span> 伤害' + (isCrit ? ' <strong>⚡暴击！</strong>' : '') + (target.curHp === 0 ? ' 💥 退场！' : ''),
-          isCrit ? 'crit' : ''
+          'R' + round + ' · <strong>' + esc(actor.name) + '</strong> ' +
+          (skill.ult ? '💥释放奥义【' : '使出【') + esc(skill.name) + '】' +
+          (hits > 1 ? '(' + hits + '连击) ' : '') +
+          '命中 <strong>' + esc(target.name) + '</strong>，造成 <span style="color:#f43f5e">-' + totalHitDmg + '</span>' +
+          (anyCrit ? ' <strong>⚡暴击!</strong>' : '') + debNote + chaseNote +
+          (target.curHp === 0 ? ' 💥 退场！' : ''),
+          skill.ult ? 'ult' : (anyCrit ? 'crit' : '')
         );
       }
-    }, Math.round(820 / arenaState.speed));
+      syncUnitUI(actor);
+      syncUnitUI(target);
+    }, Math.round(960 / arenaState.speed));
   }
 
   /* ==================== 4. 月度收藏总结海报 & Schema v15 存档中心 ==================== */
@@ -1269,7 +1700,7 @@
     g.fillText('图鉴 ' + foe.unlocked + '  ·  ' + foe.pulls + ' 抽', 560, 372);
 
     g.fillStyle = '#94a3b8'; g.font = '20px sans-serif';
-    g.fillText('zezeze.bbroot.com · 粘贴好友 PK 码即可生成真实对战合影', 60, 480);
+    g.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · 粘贴好友 PK 码即可生成真实对战合影', 60, 480);
     try {
       var a = document.createElement('a');
       a.download = 'zezeze-duo-pk-v' + APP_VER + '.png';
@@ -1301,7 +1732,7 @@
     g.fillText('高频题材：' + (tp.topCats.join(' / ') || '全图鉴漫游'), 60, 286);
     g.fillText('参考样本：' + tp.sampleCount + ' 幅画作' + (tp.isPreview ? '（未抽卡预览）' : '（已收藏）'), 60, 336);
     g.fillStyle = '#94a3b8'; g.font = '22px sans-serif';
-    g.fillText('zezeze.bbroot.com · 星穹馆藏宇宙', 60, 488);
+    g.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · 星穹馆藏宇宙', 60, 488);
     try {
       var a = document.createElement('a');
       a.download = 'zezeze-taste-card-v' + APP_VER + '.png';
@@ -1400,7 +1831,7 @@
     function finishPoster() {
       g.fillStyle = 'rgba(148,163,184,0.75)';
       g.font = '22px sans-serif';
-      g.fillText('zezeze.bbroot.com · 星穹馆藏宇宙', 76, H - 72);
+      g.fillText((window.ZEZEZE_GET_HOST ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com') + ' · 星穹馆藏宇宙', 76, H - 72);
       try {
         var a = document.createElement('a');
         a.download = 'zezeze-monthly-recap-v' + APP_VER + '.png';
