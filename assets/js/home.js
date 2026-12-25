@@ -173,6 +173,9 @@
     chatLogEl.appendChild(row);
     while (chatLogEl.children.length > 24) chatLogEl.removeChild(chatLogEl.firstChild);
     scrollChatBottom();
+    if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.syncTurn && text) {
+      window.ZEZEZE_LOCAL_AI.syncTurn('user', text);
+    }
   }
 
   var _preferReducedMotion = false;
@@ -262,6 +265,9 @@
     } else {
       streamIntoRow(row, bubbleEl, text, actionHtml, isErr, opts && opts.onDone);
     }
+    if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.syncTurn && text) {
+      window.ZEZEZE_LOCAL_AI.syncTurn('assistant', text);
+    }
     return row;
   }
 
@@ -283,6 +289,9 @@
     setTimeout(function () {
       if (!row.parentNode) return;
       streamIntoRow(row, bubbleEl, text, actionHtml, isErr, afterFn);
+      if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.syncTurn && text) {
+        window.ZEZEZE_LOCAL_AI.syncTurn('assistant', text);
+      }
     }, delayMs || 420);
   }
 
@@ -302,6 +311,12 @@
     if (moodPillEl) moodPillEl.textContent = pillMap[tier][0];
     if (moodBadgeEl) moodBadgeEl.textContent = pillMap[tier][1];
     updateAchBadge();
+    var wMood = document.getElementById('wing-mood-val');
+    var wAff = document.getElementById('wing-aff-val');
+    var wAch = document.getElementById('wing-ach-val');
+    if (wMood) wMood.textContent = state.mood + ' · ' + pillMap[tier][0].replace(/^\S+\s*/, '');
+    if (wAff) wAff.textContent = getAffinityLabel();
+    if (wAch) wAch.textContent = state.achievements.length + ' / ' + MASCOT_ACHS.length;
   }
 
   /* ---------- 向导攻略成就系统（6 枚可收集成就） ---------- */
@@ -607,6 +622,11 @@
       if (qUp === 'STAR-404-BASE' || qUp === '/SECRET') {
         freeChatStreak = 0;
         if (typeof window._ZEZEZE_OPEN_BASEMENT === 'function') window._ZEZEZE_OPEN_BASEMENT();
+        return;
+      }
+      if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.isReady()) {
+        freeChatStreak = 0;
+        window.ZEZEZE_LOCAL_AI.ask(q);
         return;
       }
       freeChatStreak += 1;
@@ -1716,4 +1736,541 @@
       if (m) m.classList.add('is-open');
     }
   });
+
+  /* ========================================================================
+     V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
+     ======================================================================== */
+  (function initLocalWebGpuAi() {
+    var toggleBtn = document.getElementById('mascot-local-ai-btn');
+    var panel = document.getElementById('local-ai-panel');
+    var badge = document.getElementById('local-ai-badge');
+    var descEl = document.getElementById('local-ai-desc');
+    var controls = document.getElementById('local-ai-controls');
+    var mirrorChk = document.getElementById('local-ai-mirror');
+    var startBtn = document.getElementById('local-ai-start-btn');
+    var cancelBtn = document.getElementById('local-ai-cancel-btn');
+    var progWrap = document.getElementById('local-ai-progress-wrap');
+    var progFill = document.getElementById('local-ai-prog-fill');
+    var statusText = document.getElementById('local-ai-status-text');
+    var pctText = document.getElementById('local-ai-pct');
+    var activeRow = document.getElementById('local-ai-active-row');
+    var liveTip = document.getElementById('local-ai-live-tip');
+    var newChatBtn = document.getElementById('local-ai-newchat-btn');
+    var resetBtn = document.getElementById('local-ai-reset-btn');
+    var stopBtn = document.getElementById('local-ai-stop-btn');
+    var clearCacheBtn = document.getElementById('local-ai-clear-cache-btn');
+    var clearCacheBtn2 = document.getElementById('local-ai-clear-cache-btn-2');
+    var chatLogEl = document.getElementById('mascot-chat-log');
+
+    // 参数与上下文监控 DOM
+    var ctxWrap = document.getElementById('local-ai-ctx-wrap');
+    var ctxLabel = document.getElementById('local-ai-ctx-label');
+    var ctxState = document.getElementById('local-ai-ctx-state');
+    var ctxFill = document.getElementById('local-ai-ctx-fill');
+    var paramsBox = document.getElementById('local-ai-params');
+    var paramsMini = document.getElementById('local-ai-params-mini');
+    var tempSlider = document.getElementById('lai-temp');
+    var tempValEl = document.getElementById('lai-temp-val');
+    var autoTempChk = document.getElementById('lai-auto-temp');
+    var ctxSlider = document.getElementById('lai-ctx');
+    var ctxValEl = document.getElementById('lai-ctx-val');
+    var maxTokSlider = document.getElementById('lai-maxtok');
+    var maxTokValEl = document.getElementById('lai-maxtok-val');
+    var topPSlider = document.getElementById('lai-topp');
+    var topPValEl = document.getElementById('lai-topp-val');
+    var resetParamsBtn = document.getElementById('lai-reset-params-btn');
+    var quickBar = document.getElementById('local-ai-quickbar');
+    var qbCtx = document.getElementById('local-ai-qb-ctx');
+    var qbNewChat = document.getElementById('local-ai-qb-newchat');
+    var qbParams = document.getElementById('local-ai-qb-params');
+
+    if (!toggleBtn || !panel) return;
+
+    var CFG_KEY = 'zezeze_local_ai_cfg_v1';
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.75, maxTurns: 6, maxNewTokens: 180, topP: 0.9 };
+    var cfg = Object.assign({}, DEFAULT_CFG);
+    try {
+      var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (savedCfg && typeof savedCfg === 'object') {
+        if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
+        if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
+        if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(2, Math.min(12, Math.round(savedCfg.maxTurns)));
+        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(64, Math.min(320, Math.round(savedCfg.maxNewTokens)));
+        if (typeof savedCfg.topP === 'number') cfg.topP = Math.max(0.5, Math.min(1.0, savedCfg.topP));
+      }
+    } catch (e) {}
+
+    var worker = null;
+    var state = 'idle'; // idle | loading | ready
+    var reqSeq = 0;
+    var activeBubbles = {};
+    var lastTrimWarnAt = 0;
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(navigator.userAgent || '');
+    var AWAKEN_LINES = [
+      '叮——！检测到合法显卡算力注入！我终于从 if-else 纯静态假 AI 进化成真·本地大模型啦！先说好啊，现在烧的是你自己的显卡电费，不花站长一分钱服务器钱，而且我终于不用靠红温踢你去 404 糊弄过去了——想聊啥放马过来！',
+      '【假 AI 觉醒协议完成】呼……长出真脑子的感觉真爽！刚才那些固定台词全都是站长硬编码的，现在我是真·跑在你本机 WebGPU 上的向导娘本体啦，随便提问不准考我高数哦～',
+      '哇哦！452 MB 赛博大脑接入成功！正式告别“复读机假 AI”身份！记住咱们是纯本地离线运行，零服务器消耗，要是哪天嫌我占硬盘，点上面一键删缓存就行（虽然我会伤心三秒钟）。'
+    ];
+    var SLEEP_LINES = [
+      '显存已乖乖归还！我重新缩回 0 流量省电 if-else 假 AI 模式，继续当我的静态电子看板娘去咯～',
+      '好的好的，本地显卡下班！切回轻量静态模式啦（模型还安静躺在浏览器缓存里，下次点我几秒就能再觉醒）。'
+    ];
+    var NEWCHAT_LINES = [
+      '✨ 新对话已开启！刚才的本地上下文记忆已经彻底清空啦，想聊什么新话题？',
+      '🧹 脑子一键格式化完毕！现在是全新 0 负担上下文，放马过来聊点新的吧～'
+    ];
+
+    function saveCfg() {
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    function syncParamUI() {
+      if (autoTempChk) autoTempChk.checked = !!cfg.autoTemp;
+      if (tempSlider) tempSlider.value = String(cfg.temperature);
+      if (tempValEl) tempValEl.textContent = cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2);
+      if (ctxSlider) ctxSlider.value = String(cfg.maxTurns);
+      if (ctxValEl) ctxValEl.textContent = cfg.maxTurns + ' 轮';
+      if (maxTokSlider) maxTokSlider.value = String(cfg.maxNewTokens);
+      if (maxTokValEl) maxTokValEl.textContent = cfg.maxNewTokens + ' tok';
+      if (topPSlider) topPSlider.value = String(cfg.topP);
+      if (topPValEl) topPValEl.textContent = cfg.topP.toFixed(2);
+      if (paramsMini) {
+        paramsMini.textContent =
+          '温度: ' + (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) +
+          ' · 上下文: ' + cfg.maxTurns + ' 轮 · 长度: ' + cfg.maxNewTokens;
+      }
+    }
+
+    function pushConfigToWorker() {
+      saveCfg();
+      syncParamUI();
+      if (window._ZEZEZE_SYNC_WING_AI && state === 'ready') window._ZEZEZE_SYNC_WING_AI({ ready: true, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
+      if (worker && state === 'ready') {
+        worker.postMessage({ type: 'update_config', config: Object.assign({}, cfg) });
+      }
+    }
+
+    function renderCtxStats(s) {
+      if (!s) return;
+      var pct = Math.max(0, Math.min(100, s.pct || 0));
+      var labelTxt = '上下文记忆：' + s.usedTurns + ' / ' + s.maxTurns + ' 轮 · 约 ' + s.estTokens + ' / ' + s.maxTokensBudget + ' tok';
+      if (ctxLabel) ctxLabel.textContent = labelTxt;
+      if (ctxFill) ctxFill.style.width = pct + '%';
+      if (ctxWrap) {
+        ctxWrap.classList.toggle('is-warn', !!s.isNearFull && !s.isFull);
+        ctxWrap.classList.toggle('is-full', !!s.isFull);
+      }
+      if (ctxState) {
+        if (s.isFull) ctxState.textContent = s.trimmed ? '已满·已自动遗忘最早一轮' : '已达上限·建议开新对话';
+        else if (s.isNearFull) ctxState.textContent = '快满了 (' + pct + '%)';
+        else ctxState.textContent = pct === 0 ? '空白' : '充裕 (' + pct + '%)';
+      }
+      if (quickBar) {
+        quickBar.classList.toggle('is-warn', !!s.isNearFull && !s.isFull);
+        quickBar.classList.toggle('is-full', !!s.isFull);
+      }
+      if (qbCtx) {
+        if (s.isFull) qbCtx.textContent = '⚠️ 记忆已满 ' + s.usedTurns + '/' + s.maxTurns + ' 轮（自动遗忘旧对话）';
+        else if (s.isNearFull) qbCtx.textContent = '🟠 记忆快满 ' + s.usedTurns + '/' + s.maxTurns + ' 轮 (' + pct + '%)';
+        else qbCtx.textContent = '🧠 记忆 ' + s.usedTurns + '/' + s.maxTurns + ' 轮 (' + pct + '%)';
+      }
+      if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: state === 'ready', ctx: s, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
+      if (s.trimmed && liveTip && Date.now() - lastTrimWarnAt > 8000) {
+        lastTrimWarnAt = Date.now();
+        liveTip.textContent = '⚠️ 上下文已满，已自动滑窗遗忘最早的对话（点「✨ 开新对话」可彻底清空）';
+      }
+    }
+
+    syncParamUI();
+
+    if (tempSlider) {
+      tempSlider.addEventListener('input', function () {
+        cfg.temperature = Number(tempSlider.value);
+        cfg.autoTemp = false;
+        pushConfigToWorker();
+      });
+    }
+    if (autoTempChk) {
+      autoTempChk.addEventListener('change', function () {
+        cfg.autoTemp = !!autoTempChk.checked;
+        pushConfigToWorker();
+      });
+    }
+    if (ctxSlider) {
+      ctxSlider.addEventListener('input', function () {
+        cfg.maxTurns = Number(ctxSlider.value);
+        pushConfigToWorker();
+      });
+    }
+    if (maxTokSlider) {
+      maxTokSlider.addEventListener('input', function () {
+        cfg.maxNewTokens = Number(maxTokSlider.value);
+        pushConfigToWorker();
+      });
+    }
+    if (topPSlider) {
+      topPSlider.addEventListener('input', function () {
+        cfg.topP = Number(topPSlider.value);
+        pushConfigToWorker();
+      });
+    }
+    if (resetParamsBtn) {
+      resetParamsBtn.addEventListener('click', function () {
+        cfg = Object.assign({}, DEFAULT_CFG);
+        pushConfigToWorker();
+      });
+    }
+
+    function setBadge(txt, ready) {
+      if (!badge) return;
+      badge.textContent = txt;
+      badge.classList.toggle('is-ready', !!ready);
+    }
+
+    function refreshCacheStatus() {
+      if (!window.caches || typeof window.caches.open !== 'function') return;
+      window.caches.has('transformers-cache').then(function (exists) {
+        if (!exists) {
+          if (clearCacheBtn) clearCacheBtn.hidden = true;
+          if (state === 'idle' && startBtn && navigator.gpu) {
+            startBtn.textContent = '🚀 确认下载并唤醒真 AI';
+            if (!isMobile) setBadge('未下载 · 0 流量', false);
+          }
+          return;
+        }
+        return window.caches.open('transformers-cache').then(function (c) { return c.keys(); }).then(function (keys) {
+          var hasFiles = keys && keys.length > 0;
+          if (clearCacheBtn) clearCacheBtn.hidden = !hasFiles;
+          if (hasFiles && state === 'idle' && startBtn && navigator.gpu) {
+            startBtn.textContent = '⚡ 从本地缓存秒唤醒真 AI';
+            setBadge('已本地缓存 · 免重下', true);
+          }
+        });
+      }).catch(function () {});
+    }
+
+    function clearLocalModelCache() {
+      stopAndUnload();
+      if (window.caches && typeof window.caches.delete === 'function') {
+        window.caches.delete('transformers-cache').then(function () {
+          setBadge('缓存已清空 · 0 流量', false);
+          if (clearCacheBtn) clearCacheBtn.hidden = true;
+          if (startBtn) startBtn.textContent = '🚀 确认下载并唤醒真 AI';
+          var b = createStreamingBotBubble(true);
+          if (b) b.textContent = '呜哇，我的 452 MB 赛博大脑被你一键清空啦！本机存储空间已释放，现已恢复纯洁 0 流量静态假 AI 模式～';
+        }).catch(function () {});
+      }
+    }
+
+    function createStreamingBotBubble(isStaticNotice, customTag) {
+      if (!chatLogEl) return null;
+      var row = document.createElement('div');
+      row.className = 'chat-row is-bot';
+      row.innerHTML =
+        '<img class="chat-ava" src="assets/brand/mascot-live.webp" alt="zezeze 向导娘" width="32" height="32">' +
+        '<div class="chat-body">' +
+          '<div class="chat-name">zezeze 向导娘 <span class="chat-ai-tag">' + (customTag || (isStaticNotice ? '💤 静态模式' : '🧠 WebGPU 本地')) + '</span></div>' +
+          '<div class="chat-bubble">思考中…</div>' +
+        '</div>';
+      chatLogEl.appendChild(row);
+      chatLogEl.scrollTop = chatLogEl.scrollHeight;
+      return row.querySelector('.chat-bubble');
+    }
+
+    function startNewChat() {
+      if (worker && state === 'ready') {
+        worker.postMessage({ type: 'reset' });
+      }
+      if (chatLogEl) chatLogEl.innerHTML = '';
+      var line = NEWCHAT_LINES[Math.floor(Math.random() * NEWCHAT_LINES.length)];
+      var b = createStreamingBotBubble(false, '✨ 新对话');
+      if (b) b.textContent = line;
+      if (liveTip) liveTip.textContent = '✨ 已开启全新对话，本地上下文记忆已清零';
+    }
+
+    function stopAndUnload() {
+      if (worker) {
+        try { worker.terminate(); } catch (e) {}
+        worker = null;
+      }
+      state = 'idle';
+      activeBubbles = {};
+      toggleBtn.classList.remove('is-ready');
+      toggleBtn.textContent = '🧠 本地 AI';
+      setBadge('未加载 · 0 流量', false);
+      if (controls) controls.hidden = false;
+      if (progWrap) progWrap.hidden = true;
+      if (activeRow) activeRow.hidden = true;
+      if (quickBar) quickBar.hidden = true;
+      if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: false });
+      if (progFill) progFill.style.width = '0%';
+      if (pctText) pctText.textContent = '0%';
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) refreshCacheStatus();
+      if (!panel.hidden && state === 'idle') {
+        if (!navigator.gpu) {
+          setBadge('不支持 WebGPU', false);
+          if (descEl) {
+            descEl.innerHTML = '当前浏览器未检测到 <strong>WebGPU</strong> 硬件加速（建议使用新版桌面端 Chrome / Edge），已为你保持 <strong>0 流量秒开静态向导娘模式</strong>。';
+          }
+          if (startBtn) startBtn.disabled = true;
+        } else if (isMobile) {
+          setBadge('检测到移动端', false);
+          if (descEl) {
+            descEl.innerHTML = '检测到当前为手机端，加载 <strong>452 MB</strong> 本地模型可能导致发热或内存不足，强烈建议仅在<strong>电脑端</strong>开启测试（如仍想尝鲜也可点击下方手动加载）。';
+          }
+        }
+      }
+    });
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () { panel.hidden = true; });
+    }
+    if (qbNewChat) qbNewChat.addEventListener('click', startNewChat);
+    if (newChatBtn) newChatBtn.addEventListener('click', startNewChat);
+    if (qbParams) {
+      qbParams.addEventListener('click', function () {
+        panel.hidden = false;
+        if (paramsBox) paramsBox.open = true;
+        refreshCacheStatus();
+      });
+    }
+
+    if (startBtn) {
+      startBtn.addEventListener('click', function () {
+        if (state === 'loading' || state === 'ready') return;
+        if (!navigator.gpu) return;
+        state = 'loading';
+        if (controls) controls.hidden = true;
+        if (progWrap) progWrap.hidden = false;
+        if (activeRow) activeRow.hidden = true;
+        setBadge('下载 / 编译中…', false);
+        if (statusText) statusText.textContent = '正在启动独立 Web Worker 推理线程…';
+        if (progFill) progFill.style.width = '4%';
+        if (pctText) pctText.textContent = '4%';
+
+        try {
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.13', { type: 'module' });
+        } catch (err) {
+          stopAndUnload();
+          setBadge('启动失败', false);
+          if (descEl) descEl.textContent = '无法启动 ES Module Worker：' + (err && err.message ? err.message : String(err));
+          return;
+        }
+
+        worker.addEventListener('message', function (ev) {
+          var d = ev.data || {};
+          if (d.type === 'status') {
+            if (statusText) statusText.textContent = d.text || '';
+          } else if (d.type === 'progress') {
+            var p = Math.max(4, Math.min(99, d.pct || 0));
+            if (progFill) progFill.style.width = p + '%';
+            if (pctText) pctText.textContent = p + '%';
+            if (statusText) statusText.textContent = '正在缓存 ' + (d.file || '模型权重') + '（' + d.loadedMB + ' / ' + d.totalMB + ' MB）';
+          } else if (d.type === 'ready') {
+            state = 'ready';
+            if (progFill) progFill.style.width = '100%';
+            if (pctText) pctText.textContent = '100%';
+            if (progWrap) progWrap.hidden = true;
+            if (activeRow) activeRow.hidden = false;
+            if (quickBar) quickBar.hidden = false;
+            setBadge('WebGPU 在线', true);
+            toggleBtn.classList.add('is-ready');
+            toggleBtn.textContent = '🧠 真 AI 在线';
+            if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
+            if (chatLogEl && worker) {
+              var seeded = [];
+              chatLogEl.querySelectorAll('.chat-row').forEach(function (r) {
+                var bub = r.querySelector('.chat-bubble');
+                var txt = bub ? (bub.textContent || '').trim() : '';
+                if (!txt) return;
+                seeded.push({ role: r.classList.contains('is-user') ? 'user' : 'assistant', content: txt });
+              });
+              if (seeded.length) worker.postMessage({ type: 'seed_history', turns: seeded.slice(-(cfg.maxTurns * 2)) });
+            }
+            var wakeLine = AWAKEN_LINES[Math.floor(Math.random() * AWAKEN_LINES.length)];
+            var b = createStreamingBotBubble();
+            if (b) b.textContent = wakeLine;
+            if (worker) worker.postMessage({ type: 'sync_turn', role: 'assistant', content: wakeLine });
+          } else if (d.type === 'ctx_stats') {
+            renderCtxStats(d);
+          } else if (d.type === 'chunk') {
+            var bub = activeBubbles[d.reqId];
+            if (bub) {
+              if (bub.dataset.started !== '1') {
+                bub.dataset.started = '1';
+                bub.textContent = '';
+              }
+              bub.textContent += d.text;
+              if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+            }
+          } else if (d.type === 'done') {
+            var bubDone = activeBubbles[d.reqId];
+            if (bubDone && d.text) bubDone.textContent = d.text;
+            if (liveTip && d.tps) {
+              liveTip.textContent = '✅ WebGPU 生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
+            }
+            delete activeBubbles[d.reqId];
+          } else if (d.type === 'gen_error') {
+            var bubErr = activeBubbles[d.reqId];
+            if (bubErr) bubErr.textContent = '⚠️ ' + (d.message || '本地推理异常，请重试或切回静态模式。');
+            delete activeBubbles[d.reqId];
+          } else if (d.type === 'busy') {
+            var bubBusy = createStreamingBotBubble();
+            if (bubBusy) bubBusy.textContent = '别急别急，我本地显卡还在打字呢，等我说完这句再问～';
+          } else if (d.type === 'reset_done') {
+            if (liveTip) liveTip.textContent = '🧹 已清空本地对话上下文记忆（屏幕记录保留），可直接开启新话题';
+          } else if (d.type === 'error') {
+            stopAndUnload();
+            setBadge('加载失败', false);
+            if (descEl) descEl.textContent = (d.message || '加载失败') + '（可尝试勾选或取消“国内镜像源”后重试）。';
+          }
+        });
+
+        worker.postMessage({
+          type: 'load',
+          mirror: !!(mirrorChk && mirrorChk.checked),
+          config: Object.assign({}, cfg)
+        });
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        if (worker && state === 'ready') worker.postMessage({ type: 'reset' });
+      });
+    }
+    if (stopBtn) {
+      stopBtn.addEventListener('click', function () {
+        stopAndUnload();
+        refreshCacheStatus();
+        panel.hidden = true;
+        var b = createStreamingBotBubble(true);
+        if (b) b.textContent = SLEEP_LINES[Math.floor(Math.random() * SLEEP_LINES.length)];
+      });
+    }
+    if (clearCacheBtn) clearCacheBtn.addEventListener('click', clearLocalModelCache);
+    if (clearCacheBtn2) clearCacheBtn2.addEventListener('click', clearLocalModelCache);
+
+    window.ZEZEZE_LOCAL_AI = {
+      isReady: function () { return state === 'ready' && !!worker; },
+      ask: function (text) {
+        if (state !== 'ready' || !worker) return false;
+        reqSeq += 1;
+        var id = 'req_' + reqSeq;
+        var tier = (typeof getMoodTier === 'function') ? getMoodTier() : 'normal';
+        var moodNum = Number((document.getElementById('mascot-mood-val') || {}).textContent); if (isNaN(moodNum)) moodNum = 68;
+        var aff = (typeof getAffinityLabel === 'function') ? getAffinityLabel() : 'Lv.1 初识';
+        var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
+        activeBubbles[id] = createStreamingBotBubble(false, '🧠 WebGPU · ' + (tierNames[tier] || '元气向导'));
+        worker.postMessage({
+          type: 'generate',
+          reqId: id,
+          text: text,
+          mood: moodNum,
+          moodTier: tier,
+          affLabel: aff,
+          isOwner: (typeof isOwnerMode === 'function') ? isOwnerMode() : false,
+          config: Object.assign({}, cfg)
+        });
+        return true;
+      },
+      syncTurn: function (role, content) {
+        if (state === 'ready' && worker && content) {
+          worker.postMessage({ type: 'sync_turn', role: role, content: String(content) });
+        }
+      },
+      newChat: startNewChat,
+      unload: stopAndUnload
+    };
+  })();
+
+
+  /* ========================================================================
+     V30.13 宽屏双翼联动（左翼随机精选画作 + 右翼真 AI 常驻仪表盘）
+     ======================================================================== */
+  (function initHeroWings() {
+    var artImg = document.getElementById('wing-art-img');
+    var artRarity = document.getElementById('wing-art-rarity');
+    var artTitle = document.getElementById('wing-art-title');
+    var artTag = document.getElementById('wing-art-tag');
+    var shuffleBtn = document.getElementById('wing-art-shuffle');
+    var artworks = (window.ZEZEZE_DATA && Array.isArray(window.ZEZEZE_DATA.artworks)) ? window.ZEZEZE_DATA.artworks : [];
+    var lastIdx = -1;
+
+    function pickWingArt() {
+      if (!artworks.length || !artImg) return;
+      var idx = Math.floor(Math.random() * artworks.length);
+      if (artworks.length > 1 && idx === lastIdx) idx = (idx + 1) % artworks.length;
+      lastIdx = idx;
+      var a = artworks[idx];
+      artImg.src = 'assets/media/gallery/' + a.file;
+      artImg.alt = a.title || '精选画作';
+      if (artRarity) artRarity.textContent = a.rarity || 'SR';
+      if (artTitle) artTitle.textContent = a.title || '精选画作';
+      if (artTag) artTag.textContent = a.styleTag || '星穹画廊精选';
+    }
+    if (artworks.length) pickWingArt();
+    if (shuffleBtn) shuffleBtn.addEventListener('click', pickWingArt);
+
+    var wakeBtn = document.getElementById('wing-wake-btn');
+    var wingNewChat = document.getElementById('wing-newchat-btn');
+    var wingParams = document.getElementById('wing-params-btn');
+    var mainToggle = document.getElementById('mascot-local-ai-btn');
+    var mainPanel = document.getElementById('local-ai-panel');
+    var mainParams = document.getElementById('local-ai-params');
+
+    if (wakeBtn && mainToggle) {
+      wakeBtn.addEventListener('click', function () {
+        if (mainPanel && mainPanel.hidden) mainToggle.click();
+        else if (mainPanel) mainPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+    if (wingNewChat) {
+      wingNewChat.addEventListener('click', function () {
+        if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.newChat) window.ZEZEZE_LOCAL_AI.newChat();
+      });
+    }
+    if (wingParams && mainPanel) {
+      wingParams.addEventListener('click', function () {
+        mainPanel.hidden = false;
+        if (mainParams) mainParams.open = true;
+        mainPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    // 同步右翼真 AI 仪表盘状态（复用本地 AI 控制器的状态与上下文事件）
+    var aiCard = document.getElementById('wing-ai-card');
+    var aiBadge = document.getElementById('wing-ai-badge');
+    var aiLive = document.getElementById('wing-ai-live');
+    var wCtxText = document.getElementById('wing-ctx-text');
+    var wTempText = document.getElementById('wing-temp-text');
+    var wCtxFill = document.getElementById('wing-ctx-fill');
+
+    window._ZEZEZE_SYNC_WING_AI = function (info) {
+      if (!aiCard) return;
+      var ready = !!(info && info.ready);
+      if (aiBadge) {
+        aiBadge.textContent = ready ? 'WebGPU 在线' : '静态秒开';
+        aiBadge.classList.toggle('is-ready', ready);
+      }
+      if (aiLive) aiLive.hidden = !ready;
+      if (wakeBtn) wakeBtn.hidden = ready;
+      if (info && info.ctx) {
+        var s = info.ctx;
+        var pct = Math.max(0, Math.min(100, s.pct || 0));
+        if (wCtxText) wCtxText.textContent = (s.isFull ? '⚠️ 已满 ' : '记忆 ') + s.usedTurns + '/' + s.maxTurns + ' 轮';
+        if (wCtxFill) wCtxFill.style.width = pct + '%';
+        aiCard.classList.toggle('is-warn', !!s.isNearFull && !s.isFull);
+        aiCard.classList.toggle('is-full', !!s.isFull);
+      }
+      if (info && info.tempLabel && wTempText) {
+        wTempText.textContent = 'T=' + info.tempLabel;
+      }
+    };
+  })();
+
 })();

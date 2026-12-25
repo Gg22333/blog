@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.7">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.13">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.7">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.7">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.7">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.7">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.13">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.13">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.13">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.13">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.7">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.13">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.7" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.13" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -64,7 +64,42 @@
           </div>
         </div>
 
-        <div class="mascot-stage mascot-llm" id="mascot-stage" data-mood="normal" aria-label="首页吉祥物仿 LLM 微养成交互窗口">
+        <div class="hero-stage-shell">
+          <!-- 左翼（宽屏 ≥1260px 显示）：今日随机精选画作 + 自研作品速览 -->
+          <aside class="hero-wing hero-wing-left" id="hero-wing-left" aria-label="精选画作与自研作品速览">
+            <div class="wing-card wing-art-card">
+              <div class="wing-head">
+                <span class="wing-eyebrow">✦ 今日随机精选</span>
+                <button type="button" class="wing-mini-btn" id="wing-art-shuffle" title="换一幅精选画作">🎲 换一幅</button>
+              </div>
+              <a class="wing-art-frame" id="wing-art-link" href="posts/comfyui-gallery.html">
+                <img id="wing-art-img" src="assets/media/gallery/maojin-heifa.webp" alt="精选画作预览" loading="lazy" decoding="async">
+                <span class="wing-art-rarity" id="wing-art-rarity">SP</span>
+              </a>
+              <div class="wing-art-meta">
+                <strong id="wing-art-title">毛巾·黑发</strong>
+                <span id="wing-art-tag">纯棉毛圈织物</span>
+              </div>
+              <a class="wing-foot-link" href="posts/comfyui-gallery.html">进入全息图鉴细品 →</a>
+            </div>
+
+            <div class="wing-card wing-dev-card">
+              <div class="wing-head">
+                <span class="wing-eyebrow">🚀 正在爆肝</span>
+                <span class="wing-pill">Devlog</span>
+              </div>
+              <strong class="wing-dev-title">自研独立游戏 &amp; 动画短片</strong>
+              <p class="wing-dev-desc">记录独立游戏原型、Steam 企划与 2D 蜡笔风动画短片制作进度，零广告纯热爱折腾。</p>
+              <div class="wing-dev-tags">
+                <span>🎮 独立游戏</span>
+                <span>🎬 动画短片</span>
+                <span>🛠️ ComfyUI</span>
+              </div>
+              <a class="wing-foot-link" href="works.html">前往自研作品展厅 →</a>
+            </div>
+          </aside>
+
+          <div class="mascot-stage mascot-llm" id="mascot-stage" data-mood="normal" aria-label="首页吉祥物仿 LLM 微养成交互窗口">
           <!-- 顶部 HUD：头像 + 心情值 + 好感等级 -->
           <div class="mascot-llm-head">
             <button type="button" class="mascot-avatar-btn is-mini" id="mascot-avatar-btn" aria-label="点击摸摸头" title="轻点摸头加心情，疯狂连戳会红温！">
@@ -82,6 +117,7 @@
                 <button type="button" class="mascot-ach-pill" id="mascot-ach-btn" title="查看向导攻略成就">🏆 <span id="mascot-ach-count">0/6</span></button>
                 <button type="button" class="mascot-ach-pill" id="mascot-theater-btn" title="切换 Galgame 全屏沉浸剧场模式">🎭 剧场</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-term-btn" title="打开全站极客虚拟终端 (~)" onclick="window.ZEZEZE_TERM&&window.ZEZEZE_TERM.toggle()">&gt;_ 终端</button>
+                <button type="button" class="mascot-ach-pill mascot-local-ai-btn" id="mascot-local-ai-btn" title="可选开启电脑端 WebGPU 本地真 AI 对话（0 服务器消耗，手动确认后才下载）">🧠 本地 AI</button>
               </div>
               <div class="mascot-mood-meter" title="心情值会影响她的语气：高心情更甜，低心情更毒舌，归零会被踢进 404">
                 <span class="mood-label">心情 <strong id="mascot-mood-val">68</strong></span>
@@ -92,6 +128,94 @@
           </div>
 
           <!-- 仿 LLM 对话消息流 -->
+          <div class="local-ai-panel" id="local-ai-panel" hidden>
+            <div class="local-ai-head">
+              <strong>🧠 浏览器本地真 AI 模式（实验测试）</strong>
+              <span class="local-ai-badge" id="local-ai-badge">未加载 · 0 流量</span>
+            </div>
+            <p class="local-ai-desc" id="local-ai-desc">
+              使用 <strong>Qwen2.5-0.5B-abliterated-v3 (ONNX q4f16)</strong> 直接跑在你的电脑显卡（WebGPU）上，<strong>0 服务器算力与流量消耗</strong>。仅在首页对话舞台运行（切去抽卡/斗蛐蛐页自动释放显存防卡顿），首次下载约 <strong>452 MB</strong> 后缓存在本机浏览器，回首页可秒唤醒，也可随时一键删干净；手机/低配机建议保持默认静态秒开模式。
+            </p>
+            <div class="local-ai-controls" id="local-ai-controls">
+              <label class="local-ai-mirror-label">
+                <input type="checkbox" id="local-ai-mirror" checked>
+                使用国内镜像源 (hf-mirror.com)
+              </label>
+              <div class="local-ai-btn-row">
+                <button type="button" class="local-ai-act primary" id="local-ai-start-btn">🚀 确认下载并唤醒真 AI</button>
+                <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 删除本地缓存</button>
+                <button type="button" class="local-ai-act" id="local-ai-cancel-btn">收起</button>
+              </div>
+            </div>
+            <div class="local-ai-progress-wrap" id="local-ai-progress-wrap" hidden>
+              <div class="local-ai-prog-track"><div class="local-ai-prog-fill" id="local-ai-prog-fill"></div></div>
+              <div class="local-ai-prog-meta"><span id="local-ai-status-text">准备加载…</span><span id="local-ai-pct">0%</span></div>
+            </div>
+            <div class="local-ai-active-row" id="local-ai-active-row" hidden>
+              <div class="local-ai-active-top">
+                <span class="local-ai-live-tip" id="local-ai-live-tip">✅ WebGPU 本地大脑已就绪，现在可以直接自由聊天</span>
+                <div class="local-ai-btn-row">
+                  <button type="button" class="local-ai-act primary" id="local-ai-newchat-btn">✨ 开新对话</button>
+                  <button type="button" class="local-ai-act" id="local-ai-reset-btn">🧹 仅清记忆</button>
+                  <button type="button" class="local-ai-act" id="local-ai-stop-btn">⏸ 切回静态</button>
+                  <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn-2">🗑 删缓存</button>
+                </div>
+              </div>
+              <div class="local-ai-ctx-wrap" id="local-ai-ctx-wrap">
+                <div class="local-ai-ctx-meta">
+                  <span id="local-ai-ctx-label">上下文记忆：0 / 6 轮 · 约 0 / 2048 tok</span>
+                  <span class="local-ai-ctx-state" id="local-ai-ctx-state">充裕</span>
+                </div>
+                <div class="local-ai-ctx-track"><div class="local-ai-ctx-fill" id="local-ai-ctx-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+            <details class="local-ai-params" id="local-ai-params">
+              <summary class="local-ai-params-sum">
+                <span>⚙️ 模型参数调节（温度 / 上下文 / 回复长度 / Top-P）</span>
+                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 6 轮 · 长度: 180</span>
+              </summary>
+              <div class="local-ai-params-grid">
+                <label class="local-ai-param">
+                  <span class="local-ai-param-head">
+                    <span>🔥 温度 Temperature</span>
+                    <strong id="lai-temp-val">随心情</strong>
+                  </span>
+                  <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.75">
+                  <span class="local-ai-param-sub">
+                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label>
+                  </span>
+                </label>
+                <label class="local-ai-param">
+                  <span class="local-ai-param-head">
+                    <span>🧠 上下文上限（轮数）</span>
+                    <strong id="lai-ctx-val">6 轮</strong>
+                  </span>
+                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="6">
+                  <span class="local-ai-param-sub">满载后自动滑窗遗忘最早一轮，防显存爆掉</span>
+                </label>
+                <label class="local-ai-param">
+                  <span class="local-ai-param-head">
+                    <span>✍️ 最大回复长度</span>
+                    <strong id="lai-maxtok-val">180 tok</strong>
+                  </span>
+                  <input type="range" id="lai-maxtok" min="64" max="320" step="16" value="180">
+                  <span class="local-ai-param-sub">数值越大回答越长，生成耗时也会略增</span>
+                </label>
+                <label class="local-ai-param">
+                  <span class="local-ai-param-head">
+                    <span>🎯 采样核 Top-P</span>
+                    <strong id="lai-topp-val">0.90</strong>
+                  </span>
+                  <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.9">
+                  <span class="local-ai-param-sub">越低越严谨稳定，越高越发散有梗</span>
+                </label>
+              </div>
+              <div class="local-ai-params-foot">
+                <span class="local-ai-param-note">参数自动保存至本机浏览器，实时生效</span>
+                <button type="button" class="local-ai-act" id="lai-reset-params-btn">↺ 恢复默认参数</button>
+              </div>
+            </details>
+          </div>
           <div class="mascot-chat-log" id="mascot-chat-log" role="log" aria-live="polite"></div>
 
           <!-- 点击输入框展开的快捷选项面板（默认收起或点按切换） -->
@@ -106,12 +230,61 @@
             <div class="mascot-choices" id="mascot-choices"></div>
           </div>
 
+          <!-- 本地真 AI 在线时的快捷状态条（折叠面板也能一眼看上下文 & 一键开新对话） -->
+          <div class="local-ai-quickbar" id="local-ai-quickbar" hidden>
+            <span class="local-ai-qb-ctx" id="local-ai-qb-ctx" title="当前本地模型记忆占用">🧠 记忆 0/6 轮 (0%)</span>
+            <div class="local-ai-qb-acts">
+              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-newchat" title="清空本地上下文并开启全新对话">✨ 开新对话</button>
+              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-params" title="展开本地模型参数设置">⚙️ 参数</button>
+            </div>
+          </div>
           <!-- 仿 LLM 底部输入框 -->
           <form class="mascot-input-bar" id="mascot-input-form" autocomplete="off">
             <button type="button" class="mascot-drawer-toggle" id="mascot-drawer-toggle" title="展开/收起快捷选项" aria-label="展开或收起快捷选项">✦</button>
             <input type="text" id="mascot-input" class="mascot-input" maxlength="80" placeholder="输入关键字（如：画廊/斗蛐蛐/终端），或点左侧 ✦ 展开快捷选项…">
             <button type="submit" class="mascot-send-btn" id="mascot-send-btn" aria-label="发送">发送</button>
           </form>
+        </div>
+
+          <!-- 右翼（宽屏 ≥1260px 显示）：向导娘/本地真 AI 仪表盘 + 热门玩法直达 -->
+          <aside class="hero-wing hero-wing-right" id="hero-wing-right" aria-label="向导娘与本地真 AI 仪表盘">
+            <div class="wing-card wing-ai-card" id="wing-ai-card">
+              <div class="wing-head">
+                <span class="wing-eyebrow">🧠 大脑状态</span>
+                <span class="wing-ai-badge" id="wing-ai-badge">静态秒开</span>
+              </div>
+              <div class="wing-stat-list">
+                <div class="wing-stat-row"><span>当前心情</span><strong id="wing-mood-val">68 · 元气向导</strong></div>
+                <div class="wing-stat-row"><span>羁绊等级</span><strong id="wing-aff-val">Lv.1 初识</strong></div>
+                <div class="wing-stat-row"><span>攻略成就</span><strong id="wing-ach-val">0 / 7</strong></div>
+              </div>
+              <div class="wing-ai-live" id="wing-ai-live" hidden>
+                <div class="wing-ctx-row">
+                  <span id="wing-ctx-text">记忆 0 / 6 轮</span>
+                  <span id="wing-temp-text">T=随心情</span>
+                </div>
+                <div class="wing-ctx-bar"><span class="wing-ctx-fill" id="wing-ctx-fill" style="width:0%"></span></div>
+                <div class="wing-ai-actions">
+                  <button type="button" class="wing-act-btn primary" id="wing-newchat-btn">✨ 开新对话</button>
+                  <button type="button" class="wing-act-btn" id="wing-params-btn">⚙️ 调参</button>
+                </div>
+              </div>
+              <button type="button" class="wing-wake-btn" id="wing-wake-btn">🧠 唤醒电脑本地真 AI</button>
+            </div>
+
+            <div class="wing-card wing-portal-card">
+              <div class="wing-head">
+                <span class="wing-eyebrow">⚡ 热门玩法直达</span>
+              </div>
+              <div class="wing-portal-grid">
+                <a class="wing-portal-btn" href="gallery.html"><span>🎴</span><em>星穹祈愿</em></a>
+                <a class="wing-portal-btn" href="arena.html"><span>🏟</span><em>AI 斗蛐蛐</em></a>
+                <a class="wing-portal-btn" href="#open=reigns"><span>👑</span><em>代班站长</em></a>
+                <a class="wing-portal-btn" href="#open=court"><span>⚖️</span><em>侦探搜证</em></a>
+              </div>
+              <a class="wing-foot-link" href="blog.html#v18-poll">去投票 &amp; 公开便签墙 →</a>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -324,9 +497,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.7"></script>
-  <script src="assets/js/home.js?v=30.7"></script>
-  <script src="assets/js/terminal-os.js?v=30.7" defer></script>
+  <script src="assets/js/site-data.js?v=30.13"></script>
+  <script src="assets/js/home.js?v=30.13"></script>
+  <script src="assets/js/terminal-os.js?v=30.13" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -348,6 +521,6 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.7" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.13" defer></script>
 </body>
 </html>
