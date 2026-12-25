@@ -1749,6 +1749,7 @@
     var noticeBoxEl = document.getElementById('local-ai-notice-box');
     var controls = document.getElementById('local-ai-controls');
     var mirrorChk = document.getElementById('local-ai-mirror');
+    var modelSelect = document.getElementById('local-ai-model-select');
     var startBtn = document.getElementById('local-ai-start-btn');
     var cancelBtn = document.getElementById('local-ai-cancel-btn');
     var closePanelBtn = document.getElementById('local-ai-close-btn');
@@ -1764,6 +1765,8 @@
     var clearCacheBtn = document.getElementById('local-ai-clear-cache-btn');
     var clearCacheBtn2 = document.getElementById('local-ai-clear-cache-btn-2');
     var chatLogEl = document.getElementById('mascot-chat-log');
+    var stopGenBtn = document.getElementById('mascot-stop-btn');
+    var sendBtnEl = document.getElementById('mascot-send-btn');
 
     // 参数与上下文监控 DOM
     var ctxWrap = document.getElementById('local-ai-ctx-wrap');
@@ -1789,8 +1792,8 @@
 
     if (!toggleBtn || !panel) return;
 
-    var CFG_KEY = 'zezeze_local_ai_cfg_v1';
-    var DEFAULT_CFG = { autoTemp: true, temperature: 0.75, maxTurns: 6, maxNewTokens: 180, topP: 0.9 };
+    var CFG_KEY = 'zezeze_local_ai_cfg_v2';
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.45, maxTurns: 5, maxNewTokens: 96, topP: 0.82 };
     var cfg = Object.assign({}, DEFAULT_CFG);
     try {
       var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -1798,7 +1801,7 @@
         if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
         if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
         if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(2, Math.min(12, Math.round(savedCfg.maxTurns)));
-        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(64, Math.min(320, Math.round(savedCfg.maxNewTokens)));
+        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(48, Math.min(256, Math.round(savedCfg.maxNewTokens)));
         if (typeof savedCfg.topP === 'number') cfg.topP = Math.max(0.5, Math.min(1.0, savedCfg.topP));
       }
     } catch (e) {}
@@ -1924,6 +1927,15 @@
       });
     }
 
+    function setGenBusy(busy) {
+      if (stopGenBtn) stopGenBtn.hidden = !busy;
+      if (sendBtnEl) sendBtnEl.hidden = !!busy;
+    }
+    if (stopGenBtn) {
+      stopGenBtn.addEventListener('click', function () {
+        if (worker && state === 'ready') worker.postMessage({ type: 'abort' });
+      });
+    }
     function setBadge(txt, ready) {
       if (!badge) return;
       badge.textContent = txt;
@@ -2025,9 +2037,9 @@
       var row = document.createElement('div');
       row.className = 'chat-row is-bot';
       row.innerHTML =
-        '<img class="chat-ava" src="assets/brand/mascot-live.webp" alt="zezeze 向导娘" width="32" height="32">' +
-        '<div class="chat-body">' +
-          '<div class="chat-name">zezeze 向导娘 <span class="chat-ai-tag">' + (customTag || (isStaticNotice ? '💤 静态模式' : '🧠 WebGPU 本地')) + '</span></div>' +
+        '<div class="chat-ava" aria-hidden="true"><img src="assets/brand/mascot-live.webp" alt="zezeze 向导娘"></div>' +
+        '<div class="chat-msg is-bot">' +
+          '<div class="chat-sender">zezeze 向导娘 <span class="chat-ai-tag">' + (customTag || (isStaticNotice ? '💤 静态模式' : '🧠 本地 AI')) + '</span></div>' +
           '<div class="chat-bubble">思考中…</div>' +
         '</div>';
       chatLogEl.appendChild(row);
@@ -2052,6 +2064,7 @@
         worker = null;
       }
       state = 'idle';
+      setGenBusy(false);
       activeBubbles = {};
       toggleBtn.classList.remove('is-ready');
       toggleBtn.textContent = '🧠 本地 AI';
@@ -2109,7 +2122,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.19', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.20', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2167,6 +2180,7 @@
               if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
             }
           } else if (d.type === 'done') {
+            setGenBusy(false);
             var bubDone = activeBubbles[d.reqId];
             if (bubDone && d.text) bubDone.textContent = d.text;
             if (liveTip && d.tps) {
@@ -2175,6 +2189,7 @@
             if (window._ZEZEZE_SYNC_WING_AI && d.tps) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: d.tps, tempLabel: d.effTemp || (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) });
             delete activeBubbles[d.reqId];
           } else if (d.type === 'gen_error') {
+            setGenBusy(false);
             var bubErr = activeBubbles[d.reqId];
             if (bubErr) bubErr.textContent = '⚠️ ' + (d.message || '本地推理异常，请重试或切回静态模式。');
             delete activeBubbles[d.reqId];
@@ -2192,6 +2207,7 @@
 
         worker.postMessage({
           type: 'load',
+          modelId: (modelSelect && modelSelect.value) ? modelSelect.value : 'onnx-community/Qwen2.5-0.5B-Instruct',
           mirror: !!(mirrorChk && mirrorChk.checked),
           config: Object.assign({}, cfg)
         });
@@ -2227,7 +2243,8 @@
         var moodNum = Number((document.getElementById('mascot-mood-val') || {}).textContent); if (isNaN(moodNum)) moodNum = 68;
         var aff = (typeof getAffinityLabel === 'function') ? getAffinityLabel() : 'Lv.1 初识';
         var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
-        activeBubbles[id] = createStreamingBotBubble(false, '🧠 WebGPU · ' + (tierNames[tier] || '元气向导'));
+        setGenBusy(true);
+        activeBubbles[id] = createStreamingBotBubble(false, '🧠 本地 AI · ' + (tierNames[tier] || '元气向导'));
         worker.postMessage({
           type: 'generate',
           reqId: id,

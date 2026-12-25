@@ -1,27 +1,35 @@
-/* zezeze · 本地 WebGPU 真 AI 推理独立线程（V30.18）
-   仅在用户主动点击确认后按需加载，0 服务器算力消耗，支持国内镜像 / 官方源切换、参数实时调节、上下文统计与流式输出 */
-import { AutoTokenizer, AutoModelForCausalLM, TextStreamer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.20）
+   支持下载前实测 GPU 适配器、CPU(WASM) 自动兜底、0.5B 防胡言乱语稳态采样、随时手动中断生成与上下文统计 */
+import {
+  AutoTokenizer,
+  AutoModelForCausalLM,
+  TextStreamer,
+  InterruptableStoppingCriteria,
+  env
+} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
-const MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct-abliterated-v3-ONNX';
+const DEFAULT_activeModelId = 'onnx-community/Qwen2.5-0.5B-Instruct';
+let activeModelId = DEFAULT_activeModelId;
+// 针对 0.5B 小参数模型精简的系统提示词，防止长指令分散注意力导致胡言乱语
 const SYSTEM_PROMPT = [
-  '你是「zezeze 向导娘」，个人创作小站 zezeze.bbroot.com 的看板娘兼导游。',
-  '你此刻正直接运行在访客自己电脑浏览器的 WebGPU 本地显卡上（零服务器消耗、纯本地离线推理）。',
-  '网站共有 6 个独立板块：首页（向导娘舞台）、抽卡大厅（星穹祈愿与 4 套收藏卡背）、全息图鉴（3D 翻背赏画）、AI 斗蛐蛐（9 位 AI 娘与隐藏向导娘 Boss 的 ATB 演武场）、随笔与留言、自研作品（动画短片与独立游戏 Devlog）。',
-  '说话风格：活泼、亲切、带一点二次元傲娇和幽默感，使用简体中文回答；每次回复尽量控制在 2 到 4 句话以内，简洁自然，不要编造不存在的链接。'
+  '你是「zezeze 向导娘」，个人画廊创作小站 zezeze.bbroot.com 的看板娘。',
+  '站内板块：抽卡大厅、全息图鉴、AI 演武场、随笔与留言、自研作品。',
+  '规则：只用简体中文直接回答用户问题，简短自然（1到3句话），禁止编造链接、表格、代码或无关故事。'
 ].join('\n');
 
-const MAX_TOKENS_BUDGET = 2048;
+const MAX_TOKENS_BUDGET = 1536;
+const stoppingCriteria = new InterruptableStoppingCriteria();
 
 let tokenizer = null;
 let model = null;
 let history = [];
 let isGenerating = false;
 let config = {
-  maxTurns: 6,       // 保留的对话轮数（1 轮 = user + assistant 2 条）
-  autoTemp: true,    // 是否跟随心情值自动调温
-  temperature: 0.75,
-  maxNewTokens: 180,
-  topP: 0.9
+  maxTurns: 5,       // 默认保留 5 轮对话
+  autoTemp: true,    // 默认跟随心情值自动调温（0.5B 稳态区间 0.42–0.52）
+  temperature: 0.45,
+  maxNewTokens: 96,  // 精简默认长度，防 CPU 长时间跑飞
+  topP: 0.82
 };
 
 function clamp(v, lo, hi, fallback) {
@@ -32,11 +40,11 @@ function clamp(v, lo, hi, fallback) {
 
 function applyConfig(patch) {
   if (!patch || typeof patch !== 'object') return;
-  if (patch.maxTurns != null) config.maxTurns = Math.round(clamp(patch.maxTurns, 2, 12, 6));
+  if (patch.maxTurns != null) config.maxTurns = Math.round(clamp(patch.maxTurns, 2, 12, 5));
   if (patch.autoTemp != null) config.autoTemp = !!patch.autoTemp;
-  if (patch.temperature != null) config.temperature = Number(clamp(patch.temperature, 0.1, 1.3, 0.75).toFixed(2));
-  if (patch.maxNewTokens != null) config.maxNewTokens = Math.round(clamp(patch.maxNewTokens, 64, 320, 180));
-  if (patch.topP != null) config.topP = Number(clamp(patch.topP, 0.5, 1.0, 0.9).toFixed(2));
+  if (patch.temperature != null) config.temperature = Number(clamp(patch.temperature, 0.1, 1.3, 0.45).toFixed(2));
+  if (patch.maxNewTokens != null) config.maxNewTokens = Math.round(clamp(patch.maxNewTokens, 48, 256, 96));
+  if (patch.topP != null) config.topP = Number(clamp(patch.topP, 0.5, 1.0, 0.82).toFixed(2));
 }
 
 function estimateTokens(messages) {
@@ -57,7 +65,6 @@ function trimHistoryToBudget() {
     history = history.slice(-maxMsgs);
     trimmed = true;
   }
-  // 同时防止单轮过长把总 token 预算顶爆
   const sysEst = estimateTokens([{ role: 'system', content: SYSTEM_PROMPT }]);
   while (history.length > 2 && (sysEst + estimateTokens(history) + config.maxNewTokens) > MAX_TOKENS_BUDGET) {
     history.shift();
@@ -94,10 +101,17 @@ function postContextStats(trimmed) {
 self.addEventListener('message', async (ev) => {
   const msg = ev.data || {};
 
+  if (msg.type === 'abort') {
+    if (isGenerating) {
+      stoppingCriteria.interrupt();
+    }
+    return;
+  }
+
   if (msg.type === 'load') {
     try {
       if (msg.config) applyConfig(msg.config);
-      // 下载前先实测真正的 GPU Adapter，避免下完 452MB 才报 Failed to get GPU adapter
+      activeModelId = (typeof msg.modelId === 'string' && msg.modelId.trim()) ? msg.modelId.trim() : DEFAULT_activeModelId;
       let adapter = null;
       let hasF16 = false;
       if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
@@ -163,10 +177,10 @@ self.addEventListener('message', async (ev) => {
         }
       };
 
-      tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, { progress_callback: onProgress });
+      tokenizer = await AutoTokenizer.from_pretrained(activeModelId, { progress_callback: onProgress });
       self.postMessage({ type: 'status', text: `正在加载 ${backendLabel} 模型权重（首次${estSizeText}）…` });
       try {
-        model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+        model = await AutoModelForCausalLM.from_pretrained(activeModelId, {
           dtype: chosenDtype,
           device: chosenDevice,
           progress_callback: onProgress
@@ -177,7 +191,7 @@ self.addEventListener('message', async (ev) => {
           chosenDtype = 'q8';
           backendLabel = 'CPU (WASM 兜底)';
           self.postMessage({ type: 'status', text: 'WebGPU 初始化受限，正自动切换 CPU (WASM) 兼容模式…' });
-          model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+          model = await AutoModelForCausalLM.from_pretrained(activeModelId, {
             dtype: 'q8',
             device: 'wasm',
             progress_callback: onProgress
@@ -188,7 +202,7 @@ self.addEventListener('message', async (ev) => {
       }
 
       history = [];
-      self.postMessage({ type: 'ready', model: MODEL_ID, backend: chosenDevice, dtype: chosenDtype, backendLabel });
+      self.postMessage({ type: 'ready', model: activeModelId, backend: chosenDevice, dtype: chosenDtype, backendLabel });
       postContextStats(false);
     } catch (err) {
       self.postMessage({
@@ -207,6 +221,7 @@ self.addEventListener('message', async (ev) => {
   }
 
   if (msg.type === 'reset') {
+    if (isGenerating) stoppingCriteria.interrupt();
     history = [];
     self.postMessage({ type: 'reset_done' });
     postContextStats(false);
@@ -217,7 +232,7 @@ self.addEventListener('message', async (ev) => {
     const turns = Array.isArray(msg.turns) ? msg.turns : [];
     history = turns
       .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim())
-      .map((t) => ({ role: t.role, content: t.content.trim().slice(0, 360) }));
+      .map((t) => ({ role: t.role, content: t.content.trim().slice(0, 240) }));
     const trimmed = trimHistoryToBudget();
     postContextStats(trimmed);
     return;
@@ -225,7 +240,7 @@ self.addEventListener('message', async (ev) => {
 
   if (msg.type === 'sync_turn') {
     const role = msg.role === 'user' ? 'user' : 'assistant';
-    const content = String(msg.content || '').trim().slice(0, 360);
+    const content = String(msg.content || '').trim().slice(0, 240);
     if (!content) return;
     const last = history[history.length - 1];
     if (last && last.role === role && last.content === content) return;
@@ -246,38 +261,41 @@ self.addEventListener('message', async (ev) => {
     }
     if (msg.config) applyConfig(msg.config);
     isGenerating = true;
+    stoppingCriteria.reset();
     const reqId = msg.reqId;
     const userText = String(msg.text || '').trim();
     const t0 = performance.now();
     let tokenCount = 0;
     let fullReply = '';
+    let autoStopped = false;
 
     try {
       const moodTier = msg.moodTier || 'normal';
       const moodVal = typeof msg.mood === 'number' ? msg.mood : 68;
       const affLabel = msg.affLabel || 'Lv.1 初识';
-      const ownerTag = msg.isOwner ? '当前对话者是站长 zezeze 本人，你可以更熟络随意，偶尔汇报小站状态或开站长玩笑。' : '当前对话者是来逛小站的访客。';
+      const ownerTag = msg.isOwner ? '对方是站长 zezeze。' : '对方是来逛小站的访客。';
 
+      // 针对 0.5B abliterated 模型调校的稳态温度区间（避免高温胡言乱语）
       const MOOD_STYLE = {
         sweet: {
-          temp: 0.8,
-          prompt: `当前心情值 ${moodVal}/100（甜妹贴贴状态），好感等级「${affLabel}」。请用温柔、黏人、超热情的语气回复，可以带少量可爱颜文字和夸夸，像很喜欢对方的看板娘。`
+          temp: 0.48,
+          prompt: `心情 ${moodVal}/100（甜妹贴贴，${affLabel}）：语气亲切温柔、简短开心。`
         },
         normal: {
-          temp: 0.72,
-          prompt: `当前心情值 ${moodVal}/100（元气向导状态），好感等级「${affLabel}」。请用活泼明快、自然带点俏皮幽默的导游语气回复。`
+          temp: 0.42,
+          prompt: `心情 ${moodVal}/100（元气向导，${affLabel}）：语气活泼自然、简短清晰。`
         },
         tsundere: {
-          temp: 0.78,
-          prompt: `当前心情值 ${moodVal}/100（傲娇毒舌状态），好感等级「${affLabel}」。请用嘴硬心软、略带“哼”或轻度吐槽的傲娇语气回复，虽然嘴上嫌弃但还是会认真回答问题。`
+          temp: 0.48,
+          prompt: `心情 ${moodVal}/100（傲娇，${affLabel}）：语气略带傲娇吐槽但认真简短回答。`
         },
         angry: {
-          temp: 0.85,
-          prompt: `当前心情值 ${moodVal}/100（红温炸毛状态），好感等级「${affLabel}」。你现在有点气鼓鼓、炸毛吐槽对方老戳你，但因为已觉醒成真 AI，还是会简短回答问题并顺带催对方赶紧摸摸头哄你消气。`
+          temp: 0.52,
+          prompt: `心情 ${moodVal}/100（气鼓鼓，${affLabel}）：有点炸毛但仍简短回答并提醒对方摸摸头哄你。`
         }
       };
       const moodCfg = MOOD_STYLE[moodTier] || MOOD_STYLE.normal;
-      const dynamicSystem = SYSTEM_PROMPT + '\n' + ownerTag + '\n' + moodCfg.prompt;
+      const dynamicSystem = SYSTEM_PROMPT + '\n' + ownerTag + moodCfg.prompt;
       const effTemp = config.autoTemp ? moodCfg.temp : config.temperature;
 
       const prior = history.slice(-(config.maxTurns * 2));
@@ -302,20 +320,29 @@ self.addEventListener('message', async (ev) => {
           tokenCount += 1;
           fullReply += chunk;
           self.postMessage({ type: 'chunk', reqId, text: chunk });
+          // 防 0.5B 跑飞护栏：如果出现胡乱 Markdown 表格/图片链接或严重复读，自动刹停
+          if (fullReply.includes('![](') || fullReply.includes('||') || /(.)\1{9,}/.test(fullReply)) {
+            autoStopped = true;
+            stoppingCriteria.interrupt();
+          }
         }
       });
 
       await model.generate({
         ...inputs,
         max_new_tokens: config.maxNewTokens,
-        do_sample: effTemp > 0.05,
-        temperature: Math.max(0.05, effTemp),
+        do_sample: effTemp > 0.08,
+        temperature: Math.max(0.08, effTemp),
+        top_k: 25,
         top_p: config.topP,
-        repetition_penalty: 1.12,
+        repetition_penalty: 1.18,
+        eos_token_id: [151645, 151643],
+        stopping_criteria: stoppingCriteria,
         streamer
       });
 
-      const cleanReply = fullReply.trim() || '唔，我刚才本地显存走神了一下，你再说一遍试试？';
+      let cleanReply = fullReply.replace(/!\[.*?\]\(.*?\)/g, '').replace(/\|{2,}.*$/s, '').trim();
+      if (!cleanReply) cleanReply = '（已停止生成）';
       const prevLast = history[history.length - 1];
       if (!(prevLast && prevLast.role === 'user' && prevLast.content === userText)) {
         history.push({ role: 'user', content: userText });
@@ -329,7 +356,8 @@ self.addEventListener('message', async (ev) => {
         reqId,
         text: cleanReply,
         tps: (tokenCount / sec).toFixed(1),
-        effTemp: effTemp.toFixed(2)
+        effTemp: effTemp.toFixed(2),
+        stopped: !!(stoppingCriteria.interrupted || autoStopped)
       });
       postContextStats(trimmed);
     } catch (err) {

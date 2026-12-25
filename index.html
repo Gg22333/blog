@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.19">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.20">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.19">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.19">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.19">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.19">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.20">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.20">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.20">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.20">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.19">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.20">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.19" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.20" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -149,10 +149,19 @@
             </div>
             <p class="local-ai-desc" id="local-ai-desc" hidden></p>
             <div class="local-ai-controls" id="local-ai-controls">
-              <label class="local-ai-mirror-label">
-                <input type="checkbox" id="local-ai-mirror" checked>
-                使用国内镜像源 (hf-mirror.com)
-              </label>
+              <div class="local-ai-model-row">
+                <label class="local-ai-model-label">
+                  <span>模型版本：</span>
+                  <select id="local-ai-model-select" class="local-ai-select">
+                    <option value="onnx-community/Qwen2.5-0.5B-Instruct" selected>Qwen2.5-0.5B 原版（稳态推荐 · 对话清晰）</option>
+                    <option value="onnx-community/Qwen2.5-0.5B-Instruct-abliterated-v3-ONNX">Qwen2.5-0.5B Abliterated（去审查实验 · 易跑飞）</option>
+                  </select>
+                </label>
+                <label class="local-ai-mirror-label">
+                  <input type="checkbox" id="local-ai-mirror" checked>
+                  国内镜像源 (hf-mirror.com)
+                </label>
+              </div>
               <div class="local-ai-btn-row">
                 <button type="button" class="local-ai-act primary" id="local-ai-start-btn">🚀 确认下载并唤醒真 AI</button>
                 <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 删除本地缓存</button>
@@ -185,7 +194,7 @@
             <details class="local-ai-params" id="local-ai-params">
               <summary class="local-ai-params-sum">
                 <span>⚙️ 模型参数调节（温度 / 上下文 / 回复长度 / Top-P）</span>
-                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 6 轮 · 长度: 180</span>
+                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 5 轮 · 长度: 96</span>
               </summary>
               <div class="local-ai-params-grid">
                 <label class="local-ai-param">
@@ -193,7 +202,7 @@
                     <span>🔥 温度 Temperature</span>
                     <strong id="lai-temp-val">随心情</strong>
                   </span>
-                  <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.75">
+                  <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.45">
                   <span class="local-ai-param-sub">
                     <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label>
                   </span>
@@ -201,25 +210,25 @@
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>🧠 上下文上限（轮数）</span>
-                    <strong id="lai-ctx-val">6 轮</strong>
+                    <strong id="lai-ctx-val">5 轮</strong>
                   </span>
-                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="6">
+                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="5">
                   <span class="local-ai-param-sub">满载后自动滑窗遗忘最早一轮，防显存爆掉</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>✍️ 最大回复长度</span>
-                    <strong id="lai-maxtok-val">180 tok</strong>
+                    <strong id="lai-maxtok-val">96 tok</strong>
                   </span>
-                  <input type="range" id="lai-maxtok" min="64" max="320" step="16" value="180">
+                  <input type="range" id="lai-maxtok" min="48" max="256" step="16" value="96">
                   <span class="local-ai-param-sub">数值越大回答越长，生成耗时也会略增</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>🎯 采样核 Top-P</span>
-                    <strong id="lai-topp-val">0.90</strong>
+                    <strong id="lai-topp-val">0.82</strong>
                   </span>
-                  <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.9">
+                  <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.82">
                   <span class="local-ai-param-sub">越低越严谨稳定，越高越发散有梗</span>
                 </label>
               </div>
@@ -255,6 +264,7 @@
           <form class="mascot-input-bar" id="mascot-input-form" autocomplete="off">
             <button type="button" class="mascot-drawer-toggle" id="mascot-drawer-toggle" title="展开/收起快捷选项" aria-label="展开或收起快捷选项">✦</button>
             <input type="text" id="mascot-input" class="mascot-input" maxlength="80" placeholder="输入关键字（如：画廊/斗蛐蛐/终端），或点左侧 ✦ 展开快捷选项…">
+            <button type="button" class="mascot-stop-btn" id="mascot-stop-btn" hidden title="立刻中断本地 AI 生成" aria-label="停止生成">⏹ 停止</button>
             <button type="submit" class="mascot-send-btn" id="mascot-send-btn" aria-label="发送">发送</button>
           </form>
         </div>
@@ -519,9 +529,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.19"></script>
-  <script src="assets/js/home.js?v=30.19"></script>
-  <script src="assets/js/terminal-os.js?v=30.19" defer></script>
+  <script src="assets/js/site-data.js?v=30.20"></script>
+  <script src="assets/js/home.js?v=30.20"></script>
+  <script src="assets/js/terminal-os.js?v=30.20" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -543,6 +553,6 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.19" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.20" defer></script>
 </body>
 </html>

@@ -3147,3 +3147,70 @@ html[data-theme="light"] .wing-del-cache-btn { color: #be123c; background: rgba(
     margin-top: auto;
   }
 }
+
+/* V30.20 随时中断本地 AI 生成按钮 */
+.mascot-stop-btn {
+  appearance: none;
+  padding: 0 0.9rem;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 63, 94, 0.65);
+  background: linear-gradient(135deg, #e11d48, #f43f5e);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.mascot-stop-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.mascot-stop-btn[hidden] { display: none !important; }
+
+/* V30.20 修复用户短消息气泡竖排换行 + 模型选择下拉框 */
+.home-hero-grid .mascot-stage.mascot-llm .chat-msg {
+  min-width: 0;
+  max-width: 82%;
+}
+.home-hero-grid .mascot-stage.mascot-llm .chat-msg.is-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.home-hero-grid .mascot-stage.mascot-llm .chat-bubble {
+  width: fit-content;
+  max-width: 100% !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.local-ai-model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  width: 100%;
+}
+.local-ai-model-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.local-ai-select {
+  padding: 0.24rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.75);
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+html[data-theme="light"] .local-ai-select {
+  background: #fff;
+  color: #292524;
+  border-color: rgba(120, 96, 68, 0.28);
+}
