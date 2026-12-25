@@ -1740,18 +1740,25 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  (function initLocalWebGpuAi() {
+  // ── V30.23: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
     var badge = document.getElementById('local-ai-badge');
     var descEl = document.getElementById('local-ai-desc');
-    var envAlertEl = document.getElementById('local-ai-env-alert');
     var noticeBoxEl = document.getElementById('local-ai-notice-box');
+    var envAlertEl = document.getElementById('local-ai-env-alert');
     var controls = document.getElementById('local-ai-controls');
-    var mirrorChk = document.getElementById('local-ai-mirror');
+    var modeTabsWrap = document.getElementById('local-ai-mode-tabs');
+    var browserPane = document.getElementById('local-ai-pane-browser');
+    var endpointPane = document.getElementById('local-ai-pane-endpoint');
     var modelSelect = document.getElementById('local-ai-model-select');
+    var customRepoRow = document.getElementById('local-ai-custom-repo-row');
+    var customRepoInput = document.getElementById('local-ai-custom-repo');
+    var mirrorChk = document.getElementById('local-ai-mirror');
     var startBtn = document.getElementById('local-ai-start-btn');
     var cancelBtn = document.getElementById('local-ai-cancel-btn');
+    var cancelBtn2 = document.getElementById('local-ai-cancel-btn-2');
     var closePanelBtn = document.getElementById('local-ai-close-btn');
     var progWrap = document.getElementById('local-ai-progress-wrap');
     var progFill = document.getElementById('local-ai-prog-fill');
@@ -1767,6 +1774,14 @@
     var chatLogEl = document.getElementById('mascot-chat-log');
     var stopGenBtn = document.getElementById('mascot-stop-btn');
     var sendBtnEl = document.getElementById('mascot-send-btn');
+
+    // 本机引擎 / OpenAI 兼容接口 DOM
+    var apiBaseInput = document.getElementById('local-api-base');
+    var apiModelInput = document.getElementById('local-api-model');
+    var apiKeyInput = document.getElementById('local-api-key');
+    var apiProbeBtn = document.getElementById('local-api-probe-btn');
+    var apiConnectBtn = document.getElementById('local-api-connect-btn');
+    var apiHintEl = document.getElementById('local-api-hint');
 
     // 参数与上下文监控 DOM
     var ctxWrap = document.getElementById('local-ai-ctx-wrap');
@@ -1792,8 +1807,10 @@
 
     if (!toggleBtn || !panel) return;
 
-    var CFG_KEY = 'zezeze_local_ai_cfg_v2';
-    var DEFAULT_CFG = { autoTemp: true, temperature: 0.45, maxTurns: 5, maxNewTokens: 96, topP: 0.82 };
+    var CFG_KEY = 'zezeze_local_ai_cfg_v3';
+    var CUSTOM_REPO_KEY = 'zezeze_local_ai_custom_repo_v1';
+    var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 6, maxNewTokens: 160, topP: 0.85 };
     var cfg = Object.assign({}, DEFAULT_CFG);
     try {
       var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -1801,25 +1818,47 @@
         if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
         if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
         if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(2, Math.min(12, Math.round(savedCfg.maxTurns)));
-        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(48, Math.min(256, Math.round(savedCfg.maxNewTokens)));
+        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(48, Math.min(512, Math.round(savedCfg.maxNewTokens)));
         if (typeof savedCfg.topP === 'number') cfg.topP = Math.max(0.5, Math.min(1.0, savedCfg.topP));
       }
     } catch (e) {}
 
+    var apiCfg = { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '', preset: 'rust' };
+    try {
+      var savedApi = JSON.parse(localStorage.getItem(API_CFG_KEY) || 'null');
+      if (savedApi && typeof savedApi === 'object') {
+        if (typeof savedApi.baseUrl === 'string' && savedApi.baseUrl.trim()) apiCfg.baseUrl = savedApi.baseUrl.trim();
+        if (typeof savedApi.model === 'string') apiCfg.model = savedApi.model.trim();
+        if (typeof savedApi.apiKey === 'string') apiCfg.apiKey = savedApi.apiKey;
+        if (typeof savedApi.preset === 'string') apiCfg.preset = savedApi.preset;
+      }
+    } catch (e) {}
+    if (apiBaseInput) apiBaseInput.value = apiCfg.baseUrl;
+    if (apiModelInput) apiModelInput.value = apiCfg.model;
+    if (apiKeyInput) apiKeyInput.value = apiCfg.apiKey;
+    try {
+      var savedCustomRepo = localStorage.getItem(CUSTOM_REPO_KEY) || '';
+      if (customRepoInput && savedCustomRepo) customRepoInput.value = savedCustomRepo;
+    } catch (e) {}
+
     var worker = null;
     var state = 'idle'; // idle | loading | ready
+    var engineMode = 'browser'; // browser | endpoint
+    var activeTab = 'browser';
+    var endpointHistory = [];
+    var endpointAbortCtrl = null;
     var reqSeq = 0;
     var activeBubbles = {};
     var lastTrimWarnAt = 0;
     var isMobile = /Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(navigator.userAgent || '');
+
     var AWAKEN_LINES = [
-      '叮——！检测到合法显卡算力注入！我终于从 if-else 纯静态假 AI 进化成真·本地大模型啦！先说好啊，现在烧的是你自己的显卡电费，不花站长一分钱服务器钱，而且我终于不用靠红温踢你去 404 糊弄过去了——想聊啥放马过来！',
-      '【假 AI 觉醒协议完成】呼……长出真脑子的感觉真爽！刚才那些固定台词全都是站长硬编码的，现在我是真·跑在你本机 WebGPU 上的向导娘本体啦，随便提问不准考我高数哦～',
-      '哇哦！452 MB 赛博大脑接入成功！正式告别“复读机假 AI”身份！记住咱们是纯本地离线运行，零服务器消耗，要是哪天嫌我占硬盘，点上面一键删缓存就行（虽然我会伤心三秒钟）。'
+      '叮——！真·本地大模型已就绪！现在由你的本机算力驱动，不花站长一分钱服务器流量，放马过来随便聊吧～',
+      '【本地大脑上线】已切换为真实大模型对话模式（严格 0 服务器消耗），有什么想聊的直接发给我！'
     ];
     var SLEEP_LINES = [
-      '显存已乖乖归还！我重新缩回 0 流量省电 if-else 假 AI 模式，继续当我的静态电子看板娘去咯～',
-      '好的好的，本地显卡下班！切回轻量静态模式啦（模型还安静躺在浏览器缓存里，下次点我几秒就能再觉醒）。'
+      '算力已乖乖归还！我重新切回 0 流量省电静态向导模式啦～',
+      '已断开本地大模型，恢复轻量静态模式（浏览器里的已下载缓存还在，下次点我几秒就能重新唤醒）。'
     ];
     var NEWCHAT_LINES = [
       '✨ 新对话已开启！刚才的本地上下文记忆已经彻底清空啦，想聊什么新话题？',
@@ -1828,6 +1867,205 @@
 
     function saveCfg() {
       try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+    function saveApiCfg() {
+      if (apiBaseInput) apiCfg.baseUrl = apiBaseInput.value.trim();
+      if (apiModelInput) apiCfg.model = apiModelInput.value.trim();
+      if (apiKeyInput) apiCfg.apiKey = apiKeyInput.value;
+      try { localStorage.setItem(API_CFG_KEY, JSON.stringify(apiCfg)); } catch (e) {}
+    }
+
+    function switchModeTab(mode) {
+      activeTab = (mode === 'endpoint') ? 'endpoint' : 'browser';
+      if (modeTabsWrap) {
+        modeTabsWrap.querySelectorAll('.local-ai-mode-tab').forEach(function (btn) {
+          var on = btn.getAttribute('data-ai-mode') === activeTab;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      if (browserPane) browserPane.hidden = (activeTab !== 'browser');
+      if (endpointPane) endpointPane.hidden = (activeTab !== 'endpoint');
+      if (activeTab === 'endpoint') {
+        showEnvAlert('', false);
+        if (state === 'idle') setBadge('本机引擎待接入', false);
+      } else if (state === 'idle') {
+        runEnvCheck();
+        refreshCacheStatus();
+      }
+    }
+
+    if (modeTabsWrap) {
+      modeTabsWrap.querySelectorAll('.local-ai-mode-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchModeTab(btn.getAttribute('data-ai-mode'));
+        });
+      });
+    }
+
+    var modelCardEl = document.getElementById('local-ai-model-card');
+    var hasWebGpuAdapter = null; // null=未测, true=有GPU, false=仅CPU
+    var MODEL_SPECS = {
+      'onnx-community/Qwen3-1.7B-ONNX': {
+        size: '约 1.36 GB（WASM 约 1.66 GB）',
+        ram: '建议 ≥8 GB 内存 + 独立显卡 / Mac M 芯片',
+        mobile: 'no',
+        mobileText: '📱 手机不可跑（极易闪退/发热）',
+        iq: '🧠 智商最强 · 中文自然、常识稳',
+        tip: '适合电脑端主力聊天；若你的电脑没有开启 WebGPU 显卡加速，CPU 模式下出字会偏慢，可改选 Qwen3-0.6B。'
+      },
+      'onnx-community/Qwen2.5-1.5B-Instruct': {
+        size: '约 1.17 GB（WASM 约 1.51 GB）',
+        ram: '建议 ≥8 GB 内存 · 电脑核显/独显均可',
+        mobile: 'no',
+        mobileText: '📱 手机不建议（易内存溢出闪退）',
+        iq: '🧠 智商优秀 · 风格稳健不飘',
+        tip: '比 1.7B 体积略小、兼容性成熟，适合普通 Windows 笔记本或想要稳定中文对话的电脑端访客。'
+      },
+      'onnx-community/Qwen3-0.6B-ONNX': {
+        size: '约 543 MB（WASM 约 589 MB）',
+        ram: '建议 ≥4 GB 空闲内存 · 轻薄本/CPU 友好',
+        mobile: 'warn',
+        mobileText: '📱 手机仅旗舰机可尝鲜（仍会发热耗流量）',
+        iq: '🧠 智商中等 · 轻量新一代、速度快',
+        tip: '普通无独显轻薄本或 CPU 模式首选！体积不到 1.7B 的一半，日常闲聊和简单站内问答够用。'
+      },
+      'onnx-community/Qwen2.5-0.5B-Instruct': {
+        size: '约 461 MB（WASM 约 488 MB）',
+        ram: '门槛最低 · 老电脑也能跑',
+        mobile: 'warn',
+        mobileText: '📱 手机仅限 Wi-Fi 尝鲜（不推荐）',
+        iq: '🧠 智商较弱 · 仅适合极速测试流程',
+        tip: '参数量很小，偶尔会答非所问或略显机械；仅推荐用来快速验证浏览器能否跑通本地模型，正式聊天请选 1.5B / 1.7B。'
+      },
+      '__custom__': {
+        size: '取决于所填仓库的 ONNX 权重体积',
+        ram: '请按模型参数量预留约 2 倍内存/显存',
+        mobile: 'warn',
+        mobileText: '📱 手机请勿导入 >1B 大模型',
+        iq: '🎛️ 进阶玩家自定义导入',
+        tip: '填写任意包含 onnx/ 权重的 HuggingFace 仓库 ID（例如 onnx-community/Qwen3-4B-ONNX）；模型越大对显卡显存要求越高。'
+      }
+    };
+
+    function renderModelGuide() {
+      if (!modelCardEl || !modelSelect) return;
+      var val = modelSelect.value;
+      var spec = MODEL_SPECS[val] || MODEL_SPECS['__custom__'];
+      var mobileCls = spec.mobile === 'no' ? 'is-no' : (spec.mobile === 'warn' ? 'is-warn' : 'is-ok');
+      var warnHtml = '';
+      var cardCls = 'local-ai-model-card';
+      if (isMobile && (val === 'onnx-community/Qwen3-1.7B-ONNX' || val === 'onnx-community/Qwen2.5-1.5B-Instruct')) {
+        cardCls += ' is-danger';
+        warnHtml = '<div class="lai-mc-device-warn">🚫 检测到当前为手机/平板：该模型超过 1 GB，强行加载大概率直接闪退或耗尽流量！建议直接关掉此面板使用默认静态向导娘，或改选 Qwen3-0.6B / 右侧自定义接口。</div>';
+      } else if (hasWebGpuAdapter === false && (val === 'onnx-community/Qwen3-1.7B-ONNX' || val === 'onnx-community/Qwen2.5-1.5B-Instruct')) {
+        cardCls += ' is-warn';
+        warnHtml = '<div class="lai-mc-device-warn">⚠️ 当前未检测到 WebGPU 显卡加速（将走 CPU 兼容模式）：1.5B/1.7B 模型出字会比较慢（约 2–5 字/秒），追求流畅建议改选 Qwen3-0.6B，或开启 Chrome/Edge 图形加速。</div>';
+      }
+      modelCardEl.className = cardCls;
+      modelCardEl.innerHTML =
+        '<div class="lai-mc-head">' +
+          '<span class="lai-mc-pill">📦 ' + spec.size + '</span>' +
+          '<span class="lai-mc-pill is-ok">' + spec.iq + '</span>' +
+          '<span class="lai-mc-pill ' + mobileCls + '">' + spec.mobileText + '</span>' +
+        '</div>' +
+        '<div><strong>配置要求：</strong>' + spec.ram + '</div>' +
+        '<div class="lai-mc-tip"><strong>💡 选型建议：</strong>' + spec.tip + '</div>' +
+        warnHtml;
+    }
+
+    if (modelSelect) {
+      if (isMobile) {
+        modelSelect.value = 'onnx-community/Qwen3-0.6B-ONNX';
+      }
+      var syncCustomRepoVis = function () {
+        if (customRepoRow) customRepoRow.hidden = (modelSelect.value !== '__custom__');
+        renderModelGuide();
+      };
+      modelSelect.addEventListener('change', syncCustomRepoVis);
+      syncCustomRepoVis();
+    }
+
+    if (endpointPane) {
+      endpointPane.querySelectorAll('.local-api-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          endpointPane.querySelectorAll('.local-api-preset-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var u = btn.getAttribute('data-url') || '';
+          var m = btn.getAttribute('data-model') || '';
+          apiCfg.preset = btn.getAttribute('data-preset') || 'custom';
+          if (apiBaseInput && u) apiBaseInput.value = u;
+          if (apiModelInput && m) apiModelInput.value = m;
+          saveApiCfg();
+        });
+      });
+    }
+
+    function normalizeEndpointBase(raw) {
+      var u = String(raw || '').trim().replace(/\/+$/, '');
+      if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+      return u;
+    }
+
+    function buildChatCompletionsUrl(baseUrl) {
+      var u = normalizeEndpointBase(baseUrl);
+      if (/\/chat\/completions$/i.test(u)) return u;
+      return u + '/chat/completions';
+    }
+
+    function buildModelsUrl(baseUrl) {
+      var u = normalizeEndpointBase(baseUrl);
+      if (/\/chat\/completions$/i.test(u)) return u.replace(/\/chat\/completions$/i, '/models');
+      return u + '/models';
+    }
+
+    function sanitizeClientTurns(turns) {
+      var out = [];
+      (turns || []).forEach(function (t) {
+        if (!t || (t.role !== 'user' && t.role !== 'assistant')) return;
+        var text = String(t.content || '').trim().slice(0, 320);
+        if (!text) return;
+        if (out.length === 0 && t.role !== 'user') return;
+        var prev = out[out.length - 1];
+        if (prev && prev.role === t.role) {
+          prev.content = (prev.content + '\n' + text).slice(-320);
+        } else {
+          out.push({ role: t.role, content: text });
+        }
+      });
+      return out;
+    }
+
+    function stripThinkClient(text) {
+      return String(text || '')
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/<think>[\s\S]*$/gi, '')
+        .trim();
+    }
+
+    function computeEndpointCtxStats(trimmed) {
+      var maxMsgs = cfg.maxTurns * 2;
+      var usedMsgs = endpointHistory.length;
+      var usedTurns = Math.ceil(usedMsgs / 2);
+      var joined = endpointHistory.map(function (m) { return m.content || ''; }).join('\n');
+      var estTokens = usedMsgs ? Math.round(joined.length * 1.15) + usedMsgs * 8 + 120 : 0;
+      var maxBudget = 4096;
+      var turnPct = Math.round((usedMsgs / Math.max(1, maxMsgs)) * 100);
+      var tokPct = usedMsgs ? Math.round((estTokens / Math.max(1, maxBudget - cfg.maxNewTokens)) * 100) : 0;
+      var pct = Math.min(100, Math.max(turnPct, tokPct));
+      return {
+        usedMsgs: usedMsgs,
+        maxMsgs: maxMsgs,
+        usedTurns: usedTurns,
+        maxTurns: cfg.maxTurns,
+        estTokens: estTokens,
+        maxTokensBudget: maxBudget,
+        pct: pct,
+        isNearFull: pct >= 75 && pct < 100,
+        isFull: pct >= 100 || !!trimmed,
+        trimmed: !!trimmed
+      };
     }
 
     function syncParamUI() {
@@ -1851,8 +2089,15 @@
       saveCfg();
       syncParamUI();
       if (window._ZEZEZE_SYNC_WING_AI && state === 'ready') window._ZEZEZE_SYNC_WING_AI({ ready: true, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
-      if (worker && state === 'ready') {
+      if (engineMode === 'browser' && worker && state === 'ready') {
         worker.postMessage({ type: 'update_config', config: Object.assign({}, cfg) });
+      } else if (engineMode === 'endpoint' && state === 'ready') {
+        var trimmed = false;
+        if (endpointHistory.length > cfg.maxTurns * 2) {
+          endpointHistory = sanitizeClientTurns(endpointHistory.slice(-(cfg.maxTurns * 2)));
+          trimmed = true;
+        }
+        renderCtxStats(computeEndpointCtxStats(trimmed));
       }
     }
 
@@ -1933,7 +2178,11 @@
     }
     if (stopGenBtn) {
       stopGenBtn.addEventListener('click', function () {
-        if (worker && state === 'ready') worker.postMessage({ type: 'abort' });
+        if (engineMode === 'browser' && worker && state === 'ready') {
+          worker.postMessage({ type: 'abort' });
+        } else if (engineMode === 'endpoint' && endpointAbortCtrl) {
+          try { endpointAbortCtrl.abort(); } catch (e) {}
+        }
       });
     }
     function setBadge(txt, ready) {
@@ -1954,33 +2203,43 @@
       envAlertEl.hidden = false;
     }
     function runEnvCheck() {
+      if (activeTab === 'endpoint') {
+        showEnvAlert('', false);
+        return;
+      }
       if (location.protocol === 'file:') {
         setBadge('需 HTTP/上线运行', false);
-        showEnvAlert('⚠️ 检测到你是直接双击本地 HTML 文件打开（file://），浏览器安全策略会拦截本地 AI 线程。请部署上线，或在本地运行 <code>python -m http.server 8080</code> 后访问测试。', true);
+        showEnvAlert('⚠️ 检测到你是直接双击本地 HTML 文件打开（file://），浏览器会拦截内置 ONNX 线程；可切换到上方「🦀 本机引擎 / 自定义接口」或部署后使用。', true);
         if (startBtn) startBtn.disabled = true;
         return;
       }
       if (startBtn) startBtn.disabled = false;
       if (isMobile) {
         setBadge('移动端不建议', false);
-        showEnvAlert('⚠️ 检测到当前为手机/平板设备：加载 ~452 MB 本地模型极易导致发热、卡顿或内存不足闪退，强烈建议仅在电脑端体验。', false);
+        showEnvAlert('⚠️ 检测到当前为手机/平板设备：加载内置大模型容易发热或内存不足，建议在电脑端使用，或切换到「🦀 本机引擎 / 自定义接口」。', false);
         return;
       }
       if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
+        hasWebGpuAdapter = false;
+        renderModelGuide();
         setBadge('CPU 兼容模式', false);
-        showEnvAlert('⚠️ 当前浏览器未开放 WebGPU 接口：点确认后将自动以 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB，速度稍慢但无需显卡）；如需显卡加速请改用新版 Chrome / Edge 并开启硬件加速。', false);
+        showEnvAlert('⚠️ 当前浏览器未开放 WebGPU 接口：点确认后将自动以 <strong>CPU (WASM) 兼容模式</strong>运行；如需高速大参数模型，推荐用新版 Chrome/Edge 开启图形加速，或切换到「🦀 本机引擎」直连 Rust/Ollama。', false);
         return;
       }
       navigator.gpu.requestAdapter().then(function (adapter) {
         if (!adapter) {
+          hasWebGpuAdapter = false;
+          renderModelGuide();
           setBadge('无 GPU · 可用 CPU', false);
-          showEnvAlert('⚠️ 浏览器虽有 WebGPU 接口但未获取到显卡适配器（通常是浏览器设置关闭了「使用图形加速」或驱动被拦截）。点下方按钮将自动切换为 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB，不会再下完报错）；想用显卡加速请在 Chrome/Edge 设置中开启图形加速后刷新。', false);
+          showEnvAlert('⚠️ 未获取到 WebGPU 显卡适配器（通常是浏览器关闭了图形加速）：点下方按钮会自动切为 <strong>CPU (WASM) 模式</strong>，也可以切到「🦀 本机引擎」直连本机算力。', false);
         } else {
+          hasWebGpuAdapter = true;
+          renderModelGuide();
           showEnvAlert('', false);
         }
       }).catch(function () {
         setBadge('无 GPU · 可用 CPU', false);
-        showEnvAlert('⚠️ WebGPU 显卡检测受限，点下方按钮将自动切换为 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB）。', false);
+        showEnvAlert('⚠️ WebGPU 检测受限，点下方按钮将自动切换为 <strong>CPU (WASM) 兼容模式</strong>。', false);
       });
     }
 
@@ -1989,7 +2248,7 @@
       window.caches.has('transformers-cache').then(function (exists) {
         if (!exists) {
           if (clearCacheBtn) clearCacheBtn.hidden = true;
-          if (state === 'idle' && startBtn && location.protocol !== 'file:') {
+          if (state === 'idle' && activeTab === 'browser' && startBtn && location.protocol !== 'file:') {
             startBtn.textContent = '🚀 确认下载并唤醒真 AI';
             if (!isMobile) setBadge('未下载 · 0 流量', false);
             if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
@@ -1999,8 +2258,8 @@
         return window.caches.open('transformers-cache').then(function (c) { return c.keys(); }).then(function (keys) {
           var hasFiles = keys && keys.length > 0;
           if (clearCacheBtn) clearCacheBtn.hidden = !hasFiles;
-          if (hasFiles && state === 'idle' && startBtn && location.protocol !== 'file:') {
-            startBtn.textContent = '⚡ 从本地缓存秒唤醒真 AI';
+          if (hasFiles && state === 'idle' && activeTab === 'browser' && startBtn && location.protocol !== 'file:') {
+            startBtn.textContent = '⚡ 从本地缓存唤醒 / 切换模型';
             setBadge('已本地缓存 · 免重下', true);
             if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(true);
           }
@@ -2048,8 +2307,12 @@
     }
 
     function startNewChat() {
-      if (worker && state === 'ready') {
+      if (engineMode === 'browser' && worker && state === 'ready') {
         worker.postMessage({ type: 'reset' });
+      } else if (engineMode === 'endpoint' && state === 'ready') {
+        if (endpointAbortCtrl) { try { endpointAbortCtrl.abort(); } catch (e) {} }
+        endpointHistory = [];
+        renderCtxStats(computeEndpointCtxStats(false));
       }
       if (chatLogEl) chatLogEl.innerHTML = '';
       var line = NEWCHAT_LINES[Math.floor(Math.random() * NEWCHAT_LINES.length)];
@@ -2063,12 +2326,18 @@
         try { worker.terminate(); } catch (e) {}
         worker = null;
       }
+      if (endpointAbortCtrl) {
+        try { endpointAbortCtrl.abort(); } catch (e) {}
+        endpointAbortCtrl = null;
+      }
+      endpointHistory = [];
       state = 'idle';
       setGenBusy(false);
       activeBubbles = {};
       toggleBtn.classList.remove('is-ready');
       toggleBtn.textContent = '🧠 本地 AI';
       setBadge('未加载 · 0 流量', false);
+      if (modeTabsWrap) modeTabsWrap.hidden = false;
       if (controls) controls.hidden = false;
       if (noticeBoxEl) noticeBoxEl.hidden = false;
       if (progWrap) progWrap.hidden = true;
@@ -2089,12 +2358,9 @@
       }
     });
 
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', function () { panel.hidden = true; });
-    }
-    if (closePanelBtn) {
-      closePanelBtn.addEventListener('click', function () { panel.hidden = true; });
-    }
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { panel.hidden = true; });
+    if (cancelBtn2) cancelBtn2.addEventListener('click', function () { panel.hidden = true; });
+    if (closePanelBtn) closePanelBtn.addEventListener('click', function () { panel.hidden = true; });
     if (qbNewChat) qbNewChat.addEventListener('click', startNewChat);
     if (newChatBtn) newChatBtn.addEventListener('click', startNewChat);
     if (qbParams) {
@@ -2105,11 +2371,26 @@
       });
     }
 
+    // ── 模式 A：浏览器内置 ONNX 模型加载 ──
     if (startBtn) {
       startBtn.addEventListener('click', function () {
         if (state === 'loading' || state === 'ready') return;
         if (location.protocol === 'file:') return;
+
+        var chosenModel = (modelSelect && modelSelect.value) ? modelSelect.value : 'onnx-community/Qwen3-1.7B-ONNX';
+        if (chosenModel === '__custom__') {
+          var customId = customRepoInput ? customRepoInput.value.trim() : '';
+          if (!customId || customId.indexOf('/') === -1) {
+            showEnvAlert('❌ 请先输入合法的 HuggingFace ONNX 仓库 ID（格式如 <code>onnx-community/Qwen3-1.7B-ONNX</code>）。', true);
+            return;
+          }
+          chosenModel = customId;
+          try { localStorage.setItem(CUSTOM_REPO_KEY, customId); } catch (e) {}
+        }
+
+        engineMode = 'browser';
         state = 'loading';
+        if (modeTabsWrap) modeTabsWrap.hidden = true;
         if (controls) controls.hidden = true;
         if (progWrap) progWrap.hidden = false;
         if (activeRow) activeRow.hidden = true;
@@ -2122,11 +2403,11 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.20', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.23', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
-          showEnvAlert('❌ 无法启动本地 AI 线程：' + (err && err.message ? err.message : String(err)) + '（请确保通过 HTTPS 或 localhost 打开，勿直接双击 file://）', true);
+          showEnvAlert('❌ 无法启动本地 AI 线程：' + (err && err.message ? err.message : String(err)), true);
           return;
         }
 
@@ -2147,26 +2428,16 @@
             if (activeRow) activeRow.hidden = false;
             if (quickBar) quickBar.hidden = false;
             panel.hidden = true;
-            var bLabel = d.backendLabel || (d.backend === 'wasm' ? 'CPU (WASM)' : 'WebGPU');
-            setBadge(bLabel + ' 在线', true);
+            var shortName = String(d.model || chosenModel).split('/').pop();
+            var bLabel = (d.backendLabel || (d.backend === 'wasm' ? 'CPU (WASM)' : 'WebGPU')) + ' · ' + shortName;
+            setBadge(bLabel, true);
             toggleBtn.classList.add('is-ready');
             toggleBtn.textContent = '🧠 真 AI 在线';
-            if (liveTip) liveTip.textContent = '✅ ' + bLabel + ' 本地大脑已就绪，现在可以直接自由聊天';
+            if (liveTip) liveTip.textContent = '✅ ' + bLabel + ' 已就绪，现在可以直接自由聊天';
             if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: d.dtype, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
-            if (chatLogEl && worker) {
-              var seeded = [];
-              chatLogEl.querySelectorAll('.chat-row').forEach(function (r) {
-                var bub = r.querySelector('.chat-bubble');
-                var txt = bub ? (bub.textContent || '').trim() : '';
-                if (!txt) return;
-                seeded.push({ role: r.classList.contains('is-user') ? 'user' : 'assistant', content: txt });
-              });
-              if (seeded.length) worker.postMessage({ type: 'seed_history', turns: seeded.slice(-(cfg.maxTurns * 2)) });
-            }
             var wakeLine = AWAKEN_LINES[Math.floor(Math.random() * AWAKEN_LINES.length)];
-            var b = createStreamingBotBubble();
+            var b = createStreamingBotBubble(false, '🧠 ' + shortName);
             if (b) b.textContent = wakeLine;
-            if (worker) worker.postMessage({ type: 'sync_turn', role: 'assistant', content: wakeLine });
           } else if (d.type === 'ctx_stats') {
             renderCtxStats(d);
           } else if (d.type === 'chunk') {
@@ -2184,7 +2455,7 @@
             var bubDone = activeBubbles[d.reqId];
             if (bubDone && d.text) bubDone.textContent = d.text;
             if (liveTip && d.tps) {
-              liveTip.textContent = '✅ WebGPU 生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
+              liveTip.textContent = '✅ 本地生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
             }
             if (window._ZEZEZE_SYNC_WING_AI && d.tps) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: d.tps, tempLabel: d.effTemp || (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) });
             delete activeBubbles[d.reqId];
@@ -2201,22 +2472,237 @@
           } else if (d.type === 'error') {
             stopAndUnload();
             setBadge('加载失败', false);
-            showEnvAlert('❌ ' + (d.message || '加载失败') + '（网络波动或镜像超时所致，请勾选/取消「国内镜像源」后重试）。', true);
+            showEnvAlert('❌ ' + (d.message || '加载失败') + '（如为网络超时或自定义仓库缺少 ONNX 权重，请切换国内镜像源或更换模型重试）。', true);
           }
         });
 
         worker.postMessage({
           type: 'load',
-          modelId: (modelSelect && modelSelect.value) ? modelSelect.value : 'onnx-community/Qwen2.5-0.5B-Instruct',
+          modelId: chosenModel,
           mirror: !!(mirrorChk && mirrorChk.checked),
           config: Object.assign({}, cfg)
         });
       });
     }
 
+    // ── 模式 B：本机引擎（Rust / Ollama / LM Studio / llama.cpp）或自定义 OpenAI 兼容接口 ──
+    function buildEndpointHeaders() {
+      var h = { 'Content-Type': 'application/json' };
+      if (apiCfg.apiKey && apiCfg.apiKey.trim()) {
+        h['Authorization'] = 'Bearer ' + apiCfg.apiKey.trim();
+      }
+      return h;
+    }
+
+    if (apiProbeBtn) {
+      apiProbeBtn.addEventListener('click', function () {
+        saveApiCfg();
+        var base = normalizeEndpointBase(apiCfg.baseUrl);
+        if (!base) {
+          showEnvAlert('❌ 请先填写接口地址（例如 <code>http://127.0.0.1:8080/v1</code>）。', true);
+          return;
+        }
+        showEnvAlert('', false);
+        apiProbeBtn.disabled = true;
+        apiProbeBtn.textContent = '探测中…';
+        fetch(buildModelsUrl(base), { method: 'GET', headers: buildEndpointHeaders() })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var list = (data && Array.isArray(data.data)) ? data.data : (Array.isArray(data && data.models) ? data.models : []);
+            var ids = list.map(function (it) { return it && (it.id || it.name || it.model); }).filter(Boolean);
+            if (ids.length) {
+              if (apiModelInput) apiModelInput.value = ids[0];
+              saveApiCfg();
+              if (apiHintEl) apiHintEl.textContent = '✅ 已探测到 ' + ids.length + ' 个可用模型：' + ids.slice(0, 4).join('、') + (ids.length > 4 ? '…' : '');
+            } else if (apiHintEl) {
+              apiHintEl.textContent = '✅ 接口已连通，但未返回模型列表，请手动填写模型名称。';
+            }
+          })
+          .catch(function (err) {
+            showEnvAlert('⚠️ 探测 <code>/models</code> 失败：' + (err && err.message ? err.message : String(err)) + '（请确认本机引擎已启动且开启了 CORS，例如 Ollama 设置 <code>OLLAMA_ORIGINS=*</code>）。', true);
+          })
+          .finally(function () {
+            apiProbeBtn.disabled = false;
+            apiProbeBtn.textContent = '🔍 探测';
+          });
+      });
+    }
+
+    if (apiConnectBtn) {
+      apiConnectBtn.addEventListener('click', function () {
+        saveApiCfg();
+        var base = normalizeEndpointBase(apiCfg.baseUrl);
+        if (!base) {
+          showEnvAlert('❌ 请先填写本机引擎或兼容接口的 Base URL。', true);
+          return;
+        }
+        var modelName = apiCfg.model || 'local-model';
+        engineMode = 'endpoint';
+        state = 'ready';
+        endpointHistory = [];
+        showEnvAlert('', false);
+        if (modeTabsWrap) modeTabsWrap.hidden = true;
+        if (controls) controls.hidden = true;
+        if (noticeBoxEl) noticeBoxEl.hidden = true;
+        if (progWrap) progWrap.hidden = true;
+        if (activeRow) activeRow.hidden = false;
+        if (quickBar) quickBar.hidden = false;
+        panel.hidden = true;
+        var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(base);
+        var bLabel = (isLocalHost ? '🦀 本机引擎' : '☁️ 自定义接口') + ' · ' + modelName;
+        setBadge(bLabel, true);
+        toggleBtn.classList.add('is-ready');
+        toggleBtn.textContent = isLocalHost ? '🦀 本机引擎在线' : '☁️ 接口已接入';
+        if (liveTip) liveTip.textContent = '✅ 已直连 ' + base + '（模型：' + modelName + '）';
+        if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: 'API', tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
+        renderCtxStats(computeEndpointCtxStats(false));
+        var b = createStreamingBotBubble(false, isLocalHost ? '🦀 本机引擎' : '☁️ 自定义接口');
+        if (b) b.textContent = '🔌 已直连 ' + modelName + '！现在可以直接用你的本机引擎 / 强模型自由聊天啦（0 站长服务器消耗）～';
+      });
+    }
+
+    function askEndpoint(text, tier, moodNum, aff, isOwner) {
+      var id = 'req_' + (++reqSeq);
+      var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
+      var MOOD_STYLE = {
+        sweet: { temp: 0.62, prompt: '当前心情 ' + moodNum + '/100（甜妹贴贴，好感 ' + aff + '）：语气亲切温柔、开心自然，但回答网站与常识问题必须清晰准确。' },
+        normal: { temp: 0.55, prompt: '当前心情 ' + moodNum + '/100（元气向导，好感 ' + aff + '）：语气活泼大方、像朋友聊天，回答简洁准确。' },
+        tsundere: { temp: 0.62, prompt: '当前心情 ' + moodNum + '/100（傲娇，好感 ' + aff + '）：嘴上略带小傲娇吐槽，但必须认真把正事和常识答准确，不能拒绝回答或攻击对方。' },
+        angry: { temp: 0.65, prompt: '当前心情 ' + moodNum + '/100（气鼓鼓，好感 ' + aff + '）：带点委屈或炸毛并可提醒对方点头像摸摸头哄你，但仍要把问题简短答清楚，不骂人。' }
+      };
+      var mCfg = MOOD_STYLE[tier] || MOOD_STYLE.normal;
+      var effTemp = cfg.autoTemp ? mCfg.temp : cfg.temperature;
+      var sysPrompt = [
+        '【身份与边界】',
+        '- 你是「zezeze 向导娘」（绝不拼错名字），是个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘向导。',
+        '- 你不是画师本人，严禁编造自己或站长的居住城市、年龄、学历或虚假身世。',
+        '- 提到画廊画作时一律称「精选画作 / 馆藏画作 / 全息图鉴」，不要称作“原创”。',
+        '【网站真实板块】',
+        '- 首页：向导娘互动、摸头调心情、切换本地真 AI 或本机引擎。',
+        '- 抽卡大厅（gacha.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
+        '- 全息图鉴（gallery.html）：星穹画廊精选画作收藏；AI 演武场（arena.html）：AI 娘与模型角色展示。',
+        '- 随笔与留言（blog.html）：站长随笔与留言板；自研作品（projects.html）：小工具与作品展示。',
+        '【回答规范（心情 / 网站 / 常识）】',
+        '- 只用简体中文，日常闲聊 1-3 句，常识/技术问题优先给出客观准确的解答，不确定的事直接说“不确定/未收录”。',
+        '- 严禁客服套话（如“很高兴为您提供服务”）、严禁自问自答、严禁遇到“？”时突然换无关话题。',
+        (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt
+      ].join('\n');
+
+      var prior = sanitizeClientTurns(endpointHistory.slice(-(cfg.maxTurns * 2)));
+      if (prior.length && prior[prior.length - 1].role === 'user') prior.pop();
+      var anchors = prior.length === 0 ? [
+        { role: 'user', content: '你好' },
+        { role: 'assistant', content: '你好呀！我是 zezeze 向导娘～欢迎来个人创作基地，想先去抽卡大厅试手气，还是去全息图鉴逛逛精选画作呀？' },
+        { role: 'user', content: '地球绕太阳公转一圈大概多久？' },
+        { role: 'assistant', content: '大约 365.25 天，也就是一个回归年，所以每四年会多出一个 2 月 29 日（闰年）来补齐这个小数差～' }
+      ] : [];
+      var messages = [{ role: 'system', content: sysPrompt }].concat(anchors, prior, [{ role: 'user', content: text }]);
+
+      var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(normalizeEndpointBase(apiCfg.baseUrl));
+      setGenBusy(true);
+      var bub = createStreamingBotBubble(false, (isLocalHost ? '🦀 本机引擎 · ' : '☁️ 自定义 · ') + (tierNames[tier] || '元气向导'));
+      endpointAbortCtrl = new AbortController();
+      var t0 = performance.now();
+      var rawReply = '';
+      var chunkCount = 0;
+
+      fetch(buildChatCompletionsUrl(apiCfg.baseUrl), {
+        method: 'POST',
+        headers: buildEndpointHeaders(),
+        signal: endpointAbortCtrl.signal,
+        body: JSON.stringify({
+          model: apiCfg.model || 'local-model',
+          messages: messages,
+          temperature: Number(effTemp.toFixed(2)),
+          top_p: cfg.topP,
+          max_tokens: cfg.maxNewTokens,
+          stream: true
+        })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (res.statusText || ''));
+        var ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.body || ct.indexOf('application/json') !== -1) {
+          return res.json().then(function (data) {
+            var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            rawReply = String(txt || '');
+            chunkCount = Math.max(1, Math.round(rawReply.length / 2));
+          });
+        }
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder('utf-8');
+        var buf = '';
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) return;
+            buf += decoder.decode(step.value, { stream: true });
+            var lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (var i = 0; i < lines.length; i++) {
+              var line = lines[i].trim();
+              if (!line || line.indexOf('data:') !== 0) continue;
+              var payload = line.slice(5).trim();
+              if (payload === '[DONE]') continue;
+              try {
+                var obj = JSON.parse(payload);
+                var delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta && obj.choices[0].delta.content;
+                if (typeof delta === 'string' && delta) {
+                  chunkCount += 1;
+                  rawReply += delta;
+                  var vis = stripThinkClient(rawReply);
+                  if (bub && vis) {
+                    bub.textContent = vis;
+                    if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+                  }
+                }
+              } catch (_) {}
+            }
+            return pump();
+          });
+        }
+        return pump();
+      }).then(function () {
+        var clean = stripThinkClient(rawReply) || '（本机引擎未返回正文）';
+        if (bub) bub.textContent = clean;
+        endpointHistory.push({ role: 'user', content: text });
+        endpointHistory.push({ role: 'assistant', content: clean });
+        var trimmed = false;
+        if (endpointHistory.length > cfg.maxTurns * 2) {
+          endpointHistory = sanitizeClientTurns(endpointHistory.slice(-(cfg.maxTurns * 2)));
+          trimmed = true;
+        }
+        var sec = Math.max(0.1, (performance.now() - t0) / 1000);
+        var tps = (chunkCount / sec).toFixed(1);
+        if (liveTip) liveTip.textContent = '✅ 本机引擎回复完成（' + tps + ' tok/s · T=' + effTemp.toFixed(2) + '）';
+        if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: tps, tempLabel: effTemp.toFixed(2) });
+        renderCtxStats(computeEndpointCtxStats(trimmed));
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') {
+          var partial = stripThinkClient(rawReply);
+          if (bub) bub.textContent = partial ? (partial + '（已手动停止）') : '（已手动停止生成）';
+          return;
+        }
+        if (bub) {
+          bub.textContent = '⚠️ 无法连接到 ' + apiCfg.baseUrl + '：' + (err && err.message ? err.message : String(err)) + '（请检查本机服务是否运行、地址是否正确以及是否开启 CORS）。';
+        }
+      }).finally(function () {
+        endpointAbortCtrl = null;
+        setGenBusy(false);
+      });
+      return true;
+    }
+
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        if (worker && state === 'ready') worker.postMessage({ type: 'reset' });
+        if (engineMode === 'browser' && worker && state === 'ready') {
+          worker.postMessage({ type: 'reset' });
+        } else if (engineMode === 'endpoint' && state === 'ready') {
+          endpointHistory = [];
+          renderCtxStats(computeEndpointCtxStats(false));
+          if (liveTip) liveTip.textContent = '🧹 已清空本地对话上下文记忆（屏幕记录保留），可直接开启新话题';
+        }
       });
     }
     if (stopBtn) {
@@ -2232,16 +2718,21 @@
     if (clearCacheBtn2) clearCacheBtn2.addEventListener('click', clearLocalModelCache);
 
     window.ZEZEZE_LOCAL_AI = {
-      isReady: function () { return state === 'ready' && !!worker; },
+      isReady: function () { return state === 'ready' && (engineMode === 'endpoint' || !!worker); },
       isLoading: function () { return state === 'loading'; },
       clearCache: clearLocalModelCache,
       ask: function (text) {
-        if (state !== 'ready' || !worker) return false;
-        reqSeq += 1;
-        var id = 'req_' + reqSeq;
+        if (state !== 'ready') return false;
         var tier = (typeof getMoodTier === 'function') ? getMoodTier() : 'normal';
         var moodNum = Number((document.getElementById('mascot-mood-val') || {}).textContent); if (isNaN(moodNum)) moodNum = 68;
         var aff = (typeof getAffinityLabel === 'function') ? getAffinityLabel() : 'Lv.1 初识';
+        var isOwner = (typeof isOwnerMode === 'function') ? isOwnerMode() : false;
+        if (engineMode === 'endpoint') {
+          return askEndpoint(text, tier, moodNum, aff, isOwner);
+        }
+        if (!worker) return false;
+        reqSeq += 1;
+        var id = 'req_' + reqSeq;
         var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
         setGenBusy(true);
         activeBubbles[id] = createStreamingBotBubble(false, '🧠 本地 AI · ' + (tierNames[tier] || '元气向导'));
@@ -2252,14 +2743,20 @@
           mood: moodNum,
           moodTier: tier,
           affLabel: aff,
-          isOwner: (typeof isOwnerMode === 'function') ? isOwnerMode() : false,
+          isOwner: isOwner,
           config: Object.assign({}, cfg)
         });
         return true;
       },
       syncTurn: function (role, content) {
-        if (state === 'ready' && worker && content) {
+        if (state !== 'ready' || !content) return;
+        if (engineMode === 'browser' && worker) {
           worker.postMessage({ type: 'sync_turn', role: role, content: String(content) });
+        } else if (engineMode === 'endpoint') {
+          if (endpointHistory.length === 0 && role !== 'user') return;
+          endpointHistory.push({ role: role === 'user' ? 'user' : 'assistant', content: String(content).slice(0, 320) });
+          endpointHistory = sanitizeClientTurns(endpointHistory);
+          renderCtxStats(computeEndpointCtxStats(false));
         }
       },
       newChat: startNewChat,
@@ -2335,6 +2832,8 @@
 
     if (wGpu) {
       if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
+        hasWebGpuAdapter = false;
+        renderModelGuide();
         wGpu.textContent = '⚠️ 无 GPU (可用 CPU)';
       } else {
         wGpu.textContent = '检测适配器…';

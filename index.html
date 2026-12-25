@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.20">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.23">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.20">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.20">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.20">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.20">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.23">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.23">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.23">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.23">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.20">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.23">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.20" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.23" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -137,35 +137,77 @@
               </div>
             </div>
             <div class="local-ai-env-alert" id="local-ai-env-alert" hidden></div>
+            <div class="local-ai-mode-tabs" id="local-ai-mode-tabs" role="tablist">
+              <button type="button" class="local-ai-mode-tab is-active" data-ai-mode="browser" role="tab" aria-selected="true">🧠 浏览器内置 (ONNX)</button>
+              <button type="button" class="local-ai-mode-tab" data-ai-mode="endpoint" role="tab" aria-selected="false">🦀 本机引擎 / 自定义接口</button>
+            </div>
             <div class="local-ai-notice-box" id="local-ai-notice-box">
-              <div class="local-ai-notice-title">⚠️ 唤醒前必读 · 硬件与流量说明</div>
+              <div class="local-ai-notice-title">⚠️ 小白必读 · 手机能不能跑？电脑怎么选模型？</div>
               <ul class="local-ai-notice-list">
-                <li><strong>💻 仅建议电脑端 WebGPU：</strong>需新版桌面端 Chrome / Edge 并开启硬件加速；<strong>手机、平板或老旧集显容易卡顿/发热/闪退</strong>，建议保持默认静态秒开。</li>
-                <li><strong>📦 首次需下载约 452 MB：</strong>点击下方确认后才会下载 <code>Qwen2.5-0.5B (q4f16)</code> 至你本机浏览器缓存（0 站长服务器消耗）；如遇下载失败请切换下方国内镜像源重试。</li>
-                <li><strong>⚡ 显存占用与自动释放：</strong>运行需约 600–900 MB 显存/内存，生成速度取决于你的显卡；切离首页会自动释放显存。</li>
-                <li><strong>🗑 跨版本免重下 · 随时删干净：</strong>缓存与网站更新彻底隔离，随时可点「🗑 删缓存」一键释放全部本机空间。</li>
-                <li class="local-ai-notice-legal"><strong>⚖️ 本地生成免责声明：</strong>该模型完全运行于你的本机设备，<strong>无论其生成任何文字、观点或回复，均由本机本地模型自主运算产生，不代表本站及站长立场，与本网站完全无关</strong>；本站不上传、不记录、不干预本地对话，请自行甄别并承担使用责任。</li>
+                <li><strong>📱 手机 / 平板不建议跑本地模型：</strong>手机浏览器单标签页内存有限，下载 <code>1.5B / 1.7B</code> <strong>几乎必闪退、发烫且耗大量流量</strong>；手机访问请直接用默认 0 流量静态向导娘，或切到右侧「自定义接口」。</li>
+                <li><strong>💻 电脑按配置选型（别无脑选最大）：</strong>独显 / Mac M 系列推荐 <code>Qwen3-1.7B</code>；普通轻薄本/核显推荐 <code>Qwen2.5-1.5B</code> 或 <code>Qwen3-0.6B</code>；已有 Ollama / Rust 本地引擎直接切右侧标签 <strong>0 下载直连</strong>。</li>
+                <li><strong>🗑 跨版本免重下 · 随时删干净：</strong>模型缓存与网站更新彻底隔离，随时可点「🗑 删缓存」一键释放全部空间。</li>
+                <li class="local-ai-notice-legal"><strong>⚖️ 本地生成免责声明：</strong>所有回复均由你的本机设备或你自行接入的接口生成，<strong>无论输出任何文字或观点均不代表本站及站长立场，与本网站完全无关</strong>；本站不上传、不记录、不干预对话，请自行甄别并承担使用责任。</li>
               </ul>
             </div>
             <p class="local-ai-desc" id="local-ai-desc" hidden></p>
             <div class="local-ai-controls" id="local-ai-controls">
-              <div class="local-ai-model-row">
-                <label class="local-ai-model-label">
-                  <span>模型版本：</span>
-                  <select id="local-ai-model-select" class="local-ai-select">
-                    <option value="onnx-community/Qwen2.5-0.5B-Instruct" selected>Qwen2.5-0.5B 原版（稳态推荐 · 对话清晰）</option>
-                    <option value="onnx-community/Qwen2.5-0.5B-Instruct-abliterated-v3-ONNX">Qwen2.5-0.5B Abliterated（去审查实验 · 易跑飞）</option>
-                  </select>
-                </label>
-                <label class="local-ai-mirror-label">
-                  <input type="checkbox" id="local-ai-mirror" checked>
-                  国内镜像源 (hf-mirror.com)
-                </label>
+              <div class="local-ai-pane" id="local-ai-pane-browser">
+                <div class="local-ai-model-row">
+                  <label class="local-ai-model-label">
+                    <span>模型选择：</span>
+                    <select id="local-ai-model-select" class="local-ai-select">
+                      <option value="onnx-community/Qwen3-1.7B-ONNX" selected>Qwen3-1.7B（高智商推荐 · 约 1.36 GB · 中文强）</option>
+                      <option value="onnx-community/Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B（稳健主力 · 约 1.17 GB · 对话清晰）</option>
+                      <option value="onnx-community/Qwen3-0.6B-ONNX">Qwen3-0.6B（轻量新一代 · 约 543 MB）</option>
+                      <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B（极简尝鲜 · 约 461 MB · 智商有限）</option>
+                      <option value="__custom__">✨ 自定义导入（填写任意 HuggingFace ONNX 仓库 ID）</option>
+                    </select>
+                  </label>
+                  <label class="local-ai-mirror-label">
+                    <input type="checkbox" id="local-ai-mirror" checked>
+                    国内镜像源 (hf-mirror.com)
+                  </label>
+                </div>
+                <div class="local-ai-custom-row" id="local-ai-custom-repo-row" hidden>
+                  <input type="text" id="local-ai-custom-repo" class="local-api-input" placeholder="输入 HF ONNX 仓库 ID，例如 onnx-community/Qwen3-4B-ONNX" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="local-ai-model-card" id="local-ai-model-card" aria-live="polite"></div>
+                <div class="local-ai-btn-row">
+                  <button type="button" class="local-ai-act primary" id="local-ai-start-btn">🚀 确认下载并唤醒真 AI</button>
+                  <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 删除本地缓存</button>
+                  <button type="button" class="local-ai-act" id="local-ai-cancel-btn">收起</button>
+                </div>
               </div>
-              <div class="local-ai-btn-row">
-                <button type="button" class="local-ai-act primary" id="local-ai-start-btn">🚀 确认下载并唤醒真 AI</button>
-                <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 删除本地缓存</button>
-                <button type="button" class="local-ai-act" id="local-ai-cancel-btn">收起</button>
+              <div class="local-ai-pane" id="local-ai-pane-endpoint" hidden>
+                <div class="local-api-presets">
+                  <button type="button" class="local-api-preset-btn" data-preset="rust" data-url="http://127.0.0.1:8080/v1" data-model="local-model">🦀 Rust / llama.cpp</button>
+                  <button type="button" class="local-api-preset-btn" data-preset="ollama" data-url="http://localhost:11434/v1" data-model="qwen3:4b">🦙 Ollama</button>
+                  <button type="button" class="local-api-preset-btn" data-preset="lmstudio" data-url="http://localhost:1234/v1" data-model="local-model">⚡ LM Studio</button>
+                  <button type="button" class="local-api-preset-btn" data-preset="custom" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">☁️ DeepSeek / 自定义</button>
+                </div>
+                <div class="local-api-grid">
+                  <label class="local-api-field">
+                    <span>接口地址 (Base URL)</span>
+                    <input type="url" id="local-api-base" class="local-api-input" value="http://127.0.0.1:8080/v1" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="local-api-field">
+                    <span>模型名称 (Model ID)</span>
+                    <div class="local-api-model-wrap">
+                      <input type="text" id="local-api-model" class="local-api-input" placeholder="点右侧探测或手动填模型名" autocomplete="off" spellcheck="false">
+                      <button type="button" class="local-ai-act" id="local-api-probe-btn" title="向 /models 接口探测本机已加载模型">🔍 探测</button>
+                    </div>
+                  </label>
+                  <label class="local-api-field">
+                    <span>API Key（本机引擎留空即可）</span>
+                    <input type="password" id="local-api-key" class="local-api-input" placeholder="本地 Rust/Ollama/LM Studio 无需填写" autocomplete="off">
+                  </label>
+                </div>
+                <div class="local-api-hint" id="local-api-hint">兼容未来 Rust 编译的本地推理引擎、Ollama、LM Studio、llama.cpp 或任意 OpenAI 兼容接口；配置仅存本机浏览器，0 服务器消耗（本机服务需允许 CORS）。</div>
+                <div class="local-ai-btn-row">
+                  <button type="button" class="local-ai-act primary" id="local-api-connect-btn">🔌 接入本机引擎 / 接口</button>
+                  <button type="button" class="local-ai-act" id="local-ai-cancel-btn-2">收起</button>
+                </div>
               </div>
             </div>
             <div class="local-ai-progress-wrap" id="local-ai-progress-wrap" hidden>
@@ -194,7 +236,7 @@
             <details class="local-ai-params" id="local-ai-params">
               <summary class="local-ai-params-sum">
                 <span>⚙️ 模型参数调节（温度 / 上下文 / 回复长度 / Top-P）</span>
-                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 5 轮 · 长度: 96</span>
+                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 6 轮 · 长度: 160</span>
               </summary>
               <div class="local-ai-params-grid">
                 <label class="local-ai-param">
@@ -202,7 +244,7 @@
                     <span>🔥 温度 Temperature</span>
                     <strong id="lai-temp-val">随心情</strong>
                   </span>
-                  <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.45">
+                  <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.55">
                   <span class="local-ai-param-sub">
                     <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label>
                   </span>
@@ -210,25 +252,25 @@
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>🧠 上下文上限（轮数）</span>
-                    <strong id="lai-ctx-val">5 轮</strong>
+                    <strong id="lai-ctx-val">6 轮</strong>
                   </span>
-                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="5">
+                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="6">
                   <span class="local-ai-param-sub">满载后自动滑窗遗忘最早一轮，防显存爆掉</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>✍️ 最大回复长度</span>
-                    <strong id="lai-maxtok-val">96 tok</strong>
+                    <strong id="lai-maxtok-val">160 tok</strong>
                   </span>
-                  <input type="range" id="lai-maxtok" min="48" max="256" step="16" value="96">
+                  <input type="range" id="lai-maxtok" min="48" max="512" step="16" value="160">
                   <span class="local-ai-param-sub">数值越大回答越长，生成耗时也会略增</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
                     <span>🎯 采样核 Top-P</span>
-                    <strong id="lai-topp-val">0.82</strong>
+                    <strong id="lai-topp-val">0.85</strong>
                   </span>
-                  <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.82">
+                  <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.85">
                   <span class="local-ai-param-sub">越低越严谨稳定，越高越发散有梗</span>
                 </label>
               </div>
@@ -529,9 +571,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.20"></script>
-  <script src="assets/js/home.js?v=30.20"></script>
-  <script src="assets/js/terminal-os.js?v=30.20" defer></script>
+  <script src="assets/js/site-data.js?v=30.23"></script>
+  <script src="assets/js/home.js?v=30.23"></script>
+  <script src="assets/js/terminal-os.js?v=30.23" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -553,6 +595,6 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.20" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.23" defer></script>
 </body>
 </html>

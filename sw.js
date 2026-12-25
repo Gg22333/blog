@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v30.20';
+const CACHE_NAME = 'zezeze-night-gallery-v30.23';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,21 +9,21 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=30.20',
-  './assets/css/core.css?v=30.20',
-  './assets/css/universe.css?v=30.20',
-  './assets/css/v28-studio.css?v=30.20',
-  './assets/js/site-data.js?v=30.20',
-  './assets/js/home.js?v=30.20',
-  './assets/js/core-engine.js?v=30.20',
-  './assets/js/gallery-arcade.js?v=30.20',
-  './assets/js/experience-suite.js?v=30.20',
-  './assets/js/universe.js?v=30.20',
-  './assets/js/v18-voyage.js?v=30.20',
-  './assets/js/mascot-copilot.js?v=30.20',
-  './assets/js/terminal-os.js?v=30.20',
-  './assets/js/v28-studio.js?v=30.20',
-  './assets/js/local-ai-worker.js?v=30.20',
+  './assets/css/home.css?v=30.23',
+  './assets/css/core.css?v=30.23',
+  './assets/css/universe.css?v=30.23',
+  './assets/css/v28-studio.css?v=30.23',
+  './assets/js/site-data.js?v=30.23',
+  './assets/js/home.js?v=30.23',
+  './assets/js/core-engine.js?v=30.23',
+  './assets/js/gallery-arcade.js?v=30.23',
+  './assets/js/experience-suite.js?v=30.23',
+  './assets/js/universe.js?v=30.23',
+  './assets/js/v18-voyage.js?v=30.23',
+  './assets/js/mascot-copilot.js?v=30.23',
+  './assets/js/terminal-os.js?v=30.23',
+  './assets/js/v28-studio.js?v=30.23',
+  './assets/js/local-ai-worker.js?v=30.23',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -50,18 +50,19 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    const oldKeys = keys.filter((k) => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME);
-    await Promise.all(oldKeys.map((k) => caches.delete(k)));
-    await self.clients.claim();
-    if (oldKeys.length) {
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach((client) => {
-        if (client.navigate) client.navigate(client.url).catch(() => {});
-      });
-    }
-  })());
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      const stale = keys.filter((k) => k.startsWith('zezeze-') && k !== CACHE_NAME);
+      return Promise.all(stale.map((k) => caches.delete(k))).then(() => stale.length > 0);
+    }).then((hadStale) =>
+      self.clients.claim().then(() => {
+        if (!hadStale) return;
+        return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) =>
+          Promise.all(list.map((c) => (typeof c.navigate === 'function' ? c.navigate(c.url).catch(() => null) : null)))
+        );
+      })
+    )
+  );
 });
 
 self.addEventListener('fetch', (event) => {
