@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.33: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.34: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -3034,7 +3034,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.33', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.34', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -3640,7 +3640,7 @@
 
 
 
-  // ── V30.33: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.34: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');

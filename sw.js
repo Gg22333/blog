@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v30.33';
+const CACHE_NAME = 'zezeze-night-gallery-v30.34';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,21 +9,21 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=30.33',
-  './assets/css/core.css?v=30.33',
-  './assets/css/universe.css?v=30.33',
-  './assets/css/v28-studio.css?v=30.33',
-  './assets/js/site-data.js?v=30.33',
-  './assets/js/home.js?v=30.33',
-  './assets/js/core-engine.js?v=30.33',
-  './assets/js/gallery-arcade.js?v=30.33',
-  './assets/js/experience-suite.js?v=30.33',
-  './assets/js/universe.js?v=30.33',
-  './assets/js/v18-voyage.js?v=30.33',
-  './assets/js/mascot-copilot.js?v=30.33',
-  './assets/js/terminal-os.js?v=30.33',
-  './assets/js/v28-studio.js?v=30.33',
-  './assets/js/local-ai-worker.js?v=30.33',
+  './assets/css/home.css?v=30.34',
+  './assets/css/core.css?v=30.34',
+  './assets/css/universe.css?v=30.34',
+  './assets/css/v28-studio.css?v=30.34',
+  './assets/js/site-data.js?v=30.34',
+  './assets/js/home.js?v=30.34',
+  './assets/js/core-engine.js?v=30.34',
+  './assets/js/gallery-arcade.js?v=30.34',
+  './assets/js/experience-suite.js?v=30.34',
+  './assets/js/universe.js?v=30.34',
+  './assets/js/v18-voyage.js?v=30.34',
+  './assets/js/mascot-copilot.js?v=30.34',
+  './assets/js/terminal-os.js?v=30.34',
+  './assets/js/v28-studio.js?v=30.34',
+  './assets/js/local-ai-worker.js?v=30.34',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -73,18 +73,37 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  const isCodeOrDoc = req.mode === 'navigate' || /\.(?:html|css|js|json)$/i.test(url.pathname);
-  if (isCodeOrDoc) {
+  const isVersionedAsset = /[?&]v=\d+\.\d+/.test(url.search) && /\.(?:css|js)$/i.test(url.pathname);
+  if (isVersionedAsset) {
+    // 带明确版本号的 JS/CSS（含 local-ai-worker.js?v=...）走 Cache-First，杜绝 GitHub Pages TCP 抖动拖死 Worker 启动
     event.respondWith(
-      fetch(req)
-        .then((res) => {
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
           if (res && res.ok && url.origin === self.location.origin) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+        });
+      })
+    );
+    return;
+  }
+
+  const isCodeOrDoc = req.mode === 'navigate' || /\.(?:html|css|js|json)$/i.test(url.pathname);
+  if (isCodeOrDoc) {
+    event.respondWith(
+      Promise.race([
+        fetch(req).then((res) => {
+          if (res && res.ok && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('net_timeout')), 4500))
+      ]).catch(() => caches.match(req).then((r) => r || fetch(req).catch(() => (req.mode === 'navigate' ? caches.match('./index.html') : undefined))))
     );
     return;
   }

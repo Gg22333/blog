@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.33）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.34）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.33: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.34: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -70,6 +70,7 @@ let stoppingCriteria = null;
 })();
 
 const TRANSFORMERS_CDNS = [
+  { name: 'jsDelivr (Fastly)', url: 'https://fastly.jsdelivr.net/npm/@huggingface/transformers@3' },
   { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' },
   { name: 'UNPKG', url: 'https://unpkg.com/@huggingface/transformers@3' },
   { name: 'esm.sh', url: 'https://esm.sh/@huggingface/transformers@3' }

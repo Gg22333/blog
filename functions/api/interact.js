@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V30.33)
+ * Cloudflare Pages Function: /api/interact (V30.34)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）

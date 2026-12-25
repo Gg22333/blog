@@ -4121,7 +4121,7 @@ html[data-theme="light"] .home-hero-grid .mascot-stage.mascot-llm .mascot-chat-l
   }
 }
 
-/* V30.33: 站内动作卡片、长期记忆本、角色切换与本地/自定义 TTS 控件（暗/亮双主题一致） */
+/* V30.34: 站内动作卡片、长期记忆本、角色切换与本地/自定义 TTS 控件（暗/亮双主题一致） */
 .local-ai-qb-select {
   height: 26px;
   padding: 0 .45rem;
@@ -4302,7 +4302,7 @@ html[data-theme="light"] .home-hero-grid .mascot-stage.mascot-llm .mascot-chat-l
   border-color: rgba(15, 23, 42, .16);
 }
 
-/* V30.33: 首页动感层次与页脚重看引导入口 */
+/* V30.34: 首页动感层次与页脚重看引导入口 */
 .home-hero-grid > div:first-child {
   position: relative;
   overflow: hidden;
