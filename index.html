@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.18">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.19">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.18">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.18">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.18">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.18">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.19">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.19">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.19">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.19">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.18">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.19">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.18" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.19" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -130,8 +130,11 @@
           <!-- 仿 LLM 对话消息流 -->
           <div class="local-ai-panel" id="local-ai-panel" hidden>
             <div class="local-ai-head">
-              <strong>🧠 浏览器本地真 AI 模式（实验测试）</strong>
-              <span class="local-ai-badge" id="local-ai-badge">未加载 · 0 流量</span>
+              <strong>🧠 浏览器本地真 AI 模式</strong>
+              <div class="local-ai-head-right">
+                <span class="local-ai-badge" id="local-ai-badge">未加载 · 0 流量</span>
+                <button type="button" class="local-ai-close-btn" id="local-ai-close-btn" title="收起此面板，返回聊天" aria-label="收起面板">✕ 收起</button>
+              </div>
             </div>
             <div class="local-ai-env-alert" id="local-ai-env-alert" hidden></div>
             <div class="local-ai-notice-box" id="local-ai-notice-box">
@@ -245,7 +248,7 @@
             <span class="local-ai-qb-ctx" id="local-ai-qb-ctx" title="当前本地模型记忆占用">🧠 记忆 0/6 轮 (0%)</span>
             <div class="local-ai-qb-acts">
               <button type="button" class="local-ai-qb-btn" id="local-ai-qb-newchat" title="清空本地上下文并开启全新对话">✨ 开新对话</button>
-              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-params" title="展开本地模型参数设置">⚙️ 参数</button>
+              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-params" title="管理本地模型、调参或一键删缓存">⚙️ 管理/删模型</button>
             </div>
           </div>
           <!-- 仿 LLM 底部输入框 -->
@@ -287,6 +290,7 @@
                 </div>
               </div>
               <button type="button" class="wing-wake-btn" id="wing-wake-btn">🧠 唤醒电脑本地真 AI</button>
+              <button type="button" class="wing-del-cache-btn" id="wing-del-cache-btn" hidden>🗑 删除本机模型缓存</button>
               <span class="wing-wake-hint" id="wing-wake-hint">需桌面端 WebGPU · 首次约 452 MB · 随时可删</span>
             </div>
 
@@ -515,9 +519,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.18"></script>
-  <script src="assets/js/home.js?v=30.18"></script>
-  <script src="assets/js/terminal-os.js?v=30.18" defer></script>
+  <script src="assets/js/site-data.js?v=30.19"></script>
+  <script src="assets/js/home.js?v=30.19"></script>
+  <script src="assets/js/terminal-os.js?v=30.19" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -539,6 +543,6 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.18" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.19" defer></script>
 </body>
 </html>

@@ -624,6 +624,11 @@
         window.ZEZEZE_LOCAL_AI.ask(q);
         return;
       }
+      if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.isLoading && window.ZEZEZE_LOCAL_AI.isLoading()) {
+        freeChatStreak = 0;
+        appendBotMsg('本地真 AI 正在加载中，稍等几秒马上就好～（加载期间不会误判踢 404 哦）', '', false, { instant: true });
+        return;
+      }
       freeChatStreak += 1;
 
       if (freeChatStreak >= 4) {
@@ -1746,6 +1751,7 @@
     var mirrorChk = document.getElementById('local-ai-mirror');
     var startBtn = document.getElementById('local-ai-start-btn');
     var cancelBtn = document.getElementById('local-ai-cancel-btn');
+    var closePanelBtn = document.getElementById('local-ai-close-btn');
     var progWrap = document.getElementById('local-ai-progress-wrap');
     var progFill = document.getElementById('local-ai-prog-fill');
     var statusText = document.getElementById('local-ai-status-text');
@@ -1992,15 +1998,25 @@
 
     function clearLocalModelCache() {
       stopAndUnload();
-      if (window.caches && typeof window.caches.delete === 'function') {
-        window.caches.delete('transformers-cache').then(function () {
-          setBadge('缓存已清空 · 0 流量', false);
-          if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
-          if (clearCacheBtn) clearCacheBtn.hidden = true;
-          if (startBtn) startBtn.textContent = '🚀 确认下载并唤醒真 AI';
-          var b = createStreamingBotBubble(true);
-          if (b) b.textContent = '呜哇，我的 452 MB 赛博大脑被你一键清空啦！本机存储空间已释放，现已恢复纯洁 0 流量静态假 AI 模式～';
-        }).catch(function () {});
+      panel.hidden = true;
+      var finishClear = function () {
+        setBadge('缓存已清空 · 0 流量', false);
+        if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
+        if (clearCacheBtn) clearCacheBtn.hidden = true;
+        if (startBtn) startBtn.textContent = '🚀 确认下载并唤醒真 AI';
+        var b = createStreamingBotBubble(true);
+        if (b) b.textContent = '✅ 已彻底删除本机浏览器中的本地 AI 模型缓存！硬盘空间已释放，现已恢复 0 流量静态模式～';
+      };
+      if (window.caches && typeof window.caches.keys === 'function') {
+        window.caches.keys().then(function (keys) {
+          var targets = keys.filter(function (k) {
+            return !k.startsWith('zezeze-') && /transformers|huggingface|onnx|webgpu|hf/i.test(k);
+          });
+          if (targets.indexOf('transformers-cache') === -1) targets.push('transformers-cache');
+          return Promise.all(targets.map(function (k) { return window.caches.delete(k); }));
+        }).then(finishClear).catch(finishClear);
+      } else {
+        finishClear();
       }
     }
 
@@ -2063,6 +2079,9 @@
     if (cancelBtn) {
       cancelBtn.addEventListener('click', function () { panel.hidden = true; });
     }
+    if (closePanelBtn) {
+      closePanelBtn.addEventListener('click', function () { panel.hidden = true; });
+    }
     if (qbNewChat) qbNewChat.addEventListener('click', startNewChat);
     if (newChatBtn) newChatBtn.addEventListener('click', startNewChat);
     if (qbParams) {
@@ -2090,7 +2109,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.18', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.19', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2114,6 +2133,7 @@
             if (progWrap) progWrap.hidden = true;
             if (activeRow) activeRow.hidden = false;
             if (quickBar) quickBar.hidden = false;
+            panel.hidden = true;
             var bLabel = d.backendLabel || (d.backend === 'wasm' ? 'CPU (WASM)' : 'WebGPU');
             setBadge(bLabel + ' 在线', true);
             toggleBtn.classList.add('is-ready');
@@ -2197,6 +2217,8 @@
 
     window.ZEZEZE_LOCAL_AI = {
       isReady: function () { return state === 'ready' && !!worker; },
+      isLoading: function () { return state === 'loading'; },
+      clearCache: clearLocalModelCache,
       ask: function (text) {
         if (state !== 'ready' || !worker) return false;
         reqSeq += 1;
@@ -2310,8 +2332,15 @@
       }
     }
 
+    var wingDelCache = document.getElementById('wing-del-cache-btn');
+    if (wingDelCache) {
+      wingDelCache.addEventListener('click', function () {
+        if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.clearCache) window.ZEZEZE_LOCAL_AI.clearCache();
+      });
+    }
     window._ZEZEZE_SYNC_WING_CACHE = function (cached) {
       if (wCache) wCache.textContent = cached ? '⚡ 已缓存 (~452 MB)' : '未下载 · 0 流量';
+      if (wingDelCache) wingDelCache.hidden = !cached;
       if (wakeBtn && (!aiLive || aiLive.hidden)) {
         wakeBtn.textContent = cached ? '⚡ 从缓存秒唤醒真 AI' : '🧠 唤醒电脑本地真 AI';
       }

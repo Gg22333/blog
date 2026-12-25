@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V30.18)
+ * Cloudflare Pages Function: /api/interact (V30.19)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）
@@ -316,6 +316,23 @@ export async function onRequestPost({ request, env }) {
     return jsonResp(request, { ok: true, configured: true, group, counts });
   }
 
+  if (type === 'owner_status') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message || 'Unauthorized' }, auth.status || 401);
+    const dot = ['green', 'amber', 'purple', 'sleep'].includes(body.dot) ? body.dot : 'green';
+    const label = cleanText(body.label || '爆肝创作中', 24);
+    const note = cleanText(body.note || '', 48);
+    const st = { dot, label, note, updatedAt: new Date().toISOString() };
+    const putRes = await safeKvPut(env, 'owner:status', JSON.stringify(st));
+    if (!putRes.ok) return jsonResp(request, { ok: false, quotaExceeded: true }, 429);
+    return jsonResp(request, { ok: true, configured: true, status: st });
+  }
+
+  if (type === 'gacha') {
+    // V24.1: 已关闭全站抽卡云端写入，避免消耗免费 KV 额度
+    return jsonResp(request, { ok: true, configured: true, disabled: true });
+  }
+
   if (type === 'auth_check') {
     const auth = checkAdminAuth(request, env, body);
     if (!auth.ok) return jsonResp(request, { ok: false, configured: true, isAdmin: false, message: auth.message }, auth.status);
@@ -352,23 +369,6 @@ export async function onRequestPost({ request, env }) {
       return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再清空' }, 429);
     }
     return jsonResp(request, { ok: true, configured: true, notes: [] });
-  }
-
-  if (type === 'owner_status') {
-    const auth = checkAdminAuth(request, env, body);
-    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message || 'Unauthorized' }, auth.status || 401);
-    const dot = ['green', 'amber', 'purple', 'sleep'].includes(body.dot) ? body.dot : 'green';
-    const label = cleanText(body.label || '爆肝创作中', 24);
-    const note = cleanText(body.note || '', 48);
-    const st = { dot, label, note, updatedAt: new Date().toISOString() };
-    const putRes = await safeKvPut(env, 'owner:status', JSON.stringify(st));
-    if (!putRes.ok) return jsonResp(request, { ok: false, quotaExceeded: true }, 429);
-    return jsonResp(request, { ok: true, configured: true, status: st });
-  }
-
-  if (type === 'gacha') {
-    // V24.1: 已关闭全站抽卡云端写入，避免消耗免费 KV 额度
-    return jsonResp(request, { ok: true, configured: true, disabled: true });
   }
 
   return jsonResp(request, { ok: false, message: 'Unknown type' }, 400);

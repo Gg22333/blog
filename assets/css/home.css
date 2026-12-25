@@ -2973,7 +2973,7 @@ html[data-theme="light"] .wing-tag.is-live {
   .home-hero-grid .mascot-stage.mascot-llm .mascot-chat-log {
     flex: 1 1 auto !important;
     height: auto !important;
-    min-height: 130px;
+    min-height: 0 !important;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -3067,7 +3067,7 @@ html[data-theme="light"] .local-ai-notice-list code { background: rgba(15, 23, 4
 .wing-wake-hint[hidden] { display: none !important; }
 @media (min-width: 769px) {
   .home-hero-grid .mascot-stage.mascot-llm .local-ai-panel {
-    max-height: 280px;
+    max-height: 225px;
   }
 }
 
@@ -3089,4 +3089,61 @@ html[data-theme="light"] .local-ai-notice-list code { background: rgba(15, 23, 4
 html[data-theme="light"] .local-ai-disclaimer-bar {
   background: rgba(120, 96, 68, 0.07);
   border-color: rgba(120, 96, 68, 0.18);
+}
+
+/* V30.19 本地 AI 面板收起按钮、右翼删缓存按钮与防输入框裁切保护 */
+.local-ai-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.local-ai-close-btn {
+  appearance: none;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.65);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.local-ai-close-btn:hover {
+  border-color: rgba(192, 132, 252, 0.7);
+  background: rgba(139, 92, 246, 0.25);
+}
+html[data-theme="light"] .local-ai-close-btn {
+  background: #fff;
+  color: #292524;
+  border-color: rgba(120, 96, 68, 0.28);
+}
+.wing-del-cache-btn {
+  appearance: none;
+  width: 100%;
+  padding: 0.32rem 0.56rem;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wing-del-cache-btn:hover {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(248, 113, 113, 0.7);
+}
+.wing-del-cache-btn[hidden] { display: none !important; }
+html[data-theme="light"] .wing-del-cache-btn { color: #be123c; background: rgba(244, 63, 94, 0.08); }
+@media (min-width: 769px) {
+  .home-hero-grid .mascot-stage.mascot-llm {
+    height: clamp(560px, 68vh, 630px);
+  }
+  .home-hero-grid .mascot-stage.mascot-llm .mascot-input-bar {
+    margin-top: auto;
+  }
 }
