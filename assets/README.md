@@ -1,6 +1,6 @@
-# `assets/` · 静态资源目录说明（V30.34）
+# `assets/` · 静态资源目录说明（V30.35）
 
-本目录集中存放全站样式、交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.34` 版本查询串，保证多域名与跨服务器无缝迁移。
+本目录集中存放全站样式、交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.35` 版本查询串，保证多域名与跨服务器无缝迁移。
 
 ```text
 assets/
@@ -39,5 +39,5 @@ assets/
 - 子目录页面（`posts/` 内）务必保留 `<body data-root="../">`，以正确解析相对资源路径。
 
 
-### V30.34 本地 AI 独立推理线程
+### V30.35 本地 AI 独立推理线程
 - `js/local-ai-worker.js`：独立 Web Worker（ESM），运行 Transformers.js v3（WebGPU / WASM 自动降级），支持多档 Qwen3/Qwen2.5 模型、自定义 HF ONNX 仓库导入、严格 `user/assistant` 交替清洗、Qwen3 非思考模式过滤、动态上下文预算（最高 64K / 200 轮）与 `InterruptableStoppingCriteria` 随时中断。

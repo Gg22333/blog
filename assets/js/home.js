@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.34: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.35: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1797,7 +1797,8 @@
     var siteSyncChk = document.getElementById('lai-site-sync');
     var promptTierSel = document.getElementById('lai-prompt-tier');
     var personaSel = document.getElementById('lai-persona');
-    var qbPersonaSel = document.getElementById('local-ai-qb-persona');
+    var qbPersonaBtn = document.getElementById('local-ai-qb-persona-btn');
+    var qbPersonaMenu = document.getElementById('local-ai-qb-persona-menu');
     var qbTtsBtn = document.getElementById('local-ai-qb-tts');
     var memListEl = document.getElementById('lai-mem-list');
     var memInputEl = document.getElementById('lai-mem-input');
@@ -2205,9 +2206,31 @@
       if (p !== 'mascot' && p !== 'deepseek' && p !== 'claude' && p !== 'gemini') p = 'mascot';
       cfg.persona = p;
       pushConfigToWorker();
+      var pTitle = { mascot: '🎀 zezeze 向导娘', deepseek: '🐋 DeepSeek 娘', claude: '📜 Claude 娘', gemini: '✦ Gemini 娘' };
+      if (liveTip && state === 'ready') liveTip.textContent = '🎭 已切换陪聊角色：' + (pTitle[p] || pTitle.mascot);
     }
     if (personaSel) personaSel.addEventListener('change', function () { setPersona(personaSel.value); });
-    if (qbPersonaSel) qbPersonaSel.addEventListener('change', function () { setPersona(qbPersonaSel.value); });
+    if (qbPersonaBtn && qbPersonaMenu) {
+      qbPersonaBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var open = qbPersonaMenu.hidden;
+        qbPersonaMenu.hidden = !open;
+        qbPersonaBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      qbPersonaMenu.querySelectorAll('.lai-persona-opt').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          setPersona(opt.getAttribute('data-persona'));
+          qbPersonaMenu.hidden = true;
+          qbPersonaBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('click', function (ev) {
+        if (!qbPersonaMenu.hidden && !qbPersonaMenu.contains(ev.target) && ev.target !== qbPersonaBtn) {
+          qbPersonaMenu.hidden = true;
+          qbPersonaBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
 
     function loadVisitorMemories() {
       try {
@@ -2533,7 +2556,13 @@
       if (siteSyncChk) siteSyncChk.checked = cfg.siteSync !== false;
       if (promptTierSel) promptTierSel.value = cfg.promptTier || 'auto';
       if (personaSel) personaSel.value = cfg.persona || 'mascot';
-      if (qbPersonaSel) qbPersonaSel.value = cfg.persona || 'mascot';
+      var pLabels = { mascot: '🎀 向导娘 ▾', deepseek: '🐋 DeepSeek娘 ▾', claude: '📜 Claude娘 ▾', gemini: '✦ Gemini娘 ▾' };
+      if (qbPersonaBtn) qbPersonaBtn.textContent = pLabels[cfg.persona || 'mascot'] || pLabels.mascot;
+      if (qbPersonaMenu) {
+        qbPersonaMenu.querySelectorAll('.lai-persona-opt').forEach(function (opt) {
+          opt.classList.toggle('is-active', opt.getAttribute('data-persona') === (cfg.persona || 'mascot'));
+        });
+      }
       if (ttsAutoChk) ttsAutoChk.checked = !!cfg.ttsAuto;
       if (qbTtsBtn) {
         qbTtsBtn.classList.toggle('is-on', !!cfg.ttsAuto);
@@ -2936,6 +2965,7 @@
     }
 
     function startNewChat() {
+      if (typeof stopSpeaking === 'function') stopSpeaking();
       if (engineMode === 'browser' && worker && state === 'ready') {
         worker.postMessage({ type: 'reset' });
       } else if (engineMode === 'endpoint' && state === 'ready') {
@@ -2951,6 +2981,7 @@
     }
 
     function stopAndUnload() {
+      if (typeof stopSpeaking === 'function') stopSpeaking();
       if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
       if (worker) {
         try { worker.terminate(); } catch (e) {}
@@ -3034,7 +3065,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.34', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.35', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -3317,7 +3348,8 @@
 
       var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(normalizeEndpointBase(apiCfg.baseUrl));
       setGenBusy(true);
-      var bub = createStreamingBotBubble(false, '🦀 本机引擎 · ' + (tierNames[tier] || '元气向导'));
+      var epPNames = { mascot: '本机引擎 · ' + (tierNames[tier] || '元气向导'), deepseek: '🐋 DeepSeek娘 · 本机引擎', claude: '📜 Claude娘 · 本机引擎', gemini: '✦ Gemini娘 · 本机引擎' };
+      var bub = createStreamingBotBubble(false, '🦀 ' + (epPNames[cfg.persona || 'mascot'] || epPNames.mascot));
       endpointAbortCtrl = new AbortController();
       var t0 = performance.now();
       var rawReply = '';
@@ -3640,7 +3672,7 @@
 
 
 
-  // ── V30.34: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.35: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');
