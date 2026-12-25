@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.24: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.26: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1778,7 +1778,6 @@
     // 本机引擎 / OpenAI 兼容接口 DOM
     var apiBaseInput = document.getElementById('local-api-base');
     var apiModelInput = document.getElementById('local-api-model');
-    var apiKeyInput = document.getElementById('local-api-key');
     var apiProbeBtn = document.getElementById('local-api-probe-btn');
     var apiConnectBtn = document.getElementById('local-api-connect-btn');
     var apiHintEl = document.getElementById('local-api-hint');
@@ -1830,19 +1829,18 @@
     } catch (e) {}
 
     var siteAiCfg = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig) || {};
-    var apiCfg = { baseUrl: siteAiCfg.defaultEndpoint || 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '', preset: 'rust' };
+    var apiCfg = { baseUrl: siteAiCfg.defaultEndpoint || 'http://127.0.0.1:8080/v1', model: 'local-model', preset: 'rust' };
     try {
       var savedApi = JSON.parse(localStorage.getItem(API_CFG_KEY) || 'null');
+      if (savedApi && savedApi.apiKey) { delete savedApi.apiKey; localStorage.setItem(API_CFG_KEY, JSON.stringify(savedApi)); }
       if (savedApi && typeof savedApi === 'object') {
         if (typeof savedApi.baseUrl === 'string' && savedApi.baseUrl.trim()) apiCfg.baseUrl = savedApi.baseUrl.trim();
         if (typeof savedApi.model === 'string') apiCfg.model = savedApi.model.trim();
-        if (typeof savedApi.apiKey === 'string') apiCfg.apiKey = savedApi.apiKey;
         if (typeof savedApi.preset === 'string') apiCfg.preset = savedApi.preset;
       }
     } catch (e) {}
     if (apiBaseInput) apiBaseInput.value = apiCfg.baseUrl;
     if (apiModelInput) apiModelInput.value = apiCfg.model;
-    if (apiKeyInput) apiKeyInput.value = apiCfg.apiKey;
     try {
       var savedCustomRepo = localStorage.getItem(CUSTOM_REPO_KEY) || '';
       if (customRepoInput && savedCustomRepo) customRepoInput.value = savedCustomRepo;
@@ -1878,7 +1876,6 @@
     function saveApiCfg() {
       if (apiBaseInput) apiCfg.baseUrl = apiBaseInput.value.trim();
       if (apiModelInput) apiCfg.model = apiModelInput.value.trim();
-      if (apiKeyInput) apiCfg.apiKey = apiKeyInput.value;
       try { localStorage.setItem(API_CFG_KEY, JSON.stringify(apiCfg)); } catch (e) {}
     }
 
@@ -1964,7 +1961,7 @@
       var cardCls = 'local-ai-model-card';
       if (isMobile && (val === 'onnx-community/Qwen3-1.7B-ONNX' || val === 'onnx-community/Qwen2.5-1.5B-Instruct')) {
         cardCls += ' is-danger';
-        warnHtml = '<div class="lai-mc-device-warn">🚫 检测到当前为手机/平板：该模型超过 1 GB，强行加载大概率直接闪退或耗尽流量！建议直接关掉此面板使用默认静态向导娘，或改选 Qwen3-0.6B / 右侧自定义接口。</div>';
+        warnHtml = '<div class="lai-mc-device-warn">🚫 检测到当前为手机/平板：该模型超过 1 GB，强行加载大概率直接闪退或耗尽流量！建议直接关掉此面板使用默认静态向导娘，或改选 Qwen3-0.6B 或在电脑端体验。</div>';
       } else if (hasWebGpuAdapter === false && (val === 'onnx-community/Qwen3-1.7B-ONNX' || val === 'onnx-community/Qwen2.5-1.5B-Instruct')) {
         cardCls += ' is-warn';
         warnHtml = '<div class="lai-mc-device-warn">⚠️ 当前未检测到 WebGPU 显卡加速（将走 CPU 兼容模式）：1.5B/1.7B 模型出字会比较慢（约 2–5 字/秒），追求流畅建议改选 Qwen3-0.6B，或开启 Chrome/Edge 图形加速。</div>';
@@ -2260,14 +2257,14 @@
       }
       if (location.protocol === 'file:') {
         setBadge('需 HTTP/上线运行', false);
-        showEnvAlert('⚠️ 检测到你是直接双击本地 HTML 文件打开（file://），浏览器会拦截内置 ONNX 线程；可切换到上方「🦀 本机引擎 / 自定义接口」或部署后使用。', true);
+        showEnvAlert('⚠️ 检测到你是直接双击本地 HTML 文件打开（file://），浏览器会拦截内置 ONNX 线程；可切换到上方「🦀 本机引擎 (Rust/Ollama)」或部署后使用。', true);
         if (startBtn) startBtn.disabled = true;
         return;
       }
       if (startBtn) startBtn.disabled = false;
       if (isMobile) {
         setBadge('移动端不建议', false);
-        showEnvAlert('⚠️ 检测到当前为手机/平板设备：加载内置大模型容易发热或内存不足，建议在电脑端使用，或切换到「🦀 本机引擎 / 自定义接口」。', false);
+        showEnvAlert('⚠️ 检测到当前为手机/平板设备：加载内置大模型容易发热或内存不足，建议在电脑端使用，或切换到「🦀 本机引擎 (Rust/Ollama)」。', false);
         return;
       }
       if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
@@ -2561,7 +2558,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.24', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.26', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2645,20 +2642,19 @@
     }
 
     // ── 模式 B：本机引擎（Rust / Ollama / LM Studio / llama.cpp）或自定义 OpenAI 兼容接口 ──
+    function isLocalEngineUrl(rawUrl) {
+      return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(normalizeEndpointBase(rawUrl));
+    }
     function buildEndpointHeaders() {
-      var h = { 'Content-Type': 'application/json' };
-      if (apiCfg.apiKey && apiCfg.apiKey.trim()) {
-        h['Authorization'] = 'Bearer ' + apiCfg.apiKey.trim();
-      }
-      return h;
+      return { 'Content-Type': 'application/json' };
     }
 
     if (apiProbeBtn) {
       apiProbeBtn.addEventListener('click', function () {
         saveApiCfg();
         var base = normalizeEndpointBase(apiCfg.baseUrl);
-        if (!base) {
-          showEnvAlert('❌ 请先填写接口地址（例如 <code>http://127.0.0.1:8080/v1</code>）。', true);
+        if (!base || !isLocalEngineUrl(base)) {
+          showEnvAlert('🔒 出于安全考虑，本机引擎仅允许连接 <code>localhost</code> / <code>127.0.0.1</code> 本机免密服务（无需任何 API Key）。', true);
           return;
         }
         showEnvAlert('', false);
@@ -2694,8 +2690,8 @@
       apiConnectBtn.addEventListener('click', function () {
         saveApiCfg();
         var base = normalizeEndpointBase(apiCfg.baseUrl);
-        if (!base) {
-          showEnvAlert('❌ 请先填写本机引擎或兼容接口的 Base URL。', true);
+        if (!base || !isLocalEngineUrl(base)) {
+          showEnvAlert('🔒 出于安全考虑，仅允许连接你电脑本机的 <code>localhost</code> / <code>127.0.0.1</code> 免密引擎（不支持填写云端 Key 或公网接口）。', true);
           return;
         }
         var modelName = apiCfg.model || 'local-model';
@@ -2711,14 +2707,14 @@
         if (quickBar) quickBar.hidden = false;
         panel.hidden = true;
         var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(base);
-        var bLabel = (isLocalHost ? '🦀 本机引擎' : '☁️ 自定义接口') + ' · ' + modelName;
+        var bLabel = '🦀 本机引擎 · ' + modelName;
         setBadge(bLabel, true);
         toggleBtn.classList.add('is-ready');
-        toggleBtn.textContent = isLocalHost ? '🦀 本机引擎在线' : '☁️ 接口已接入';
+        toggleBtn.textContent = '🦀 本机引擎在线';
         if (liveTip) liveTip.textContent = '✅ 已直连 ' + base + '（模型：' + modelName + '）';
         if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: 'API', tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
         renderCtxStats(computeEndpointCtxStats(false));
-        var b = createStreamingBotBubble(false, isLocalHost ? '🦀 本机引擎' : '☁️ 自定义接口');
+        var b = createStreamingBotBubble(false, '🦀 本机引擎');
         if (b) b.textContent = '🔌 已直连 ' + modelName + '！现在可以直接用你的本机引擎 / 强模型自由聊天啦（0 站长服务器消耗）～';
       });
     }
@@ -2763,7 +2759,7 @@
 
       var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(normalizeEndpointBase(apiCfg.baseUrl));
       setGenBusy(true);
-      var bub = createStreamingBotBubble(false, (isLocalHost ? '🦀 本机引擎 · ' : '☁️ 自定义 · ') + (tierNames[tier] || '元气向导'));
+      var bub = createStreamingBotBubble(false, '🦀 本机引擎 · ' + (tierNames[tier] || '元气向导'));
       endpointAbortCtrl = new AbortController();
       var t0 = performance.now();
       var rawReply = '';
@@ -3068,7 +3064,7 @@
 
 
 
-  // ── V30.24: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.26: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');

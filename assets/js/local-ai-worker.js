@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.24）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.26）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 import {
@@ -37,6 +37,12 @@ const FEW_SHOT_ANCHORS = [
   { role: 'user', content: '地球绕太阳公转一圈大概多久？' },
   { role: 'assistant', content: '大约 365.25 天，也就是一个回归年，所以每四年会多出一个 2 月 29 日（闰年）来补齐这个小数差～' }
 ];
+let maxTokensBudget = 4096;
+const stoppingCriteria = new InterruptableStoppingCriteria();
+
+let tokenizer = null;
+let model = null;
+let history = [];
 let isGenerating = false;
 let config = {
   maxTurns: 12,
