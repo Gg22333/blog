@@ -2476,3 +2476,91 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* ========================================================================
+   V30.33: 全站跨页面吉祥物丝滑过渡动画（纯前端轻量实现，支持无障碍减弱动效）
+   ======================================================================== */
+(function initMascotPageTransition() {
+  if (window.__ZEZEZE_MASCOT_TRANSITION) return;
+  window.__ZEZEZE_MASCOT_TRANSITION = true;
+  var reduced = false;
+  try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  if (reduced) return;
+
+  var isSubdir = /\/posts\//.test(location.pathname);
+  var imgSrc = (isSubdir ? '../' : '') + 'assets/brand/mascot-live.webp';
+
+  var style = document.createElement('style');
+  style.textContent = [
+    '.ze-page-curtain{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;background:radial-gradient(circle at 50% 42%,rgba(30,27,75,.92),rgba(8,12,24,.96));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1);}',
+    'html[data-theme="light"] .ze-page-curtain{background:radial-gradient(circle at 50% 42%,rgba(248,250,252,.94),rgba(238,242,255,.97));}',
+    '.ze-page-curtain.is-active{opacity:1;pointer-events:auto;}',
+    '.ze-curtain-ava{width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#a855f7,#38bdf8,#f472b6);box-shadow:0 12px 32px rgba(139,92,246,.42);animation:zeMascotHop .55s ease-in-out infinite alternate;}',
+    '.ze-curtain-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#0f172a;}',
+    '.ze-curtain-txt{font-size:.9rem;font-weight:700;letter-spacing:.02em;color:#f1f5f9;text-align:center;padding:0 1rem;}',
+    'html[data-theme="light"] .ze-curtain-txt{color:#1e293b;}',
+    '.ze-curtain-bar{width:128px;height:4px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden;}',
+    '.ze-curtain-bar i{display:block;height:100%;width:45%;border-radius:999px;background:linear-gradient(90deg,#a855f7,#38bdf8,#f472b6);animation:zeCurtainSlide .65s ease-in-out infinite;}',
+    '@keyframes zeMascotHop{from{transform:translateY(2px) scale(.97);}to{transform:translateY(-8px) scale(1.04);}}',
+    '@keyframes zeCurtainSlide{0%{transform:translateX(-110%);}100%{transform:translateX(260%);}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  var curtain = document.createElement('div');
+  curtain.className = 'ze-page-curtain';
+  curtain.setAttribute('aria-hidden', 'true');
+  curtain.innerHTML =
+    '<div class="ze-curtain-ava"><img src="' + imgSrc + '" alt="zezeze 向导娘"></div>' +
+    '<div class="ze-curtain-txt" id="ze-curtain-txt">✨ 向导娘正带你传送中…</div>' +
+    '<div class="ze-curtain-bar"><i></i></div>';
+  document.body.appendChild(curtain);
+  var txtEl = curtain.querySelector('#ze-curtain-txt');
+
+  try {
+    var incoming = sessionStorage.getItem('zezeze_page_trans');
+    if (incoming) {
+      sessionStorage.removeItem('zezeze_page_trans');
+      if (txtEl) txtEl.textContent = incoming;
+      curtain.classList.add('is-active');
+      requestAnimationFrame(function () {
+        setTimeout(function () { curtain.classList.remove('is-active'); }, 150);
+      });
+    }
+  } catch (e) {}
+
+  window.addEventListener('pageshow', function () {
+    curtain.classList.remove('is-active');
+  });
+
+  function pickLabel(pathname) {
+    if (/gallery\.html/i.test(pathname)) return '🎴 向导娘正带你传送至星穹抽卡大厅…';
+    if (/comfyui-gallery\.html/i.test(pathname)) return '🖼 正在为你推开全息图鉴馆藏大门…';
+    if (/arena\.html/i.test(pathname)) return '🏟 正在前往 AI 演武场前排占座…';
+    if (/blog\.html/i.test(pathname)) return '📝 正在翻开站长随笔与公开留言墙…';
+    if (/works\.html/i.test(pathname)) return '🚀 正在前往自研独立游戏与作品展厅…';
+    if (/index\.html|\/$/.test(pathname)) return '🏠 向导娘正带你返回个人创作基地…';
+    return '✨ 向导娘正带你瞬移中…';
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a) return;
+    if (a.target && a.target !== '_self') return;
+    if (a.hasAttribute('download')) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (e) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    if (!/(\.html|\/)$/i.test(url.pathname)) return;
+
+    ev.preventDefault();
+    var msg = pickLabel(url.pathname);
+    if (txtEl) txtEl.textContent = msg;
+    try { sessionStorage.setItem('zezeze_page_trans', msg); } catch (e) {}
+    curtain.classList.add('is-active');
+    setTimeout(function () { location.href = url.href; }, 240);
+  }, false);
+})();

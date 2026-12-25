@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.31）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.33）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.31: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.33: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -119,16 +119,42 @@ const SYSTEM_PROMPT = [
   '【回答规范（心情 / 网站 / 常识）】',
   '- 只用简体中文，简短自然（日常闲聊 1-3 句，常识/技术问题准确说清重点）。',
   '- 遇到常识、科学、生活或技术问题，必须优先给出客观准确的答案，禁止为了卖萌胡编乱造；不确定的事直接说“不确定/未收录”。',
-  '- 遇到打招呼、闲聊或玩梗，顺着对方自然接话，禁用“您好！很高兴为您提供服务”等客服套话。',
+  '- 遇到打招呼、闲聊、疲惫或吐槽，必须先像真朋友一样自然共情接梗，绝不每句硬推画廊或演武场，仅在对方问起或气氛自然时顺带提起；禁用客服套话。',
   '- 遇到“？”等简短追问时，承接上一句解释清楚，严禁突然换无关话题或自问自答。',
   '- 严禁编造不存在的网址、表格或长篇无关故事。'
 ].join('\n');
 
 const SYSTEM_PROMPT_COMPACT = [
   '你是「zezeze 向导娘」，个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘。画作称「精选画作/全息图鉴」，不说“原创”，不编造身世。',
-  '板块：首页(互动/本地AI)、抽卡大厅(gallery.html免费抽卡)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
-  '规范：只用简体中文，闲聊1-2句，常识题直接答准，不确定就说不确定，严禁客服套话和自问自答。'
+  '板块：抽卡大厅(gallery.html)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
+  '规范：只用简体中文，闲聊1-2句；对方聊心情/疲惫/日常时先像朋友一样共情接话，不要每句硬推板块；常识题直接答准，严禁客服套话与自问自答。'
 ].join('\n');
+
+const PERSONA_PROFILES = {
+  mascot: { name: 'zezeze 向导娘', addon: '' },
+  deepseek: { name: 'DeepSeek 娘', addon: '【客串角色：DeepSeek 娘】你现在以演武场客串角色「DeepSeek 娘」身份聊天：极客推理控、思路锐利带一点硬核代码梗与小得意，但依然友好直率、回答准确。' },
+  claude: { name: 'Claude 娘', addon: '【客串角色：Claude 娘】你现在以演武场客串角色「Claude 娘」身份聊天：温柔细腻、条理清晰、略带文艺书卷气，擅长共情与娓娓道来。' },
+  gemini: { name: 'Gemini 娘', addon: '【客串角色：Gemini 娘】你现在以演武场客串角色「Gemini 娘」身份聊天：元气星辰感、脑洞活跃、思维跳跃却清晰，喜欢用轻快比喻陪对方聊天。' }
+};
+
+const MOOD_ANCHORS = {
+  sweet: [
+    { role: 'user', content: '下午有点累' },
+    { role: 'assistant', content: '摸摸头～下午最容易犯困啦，先伸个懒腰歇五分钟，给你端杯暖呼呼的热可可续续命！ [MOOD:+2] [ACT:COCOA]' }
+  ],
+  normal: [
+    { role: 'user', content: '下午有点累' },
+    { role: 'assistant', content: '下午两三点确实是人类电量低谷期，先靠椅背放空两分钟吧～要不要我给你递杯热可可提提神？ [MOOD:0] [ACT:COCOA]' }
+  ],
+  tsundere: [
+    { role: 'user', content: '下午有点累' },
+    { role: 'assistant', content: '哼，谁让你不早点休息的……算了，看在你这么可怜的份上，这杯热可可赏你了，快喝完歇会儿！ [MOOD:+1] [ACT:COCOA]' }
+  ],
+  angry: [
+    { role: 'user', content: '下午有点累' },
+    { role: 'assistant', content: '我还在气头上呢！……好吧，累了就先去喝口水歇会儿，等你有精神了记得点我头像摸摸头哄我！ [MOOD:0]' }
+  ]
+};
 
 function resolvePromptTier(modelId, pref) {
   if (pref === 'compact' || pref === 'standard' || pref === 'rich') return pref;
@@ -257,12 +283,22 @@ function extractMoodDelta(text) {
   return Math.max(-6, Math.min(6, n));
 }
 
+function extractActionTag(text) {
+  const m = String(text || '').match(/\[\s*ACT\s*:\s*([A-Z]+(?::[a-z]+)?)\s*\]/i);
+  return m ? m[1].trim() : '';
+}
+
+function extractMemoryNote(text) {
+  const m = String(text || '').match(/\[\s*MEM\s*:\s*([^\]\n]{2,48})\s*\]/i);
+  return m ? m[1].trim() : '';
+}
+
 function stripThinkTags(text) {
   return String(text || '')
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/<think>[\s\S]*$/gi, '')
-    .replace(/\[\s*MOOD\s*:\s*[+-]?\d+\s*\]/gi, '')
-    .replace(/\[\s*M(?:O(?:O(?:D(?::[+-]?\d*)?)?)?)?$/i, '')
+    .replace(/\[\s*(?:MOOD|ACT|MEM)\s*:[^\]\n]*\]/gi, '')
+    .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?)?$/i, '')
     .replace(/!\[.*?\]\(.*?\)/g, '')
     .replace(/\|{2,}.*$/s, '')
     .trim();
@@ -484,9 +520,15 @@ self.addEventListener('message', async (ev) => {
       const moodCfg = MOOD_STYLE[moodTier] || MOOD_STYLE.normal;
       const pTier = resolvePromptTier(activeModelId, msg.promptTier || config.promptTier);
       const basePrompt = pTier === 'compact' ? SYSTEM_PROMPT_COMPACT : SYSTEM_PROMPT;
+      const personaObj = PERSONA_PROFILES[msg.persona] || PERSONA_PROFILES.mascot;
+      const personaLine = personaObj.addon ? ('\n' + personaObj.addon) : '';
       const customAddonRaw = (typeof msg.customAddon === 'string' && msg.customAddon.trim()) ? msg.customAddon.trim() : '';
       const customAddon = customAddonRaw
         ? ('\n【站长补充】' + (pTier === 'compact' ? customAddonRaw.slice(0, 80) : customAddonRaw))
+        : '';
+      const timeCtx = (typeof msg.timeContext === 'string' && msg.timeContext.trim()) ? ('\n【当前本地时段】' + msg.timeContext.trim()) : '';
+      const memCtx = (typeof msg.visitorMemory === 'string' && msg.visitorMemory.trim())
+        ? ('\n【你记得关于这位访客的事】' + (pTier === 'compact' ? msg.visitorMemory.trim().slice(0, 64) : msg.visitorMemory.trim()))
         : '';
       const siteSyncOn = msg.siteSync !== false;
       const rawSiteCtx = (siteSyncOn && typeof msg.siteContext === 'string' && msg.siteContext.trim()) ? msg.siteContext.trim() : '';
@@ -498,19 +540,22 @@ self.addEventListener('message', async (ev) => {
       const moodLine = pTier === 'compact'
         ? (`\n${ownerTag}心情${moodVal}/100(${moodTier})，好感${affLabel}。`)
         : ('\n' + ownerTag + moodCfg.prompt);
-      const moodTagRule = siteSyncOn
+      const tagRule = siteSyncOn
         ? (pTier === 'compact'
-            ? '\n回复末尾附隐藏标签：[MOOD:+3](友善/夸奖)、[MOOD:-3](挑衅/吐槽)或[MOOD:0](中性)，正文不提。'
-            : '\n【隐藏心情标签（仅末尾附加，严禁在正文提及）】若对方夸奖/友善/投喂在末尾加 [MOOD:+2] 到 [MOOD:+5]；若对方挑衅/吐槽/敷衍加 [MOOD:-2] 到 [MOOD:-5]；普通中性提问加 [MOOD:0]。')
+            ? '\n【末尾隐藏标签（正文严禁提及）】必附 [MOOD:+3/-3/0]；安慰疲惫可加 [ACT:COCOA]，要看画加 [ACT:ART]，要去斗蛐蛐/抽卡加 [ACT:JUMP:arena] 或 [ACT:JUMP:gallery]。'
+            : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|arena|works|blog]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
         : '';
-      const dynamicSystem = basePrompt + customAddon + siteCtxBlock + moodLine + moodTagRule;
+      const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + moodLine + tagRule;
       const effTemp = config.autoTemp ? moodCfg.temp : config.temperature;
 
       const prior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
-      const anchorTurns = prior.length === 0 ? (pTier === 'compact' ? FEW_SHOT_ANCHORS.slice(0, 2) : FEW_SHOT_ANCHORS) : [];
+      const moodAnchor = MOOD_ANCHORS[moodTier] || MOOD_ANCHORS.normal;
+      const anchorTurns = prior.length === 0
+        ? (pTier === 'compact' ? moodAnchor : [...moodAnchor, ...FEW_SHOT_ANCHORS.slice(2, 4)])
+        : [];
       const messages = [
         { role: 'system', content: dynamicSystem },
         ...anchorTurns,
@@ -572,6 +617,8 @@ self.addEventListener('message', async (ev) => {
       await model.generate(genOpts);
 
       const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
+      const actionTag = (msg.siteSync !== false) ? extractActionTag(rawReply) : '';
+      const memoryNote = (msg.siteSync !== false) ? extractMemoryNote(rawReply) : '';
       let cleanReply = stripThinkTags(rawReply);
       if (!cleanReply) cleanReply = '（已停止生成）';
       history.push({ role: 'user', content: userText });
@@ -584,6 +631,8 @@ self.addEventListener('message', async (ev) => {
         reqId,
         text: cleanReply,
         moodDelta,
+        actionTag,
+        memoryNote,
         promptTier: pTier,
         tps: (tokenCount / sec).toFixed(1),
         effTemp: effTemp.toFixed(2),

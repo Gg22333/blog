@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.31: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.33: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1796,6 +1796,22 @@
     var autoTempChk = document.getElementById('lai-auto-temp');
     var siteSyncChk = document.getElementById('lai-site-sync');
     var promptTierSel = document.getElementById('lai-prompt-tier');
+    var personaSel = document.getElementById('lai-persona');
+    var qbPersonaSel = document.getElementById('local-ai-qb-persona');
+    var qbTtsBtn = document.getElementById('local-ai-qb-tts');
+    var memListEl = document.getElementById('lai-mem-list');
+    var memInputEl = document.getElementById('lai-mem-input');
+    var memAddBtn = document.getElementById('lai-mem-add-btn');
+    var memClearBtn = document.getElementById('lai-mem-clear-btn');
+    var ttsAutoChk = document.getElementById('lai-tts-auto');
+    var ttsModeSel = document.getElementById('lai-tts-mode');
+    var ttsWebBox = document.getElementById('lai-tts-web-box');
+    var ttsWebVoiceSel = document.getElementById('lai-tts-web-voice');
+    var ttsLocalBox = document.getElementById('lai-tts-local-box');
+    var ttsUrlInput = document.getElementById('lai-tts-url');
+    var ttsModelInput = document.getElementById('lai-tts-model');
+    var ttsVoiceInput = document.getElementById('lai-tts-voice');
+    var ttsTestBtn = document.getElementById('lai-tts-test-btn');
     var ctxSlider = document.getElementById('lai-ctx');
     var ctxValEl = document.getElementById('lai-ctx-val');
     var maxTokSlider = document.getElementById('lai-maxtok');
@@ -1818,7 +1834,7 @@
     var CFG_KEY = 'zezeze_local_ai_cfg_v4';
     var CUSTOM_REPO_KEY = 'zezeze_local_ai_custom_repo_v1';
     var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
-    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 12, maxNewTokens: 256, ctxBudget: 4096, topP: 0.85, siteSync: true, promptTier: 'auto' };
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 12, maxNewTokens: 256, ctxBudget: 4096, topP: 0.85, siteSync: true, promptTier: 'auto', persona: 'mascot', ttsAuto: false };
     var cfg = Object.assign({}, DEFAULT_CFG);
     try {
       var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -1826,6 +1842,8 @@
         if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
         if (typeof savedCfg.siteSync === 'boolean') cfg.siteSync = savedCfg.siteSync;
         if (savedCfg.promptTier === 'auto' || savedCfg.promptTier === 'compact' || savedCfg.promptTier === 'standard' || savedCfg.promptTier === 'rich') cfg.promptTier = savedCfg.promptTier;
+        if (savedCfg.persona === 'mascot' || savedCfg.persona === 'deepseek' || savedCfg.persona === 'claude' || savedCfg.persona === 'gemini') cfg.persona = savedCfg.persona;
+        if (typeof savedCfg.ttsAuto === 'boolean') cfg.ttsAuto = savedCfg.ttsAuto;
         if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
         if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(1, Math.min(200, Math.round(savedCfg.maxTurns)));
         if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(32, Math.min(4096, Math.round(savedCfg.maxNewTokens)));
@@ -2049,6 +2067,295 @@
       return out;
     }
 
+    var MEM_KEY = 'zezeze_ai_memory_v1';
+    var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
+    var ttsCfg = { mode: 'web', webVoice: '', url: 'http://127.0.0.1:8880/v1/audio/speech', model: 'kokoro', voice: 'zf_xiaoxiao' };
+    var activeAudioEl = null;
+    try {
+      var savedTts = JSON.parse(localStorage.getItem(TTS_CFG_KEY) || 'null');
+      if (savedTts && typeof savedTts === 'object') {
+        if (savedTts.mode === 'web' || savedTts.mode === 'local_api') ttsCfg.mode = savedTts.mode;
+        if (typeof savedTts.webVoice === 'string') ttsCfg.webVoice = savedTts.webVoice;
+        if (typeof savedTts.url === 'string' && savedTts.url.trim()) ttsCfg.url = savedTts.url.trim();
+        if (typeof savedTts.model === 'string') ttsCfg.model = savedTts.model.trim();
+        if (typeof savedTts.voice === 'string') ttsCfg.voice = savedTts.voice.trim();
+      }
+    } catch (e) {}
+    function saveTtsCfg() {
+      try { localStorage.setItem(TTS_CFG_KEY, JSON.stringify(ttsCfg)); } catch (e) {}
+    }
+    function syncTtsUI() {
+      if (ttsModeSel) ttsModeSel.value = ttsCfg.mode;
+      if (ttsWebBox) ttsWebBox.hidden = ttsCfg.mode !== 'web';
+      if (ttsLocalBox) ttsLocalBox.hidden = ttsCfg.mode !== 'local_api';
+      if (ttsUrlInput) ttsUrlInput.value = ttsCfg.url;
+      if (ttsModelInput) ttsModelInput.value = ttsCfg.model;
+      if (ttsVoiceInput) ttsVoiceInput.value = ttsCfg.voice;
+    }
+    function populateWebVoices() {
+      if (!ttsWebVoiceSel || !window.speechSynthesis) return;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var zh = voices.filter(function (v) { return /^zh/i.test(v.lang || ''); });
+      var list = zh.length ? zh : voices.slice(0, 12);
+      var cur = ttsCfg.webVoice || '';
+      ttsWebVoiceSel.innerHTML = '<option value="">自动选择系统中文音色</option>' + list.map(function (v) {
+        return '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      }).join('');
+    }
+    syncTtsUI();
+    if (window.speechSynthesis) {
+      populateWebVoices();
+      try { window.speechSynthesis.onvoiceschanged = populateWebVoices; } catch (e) {}
+    }
+
+    function stopSpeaking() {
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (e) {}
+        activeAudioEl = null;
+      }
+    }
+
+    function speakAiText(rawText) {
+      var text = String(rawText || '').replace(/[✨🎉🔥🧠🦀⚠️❌✅💖💢🍵🎭🔊🔇]+/g, '').trim();
+      if (!text) return;
+      stopSpeaking();
+      if (ttsCfg.mode === 'local_api') {
+        var u = String(ttsCfg.url || '').trim();
+        if (!/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(u)) {
+          showEnvAlert('🔒 本机自定义 TTS 仅允许连接 <code>localhost</code> / <code>127.0.0.1</code> 免密服务。', true);
+          return;
+        }
+        var reqP;
+        if (u.indexOf('{text}') !== -1) {
+          reqP = fetch(u.replace(/\{text\}/g, encodeURIComponent(text)), { method: 'GET' });
+        } else {
+          reqP = fetch(u, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: ttsCfg.model || 'kokoro', input: text, voice: ttsCfg.voice || 'zf_xiaoxiao', response_format: 'mp3' })
+          });
+        }
+        reqP.then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        }).then(function (blob) {
+          var objUrl = URL.createObjectURL(blob);
+          var audio = new Audio(objUrl);
+          activeAudioEl = audio;
+          audio.onended = function () { URL.revokeObjectURL(objUrl); if (activeAudioEl === audio) activeAudioEl = null; };
+          audio.onerror = function () { URL.revokeObjectURL(objUrl); };
+          audio.play().catch(function () {});
+        }).catch(function (err) {
+          if (liveTip) liveTip.textContent = '⚠️ 本机 TTS 连接失败：' + (err && err.message ? err.message : String(err));
+        });
+        return;
+      }
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return;
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 1.04;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var picked = ttsCfg.webVoice ? voices.filter(function (v) { return v.name === ttsCfg.webVoice; })[0] : null;
+      if (!picked) picked = voices.filter(function (v) { return /zh-CN|zh_CN/i.test(v.lang || ''); })[0];
+      if (picked) utter.voice = picked;
+      window.speechSynthesis.speak(utter);
+    }
+
+    if (ttsModeSel) ttsModeSel.addEventListener('change', function () { ttsCfg.mode = ttsModeSel.value === 'local_api' ? 'local_api' : 'web'; saveTtsCfg(); syncTtsUI(); });
+    if (ttsWebVoiceSel) ttsWebVoiceSel.addEventListener('change', function () { ttsCfg.webVoice = ttsWebVoiceSel.value || ''; saveTtsCfg(); });
+    if (ttsUrlInput) ttsUrlInput.addEventListener('change', function () { ttsCfg.url = ttsUrlInput.value.trim(); saveTtsCfg(); });
+    if (ttsModelInput) ttsModelInput.addEventListener('change', function () { ttsCfg.model = ttsModelInput.value.trim(); saveTtsCfg(); });
+    if (ttsVoiceInput) ttsVoiceInput.addEventListener('change', function () { ttsCfg.voice = ttsVoiceInput.value.trim(); saveTtsCfg(); });
+    document.querySelectorAll('.lai-tts-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ttsCfg.mode = 'local_api';
+        ttsCfg.url = btn.getAttribute('data-url') || '';
+        ttsCfg.model = btn.getAttribute('data-model') || '';
+        ttsCfg.voice = btn.getAttribute('data-voice') || '';
+        saveTtsCfg();
+        syncTtsUI();
+      });
+    });
+    if (ttsTestBtn) {
+      ttsTestBtn.addEventListener('click', function () {
+        if (ttsUrlInput) ttsCfg.url = ttsUrlInput.value.trim();
+        if (ttsModelInput) ttsCfg.model = ttsModelInput.value.trim();
+        if (ttsVoiceInput) ttsCfg.voice = ttsVoiceInput.value.trim();
+        saveTtsCfg();
+        speakAiText('你好呀，我是 zezeze 向导娘，本地语音试听正常！');
+      });
+    }
+    if (ttsAutoChk) {
+      ttsAutoChk.addEventListener('change', function () {
+        cfg.ttsAuto = !!ttsAutoChk.checked;
+        if (!cfg.ttsAuto) stopSpeaking();
+        pushConfigToWorker();
+      });
+    }
+    if (qbTtsBtn) {
+      qbTtsBtn.addEventListener('click', function () {
+        cfg.ttsAuto = !cfg.ttsAuto;
+        if (!cfg.ttsAuto) stopSpeaking();
+        pushConfigToWorker();
+      });
+    }
+
+    function setPersona(p) {
+      if (p !== 'mascot' && p !== 'deepseek' && p !== 'claude' && p !== 'gemini') p = 'mascot';
+      cfg.persona = p;
+      pushConfigToWorker();
+    }
+    if (personaSel) personaSel.addEventListener('change', function () { setPersona(personaSel.value); });
+    if (qbPersonaSel) qbPersonaSel.addEventListener('change', function () { setPersona(qbPersonaSel.value); });
+
+    function loadVisitorMemories() {
+      try {
+        var arr = JSON.parse(localStorage.getItem(MEM_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter(function (s) { return typeof s === 'string' && s.trim(); }).slice(0, 6) : [];
+      } catch (e) { return []; }
+    }
+    function saveVisitorMemories(arr) {
+      try { localStorage.setItem(MEM_KEY, JSON.stringify((arr || []).slice(0, 6))); } catch (e) {}
+    }
+    function renderVisitorMemories() {
+      if (!memListEl) return;
+      var list = loadVisitorMemories();
+      if (!list.length) {
+        memListEl.innerHTML = '<span class="lai-mem-empty">暂无长期记忆（聊天透露喜好会自动记录，也可手动添加）</span>';
+        return;
+      }
+      memListEl.innerHTML = '';
+      list.forEach(function (item, idx) {
+        var chip = document.createElement('span');
+        chip.className = 'lai-mem-chip';
+        chip.textContent = item;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'lai-mem-del';
+        del.textContent = '×';
+        del.title = '删除此条记忆';
+        del.addEventListener('click', function () {
+          var next = loadVisitorMemories();
+          next.splice(idx, 1);
+          saveVisitorMemories(next);
+          renderVisitorMemories();
+        });
+        chip.appendChild(del);
+        memListEl.appendChild(chip);
+      });
+    }
+    function addVisitorMemory(note, bubEl) {
+      var clean = String(note || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 48);
+      if (clean.length < 2) return false;
+      var list = loadVisitorMemories().filter(function (x) { return x !== clean; });
+      list.unshift(clean);
+      saveVisitorMemories(list.slice(0, 6));
+      renderVisitorMemories();
+      if (bubEl && bubEl.parentNode) {
+        var sender = bubEl.parentNode.querySelector('.chat-sender');
+        if (sender && !sender.querySelector('.chat-mem-pill')) {
+          var pill = document.createElement('span');
+          pill.className = 'chat-mem-pill';
+          pill.textContent = '🧠 已记住';
+          pill.title = clean;
+          sender.appendChild(pill);
+        }
+      }
+      return true;
+    }
+    renderVisitorMemories();
+    if (memAddBtn && memInputEl) {
+      memAddBtn.addEventListener('click', function () {
+        if (addVisitorMemory(memInputEl.value)) memInputEl.value = '';
+      });
+      memInputEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (addVisitorMemory(memInputEl.value)) memInputEl.value = '';
+        }
+      });
+    }
+    if (memClearBtn) {
+      memClearBtn.addEventListener('click', function () {
+        saveVisitorMemories([]);
+        renderVisitorMemories();
+      });
+    }
+
+    function getTimeContextLabel() {
+      var d = new Date();
+      var days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      var h = d.getHours();
+      var slot = h < 5 ? '深夜' : (h < 9 ? '清晨' : (h < 12 ? '上午' : (h < 14 ? '中午' : (h < 18 ? '下午' : (h < 22 ? '晚上' : '夜深')))));
+      var hh = (h < 10 ? '0' : '') + h;
+      var mm = (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+      return days[d.getDay()] + ' ' + slot + ' ' + hh + ':' + mm;
+    }
+
+    function getVisitorMemoryPrompt(tier) {
+      var list = loadVisitorMemories();
+      if (!list.length) return '';
+      var cap = tier === 'compact' ? 2 : (tier === 'standard' ? 4 : 6);
+      return list.slice(0, cap).join('；');
+    }
+
+    function attachBubbleTtsBtn(bubEl, text) {
+      if (!bubEl || !bubEl.parentNode || !text) return;
+      var sender = bubEl.parentNode.querySelector('.chat-sender');
+      if (!sender || sender.querySelector('.chat-tts-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-tts-btn';
+      btn.textContent = '🔊';
+      btn.title = '朗读这条回复';
+      btn.addEventListener('click', function () { speakAiText(text); });
+      sender.appendChild(btn);
+    }
+
+    function executeAiActionTag(tag, bubEl) {
+      if (!tag || !bubEl) return;
+      var up = String(tag).toUpperCase();
+      if (up === 'COCOA') {
+        if (typeof spawnSpark === 'function') { spawnSpark('🍵'); setTimeout(function () { spawnSpark('✨'); }, 180); }
+        if (typeof adjustMood === 'function') adjustMood(3, 1);
+        bubEl.insertAdjacentHTML('beforeend', '<div class="chat-act-card"><span>🍵</span><span><strong>递来一杯暖呼呼的热可可</strong> · 心情 +3</span></div>');
+      } else if (up === 'ART') {
+        var arts = (window.ZEZEZE_DATA && Array.isArray(window.ZEZEZE_DATA.artworks)) ? window.ZEZEZE_DATA.artworks : [];
+        if (arts.length) {
+          var a = arts[Math.floor(Math.random() * arts.length)];
+          bubEl.insertAdjacentHTML('beforeend',
+            '<div class="chat-act-card">' +
+              '<img class="chat-act-art-thumb" src="assets/media/gallery/' + esc(a.file) + '" alt="' + esc(a.title || '精选画作') + '">' +
+              '<div class="chat-act-art-info"><strong>[' + esc(a.rarity || 'SR') + '] ' + esc(a.title || '精选画作') + '</strong><span>' + esc(a.styleTag || '星穹画廊馆藏') + '</span></div>' +
+              '<a class="chat-act-link" style="margin-top:0" href="posts/comfyui-gallery.html">看图鉴 →</a>' +
+            '</div>'
+          );
+        }
+      } else if (up.indexOf('JUMP:') === 0) {
+        var dest = up.slice(5).toLowerCase();
+        var map = {
+          gallery: { href: 'gallery.html', label: '🎴 直达抽卡大厅 →' },
+          arena: { href: 'arena.html', label: '🏟 直达 AI 演武场 →' },
+          works: { href: 'works.html', label: '🚀 直达自研作品 →' },
+          blog: { href: 'blog.html', label: '📝 直达随笔与留言 →' }
+        };
+        if (map[dest]) {
+          bubEl.insertAdjacentHTML('beforeend', '<div><a class="chat-act-link" href="' + map[dest].href + '">' + map[dest].label + '</a></div>');
+        }
+      }
+      if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+    }
+
+    function extractActionTagClient(text) {
+      var m = String(text || '').match(/\[\s*ACT\s*:\s*([A-Z]+(?::[a-z]+)?)\s*\]/i);
+      return m ? m[1].trim() : '';
+    }
+    function extractMemoryNoteClient(text) {
+      var m = String(text || '').match(/\[\s*MEM\s*:\s*([^\]\r\n]{2,48})\s*\]/i);
+      return m ? m[1].trim() : '';
+    }
+
     function extractMoodDeltaClient(text) {
       var m = String(text || '').match(/\[\s*MOOD\s*:\s*([+-]?\d+)\s*\]/i);
       if (!m) return 0;
@@ -2192,8 +2499,8 @@
       return String(text || '')
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/<think>[\s\S]*$/gi, '')
-        .replace(/\[\s*MOOD\s*:\s*[+-]?\d+\s*\]/gi, '')
-        .replace(/\[\s*M(?:O(?:O(?:D(?::[+-]?\d*)?)?)?)?$/i, '')
+        .replace(/\[\s*(?:MOOD|ACT|MEM)\s*:[^\]\n]*\]/gi, '')
+        .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?)?$/i, '')
         .trim();
     }
 
@@ -2225,6 +2532,13 @@
       if (autoTempChk) autoTempChk.checked = !!cfg.autoTemp;
       if (siteSyncChk) siteSyncChk.checked = cfg.siteSync !== false;
       if (promptTierSel) promptTierSel.value = cfg.promptTier || 'auto';
+      if (personaSel) personaSel.value = cfg.persona || 'mascot';
+      if (qbPersonaSel) qbPersonaSel.value = cfg.persona || 'mascot';
+      if (ttsAutoChk) ttsAutoChk.checked = !!cfg.ttsAuto;
+      if (qbTtsBtn) {
+        qbTtsBtn.classList.toggle('is-on', !!cfg.ttsAuto);
+        qbTtsBtn.textContent = cfg.ttsAuto ? '🔊 朗读中' : '🔇 朗读';
+      }
       if (tempSlider) tempSlider.value = String(cfg.temperature);
       if (tempValEl) tempValEl.textContent = cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2);
       if (ctxSlider) ctxSlider.value = String(Math.min(120, cfg.maxTurns));
@@ -2720,7 +3034,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.31', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.33', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2815,6 +3129,12 @@
             if (bubDone && d.text) bubDone.textContent = d.text;
             if (cfg.siteSync !== false && typeof d.moodDelta === 'number' && d.moodDelta !== 0) {
               applyAiMoodDelta(d.moodDelta, bubDone);
+            }
+            if (cfg.siteSync !== false && d.actionTag) executeAiActionTag(d.actionTag, bubDone);
+            if (cfg.siteSync !== false && d.memoryNote) addVisitorMemory(d.memoryNote, bubDone);
+            if (d.text) {
+              attachBubbleTtsBtn(bubDone, d.text);
+              if (cfg.ttsAuto) speakAiText(d.text);
             }
             if (liveTip && d.tps) {
               liveTip.textContent = '✅ 本地生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
@@ -2937,12 +3257,25 @@
       var mCfg = MOOD_STYLE[tier] || MOOD_STYLE.normal;
       var effTemp = cfg.autoTemp ? mCfg.temp : cfg.temperature;
       var pTier = resolvePromptTierClient(apiCfg.model || 'local-model');
+      var epPersonas = {
+        mascot: '',
+        deepseek: '【客串角色：DeepSeek 娘】你现在以演武场客串角色「DeepSeek 娘」身份聊天：极客推理控、思路锐利带一点硬核代码梗与小得意，但依然友好直率、回答准确。',
+        claude: '【客串角色：Claude 娘】你现在以演武场客串角色「Claude 娘」身份聊天：温柔细腻、条理清晰、略带文艺书卷气，擅长共情与娓娓道来。',
+        gemini: '【客串角色：Gemini 娘】你现在以演武场客串角色「Gemini 娘」身份聊天：元气星辰感、脑洞活跃、思维跳跃却清晰，喜欢用轻快比喻陪对方聊天。'
+      };
+      var epPersonaLine = epPersonas[cfg.persona || 'mascot'] || '';
+      var epTimeLine = '【当前本地时段】' + getTimeContextLabel();
+      var epMemStr = getVisitorMemoryPrompt(pTier);
+      var epMemLine = epMemStr ? ('【你记得关于这位访客的事】' + epMemStr) : '';
       var customAddonEp = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '';
       var siteSnapEp = (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTier) : '';
       var sysPrompt = (pTier === 'compact' ? [
         '你是「zezeze 向导娘」，个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘。画作称「精选画作/全息图鉴」，不说“原创”，不编造身世。',
         '板块：首页(互动/本地AI)、抽卡大厅(gallery.html免费抽卡)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
         '规范：只用简体中文，闲聊1-2句，常识题直接答准，不确定就说不确定，严禁客服套话和自问自答。',
+        epPersonaLine,
+        epTimeLine,
+        epMemLine,
         customAddonEp ? ('【站长补充】' + customAddonEp.slice(0, 80)) : '',
         siteSnapEp ? ('【站内近况】' + siteSnapEp) : '',
         (isOwner ? '对方是站长 zezeze。' : '对方是来逛小站的访客。') + '心情' + moodNum + '/100(' + tier + ')，好感' + aff + '。',
@@ -2959,11 +3292,14 @@
         '- 随笔与留言（blog.html）：站长随笔与留言板；自研作品（works.html）：小工具与作品展示。',
         '【回答规范（心情 / 网站 / 常识）】',
         '- 只用简体中文，日常闲聊 1-3 句，常识/技术问题优先给出客观准确的解答，不确定的事直接说“不确定/未收录”。',
-        '- 严禁客服套话（如“很高兴为您提供服务”）、严禁自问自答、严禁遇到“？”时突然换无关话题。',
+        '- 对方聊心情/疲惫/日常吐槽时，先像朋友一样自然共情接梗，绝不每句硬推画廊或演武场；严禁客服套话与自问自答。',
+        epPersonaLine,
+        epTimeLine,
+        epMemLine,
         customAddonEp ? ('【站长补充设定】' + customAddonEp) : '',
         siteSnapEp ? ('【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】' + siteSnapEp) : '',
         (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt,
-        (cfg.siteSync !== false ? '【隐藏心情标签（仅末尾附加，严禁在正文提及）】若对方夸奖/友善/投喂在末尾加 [MOOD:+2] 到 [MOOD:+5]；若对方挑衅/吐槽/敷衍加 [MOOD:-2] 到 [MOOD:-5]；普通中性提问加 [MOOD:0]。' : '')
+        (cfg.siteSync !== false ? '【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|arena|works|blog]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。' : '')
       ]).filter(Boolean).join('\n');
 
       var prior = sanitizeClientTurns(endpointHistory.slice(-(cfg.maxTurns * 2)));
@@ -3043,9 +3379,15 @@
         return pump();
       }).then(function () {
         var epMoodDelta = (cfg.siteSync !== false) ? extractMoodDeltaClient(rawReply) : 0;
+        var epActTag = (cfg.siteSync !== false) ? extractActionTagClient(rawReply) : '';
+        var epMemNote = (cfg.siteSync !== false) ? extractMemoryNoteClient(rawReply) : '';
         var clean = stripThinkClient(rawReply) || '（本机引擎未返回正文）';
         if (bub) bub.textContent = clean;
         if (epMoodDelta) applyAiMoodDelta(epMoodDelta, bub);
+        if (epActTag) executeAiActionTag(epActTag, bub);
+        if (epMemNote) addVisitorMemory(epMemNote, bub);
+        attachBubbleTtsBtn(bub, clean);
+        if (cfg.ttsAuto) speakAiText(clean);
         endpointHistory.push({ role: 'user', content: text });
         endpointHistory.push({ role: 'assistant', content: clean });
         var trimmed = false;
@@ -3116,7 +3458,10 @@
         var id = 'req_' + reqSeq;
         var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
         setGenBusy(true);
-        activeBubbles[id] = createStreamingBotBubble(false, '🧠 本地 AI · ' + (tierNames[tier] || '元气向导'));
+        var pNames = { mascot: '向导娘', deepseek: '🐋 DeepSeek娘', claude: '📜 Claude娘', gemini: '✦ Gemini娘' };
+        var pCur = cfg.persona || 'mascot';
+        var pTierCur = resolvePromptTierClient(currentLoadedModelId);
+        activeBubbles[id] = createStreamingBotBubble(false, '🧠 ' + (pCur === 'mascot' ? ('本地 AI · ' + (tierNames[tier] || '元气向导')) : pNames[pCur]));
         worker.postMessage({
           type: 'generate',
           reqId: id,
@@ -3125,10 +3470,13 @@
           moodTier: tier,
           affLabel: aff,
           isOwner: isOwner,
+          persona: pCur,
+          timeContext: getTimeContextLabel(),
+          visitorMemory: getVisitorMemoryPrompt(pTierCur),
           customAddon: (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '',
           siteSync: cfg.siteSync !== false,
           promptTier: cfg.promptTier || 'auto',
-          siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(resolvePromptTierClient(currentLoadedModelId)) : '',
+          siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTierCur) : '',
           config: Object.assign({}, cfg)
         });
         return true;
@@ -3292,7 +3640,7 @@
 
 
 
-  // ── V30.31: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.33: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');

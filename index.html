@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.31">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.33">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.31">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.31">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.31">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.31">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.33">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.33">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.33">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.33">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.31">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.33">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.31" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.33" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -121,7 +121,7 @@
                 <button type="button" class="mascot-ach-pill" id="mascot-clear-chat-btn" title="清空当前对话记录（静态模式与本地 AI 均可用）">🧹 清空</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-theater-btn" title="切换 Galgame 全屏沉浸剧场模式">🎭 剧场</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-term-btn" title="打开全站极客虚拟终端 (~)" onclick="window.ZEZEZE_TERM&&window.ZEZEZE_TERM.toggle()">&gt;_ 终端</button>
-                <button type="button" class="mascot-ach-pill" id="mascot-tour-btn" title="重播首次访问聚焦引导">✨ 引导</button>
+                <button type="button" class="mascot-ach-pill" id="mascot-tour-btn" title="重播首次访问聚焦引导">✨ 重看引导</button>
               </div>
               <div class="mascot-mood-meter" title="心情值会影响她的语气：高心情更甜，低心情更毒舌，归零会被踢进 404">
                 <span class="mood-label">心情 <strong id="mascot-mood-val">68</strong></span>
@@ -307,6 +307,58 @@
                   </select>
                   <span class="local-ai-param-sub">小模型自动裁剪事件记忆与规则防撑爆，大模型解锁全量站内事件与细腻交互</span>
                 </label>
+    
+                <div class="local-ai-param lai-subbox" style="grid-column:1 / -1">
+                  <div class="local-ai-param-head">
+                    <span>🎭 客串陪聊角色（实时切换，无需重下模型）</span>
+                  </div>
+                  <select id="lai-persona" class="local-ai-select" aria-label="客串陪聊角色">
+                    <option value="mascot" selected>🎀 zezeze 向导娘（默认看板娘 · 四档心情联动）</option>
+                    <option value="deepseek">🐋 DeepSeek 娘（极客推理控 · 硬核代码梗）</option>
+                    <option value="claude">📜 Claude 娘（温柔细腻 · 文艺书卷气）</option>
+                    <option value="gemini">✦ Gemini 娘（元气星辰 · 脑洞活跃）</option>
+                  </select>
+                </div>
+                <div class="local-ai-param lai-subbox" style="grid-column:1 / -1">
+                  <div class="local-ai-param-head">
+                    <span>🧠 访客长期记忆本（100% 仅存本机，随时可删）</span>
+                    <button type="button" class="local-ai-act danger" id="lai-mem-clear-btn" style="padding:.15rem .45rem;font-size:.7rem">清空</button>
+                  </div>
+                  <div class="lai-mem-list" id="lai-mem-list"></div>
+                  <div class="lai-mem-add-row">
+                    <input type="text" id="lai-mem-input" class="local-api-input" maxlength="48" placeholder="记一句关于你的事（如：叫我阿泽 / 喜欢赛博画风）">
+                    <button type="button" class="local-ai-act" id="lai-mem-add-btn">＋ 记住</button>
+                  </div>
+                </div>
+                <div class="local-ai-param lai-subbox" style="grid-column:1 / -1">
+                  <div class="local-ai-param-head">
+                    <span>🔊 语音朗读 TTS（支持浏览器免费语音 &amp; 导入本机免密 TTS）</span>
+                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-tts-auto"> 回复自动朗读</label>
+                  </div>
+                  <div class="lai-tts-mode-row">
+                    <select id="lai-tts-mode" class="local-ai-select" aria-label="TTS 引擎模式">
+                      <option value="web" selected>🌐 浏览器自带免费语音（Web Speech · 0 配置）</option>
+                      <option value="local_api">🦀 导入本机 TTS 服务（Kokoro / GPT-SoVITS / CosyVoice / Fish-Speech）</option>
+                    </select>
+                    <button type="button" class="local-ai-act" id="lai-tts-test-btn">🎙️ 试听</button>
+                  </div>
+                  <div class="lai-tts-web-box" id="lai-tts-web-box">
+                    <select id="lai-tts-web-voice" class="local-ai-select" aria-label="系统中文音色"><option value="">自动选择系统中文音色</option></select>
+                  </div>
+                  <div class="lai-tts-local-box" id="lai-tts-local-box" hidden>
+                    <div class="lai-tts-presets">
+                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8880/v1/audio/speech" data-model="kokoro" data-voice="zf_xiaoxiao">Kokoro-FastAPI</button>
+                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="">GPT-SoVITS (GET)</button>
+                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8080/v1/audio/speech" data-model="tts-1" data-voice="alloy">OpenAI 兼容本地 TTS</button>
+                    </div>
+                    <input type="url" id="lai-tts-url" class="local-api-input" value="http://127.0.0.1:8880/v1/audio/speech" placeholder="仅限本机 localhost / 127.0.0.1（支持 /v1/audio/speech 或含 {text} 的 GET 接口）" autocomplete="off" spellcheck="false">
+                    <div class="lai-tts-meta-row">
+                      <input type="text" id="lai-tts-model" class="local-api-input" value="kokoro" placeholder="模型名（如 kokoro / tts-1，GET 可留空）">
+                      <input type="text" id="lai-tts-voice" class="local-api-input" value="zf_xiaoxiao" placeholder="音色名（如 zf_xiaoxiao / alloy）">
+                    </div>
+                    <span class="local-ai-param-sub">🔒 安全策略：仅允许连接本机 <code>localhost / 127.0.0.1</code> 免密语音服务（无需 Key，需允许 CORS）；含 <code>{text}</code> 时自动走 GET，否则走 OpenAI 兼容 POST <code>/v1/audio/speech</code>。</span>
+                  </div>
+                </div>
               </div>
               <div class="local-ai-params-foot">
                 <span class="local-ai-param-note">参数自动保存至本机浏览器，实时生效</span>
@@ -332,8 +384,15 @@
           <div class="local-ai-quickbar" id="local-ai-quickbar" hidden>
             <span class="local-ai-qb-ctx" id="local-ai-qb-ctx" title="当前本地模型记忆占用">🧠 记忆 0/6 轮 (0%)</span>
             <div class="local-ai-qb-acts">
+              <select id="local-ai-qb-persona" class="local-ai-qb-select" aria-label="切换客串角色" title="实时切换陪聊角色">
+                <option value="mascot">🎀 向导娘</option>
+                <option value="deepseek">🐋 DeepSeek娘</option>
+                <option value="claude">📜 Claude娘</option>
+                <option value="gemini">✦ Gemini娘</option>
+              </select>
+              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-tts" title="开关 AI 回复自动朗读（支持浏览器语音与导入本机 TTS）">🔇 朗读</button>
               <button type="button" class="local-ai-qb-btn" id="local-ai-qb-newchat" title="清空本地上下文并开启全新对话">✨ 开新对话</button>
-              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-params" title="管理本地模型、调参或一键删缓存">⚙️ 管理/删模型</button>
+              <button type="button" class="local-ai-qb-btn" id="local-ai-qb-params" title="管理本地模型、调参、记忆本或导入 TTS">⚙️ 管理</button>
             </div>
           </div>
           <!-- 仿 LLM 底部输入框 -->
@@ -528,6 +587,7 @@
       <span>© 2026 zezeze · 个人创作基地</span>
       <span id="home-host-text">zezeze.bbroot.com</span>
     </div>
+    <div class="footer-tour-replay"><button type="button" class="footer-tour-btn" id="footer-replay-tour-btn">✨ 新手/老访客一键重看站点引导</button></div>
   </footer>
 
     <!-- V25.0 站长杂货铺（纯前端免费小玩具） -->
@@ -605,9 +665,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.31"></script>
-  <script src="assets/js/home.js?v=30.31"></script>
-  <script src="assets/js/terminal-os.js?v=30.31" defer></script>
+  <script src="assets/js/site-data.js?v=30.33"></script>
+  <script src="assets/js/home.js?v=30.33"></script>
+  <script src="assets/js/terminal-os.js?v=30.33" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -629,9 +689,9 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.31" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.33" defer></script>
 
-  <!-- V30.31 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.33 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
