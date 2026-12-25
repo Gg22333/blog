@@ -631,12 +631,13 @@ main { flex: 1; }
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 4.2rem 1rem 3rem;
+  padding: 2.2rem 1rem 3rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-.wish-results-wrap > .wish-header { margin-top: auto; }
-.wish-results-wrap > .wish-actions { margin-bottom: auto; padding-bottom: 1.5rem; }
+.wish-results-wrap > .wish-header { margin-top: 0; flex-shrink: 0; }
+.wish-results-wrap > .wish-actions,
+.wish-results-wrap > .wish-footer { margin-top: 1.35rem; padding-bottom: 1.5rem; flex-shrink: 0; }
 .wish-header {
   text-align: center;
   margin-bottom: 1.4rem;
@@ -8364,4 +8365,309 @@ html[data-theme="light"] .ze-code-ta {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
     z-index: 70 !important;
   }
+}
+
+/* ========================================================================
+   V30.4 精致收藏级抽卡卡背（4 套主题皮肤 + 亮暗双主题适配 + 弹窗内快速切皮）
+   ======================================================================== */
+.wish-cb-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: 0.72rem;
+  padding: 0.28rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.wish-cb-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.75);
+  padding: 0 0.35rem 0 0.45rem;
+}
+.wish-cb-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.86);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.wish-cb-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.wish-cb-pill.is-active {
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.26), rgba(192, 132, 252, 0.26));
+  border-color: rgba(192, 132, 252, 0.62);
+  color: #fff;
+  box-shadow: 0 2px 10px -4px rgba(192, 132, 252, 0.65);
+}
+
+/* 浅色模式下抽卡弹窗适配 */
+html[data-theme="light"] .wish-modal,
+:root[data-theme="light"] .wish-modal {
+  background: radial-gradient(circle at 50% 20%, rgba(254, 249, 240, 0.96), rgba(242, 235, 224, 0.96)) !important;
+  color: #1c1917;
+}
+html[data-theme="light"] .wish-header h2,
+:root[data-theme="light"] .wish-header h2 {
+  color: #1c1917;
+  text-shadow: 0 2px 14px rgba(217, 119, 6, 0.16);
+}
+html[data-theme="light"] .wish-header p,
+:root[data-theme="light"] .wish-header p {
+  color: #57534e;
+}
+html[data-theme="light"] .wish-cb-bar,
+:root[data-theme="light"] .wish-cb-bar {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(120, 96, 68, 0.22);
+  box-shadow: 0 6px 18px -10px rgba(68, 52, 34, 0.24);
+}
+html[data-theme="light"] .wish-cb-label,
+:root[data-theme="light"] .wish-cb-label { color: #78716c; }
+html[data-theme="light"] .wish-cb-pill,
+:root[data-theme="light"] .wish-cb-pill { color: #44403c; }
+html[data-theme="light"] .wish-cb-pill:hover,
+:root[data-theme="light"] .wish-cb-pill:hover { background: rgba(180, 120, 40, 0.1); color: #1c1917; }
+html[data-theme="light"] .wish-cb-pill.is-active,
+:root[data-theme="light"] .wish-cb-pill.is-active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #b45309;
+  color: #fff;
+}
+html[data-theme="light"] .wish-footer .btn-wish-ghost,
+:root[data-theme="light"] .wish-footer .btn-wish-ghost {
+  background: rgba(255, 255, 255, 0.85);
+  color: #292524;
+  border-color: rgba(120, 96, 68, 0.28);
+}
+
+/* 基础收藏卡背结构 */
+.pull-card .pull-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  padding: 0.9rem;
+  isolation: isolate;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.pull-card:not(.flipped):hover .pull-back {
+  filter: brightness(1.08);
+}
+.pull-card .pull-back::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  z-index: 2;
+}
+.pull-card .pull-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.88;
+}
+.pull-back .cb-frame {
+  position: absolute;
+  inset: 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  z-index: 2;
+}
+.pull-back .cb-emblem {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+.pull-back .cb-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 18px -4px var(--card-glow, rgba(125, 211, 252, 0.45));
+  animation: cbSpinSlow 22s linear infinite;
+}
+.pull-back .cb-ring-outer::before,
+.pull-back .cb-ring-outer::after {
+  content: "✧";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  color: var(--card-border, #e2e8f0);
+  line-height: 1;
+}
+.pull-back .cb-ring-outer::before { top: -5px; }
+.pull-back .cb-ring-outer::after { bottom: -5px; }
+.pull-back .cb-ring-inner {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 72%);
+  animation: cbSpinSlow 16s linear infinite reverse;
+}
+.pull-back .star-sigil {
+  position: relative;
+  z-index: 4;
+  font-size: 1.65rem;
+  line-height: 1;
+  color: var(--card-border, #fff);
+  filter: drop-shadow(0 0 10px var(--card-glow, rgba(255, 255, 255, 0.45)));
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.pull-back .cb-meta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+}
+.pull-back .cb-brand {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: rgba(255, 255, 255, 0.56);
+}
+.pull-back .cb-rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.pull-back .cb-sheen {
+  position: absolute;
+  inset: -40%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.16) 49%, rgba(255, 255, 255, 0.04) 55%, transparent 64%);
+  transform: translateX(-65%) rotate(8deg);
+  transition: transform 0.65s ease;
+}
+.pull-card:not(.flipped):hover .cb-sheen {
+  transform: translateX(65%) rotate(8deg);
+}
+@keyframes cbSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 皮肤 1：星穹星盘 (cosmos · 默认) */
+html:not([data-cardback]) .pull-card .pull-back,
+html[data-cardback="cosmos"] .pull-card .pull-back {
+  background-color: #0b1026;
+  background-image:
+    radial-gradient(circle at 50% 34%, rgba(67, 56, 202, 0.52), rgba(15, 23, 52, 0.94) 68%, #070b1a 100%) !important;
+}
+html:not([data-cardback]) .pull-card .pull-back::after,
+html[data-cardback="cosmos"] .pull-card .pull-back::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 240'%3E%3Cg fill='none' stroke='%2393c5fd' stroke-opacity='0.22' stroke-width='1'%3E%3Crect x='14' y='14' width='152' height='212' rx='10'/%3E%3Cpath d='M14 34 L34 14 M166 34 L146 14 M14 206 L34 226 M166 206 L146 226'/%3E%3Ccircle cx='90' cy='102' r='56' stroke-dasharray='3 4'/%3E%3Ccircle cx='90' cy='102' r='72' stroke-opacity='0.14'/%3E%3Cpath d='M90 22 L90 182 M22 102 L158 102' stroke-opacity='0.12'/%3E%3Cpolygon points='90,48 134,102 90,156 46,102' stroke-opacity='0.18'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.45'%3E%3Ccircle cx='30' cy='30' r='1.8'/%3E%3Ccircle cx='150' cy='30' r='1.8'/%3E%3Ccircle cx='30' cy='210' r='1.8'/%3E%3Ccircle cx='150' cy='210' r='1.8'/%3E%3Ccircle cx='90' cy='30' r='1.6'/%3E%3Ccircle cx='90' cy='210' r='1.6'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* 皮肤 2：鎏金塔罗 (gilded) */
+html[data-cardback="gilded"] .pull-card .pull-back {
+  background-color: #1a0f07;
+  background-image:
+    radial-gradient(circle at 50% 34%, rgba(146, 64, 14, 0.68), rgba(45, 22, 7, 0.96) 68%, #140a04 100%) !important;
+}
+html[data-cardback="gilded"] .pull-card .pull-back::before {
+  border-color: rgba(251, 191, 36, 0.42);
+}
+html[data-cardback="gilded"] .pull-card .pull-back::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 240'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-opacity='0.34' stroke-width='1.1'%3E%3Crect x='14' y='14' width='152' height='212' rx='8'/%3E%3Crect x='20' y='20' width='140' height='200' rx='5' stroke-opacity='0.22'/%3E%3Cpolygon points='90,34 146,104 90,174 34,104' stroke-opacity='0.3'/%3E%3Cpolygon points='90,48 134,104 90,160 46,104' stroke-opacity='0.2'/%3E%3Ccircle cx='90' cy='104' r='48' stroke-dasharray='2 3'/%3E%3Cpath d='M20 42 Q42 42 42 20 M160 42 Q138 42 138 20 M20 198 Q42 198 42 220 M160 198 Q138 198 138 220'/%3E%3C/g%3E%3Cg fill='%23fde68a' fill-opacity='0.55'%3E%3Cpolygon points='90,22 93,28 90,34 87,28'/%3E%3Cpolygon points='90,206 93,212 90,218 87,212'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+html[data-cardback="gilded"] .pull-back .cb-brand { color: rgba(253, 230, 138, 0.72); }
+
+/* 皮肤 3：赛博像素星阵 (pixel) */
+html[data-cardback="pixel"] .pull-card .pull-back {
+  background-color: #0b0820;
+  background-image:
+    radial-gradient(circle at 50% 34%, rgba(124, 58, 237, 0.44), rgba(13, 10, 34, 0.96) 68%, #070516 100%) !important;
+}
+html[data-cardback="pixel"] .pull-card .pull-back::before {
+  border-color: rgba(56, 189, 248, 0.44);
+  border-radius: 6px;
+}
+html[data-cardback="pixel"] .pull-card .pull-back::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 240'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.3' stroke-width='1.2'%3E%3Cpath d='M16 32 L16 16 L32 16 M148 16 L164 16 L164 32 M16 208 L16 224 L32 224 M148 224 L164 224 L164 208'/%3E%3Cpath d='M26 52 H44 L54 62 H126 L136 52 H154 M26 188 H44 L54 178 H126 L136 188 H154' stroke='%23c084fc' stroke-opacity='0.34'/%3E%3Crect x='42' y='68' width='96' height='72' rx='4' stroke-dasharray='6 4' stroke-opacity='0.26'/%3E%3C/g%3E%3Cg fill='%2338bdf8' fill-opacity='0.28'%3E%3Crect x='22' y='22' width='4' height='4'/%3E%3Crect x='154' y='22' width='4' height='4'/%3E%3Crect x='22' y='214' width='4' height='4'/%3E%3Crect x='154' y='214' width='4' height='4'/%3E%3Crect x='86' y='26' width='8' height='3'/%3E%3Crect x='86' y='211' width='8' height='3'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+html[data-cardback="pixel"] .pull-back .cb-ring-outer { border-radius: 14px; border-color: rgba(56, 189, 248, 0.45); }
+html[data-cardback="pixel"] .pull-back .cb-ring-inner { border-radius: 10px; border-color: rgba(244, 114, 182, 0.42); }
+html[data-cardback="pixel"] .pull-back .cb-brand { color: rgba(125, 211, 252, 0.78); font-family: monospace; }
+
+/* 皮肤 4：樱月浮世 (sakura) */
+html[data-cardback="sakura"] .pull-card .pull-back {
+  background-color: #241128;
+  background-image:
+    radial-gradient(circle at 50% 32%, rgba(190, 24, 93, 0.46), rgba(45, 18, 52, 0.94) 68%, #180b1d 100%) !important;
+}
+html[data-cardback="sakura"] .pull-card .pull-back::before {
+  border-color: rgba(251, 207, 232, 0.36);
+}
+html[data-cardback="sakura"] .pull-card .pull-back::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 240'%3E%3Cg fill='none' stroke='%23fbcfe8' stroke-opacity='0.34' stroke-width='1.1'%3E%3Crect x='15' y='15' width='150' height='210' rx='12'/%3E%3Ccircle cx='90' cy='102' r='50' stroke-opacity='0.26'/%3E%3Cpath d='M108 64 A36 36 0 1 0 108 140 A28 28 0 1 1 108 64 Z' fill='%23fbcfe8' fill-opacity='0.1' stroke-opacity='0.3'/%3E%3Cpath d='M22 195 Q56 178 90 195 T158 195' stroke-opacity='0.25'/%3E%3Cpath d='M22 206 Q56 189 90 206 T158 206' stroke-opacity='0.18'/%3E%3C/g%3E%3Cg fill='%23f9a8d4' fill-opacity='0.52'%3E%3Cellipse cx='38' cy='46' rx='5' ry='2.4' transform='rotate(-32 38 46)'/%3E%3Cellipse cx='144' cy='58' rx='4.6' ry='2.2' transform='rotate(28 144 58)'/%3E%3Cellipse cx='46' cy='168' rx='4.4' ry='2.1' transform='rotate(22 46 168)'/%3E%3Cellipse cx='138' cy='156' rx='5' ry='2.4' transform='rotate(-26 138 156)'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+html[data-cardback="sakura"] .pull-back .cb-brand { color: rgba(251, 207, 232, 0.78); }
+
+/* SP 彩蛋卡在所有卡背皮肤下保留幻彩边框，同时不遮挡卡背花纹 */
+html .pull-card[data-rarity="SP"] .pull-back {
+  border: 2.5px solid #f472b6 !important;
+  box-shadow: 0 0 26px rgba(244, 114, 182, 0.65), 0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 18px rgba(253, 224, 71, 0.25) !important;
+}
+html .pull-card[data-rarity="SP"] .pull-back .cb-rarity-pill {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.42), rgba(56, 189, 248, 0.42));
+  border-color: rgba(253, 224, 71, 0.75);
+}
+html .pull-card[data-rarity="SSR"] .pull-back .cb-rarity-pill {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: rgba(253, 224, 71, 0.72);
+  color: #fef08a;
+}
+html .pull-card[data-rarity="SR"] .pull-back .cb-rarity-pill {
+  background: rgba(168, 85, 247, 0.26);
+  border-color: rgba(216, 180, 254, 0.65);
+  color: #e9d5ff;
+}
+html .pull-card[data-rarity="R"] .pull-back .cb-rarity-pill {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #dbeafe;
 }

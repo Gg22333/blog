@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v30.3';
+const CACHE_NAME = 'zezeze-night-gallery-v30.5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,28 +9,24 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=30.3',
-  './assets/css/core.css?v=30.3',
-  './assets/css/universe.css?v=30.3',
-  './assets/js/site-data.js?v=30.3',
-  './assets/js/home.js?v=30.3',
-  './assets/js/core-engine.js?v=30.3',
-  './assets/js/gallery-arcade.js?v=30.3',
-  './assets/js/experience-suite.js?v=30.3',
-  './assets/js/universe.js?v=30.3',
-  './assets/js/v18-voyage.js?v=30.3',
-  './assets/js/mascot-copilot.js?v=30.3',
-  './assets/js/terminal-os.js?v=30.3',
-  './assets/css/v28-studio.css?v=30.3',
-  './assets/js/v28-studio.js?v=30.3',
+  './assets/css/home.css?v=30.5',
+  './assets/css/core.css?v=30.5',
+  './assets/css/universe.css?v=30.5',
+  './assets/js/site-data.js?v=30.5',
+  './assets/js/home.js?v=30.5',
+  './assets/js/core-engine.js?v=30.5',
+  './assets/js/gallery-arcade.js?v=30.5',
+  './assets/js/experience-suite.js?v=30.5',
+  './assets/js/universe.js?v=30.5',
+  './assets/js/v18-voyage.js?v=30.5',
+  './assets/js/mascot-copilot.js?v=30.5',
+  './assets/js/terminal-os.js?v=30.5',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
   './assets/brand/mascot-live.webp',
   './assets/brand/favicon.ico',
-  './assets/brand/apple-touch-icon.png',
-  './assets/brand/site-qr.png',
-  './manifest.json'
+  './assets/brand/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -49,25 +45,17 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    const oldKeys = keys.filter((k) => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME);
-    await Promise.all(oldKeys.map((k) => caches.delete(k)));
-    await self.clients.claim();
-    if (oldKeys.length) {
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach((client) => {
-        if (client.navigate) client.navigate(client.url).catch(() => {});
-      });
-    }
-  })());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k.startsWith('zezeze-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
   const isCodeOrDoc = req.mode === 'navigate' || /\.(?:html|css|js|json)$/i.test(url.pathname);

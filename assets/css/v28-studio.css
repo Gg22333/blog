@@ -868,3 +868,379 @@ html[data-theme="light"] .ze-nav-actions .home-theme-btn,
   .ze-unified-header-inner { flex-wrap: wrap; padding: 0.4rem 0 !important; }
   .ze-unified-nav { order: 3; flex: 1 0 100%; padding-top: 0.2rem; }
 }
+
+/* ========================================================================
+   V30.4 全站统一主题外观工坊（明暗主题 + 4 套跨页氛围滤镜 + 4 套抽卡卡背 + 自定义配色）
+   ======================================================================== */
+
+/* 跨 8 页兼容的 4 种全站氛围滤镜（深色 / 浅色均做柔光与对比度适配） */
+html[data-atmo="rain"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background-image: repeating-linear-gradient(108deg, rgba(147, 197, 253, 0.075) 0 1px, transparent 1px 28px);
+  opacity: 0.7;
+}
+html[data-theme="light"][data-atmo="rain"] body::after {
+  background-image: repeating-linear-gradient(108deg, rgba(59, 130, 246, 0.085) 0 1px, transparent 1px 26px);
+  opacity: 0.6;
+}
+html[data-atmo="crt"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 3px);
+}
+html[data-theme="light"][data-atmo="crt"] body::after {
+  background: repeating-linear-gradient(0deg, rgba(68, 52, 34, 0.055) 0 1px, transparent 1px 3px);
+}
+html[data-atmo="neon"] body {
+  filter: saturate(1.18) contrast(1.03);
+}
+html[data-theme="light"][data-atmo="neon"] body {
+  filter: saturate(1.14) contrast(1.02);
+}
+
+/* 顶栏 🎨 主题外观工坊入口按钮 */
+.ze-nav-actions .v30-theme-studio-btn {
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  color: var(--fg, #e2e8f0) !important;
+  font-size: 0.96rem;
+  line-height: 1;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.ze-nav-actions .v30-theme-studio-btn:hover,
+.ze-nav-actions .v30-theme-studio-btn[aria-expanded="true"] {
+  transform: translateY(-1px);
+  border-color: rgba(192, 132, 252, 0.62) !important;
+  box-shadow: 0 0 14px -4px rgba(192, 132, 252, 0.55);
+}
+html[data-theme="light"] .ze-nav-actions .v30-theme-studio-btn,
+:root[data-theme="light"] .ze-nav-actions .v30-theme-studio-btn {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border-color: rgba(120, 96, 68, 0.24) !important;
+  color: #292524 !important;
+}
+
+/* 统一悬浮主题工坊浮层（紧贴顶栏右下方锚定，自动防裁切、不遮导航与悬浮娘） */
+.v30-theme-popover {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  width: min(332px, calc(100vw - 24px));
+  max-height: calc(100vh - 82px);
+  overflow-y: auto;
+  z-index: 1250;
+  padding: 0.95rem 1rem 1rem;
+  border-radius: 18px;
+  background: rgba(11, 16, 36, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 22px 52px -14px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #e2e8f0;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v30-theme-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+html[data-theme="light"] .v30-theme-popover,
+:root[data-theme="light"] .v30-theme-popover {
+  background: rgba(253, 250, 244, 0.96);
+  border-color: rgba(120, 96, 68, 0.24);
+  box-shadow: 0 20px 48px -16px rgba(68, 52, 34, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  color: #1c1917;
+}
+.v30-tp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.72rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+html[data-theme="light"] .v30-tp-head { border-bottom-color: rgba(120, 96, 68, 0.16); }
+.v30-tp-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+.v30-tp-close {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+}
+.v30-tp-close:hover { opacity: 1; background: rgba(148, 163, 184, 0.15); }
+.v30-tp-sec {
+  margin-bottom: 0.82rem;
+}
+.v30-tp-sec:last-child { margin-bottom: 0; }
+.v30-tp-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(148, 163, 184, 0.92);
+  margin-bottom: 0.42rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+html[data-theme="light"] .v30-tp-label { color: #78716c; }
+.v30-tp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+.v30-tp-chip {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  width: 100%;
+  padding: 0.46rem 0.62rem;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.45);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.v30-tp-chip:hover {
+  border-color: rgba(125, 211, 252, 0.52);
+  background: rgba(30, 41, 59, 0.76);
+}
+.v30-tp-chip.is-active {
+  border-color: rgba(192, 132, 252, 0.78);
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.22), rgba(192, 132, 252, 0.24));
+  color: #fff;
+  box-shadow: 0 4px 14px -6px rgba(192, 132, 252, 0.6);
+}
+html[data-theme="light"] .v30-tp-chip {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(120, 96, 68, 0.2);
+  color: #292524;
+}
+html[data-theme="light"] .v30-tp-chip:hover {
+  background: #fff;
+  border-color: rgba(180, 120, 40, 0.48);
+}
+html[data-theme="light"] .v30-tp-chip.is-active {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.16), rgba(180, 83, 9, 0.12));
+  border-color: #b45309;
+  color: #78350f;
+  box-shadow: 0 4px 12px -6px rgba(180, 83, 9, 0.35);
+}
+.v30-cb-swatch {
+  width: 18px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.v30-cb-swatch[data-sw="cosmos"] { background: radial-gradient(circle at 50% 35%, #4338ca, #0b1026 85%); border-color: #93c5fd; }
+.v30-cb-swatch[data-sw="gilded"] { background: radial-gradient(circle at 50% 35%, #b45309, #1c1004 85%); border-color: #fbbf24; }
+.v30-cb-swatch[data-sw="pixel"]  { background: linear-gradient(135deg, #0ea5e9 0%, #6d28d9 52%, #0b0820 100%); border-color: #38bdf8; }
+.v30-cb-swatch[data-sw="sakura"] { background: radial-gradient(circle at 50% 35%, #be185d, #1f0e24 85%); border-color: #fbcfe8; }
+.v30-tp-palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.46rem 0.62rem;
+  border-radius: 11px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  font-size: 0.74rem;
+}
+.v30-tp-reset-btn {
+  appearance: none;
+  padding: 0.22rem 0.56rem;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="light"] .v30-tp-reset-btn {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ========================================================================
+   V30.5 全站深浅双主题自定义滚动条 + skip-link 隐藏保护 + 对比滑块 GPU 120fps 加速
+   ======================================================================== */
+.skip-link {
+  position: absolute !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed !important;
+  left: 12px !important;
+  top: 12px !important;
+  width: auto;
+  height: auto;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  z-index: 9999;
+}
+
+/* 统一深浅双主题细滚动条（彻底告别 Windows 刺眼白条） */
+html,
+.v28-modal,
+.v28-modal-body,
+.v28-cmd-list,
+.v30-theme-popover,
+.v28-ba-picker,
+.wish-results-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.36) transparent;
+}
+html[data-theme="light"],
+html[data-theme="light"] .v28-modal,
+html[data-theme="light"] .v28-modal-body,
+html[data-theme="light"] .v28-cmd-list,
+html[data-theme="light"] .v30-theme-popover,
+html[data-theme="light"] .v28-ba-picker,
+html[data-theme="light"] .wish-results-wrap {
+  scrollbar-color: rgba(120, 96, 68, 0.34) transparent;
+}
+html::-webkit-scrollbar,
+.v28-modal::-webkit-scrollbar,
+.v28-modal-body::-webkit-scrollbar,
+.v28-cmd-list::-webkit-scrollbar,
+.v30-theme-popover::-webkit-scrollbar,
+.v28-ba-picker::-webkit-scrollbar,
+.wish-results-wrap::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+html::-webkit-scrollbar-track,
+.v28-modal::-webkit-scrollbar-track,
+.v28-modal-body::-webkit-scrollbar-track,
+.v28-cmd-list::-webkit-scrollbar-track,
+.v30-theme-popover::-webkit-scrollbar-track,
+.v28-ba-picker::-webkit-scrollbar-track,
+.wish-results-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+.v28-modal::-webkit-scrollbar-thumb,
+.v28-modal-body::-webkit-scrollbar-thumb,
+.v28-cmd-list::-webkit-scrollbar-thumb,
+.v30-theme-popover::-webkit-scrollbar-thumb,
+.v28-ba-picker::-webkit-scrollbar-thumb,
+.wish-results-wrap::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover,
+.v28-modal::-webkit-scrollbar-thumb:hover,
+.v28-modal-body::-webkit-scrollbar-thumb:hover,
+.v28-cmd-list::-webkit-scrollbar-thumb:hover,
+.v30-theme-popover::-webkit-scrollbar-thumb:hover,
+.v28-ba-picker::-webkit-scrollbar-thumb:hover,
+.wish-results-wrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.56);
+}
+html[data-theme="light"]::-webkit-scrollbar-thumb,
+html[data-theme="light"] .v28-modal::-webkit-scrollbar-thumb,
+html[data-theme="light"] .v28-modal-body::-webkit-scrollbar-thumb,
+html[data-theme="light"] .v28-cmd-list::-webkit-scrollbar-thumb,
+html[data-theme="light"] .v30-theme-popover::-webkit-scrollbar-thumb,
+html[data-theme="light"] .v28-ba-picker::-webkit-scrollbar-thumb,
+html[data-theme="light"] .wish-results-wrap::-webkit-scrollbar-thumb {
+  background: rgba(120, 96, 68, 0.28);
+}
+html[data-theme="light"]::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .v28-modal::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .v28-modal-body::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .v28-cmd-list::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .v30-theme-popover::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .v28-ba-picker::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .wish-results-wrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 96, 68, 0.5);
+}
+
+/* Before / After 滑块纯 GPU 合成层双位移裁剪（零重排、零滤镜重绘） */
+.v28-ba-stage {
+  contain: layout paint style;
+}
+.v28-ba-before {
+  clip-path: none !important;
+  overflow: hidden !important;
+  will-change: transform;
+  transform: translate3d(-50%, 0, 0);
+  backface-visibility: hidden;
+}
+.v28-ba-before-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  transform: translate3d(50%, 0, 0);
+  backface-visibility: hidden;
+}
+.v28-ba-before-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.v28-ba-divider {
+  left: 0 !important;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}

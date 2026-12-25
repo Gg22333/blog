@@ -1535,6 +1535,13 @@
         '<div class="wish-header">' +
           '<h2 id="wish-title">✦ 祈愿结果</h2>' +
           '<p id="wish-subtitle">点击卡牌翻开画作，翻开后可点击查看大图</p>' +
+          '<div class="wish-cb-bar" id="wish-cb-bar" role="group" aria-label="切换卡背皮肤">' +
+            '<span class="wish-cb-label">卡背皮肤</span>' +
+            '<button type="button" class="wish-cb-pill" data-cb="cosmos">✦ 星穹星盘</button>' +
+            '<button type="button" class="wish-cb-pill" data-cb="gilded">👑 鎏金塔罗</button>' +
+            '<button type="button" class="wish-cb-pill" data-cb="pixel">👾 赛博像素</button>' +
+            '<button type="button" class="wish-cb-pill" data-cb="sakura">🌸 樱月浮世</button>' +
+          '</div>' +
         '</div>' +
         '<div class="wish-grid" id="wish-grid"></div>' +
         '<div class="wish-footer">' +
@@ -1546,6 +1553,35 @@
         '</div>' +
       '</div>';
     document.body.appendChild(modal);
+
+    var cbBar = modal.querySelector('#wish-cb-bar');
+    function syncWishCbBar() {
+      if (!cbBar) return;
+      var cur = document.documentElement.getAttribute('data-cardback') || 'cosmos';
+      cbBar.querySelectorAll('.wish-cb-pill').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-cb') === cur);
+      });
+    }
+    if (cbBar) {
+      cbBar.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.wish-cb-pill');
+        if (!btn) return;
+        var skin = btn.getAttribute('data-cb') || 'cosmos';
+        if (window.ZEZEZE_THEME_STUDIO && window.ZEZEZE_THEME_STUDIO.setCardback) {
+          window.ZEZEZE_THEME_STUDIO.setCardback(skin);
+        } else {
+          document.documentElement.setAttribute('data-cardback', skin);
+          try {
+            var h = JSON.parse(localStorage.getItem('zezeze_v12_hub') || '{}');
+            h.cardback = skin;
+            localStorage.setItem('zezeze_v12_hub', JSON.stringify(h));
+          } catch (e) {}
+        }
+        syncWishCbBar();
+      });
+      window.addEventListener('zezeze:cardback-change', syncWishCbBar);
+      syncWishCbBar();
+    }
 
     var env = modal.querySelector('#pack-envelope');
     var tearStage = modal.querySelector('#pack-tear-stage');
@@ -1906,8 +1942,17 @@
         '<div class="pull-card" data-idx="' + idx + '" data-id="' + c.id + '" data-rarity="' + c.rarity + '" data-new="' + (r.isNew ? '1' : '0') + '" style="--stagger:' + idx + ';--card-border:' + borderMap[c.rarity] + ';--card-glow:' + glowMap[c.rarity] + '">' +
           '<div class="pull-card-inner">' +
             '<div class="pull-back">' +
-              '<div class="star-sigil">✦</div>' +
-              '<span>' + c.rarity + '</span>' +
+              '<div class="cb-frame" aria-hidden="true"></div>' +
+              '<div class="cb-emblem" aria-hidden="true">' +
+                '<div class="cb-ring-outer"></div>' +
+                '<div class="cb-ring-inner"></div>' +
+                '<div class="star-sigil">✦</div>' +
+              '</div>' +
+              '<div class="cb-meta">' +
+                '<span class="cb-brand">ZEZEZE</span>' +
+                '<span class="cb-rarity-pill">' + c.rarity + '</span>' +
+              '</div>' +
+              '<div class="cb-sheen" aria-hidden="true"></div>' +
             '</div>' +
             '<div class="pull-front">' +
               '<span class="rarity-badge rarity-' + c.rarity + '">' + c.rarity + '</span>' +

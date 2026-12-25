@@ -293,8 +293,8 @@
       'v28-tour-modal',
       '⚡ 过程对比滑块 · Before / After',
       '<div class="v28-ba-stage" id="v28-ba-stage">' +
-        '<div class="v28-ba-layer"><img id="v28-ba-after" alt="最终成图"></div>' +
-        '<div class="v28-ba-layer v28-ba-before" id="v28-ba-before-wrap"><img id="v28-ba-before" alt="结构过程图"></div>' +
+        '<div class="v28-ba-layer"><img id="v28-ba-after" alt="最终成图" draggable="false" decoding="async"></div>' +
+        '<div class="v28-ba-layer v28-ba-before" id="v28-ba-before-wrap"><div class="v28-ba-before-inner" id="v28-ba-before-inner"><img id="v28-ba-before" alt="结构过程图" draggable="false" decoding="async"></div></div>' +
         '<div class="v28-ba-divider" id="v28-ba-divider"><div class="v28-ba-handle">⇄</div></div>' +
         '<span class="v28-ba-tag left" id="v28-ba-left-tag">结构 / 素描层次</span>' +
         '<span class="v28-ba-tag right">最终成图</span>' +
@@ -307,15 +307,43 @@
     var afterImg = ov.querySelector('#v28-ba-after');
     var beforeImg = ov.querySelector('#v28-ba-before');
     var beforeWrap = ov.querySelector('#v28-ba-before-wrap');
+    var beforeInner = ov.querySelector('#v28-ba-before-inner');
     var divider = ov.querySelector('#v28-ba-divider');
     var leftTag = ov.querySelector('#v28-ba-left-tag');
     var infoEl = ov.querySelector('#v28-ba-info');
     var picker = ov.querySelector('#v28-ba-picker');
 
+    var curPct = 50;
+    var cachedRect = null;
+    var pendingX = null;
+    var rafId = 0;
+
+    function measureStage() {
+      cachedRect = stage.getBoundingClientRect();
+      return cachedRect;
+    }
+
+    function applySplitPx(pct) {
+      curPct = Math.min(96, Math.max(4, pct));
+      var rect = cachedRect || measureStage();
+      var w = rect && rect.width ? rect.width : stage.clientWidth || 1;
+      var x = (curPct / 100) * w;
+      var shift = x - w;
+      beforeWrap.style.transform = 'translate3d(' + shift.toFixed(2) + 'px,0,0)';
+      beforeInner.style.transform = 'translate3d(' + (-shift).toFixed(2) + 'px,0,0)';
+      divider.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    }
+
     function setSplit(pct) {
-      var clamped = Math.min(96, Math.max(4, pct));
-      beforeWrap.style.clipPath = 'inset(0 ' + (100 - clamped).toFixed(2) + '% 0 0)';
-      divider.style.left = clamped.toFixed(2) + '%';
+      applySplitPx(pct);
+    }
+
+    function flushDragFrame() {
+      rafId = 0;
+      if (pendingX === null || !cachedRect || !cachedRect.width) return;
+      var pct = ((pendingX - cachedRect.left) / cachedRect.width) * 100;
+      pendingX = null;
+      applySplitPx(pct);
     }
 
     function loadArt(a) {
@@ -333,6 +361,7 @@
         leftTag.textContent = '素描明暗结构视图';
       }
       infoEl.textContent = '当前作品：' + (a.title || '馆藏画作') + ' — 左右拖动金色滑杆对比构图明暗与最终光影层次（在 site-data.js 中为画作添加 beforeImg 字段即可自动切换为真实草图对比）。';
+      measureStage();
       setSplit(50);
       picker.querySelectorAll('.v28-ba-thumb').forEach(function (btn) {
         btn.classList.toggle('is-active', btn.dataset.id === String(a.id || a.title));
@@ -340,29 +369,33 @@
     }
 
     var dragging = false;
-    function updateFromClientX(cx) {
-      var rect = stage.getBoundingClientRect();
-      if (!rect.width) return;
-      setSplit(((cx - rect.left) / rect.width) * 100);
-    }
     stage.addEventListener('pointerdown', function (e) {
       dragging = true;
-      updateFromClientX(e.clientX);
+      measureStage();
+      pendingX = e.clientX;
+      flushDragFrame();
       if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
     });
     stage.addEventListener('pointermove', function (e) {
       if (!dragging) return;
-      e.preventDefault();
-      updateFromClientX(e.clientX);
+      pendingX = e.clientX;
+      if (!rafId) rafId = requestAnimationFrame(flushDragFrame);
     });
     function stopDrag(e) {
       dragging = false;
+      pendingX = null;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       if (stage.releasePointerCapture && e && e.pointerId !== undefined) {
         try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
       }
     }
     stage.addEventListener('pointerup', stopDrag);
     stage.addEventListener('pointercancel', stopDrag);
+    window.addEventListener('resize', function () {
+      if (!document.body.contains(stage)) return;
+      measureStage();
+      applySplitPx(curPct);
+    });
 
     picker.innerHTML = arts.slice(0, 14).map(function (a) {
       return '<button type="button" class="v28-ba-thumb" data-id="' + esc(a.id || a.title) + '" title="' + esc(a.title || '') + '">' +
@@ -765,9 +798,9 @@
       } },
       { group: '⚙️ 快捷控制台', label: '♻️ 重置全站自定义流光配色', sub: '恢复默认星轨主题色', run: function () { resetSavedPalette(); closeOverlay(); } },
       { group: '🧭 站内导航', label: '🏠 返回基地首页（向导娘主舞台）', sub: 'index.html', run: function () { location.href = resolveAsset('index.html'); } },
-      { group: '🧭 站内导航', label: '🎴 前往抽卡大厅（祈愿 · 放映厅 · 留言墙）', sub: 'gallery.html', run: function () { location.href = resolveAsset('gallery.html'); } },
+      { group: '🧭 站内导航', label: '🎴 前往抽卡大厅（星穹祈愿 · 卡背收藏）', sub: 'gallery.html', run: function () { location.href = resolveAsset('gallery.html'); } },
       { group: '🧭 站内导航', label: '🖼 前往全息图鉴（纯享画廊 · 3D翻背 · 放大镜）', sub: 'posts/comfyui-gallery.html', run: function () { location.href = resolveAsset('posts/comfyui-gallery.html'); } },
-      { group: '🧭 站内导航', label: '🚀 跳转首页动画 & 独立游戏 Devlog 展台', sub: 'works.html', run: function () { location.href = resolveAsset('works.html'); } },
+      { group: '🧭 站内导航', label: '🚀 前往自研作品展台（动画短片 · 独立游戏 Devlog）', sub: 'works.html', run: function () { location.href = resolveAsset('works.html'); } },
       { group: '🧭 站内导航', label: '🏟 前往 AI 电子斗蛐蛐演武场（独立极速页）', sub: 'arena.html', run: function () { location.href = resolveAsset('arena.html'); } },
       { group: '🧭 站内导航', label: '📝 前往随笔与留言专页（文章 · 投票 · 便签墙）', sub: 'blog.html', run: function () { location.href = resolveAsset('blog.html'); } },
       { group: '🧭 站内导航', label: '🏆 打开全站星轨成就殿堂', sub: '成就收集与称号', run: function () { if (typeof window.ZEZEZE_OPEN_ACH === 'function') window.ZEZEZE_OPEN_ACH(); else location.href = resolveAsset('gallery.html'); } },
@@ -1006,10 +1039,212 @@
     toggleFloats: toggleFloats
   };
 
+
+  /* ========================================================================
+     V30.4 全站统一主题外观工坊（跨页同步明暗主题 / 氛围滤镜 / 抽卡卡背 / 5 色流光）
+     ======================================================================== */
+  var ATMO_KEY = 'zezeze_atmo';
+  var HUB_KEY = 'zezeze_v12_hub';
+
+  function getSavedCardback() {
+    try {
+      var h = JSON.parse(localStorage.getItem(HUB_KEY) || '{}');
+      return h.cardback || 'cosmos';
+    } catch (e) { return 'cosmos'; }
+  }
+  function setThemeMode(mode) {
+    var m = mode === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', m);
+    try { localStorage.setItem('theme', m); } catch (e) {}
+    // 同步首页/子页明暗图标按钮
+    var homeToggle = document.getElementById('home-theme-toggle');
+    if (homeToggle) homeToggle.textContent = m === 'light' ? '🌙' : '☀️';
+    syncThemeStudioUI();
+  }
+  function setAtmoMode(atmo) {
+    var k = atmo || 'default';
+    if (k === 'default') document.documentElement.removeAttribute('data-atmo');
+    else document.documentElement.setAttribute('data-atmo', k);
+    try { localStorage.setItem(ATMO_KEY, k); } catch (e) {}
+    syncThemeStudioUI();
+  }
+  function setCardbackSkin(skin) {
+    var s = skin || 'cosmos';
+    document.documentElement.setAttribute('data-cardback', s);
+    try {
+      var h = JSON.parse(localStorage.getItem(HUB_KEY) || '{}');
+      h.cardback = s;
+      localStorage.setItem(HUB_KEY, JSON.stringify(h));
+    } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('zezeze:cardback-change', { detail: { skin: s } })); } catch (e) {}
+    syncThemeStudioUI();
+  }
+  function restoreGlobalAppearance() {
+    var atmo = 'default';
+    try { atmo = localStorage.getItem(ATMO_KEY) || 'default'; } catch (e) {}
+    if (atmo && atmo !== 'default') document.documentElement.setAttribute('data-atmo', atmo);
+    else document.documentElement.removeAttribute('data-atmo');
+    document.documentElement.setAttribute('data-cardback', getSavedCardback());
+  }
+
+  var themePopoverEl = null;
+  var themeTriggerBtn = null;
+
+  function positionThemePopover() {
+    if (!themePopoverEl || !themeTriggerBtn) return;
+    var rect = themeTriggerBtn.getBoundingClientRect();
+    var top = Math.max(58, Math.round(rect.bottom + 10));
+    var right = Math.max(12, Math.round(window.innerWidth - rect.right));
+    if (window.innerWidth < 480) right = 12;
+    themePopoverEl.style.top = top + 'px';
+    themePopoverEl.style.right = right + 'px';
+  }
+  function syncThemeStudioUI() {
+    if (!themePopoverEl) return;
+    var curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    var curAtmo = document.documentElement.getAttribute('data-atmo') || 'default';
+    var curCb = document.documentElement.getAttribute('data-cardback') || getSavedCardback();
+    var hasPal = document.documentElement.getAttribute('data-v28-palette') === 'on';
+    themePopoverEl.querySelectorAll('[data-ts-theme]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-ts-theme') === curTheme);
+    });
+    themePopoverEl.querySelectorAll('[data-ts-atmo]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-ts-atmo') === curAtmo);
+    });
+    themePopoverEl.querySelectorAll('[data-ts-cb]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-ts-cb') === curCb);
+    });
+    var palRow = themePopoverEl.querySelector('#v30-tp-pal-row');
+    if (palRow) palRow.style.display = hasPal ? 'flex' : 'none';
+  }
+  function closeThemePopover() {
+    if (!themePopoverEl) return;
+    themePopoverEl.classList.remove('is-open');
+    if (themeTriggerBtn) themeTriggerBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openThemePopover() {
+    if (!themePopoverEl) return;
+    positionThemePopover();
+    syncThemeStudioUI();
+    themePopoverEl.classList.add('is-open');
+    if (themeTriggerBtn) themeTriggerBtn.setAttribute('aria-expanded', 'true');
+  }
+  function mountThemeStudio() {
+    var actionsHost = document.querySelector('.ze-nav-actions');
+    if (!actionsHost || document.getElementById('v30-theme-studio-btn')) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'v30-theme-studio-btn';
+    btn.className = 'v30-theme-studio-btn';
+    btn.title = '外观工坊（明暗主题 / 全站氛围 / 抽卡卡背）';
+    btn.setAttribute('aria-label', '打开全站外观工坊');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'v30-theme-popover');
+    btn.textContent = '🎨';
+
+    // 置于明暗切换按钮左侧，紧挨 ⌘ 速览，全站所有页面位置完全一致
+    var themeBtn = actionsHost.querySelector('#theme-toggle, #home-theme-toggle');
+    if (themeBtn) actionsHost.insertBefore(btn, themeBtn);
+    else actionsHost.appendChild(btn);
+    themeTriggerBtn = btn;
+
+    var pop = document.createElement('div');
+    pop.id = 'v30-theme-popover';
+    pop.className = 'v30-theme-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', '全站外观工坊');
+    pop.innerHTML =
+      '<div class="v30-tp-head">' +
+        '<div class="v30-tp-title">🎨 全站外观工坊</div>' +
+        '<button type="button" class="v30-tp-close" aria-label="关闭">×</button>' +
+      '</div>' +
+      '<div class="v30-tp-sec">' +
+        '<div class="v30-tp-label"><span>明暗主题（全站同步）</span></div>' +
+        '<div class="v30-tp-grid-2">' +
+          '<button type="button" class="v30-tp-chip" data-ts-theme="dark">🌙 夜航深空</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-theme="light">☀️ 暖纸画室</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v30-tp-sec">' +
+        '<div class="v30-tp-label"><span>全站氛围滤镜（跨页生效）</span></div>' +
+        '<div class="v30-tp-grid-2">' +
+          '<button type="button" class="v30-tp-chip" data-ts-atmo="default">🌌 默认星轨</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-atmo="rain">🌧️ 微雨夜航</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-atmo="crt">📺 复古 CRT</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-atmo="neon">🌈 赛博霓虹</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v30-tp-sec">' +
+        '<div class="v30-tp-label"><span>抽卡卡背皮肤（实时预览）</span></div>' +
+        '<div class="v30-tp-grid-2">' +
+          '<button type="button" class="v30-tp-chip" data-ts-cb="cosmos"><span class="v30-cb-swatch" data-sw="cosmos"></span>星穹星盘</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-cb="gilded"><span class="v30-cb-swatch" data-sw="gilded"></span>鎏金塔罗</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-cb="pixel"><span class="v30-cb-swatch" data-sw="pixel"></span>赛博像素</button>' +
+          '<button type="button" class="v30-tp-chip" data-ts-cb="sakura"><span class="v30-cb-swatch" data-sw="sakura"></span>樱月浮世</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v30-tp-sec" id="v30-tp-pal-row" style="display:none;">' +
+        '<div class="v30-tp-palette-row" style="width:100%;">' +
+          '<span>🎨 自定义 5 色流光生效中</span>' +
+          '<button type="button" class="v30-tp-reset-btn" id="v30-tp-reset-pal">恢复默认</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(pop);
+    themePopoverEl = pop;
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (pop.classList.contains('is-open')) closeThemePopover();
+      else openThemePopover();
+    });
+    pop.querySelector('.v30-tp-close').addEventListener('click', closeThemePopover);
+    pop.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var tBtn = e.target.closest('[data-ts-theme]');
+      if (tBtn) { setThemeMode(tBtn.getAttribute('data-ts-theme')); return; }
+      var aBtn = e.target.closest('[data-ts-atmo]');
+      if (aBtn) { setAtmoMode(aBtn.getAttribute('data-ts-atmo')); return; }
+      var cBtn = e.target.closest('[data-ts-cb]');
+      if (cBtn) { setCardbackSkin(cBtn.getAttribute('data-ts-cb')); return; }
+      if (e.target.closest('#v30-tp-reset-pal')) {
+        resetSavedPalette();
+        syncThemeStudioUI();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (pop.classList.contains('is-open') && !pop.contains(e.target) && e.target !== btn) {
+        closeThemePopover();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && pop.classList.contains('is-open')) closeThemePopover();
+    });
+    window.addEventListener('resize', function () {
+      if (pop.classList.contains('is-open')) positionThemePopover();
+    });
+    // 监听快捷明暗切换按钮点击，保持外观工坊面板同步
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () { setTimeout(syncThemeStudioUI, 30); });
+    }
+    syncThemeStudioUI();
+  }
+
+  window.ZEZEZE_THEME_STUDIO = {
+    setTheme: setThemeMode,
+    setAtmo: setAtmoMode,
+    setCardback: setCardbackSkin,
+    open: openThemePopover,
+    close: closeThemePopover,
+    syncUI: syncThemeStudioUI
+  };
+
   function boot() {
+    restoreGlobalAppearance();
     applySavedPalette();
     syncFloatVisibility();
     mountDevlogAndStudioBar();
+    mountThemeStudio();
     setTimeout(syncFloatVisibility, 600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -1631,27 +1631,7 @@ html[data-theme="light"] .chat-row.is-owner .chat-msg.is-user .chat-bubble {
 }
 .mascot-sfx-btn:hover { opacity: 1; }
 
-/* 4 种全站氛围滤镜（柔和不刺眼） */
-html[data-atmo="rain"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  background-image: repeating-linear-gradient(108deg, rgba(147, 197, 253, 0.07) 0 1px, transparent 1px 28px);
-  opacity: 0.65;
-}
-html[data-atmo="crt"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
-}
-html[data-atmo="neon"] body {
-  filter: saturate(1.18) contrast(1.03);
-}
+/* 全站氛围滤镜已统一迁移至 v28-studio.css（跨 8 页与亮暗双主题兼容） */
 
 /* V25 通用清爽弹窗（杂货铺 & 地下室） */
 .v25-modal {

@@ -517,6 +517,7 @@
 
   function applyCardback(skin) {
     document.documentElement.setAttribute('data-cardback', skin || 'cosmos');
+    try { window.dispatchEvent(new CustomEvent('zezeze:cardback-change', { detail: { skin: skin || 'cosmos' } })); } catch (e) {}
   }
 
   /* ========================================================================
@@ -1368,9 +1369,10 @@
         '<div class="v12-panel-box">' +
           '<h4>🃏 卡背皮肤切换</h4>' +
           '<div class="v12-row">' +
-            '<button type="button" class="v12-btn ' + (st.cardback === 'cosmos' ? 'active' : '') + '" data-cb="cosmos">星穹深蓝</button>' +
-            '<button type="button" class="v12-btn ' + (st.cardback === 'gilded' ? 'active' : '') + '" data-cb="gilded">鎏金复古</button>' +
-            '<button type="button" class="v12-btn ' + (st.cardback === 'pixel' ? 'active' : '') + '" data-cb="pixel">像素暗夜</button>' +
+            '<button type="button" class="v12-btn ' + (st.cardback === 'cosmos' ? 'active' : '') + '" data-cb="cosmos">✦ 星穹星盘</button>' +
+            '<button type="button" class="v12-btn ' + (st.cardback === 'gilded' ? 'active' : '') + '" data-cb="gilded">👑 鎏金塔罗</button>' +
+            '<button type="button" class="v12-btn ' + (st.cardback === 'pixel' ? 'active' : '') + '" data-cb="pixel">👾 赛博像素</button>' +
+            '<button type="button" class="v12-btn ' + (st.cardback === 'sakura' ? 'active' : '') + '" data-cb="sakura">🌸 樱月浮世</button>' +
           '</div>' +
         '</div>' +
         '<div class="v12-panel-box">' +
