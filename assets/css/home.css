@@ -3785,3 +3785,100 @@ html[data-theme="light"] .local-ai-cache-name { color: #1c1917; }
   from { opacity: 0; transform: translateY(3px) scale(.92); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* V30.31: 首页向导娘顶栏双层排版优化 + 开源模型归属声明卡片（暗/亮双主题对比度一致） */
+.mascot-head-info {
+  display: flex;
+  flex-direction: column;
+  gap: .42rem;
+  min-width: 0;
+  flex: 1;
+}
+.mascot-head-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .38rem .46rem;
+}
+.mascot-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .36rem;
+  padding-top: .1rem;
+}
+.mascot-head-actions .mascot-ach-pill {
+  font-size: .74rem;
+  padding: .24rem .62rem;
+  border-radius: 999px;
+  line-height: 1.25;
+  background: rgba(255, 255, 255, .055);
+  border: 1px solid rgba(148, 163, 184, .22);
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.mascot-head-actions .mascot-ach-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(168, 85, 247, .5);
+  background: rgba(168, 85, 247, .14);
+}
+.mascot-head-actions .mascot-local-ai-btn {
+  background: linear-gradient(135deg, rgba(139, 92, 246, .28), rgba(56, 189, 248, .22));
+  border-color: rgba(167, 139, 250, .55);
+  font-weight: 700;
+}
+[data-theme="light"] .mascot-head-actions .mascot-ach-pill {
+  background: rgba(15, 23, 42, .04);
+  border-color: rgba(15, 23, 42, .14);
+  color: #1e293b;
+}
+[data-theme="light"] .mascot-head-actions .mascot-local-ai-btn {
+  background: linear-gradient(135deg, rgba(124, 58, 237, .14), rgba(14, 165, 233, .14));
+  border-color: rgba(124, 58, 237, .42);
+  color: #4c1d95;
+}
+.local-ai-oss-banner {
+  padding: .58rem .74rem;
+  margin-bottom: .58rem;
+  border-radius: 10px;
+  font-size: .76rem;
+  line-height: 1.55;
+  background: rgba(56, 189, 248, .1);
+  border: 1px solid rgba(56, 189, 248, .32);
+  color: #e0f2fe;
+}
+.local-ai-oss-banner strong {
+  color: #7dd3fc;
+}
+.local-ai-oss-banner code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, .45);
+  font-size: .72rem;
+}
+[data-theme="light"] .local-ai-oss-banner {
+  background: rgba(14, 165, 233, .08);
+  border-color: rgba(2, 132, 199, .28);
+  color: #0c4a6e;
+}
+[data-theme="light"] .local-ai-oss-banner strong {
+  color: #0369a1;
+}
+[data-theme="light"] .local-ai-oss-banner code {
+  background: rgba(14, 165, 233, .14);
+  color: #075985;
+}
+.local-ai-panel {
+  border-radius: 16px;
+}
+.local-ai-notice-list {
+  gap: .3rem;
+}
+@media (max-width: 640px) {
+  .mascot-head-actions {
+    gap: .28rem;
+  }
+  .mascot-head-actions .mascot-ach-pill {
+    font-size: .71rem;
+    padding: .22rem .52rem;
+  }
+}
