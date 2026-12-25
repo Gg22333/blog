@@ -62,7 +62,7 @@ window.ZEZEZE_DATA = {
       tab: '新章 UP',
       badge: '✦ 新章限定卡池 · 织物与像素',
       title: '织进毛巾的画，\n抽一张<span class="prism">炫彩 SP</span>。',
-      sub: '全站 35 幅画作已收录！本池聚焦毛巾织物、像素魔女、AI 圈五格漫画与极简海报等高人气题材概率 UP——划开星轨封条，点亮你的收藏图鉴。',
+      sub: '星穹画廊精选画作持续收录中！本池聚焦毛巾织物、像素魔女、AI 圈五格漫画与极简海报等高人气题材概率 UP——划开星轨封条，点亮你的收藏图鉴。',
       featuredIds: ['ai-juankuan-manhua', 'maojin-heifa', 'xiangsu-monv', 'guanghuan-haibao', 'zilan-pintie', 'yuhou-xiaoxiang'],
       upIds: [
         'ai-juankuan-manhua', 'maojin-heifa', 'maojin-chengfa', 'zilan-pintie',
@@ -76,7 +76,7 @@ window.ZEZEZE_DATA = {
       tab: '常驻全图鉴',
       badge: '✦ 常驻星轨卡池 · FULL ARCHIVE 35',
       title: '画一些画，\n抽一张<span class="gold">金光</span>。',
-      sub: 'zezeze 的个人画廊与随笔站。35 幅 ComfyUI 精选作品全部装进常驻星轨池——支持划封拆包、3D 全息倾角反光与一键生成十连欧气战报图。',
+      sub: 'zezeze 的个人画廊与随笔站。馆藏 ComfyUI 精选作品全部装进常驻星轨池——支持划封拆包、3D 全息倾角反光与一键生成十连欧气战报图。',
       featuredIds: ['yao-long', 'zhonghua-shenhua', 'haibian-baiqun', 'hongsan', 'yuhou-xiaoxiang', 'yinghua'],
       upIds: null
     },
@@ -106,7 +106,7 @@ window.ZEZEZE_DATA = {
   /* ---- 默认「本命三卡展柜」初始展示（访客可在图鉴/灯箱里随时替换）---- */
   defaultShowcaseIds: ['yao-long', 'maojin-heifa', 'ai-juankuan-manhua'],
 
-  /* ---- 全站 35 幅画作图鉴数据（自动驱动首页抽卡、扇形手牌、本命展柜与作品集图鉴）---- */
+  /* ---- 全站 精选画作图鉴数据（自动驱动首页抽卡、扇形手牌、本命展柜与作品集图鉴）---- */
   artworks: [
     /* ==== SP · 彩蛋炫彩闪卡 (4张) ==== */
     {
@@ -368,11 +368,11 @@ window.ZEZEZE_DATA = {
     "category": "workflow",
     "categoryLabel": "🎨 炼丹与图鉴",
     "date": "2026-12-20",
-    "tag": "全息图鉴 · 35 张",
+    "tag": "全息集换图鉴",
     "status": "published",
     "href": "posts/comfyui-gallery.html",
-    "cta": "进入 35 张全图鉴",
-    "summary": "35 幅画作化身 SP 炫彩 / SSR 鎏金 / SR 紫晶 / R 湛蓝集换卡：支持 3D 翻背看手记、迷雾收集、钉选本命展柜，灯箱自带 2.4× 放大镜与火漆赠卡。"
+    "cta": "进入 全息集换图鉴",
+    "summary": "精选画作化身 SP 炫彩 / SSR 鎏金 / SR 紫晶 / R 湛蓝集换卡：支持 3D 翻背看手记、迷雾收集、钉选本命展柜，灯箱自带 2.4× 放大镜与火漆赠卡。"
   },
   {
     "id": "ai-circle",
@@ -493,7 +493,7 @@ window.ZEZEZE_DATA = {
       badge: '🌌 互动 Web · 已上线',
       status: 'live',
       title: 'zezeze · 互动画廊与 AI 电子斗蛐蛐',
-      summary: '零构建自研个人互动站：集成 35 幅集换式画廊、20 帧隐藏动态异画、游乐场小游戏与 9 位 AI 娘完整回合制演武场。',
+      summary: '零构建自研个人互动站：集成 全息集换式画廊、20 帧隐藏动态异画、游乐场小游戏与 9 位 AI 娘完整回合制演武场。',
       tags: ['前端自研', '互动体验', 'AI 斗蛐蛐'],
       steamUrl: '',
       actionLabel: '🏟 进入 AI 演武场',
@@ -503,9 +503,9 @@ window.ZEZEZE_DATA = {
       id: 'art-motion-archive',
       badge: '🎨 视觉企划 · 持续更新',
       status: 'live',
-      title: '个人原创画作与动态立绘档案',
+      title: '个人精选画作与动态立绘档案',
       summary: '收录 5 大主题画集、毛巾织物/像素/漫画实验作品与 3 张 20 帧循环动态立绘，支持无裁切灯箱与细节放大镜鉴赏。',
-      tags: ['视觉实验', '35 幅收录', '动态立绘'],
+      tags: ['视觉实验', '精选收录', '动态立绘'],
       steamUrl: '',
       actionLabel: '🖼 切至纯享画廊',
       actionType: 'view:gallery'
@@ -521,7 +521,7 @@ window.ZEZEZE_DATA = {
   {
     "date": "2026-12-20",
     "mood": "🎨 画廊上新",
-    "text": "把 35 张 ComfyUI 作品整理进了集换卡图鉴，给 6 幅最喜欢的代表作偷偷塞了「创作者幕后小纸条」，点开灯箱就能拆。"
+    "text": "把 馆藏 ComfyUI 作品整理进了集换卡图鉴，给 6 幅最喜欢的代表作偷偷塞了「创作者幕后小纸条」，点开灯箱就能拆。"
   },
   {
     "date": "2026-12-19",
@@ -529,6 +529,18 @@ window.ZEZEZE_DATA = {
     "text": "第一篇可玩长文《AI圈，本质上就是一个大型二游圈》上线！顺手把 9 位 AI 娘做成了首页值班看板和问答彩蛋。"
   }
 ],
+  creator: {
+    name: 'zezeze',
+    badge: '独立创作中',
+    bio: '喜欢画画、折腾 AI 工作流与憋自研独立游戏的夜航创作者。这个零构建静态小站用来安放所有好玩的作品、吐槽随笔与互动小玩具。',
+    tags: ['独立游戏企划', '集换画廊', 'AI 圈观察', '零构建静态站'],
+    links: [
+      { label: '🐙 GitHub', url: '' },
+      { label: '📺 B站主页', url: '' },
+      { label: '🎮 Steam 开发者', url: '' },
+      { label: '📕 小红书', url: '' }
+    ]
+  },
   interactApi: "https://zezeze-blog.pages.dev/api/interact",
   eventBanner: {
   "enabled": true,
@@ -592,7 +604,7 @@ window.ZEZEZE_DATA = {
     },
     {
       "id": "opt-b",
-      "label": "🎬 30 秒 2D 手绘蜡笔风原创动画小短片",
+      "label": "🎬 30 秒 2D 手绘蜡笔风动画小短片",
       "seedVotes": 24
     },
     {

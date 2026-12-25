@@ -12,7 +12,7 @@
    3. 一键 Canvas 合成并下载「十连欧气战报图」PNG
    4. 本命三卡 3D 悬浮展柜（支持在图鉴/灯箱随时钉选替换）
    5. 首页扇形手牌桌 + 全息 3D 彩虹镀膜倾角反光
-   6. 35 幅全息集换卡图鉴 + 题材/稀有度双筛选 + 迷雾模式 + 翻背手记
+   6. 全息集换卡图鉴 + 题材/稀有度双筛选 + 迷雾模式 + 翻背手记
    7. 自适应无裁切大图灯箱 + 2.4× 细节放大镜 + 番外小剧场联动
    8. 文章页 AI 角色命座抽卡机 + 四人配队槽 + 滚动解锁阅读成就
    ========================================================================== */
@@ -159,7 +159,7 @@
       file: 'doubao.webp',
       title: '游乐场双倍发券',
       badge: '小游戏 ×2 券',
-      desc: '完成游乐场小游戏、每日一签或 AI 演武场获得的祈愿券全部翻倍！',
+      desc: '完成游乐场小游戏或每日一签获得的祈愿券全部翻倍！（AI 演武场押注按真实赔率 2× 结算）',
       quiz: {
         q: '「来玩个轻松问答～画廊首页的『本命三卡展柜』最多可以摆几张心爱画作并一键拼壁纸？」',
         opts: ['A. 1 张', 'B. 3 张', 'C. 12 张'],
@@ -294,6 +294,26 @@
     return finalAmt;
   }
 
+  function spendTickets(amount, reason) {
+    var n = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!n) return { ok: true, spent: 0, balance: eco.tickets };
+    if (hasBuff('grok')) {
+      if (reason) showMiniToast('🎟️ 无限券体验押注', reason + ' · Grok 无限加护生效中');
+      return { ok: true, spent: 0, infinite: true, balance: eco.tickets };
+    }
+    if (eco.tickets < n) {
+      return { ok: false, needed: n, balance: eco.tickets };
+    }
+    eco.tickets -= n;
+    saveEconomy();
+    updateGlobalCounters();
+    if (reason) {
+      showMiniToast('🎟️ 祈愿券 -' + n, reason + ' · 剩余余额：' + eco.tickets + ' 张');
+    }
+    window.dispatchEvent(new CustomEvent('zezeze:economy-change', { detail: { tickets: eco.tickets, buffs: eco.buffs.slice() } }));
+    return { ok: true, spent: n, balance: eco.tickets };
+  }
+
   function unlockBuff(id) {
     var def = AI_BUFF_DEFS.find(function (b) { return b.id === id; });
     if (!def) return false;
@@ -390,12 +410,12 @@
         '<ul>' +
           '<li><strong>保底机制</strong>：连续未出高稀有达到 <strong>' + r.pityMax + ' 抽</strong> 时必出 SSR 或 SP（其中保底命中 SP 占比 <strong>' + Math.round(r.pitySpShare * 100) + '%</strong>，SSR 占比 ' + Math.round((1 - r.pitySpShare) * 100) + '%）。</li>' +
           '<li><strong>当期 UP 倾斜</strong>：在限定 UP 池抽中对应稀有度时，有 <strong>' + Math.round(r.upBoost * 100) + '%</strong> 概率命中当期 UP 作品。</li>' +
-          '<li><strong>祈愿券消耗</strong>：常规单抽 1 券 / 十连 ' + getWishCost(10) + ' 券' + (hasBuff('grok') ? '（<strong>Grok 无限祈愿已生效，当前 0 消耗</strong>）' : '') + '。可通过游乐场小游戏、每日一签、AI 演武场免费赚取。</li>' +
+          '<li><strong>祈愿券消耗</strong>：常规单抽 1 券 / 十连 ' + getWishCost(10) + ' 券' + (hasBuff('grok') ? '（<strong>Grok 无限祈愿已生效，当前 0 消耗</strong>）' : '') + '。可通过游乐场小游戏、每日一签免费赚取，也可在 AI 演武场押上祈愿券对赌赢翻倍奖金（猜错没收赌注）。</li>' +
         '</ul>' +
       '</div>' +
       '<div class="rates-hidden">' +
         '<h4>✧ 隐藏觉醒动态卡（共 ' + hiddenIds.length + ' 张 · 含低稀有伪装）</h4>' +
-        '<p class="eco-muted">普通静态本体与<strong>隐藏动态异画款</strong>相互独立：35 幅画作中有 3 张暗藏 20 帧循环动态异画（1 张 SSR + 2 张 R 级伪装）。抽中本体后将进行独立异画觉醒判定——<strong>SSR 对应卡觉醒率 20%（折合单抽约 0.15%，同卡第 5 次必觉醒）</strong>、<strong>R 级伪装卡觉醒率 8%（折合单抽约 0.41%，同卡第 15 次必觉醒）</strong>，未觉醒前严格保密卡名：</p>' +
+        '<p class="eco-muted">普通静态本体与<strong>隐藏动态异画款</strong>相互独立：画廊画作中暗藏着多张暗藏 20 帧循环动态异画（1 张 SSR + 2 张 R 级伪装）。抽中本体后将进行独立异画觉醒判定——<strong>SSR 对应卡觉醒率 20%（折合单抽约 0.15%，同卡第 5 次必觉醒）</strong>、<strong>R 级伪装卡觉醒率 8%（折合单抽约 0.41%，同卡第 15 次必觉醒）</strong>，未觉醒前严格保密卡名：</p>' +
         '<div class="hidden-slot-grid">' + hiddenHtml + '</div>' +
       '</div>' +
       '<div class="rates-buffs">' +
@@ -443,14 +463,14 @@
         '<p class="eco-muted">不用干等！完成站内任意小游戏都能立刻赚取祈愿券，或者去戳右下角 <strong>Grok 大斧娘</strong> 答对问题直接解锁「无限祈愿」黑卡！</p>' +
         '<div class="noticket-rewards">' +
           '<span>🧩 九宫格拼图 <b>+5 券</b></span>' +
-          '<span>⚔ AI 演武场 <b>+4 券</b></span>' +
+          '<span>⚔ AI 演武场 <b>押券赢 2×</b></span>' +
           '<span>🎨 审美 PK / 双人对决 <b>+3 券</b></span>' +
           '<span>🎋 每日一签 <b>+3 券</b></span>' +
           '<span>🔍 像素猜画 <b>+2 券</b></span>' +
         '</div>' +
         '<div class="noticket-actions">' +
           '<button type="button" class="pill-btn primary" id="nt-go-arcade">🎮 去游乐场玩小游戏赚券</button>' +
-          '<button type="button" class="pill-btn" id="nt-go-arena">⚔ 去 AI 演武场赚券</button>' +
+          '<button type="button" class="pill-btn" id="nt-go-arena">⚔ 去 AI 演武场押券翻盘</button>' +
           '<button type="button" class="pill-btn" id="nt-go-buffs">✦ 查看 9 位 AI 娘加护</button>' +
         '</div>' +
       '</div>';
@@ -564,7 +584,7 @@
         done: l2dCount > 0,
         icon: '🎞️',
         title: '3 张暗藏动态的「觉醒活画」（' + l2dCount + '/3）',
-        clue: '35 幅画作里有 3 张其实会动（30 帧循环），其中两张甚至低调伪装成了 R 级卡！抽中后去图鉴或灯箱里仔细看看。',
+        clue: '画廊画作里暗藏着几张其实会动（30 帧循环），其中两张甚至低调伪装成了 R 级卡！抽中后去图鉴或灯箱里仔细看看。',
         actionId: 'clue-act-rates',
         actionLabel: '📜 查看概率与隐藏档案'
       },
@@ -724,8 +744,8 @@
   /* ---------- 彩蛋 3：首页传闻轮播条 + 馆长私藏抽屉 + 定时流星 ---------- */
   var RUMOR_LINES = [
     '传闻 1：右下角 9 位 AI 娘各藏着一道小考题——听说最有钱的 Grok 答对直接开「无限抽卡黑卡」…',
-    '传闻 2：祈愿券用完了？去游乐场拼图、猜画或打一局 AI 演武场都能白嫖祈愿券！',
-    '传闻 3：35 幅画作里有 3 张会动的「觉醒活画」，其中两张甚至低调伪装成了 R 级卡…',
+    '传闻 2：祈愿券用完了？先去游乐场拼图、猜画攒点本钱，再去 AI 演武场押券斗蛐蛐搏翻倍！',
+    '传闻 3：画廊画作里暗藏着几张会动的「觉醒活画」，其中两张甚至低调伪装成了 R 级卡…',
     '传闻 4：留意夜空偶尔划过的发光流星，或者在页面空白处盲打英文暗号 open / cat / grok 试试！',
     '传闻 5：晚上 22:00 – 05:00 逛画廊可领深夜咖啡补给，连点左上角 Logo 7 次还有神秘邮件…'
   ];
@@ -855,6 +875,8 @@
     getWishCost: getWishCost,
     getEffectiveRates: getEffectiveRates,
     addTickets: addTickets,
+    spendTickets: spendTickets,
+    getRawTickets: function () { return eco.tickets; },
     getTickets: function () { return hasBuff('grok') ? '∞' : eco.tickets; },
     unlockBuff: unlockBuff,
     openRatesModal: openRatesModal,
@@ -2128,7 +2150,7 @@
     bindHoloCards(document);
   }
 
-  /* ---------- 作品集页：35 张全息集换卡 + 双筛选 + 本命钉选 ---------- */
+  /* ---------- 作品集页：全息集换卡 + 双筛选 + 本命钉选 ---------- */
   function syncGalleryLocks() {
     var grid = document.getElementById('dex-grid');
     if (!grid) return;
@@ -2466,6 +2488,49 @@
     var idx = DATA.artworks.findIndex(function (a) { return a.id === id; });
     var lb = ensureLightbox();
     showLb(idx >= 0 ? idx : 0);
+    if (!lb.querySelector('#v26-lb-share-btn')) {
+      var capBox = lb.querySelector('.lb-cap') || lb.querySelector('.lb-meta') || lb;
+      var sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.id = 'v26-lb-share-btn';
+      sBtn.className = 'pill-btn';
+      sBtn.style.cssText = 'margin-top:8px;font-size:.78rem;';
+      sBtn.textContent = '🔗 复制这幅画的安利卡';
+      sBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var cur = lbItems[lbIdx] || lbItems[0];
+        if (!cur) return;
+        var origin = window.ZEZEZE_GET_ORIGIN ? window.ZEZEZE_GET_ORIGIN() : (location.origin || 'https://zezeze.bbroot.com');
+        var url = origin + location.pathname + '#art=' + encodeURIComponent(cur.id);
+        var txt = '分享一幅超喜欢的画作 ' + cur.title + '（来自 zezeze 个人画廊，点开直达无裁切原图）：' + url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            showMiniToast('🔗 已复制安利卡', '直接粘贴发给朋友，点开就能直达这幅画！');
+          }).catch(function () { window.prompt('复制安利链接：', txt); });
+        } else {
+          window.prompt('复制安利链接：', txt);
+        }
+      });
+      capBox.appendChild(sBtn);
+      var evBtn = document.createElement('button');
+      evBtn.type = 'button';
+      evBtn.id = 'v27-ev-art-btn';
+      evBtn.className = 'pill-btn';
+      evBtn.style.cssText = 'margin-top:8px;margin-left:6px;font-size:.78rem;';
+      evBtn.textContent = '🔍 收集证物 #1';
+      evBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        try {
+          var cf = JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {};
+          cf.evidence = Array.isArray(cf.evidence) ? cf.evidence : [];
+          if (cf.evidence.indexOf('ev_art') === -1) cf.evidence.push('ev_art');
+          localStorage.setItem('zezeze_cross_flags', JSON.stringify(cf));
+          evBtn.textContent = '✅ 证物 #1 已收入 (' + cf.evidence.length + '/3)';
+          showMiniToast('🔍 收集到证物 #1', '画廊匿名纸条已收入证物袋（当前 ' + cf.evidence.length + '/3），集齐回首页找向导娘拍桌指证！');
+        } catch (e) {}
+      });
+      capBox.appendChild(evBtn);
+    }
     if (!lb.open) {
       if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
     }
@@ -2981,7 +3046,7 @@
       var p = getProfile(charName);
       var aiBasePath = (document.body.dataset.root || '') + 'assets/media/ai/';
       var line = customText || p.banter[Math.floor(Math.random() * p.banter.length)];
-      banterEl.innerHTML = '<img src="' + aiBasePath + p.file + '" alt=""><div><strong style="color:#fde68a">' + charName + '：</strong>' + line + '</div>';
+      banterEl.innerHTML = '<img src="' + aiBasePath + p.file + '" alt=""><div><strong style="color:var(--accent, #d97706)">' + charName + '：</strong>' + line + '</div>';
       banterEl.classList.add('show');
       clearTimeout(banterTimer);
       banterTimer = setTimeout(function () { banterEl.classList.remove('show'); }, 5200);
@@ -3011,17 +3076,17 @@
           '<div style="flex:1;min-width:200px">' +
             '<div style="font-size:1.05rem;font-weight:800">' + name + ' <span style="font-size:.78rem;color:#fbbf24">[' + p.rarity + ' · ' + p.tag + ']</span></div>' +
             '<div style="font-size:.82rem;color:#94a3b8;margin-top:.25rem">本命定位：' + slotLabels[p.best[0]] + ' · 满命单任务参考成本 ≈ $' + (p.baseCost * 1.2).toFixed(2) + '</div>' +
-            '<div style="font-size:.8rem;color:#cbd5e1;margin-top:.25rem">平台卡面装饰：' + (hasFrame ? '<strong style="color:' + p.frame.color + '">⌘ ' + p.frame.name + '（已解锁）</strong>' : '⌘ ' + p.frame.name + '（未解锁，可在卡面装饰池抽取）') + '</div>' +
+            '<div style="font-size:.8rem;color:var(--muted);margin-top:.25rem">平台卡面装饰：' + (hasFrame ? '<strong style="color:' + p.frame.color + '">⌘ ' + p.frame.name + '（已解锁）</strong>' : '⌘ ' + p.frame.name + '（未解锁，可在卡面装饰池抽取）') + '</div>' +
           '</div>' +
         '</div>' +
-        '<h3 style="margin:0 0 .45rem;font-size:.92rem;color:#fde68a">✦ 本体命座进化阶梯（当前：C' + lv + ' · ' + getModelVariant(p, lv) + '）</h3>' +
+        '<h3 style="margin:0 0 .45rem;font-size:.92rem;color:var(--accent, #d97706)">✦ 本体命座进化阶梯（当前：C' + lv + ' · ' + getModelVariant(p, lv) + '）</h3>' +
         '<div class="archive-ladder">' +
           p.tiers.map(function (t, i) {
             var cls = (i <= lv ? ' unlocked' : '') + (i === lv ? ' current' : '');
             return '<div class="archive-step' + cls + '"><div style="font-weight:800;color:' + (i === 6 ? '#f472b6' : '#fbbf24') + '">C' + i + (i === 6 ? ' 满命旗舰' : '') + '</div><div style="margin-top:.18rem">' + t + '</div></div>';
           }).join('') +
         '</div>' +
-        '<h3 style="margin:.9rem 0 .45rem;font-size:.92rem;color:#f9a8d4">✧ 纯模型异格形态</h3>' +
+        '<h3 style="margin:.9rem 0 .45rem;font-size:.92rem;color:var(--pink, #db2777)">✧ 纯模型异格形态</h3>' +
         (alts.length
           ? '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' + alts.map(function (a) {
               var own = (unlockedAlters[name] || []).indexOf(a.id) !== -1;
@@ -3306,11 +3371,11 @@
       body.innerHTML =
         '<div class="v7-grid-2">' +
           '<div class="v7-box"><h3 style="margin-top:0">📤 我的配队分享码</h3>' +
-            '<textarea id="my-team-code" rows="3" readonly style="width:100%;border-radius:10px;background:rgba(0,0,0,.35);color:#fde68a;border:1px solid var(--border);padding:.5rem;font-size:.76rem">' + myCode + '</textarea>' +
+            '<textarea id="my-team-code" rows="3" readonly class="ze-code-ta" style="width:100%;border-radius:10px;border:1px solid var(--border);padding:.5rem;font-size:.76rem">' + myCode + '</textarea>' +
             '<button type="button" class="mini-chip-btn active" id="copy-my-code" style="margin-top:.5rem">📋 复制分享码发给好友</button>' +
           '</div>' +
           '<div class="v7-box"><h3 style="margin-top:0">📥 粘贴好友代码开打 PK</h3>' +
-            '<textarea id="friend-team-code" rows="3" placeholder="粘贴好友的配队分享码（或点下方按钮挑战官方满命守擂队）" style="width:100%;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;border:1px solid var(--border);padding:.5rem;font-size:.76rem"></textarea>' +
+            '<textarea id="friend-team-code" rows="3" class="ze-code-ta" placeholder="粘贴好友的配队分享码（或点下方按钮挑战官方满命守擂队）" style="width:100%;border-radius:10px;border:1px solid var(--border);padding:.5rem;font-size:.76rem"></textarea>' +
             '<div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.5rem">' +
               '<button type="button" class="mini-chip-btn active" id="run-friend-pk">⚔ 开始深渊 PK</button>' +
               '<button type="button" class="mini-chip-btn" id="pk-boss-demo">🤖 挑战官方开源守擂队</button>' +
@@ -3986,7 +4051,7 @@
   function getTimeContext() {
     var h = new Date().getHours();
     if (h >= 5 && h < 11) return { label: '清晨画室', greet: '早安！晨光正好，抽一张今日灵感卡开启新一天', tint: 'rgba(56, 189, 248, 0.18)', sky: 'rgba(253, 224, 71, 0.14)' };
-    if (h >= 11 && h < 17) return { label: '午后星窗', greet: '午安！午后适合配杯茶翻翻 35 张全息图鉴', tint: 'rgba(99, 102, 241, 0.18)', sky: 'rgba(56, 189, 248, 0.15)' };
+    if (h >= 11 && h < 17) return { label: '午后星窗', greet: '午安！午后适合配杯茶翻翻 全息图鉴', tint: 'rgba(99, 102, 241, 0.18)', sky: 'rgba(56, 189, 248, 0.15)' };
     if (h >= 17 && h < 20) return { label: '粉橙黄昏', greet: '傍晚好！天空正染上《黄昏》同款粉橙晚霞', tint: 'rgba(244, 114, 182, 0.22)', sky: 'rgba(251, 146, 60, 0.18)' };
     return { label: '深夜夜航', greet: '夜航时间到 ✦ 深夜刷图鉴或抽发十连最解压', tint: 'rgba(129, 140, 248, 0.22)', sky: 'rgba(192, 132, 252, 0.16)' };
   }
@@ -4789,4 +4854,15 @@
   } else {
     renderContentHubs();
   }
+  /* V26.0 支持 #art=<id> 单品安利链接直达灯箱 */
+  setTimeout(function () {
+    var m = String(location.hash || '').match(/art=([^&]+)/);
+    if (m && m[1]) {
+      var aid = decodeURIComponent(m[1]);
+      if (DATA.artworks && DATA.artworks.some(function (a) { return a.id === aid; })) {
+        openLightboxById(aid);
+      }
+    }
+  }, 550);
+
 })();

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>站长可视化工作台 · zezeze 个人创作基地</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=25.0">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=25.0">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=25.0">
-  <link rel="stylesheet" href="assets/css/core.css?v=25.0">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=28.3">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=28.3">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=28.3">
+  <link rel="stylesheet" href="assets/css/core.css?v=28.3">
   <script>
     (function () {
       try {
@@ -139,7 +139,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
   <main class="adm-wrap">
     <div class="adm-head">
       <div>
-        <span class="sec-eyebrow">Visual Site CMS · v25.2</span>
+        <span class="sec-eyebrow">Visual Site CMS · v28.3</span>
         <h1 style="margin:.2rem 0">站长可视化工作台 (admin.html)</h1>
         <p style="margin:0;color:var(--muted);font-size:0.88rem">拖图自动转 WebP、行内改稀有度/主推、更新 AI 旗舰与编外强者、开启 Giscus 留言墙，一键导出 <code>site-data.js</code> 与破缓存 <code>sw.js</code>。</p>
       </div>
@@ -476,7 +476,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
 
   </main>
 
-  <script src="assets/js/site-data.js?v=25.0"></script>
+  <script src="assets/js/site-data.js?v=28.3"></script>
   <script>
     (function () {
       var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
@@ -841,7 +841,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
       });
 
       document.getElementById('adm-export-sw').addEventListener('click', function () {
-        var ver = 'zezeze-night-gallery-v25.2-' + Date.now().toString(36);
+        var ver = 'zezeze-night-gallery-v28.3-' + Date.now().toString(36);
         var swCode =
           "const CACHE_NAME = '" + ver + "';\n" +
           "const CORE_ASSETS = [\n" +
@@ -851,17 +851,20 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           "  './404.html',\n" +
           "  './posts/comfyui-gallery.html',\n" +
           "  './posts/ai-circle.html',\n" +
-          "  './assets/css/home.css?v=25.0',\n" +
-          "  './assets/js/home.js?v=25.0',\n" +
-          "  './assets/css/core.css',\n" +
-          "  './assets/css/universe.css',\n" +
-          "  './assets/js/site-data.js',\n" +
-          "  './assets/js/core-engine.js',\n" +
-          "  './assets/js/gallery-arcade.js',\n" +
-          "  './assets/js/experience-suite.js',\n" +
-          "  './assets/js/universe.js',\n" +
-          "  './assets/js/v18-voyage.js',\n" +
-          "  './assets/js/mascot-copilot.js',\n" +
+          "  './assets/css/home.css?v=28.3',\n" +
+          "  './assets/css/core.css?v=28.3',\n" +
+          "  './assets/css/universe.css?v=28.3',\n" +
+          "  './assets/js/site-data.js?v=28.3',\n" +
+          "  './assets/js/home.js?v=28.3',\n" +
+          "  './assets/js/core-engine.js?v=28.3',\n" +
+          "  './assets/js/gallery-arcade.js?v=28.3',\n" +
+          "  './assets/js/experience-suite.js?v=28.3',\n" +
+          "  './assets/js/universe.js?v=28.3',\n" +
+          "  './assets/js/v18-voyage.js?v=28.3',\n" +
+          "  './assets/js/mascot-copilot.js?v=28.3',\n" +
+          "  './assets/js/terminal-os.js?v=28.3',\n" +
+          "  './assets/css/v28-studio.css?v=28.3',\n" +
+          "  './assets/js/v28-studio.js?v=28.3',\n" +
           "  './assets/brand/og-cover.jpg',\n" +
           "  './assets/brand/brand-icon.webp',\n" +
           "  './assets/brand/favicon-256.png',\n" +
@@ -875,11 +878,13 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           "self.addEventListener('install', (event) => {\n" +
           "  event.waitUntil(\n" +
           "    caches.open(CACHE_NAME).then((cache) =>\n" +
-          "      Promise.all(CORE_ASSETS.map((url) =>\n" +
-          "        fetch(new Request(url, { cache: 'no-cache' }))\n" +
-          "          .then((res) => { if (res && res.ok) return cache.put(url, res); })\n" +
-          "          .catch(() => {})\n" +
-          "      ))\n" +
+          "      Promise.all(\n" +
+          "        CORE_ASSETS.map((url) =>\n" +
+          "          fetch(new Request(url, { cache: 'reload' }))\n" +
+          "            .then((res) => (res && res.ok ? cache.put(url, res) : null))\n" +
+          "            .catch(() => null)\n" +
+          "        )\n" +
+          "      )\n" +
           "    )\n" +
           "  );\n" +
           "  self.skipWaiting();\n" +
@@ -906,32 +911,33 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
           "  const url = new URL(req.url);\n" +
           "  if (url.origin !== self.location.origin) return;\n" +
           "  if (url.pathname.startsWith('/api/')) return;\n" +
-          "  const isNavigation = req.mode === 'navigate' ||\n" +
-          "    (req.headers.get('accept') || '').includes('text/html');\n" +
-          "  if (isNavigation) {\n" +
+          "\n" +
+          "  const isCodeOrDoc = req.mode === 'navigate' || /\\.(?:html|css|js|json)$/i.test(url.pathname);\n" +
+          "  if (isCodeOrDoc) {\n" +
           "    event.respondWith(\n" +
-          "      fetch(req, { cache: 'no-cache' }).then((res) => {\n" +
-          "        if (res && res.ok) {\n" +
-          "          const copy = res.clone();\n" +
-          "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));\n" +
-          "        }\n" +
-          "        return res;\n" +
-          "      }).catch(() =>\n" +
-          "        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))\n" +
-          "      )\n" +
+          "      fetch(req)\n" +
+          "        .then((res) => {\n" +
+          "          if (res && res.ok && url.origin === self.location.origin) {\n" +
+          "            const copy = res.clone();\n" +
+          "            caches.open(CACHE_NAME).then((c) => c.put(req, copy));\n" +
+          "          }\n" +
+          "          return res;\n" +
+          "        })\n" +
+          "        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))\n" +
           "    );\n" +
           "    return;\n" +
           "  }\n" +
+          "\n" +
           "  event.respondWith(\n" +
-          "    caches.match(req, { ignoreSearch: true }).then((cached) => {\n" +
+          "    caches.match(req).then((cached) => {\n" +
           "      if (cached) return cached;\n" +
-          "      return fetch(req, { cache: 'no-cache' }).then((res) => {\n" +
+          "      return fetch(req).then((res) => {\n" +
           "        if (res && res.ok && url.origin === self.location.origin) {\n" +
           "          const copy = res.clone();\n" +
-          "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));\n" +
+          "          caches.open(CACHE_NAME).then((c) => c.put(req, copy));\n" +
           "        }\n" +
           "        return res;\n" +
-          "      }).catch(() => Response.error());\n" +
+          "      });\n" +
           "    })\n" +
           "  );\n" +
           "});\n";
@@ -1054,8 +1060,8 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         if (!slug || !title) { toast('请填写英文文件名和文章标题'); return; }
         var fileName = slug + '.html';
         var catLabel = CAT_MAP[cat] || '创作随笔';
-        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 个人创作基地</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=25.0">\n  <link rel="stylesheet" href="../assets/css/core.css?v=25.0">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=25.0">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">首页</a>' +
-          '      <a href="../gallery.html">抽卡画廊</a><a href="comfyui-gallery.html">全图鉴</a><a href="../gallery.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / 35</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../gallery.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=25.0" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=25.0" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=25.0" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=25.0" defer><\/script>\n  <script src="../assets/js/universe.js?v=25.0" defer><\/script>\n</body>\n</html>\n';
+        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 个人创作基地</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=28.3">\n  <link rel="stylesheet" href="../assets/css/core.css?v=28.3">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=28.3">\n  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=28.3">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">首页</a>' +
+          '      <a href="../gallery.html">抽卡画廊</a><a href="comfyui-gallery.html">全图鉴</a><a href="../gallery.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / --</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../gallery.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=28.3" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=28.3" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=28.3" defer><\/script>\n  <script src="../assets/js/terminal-os.js?v=28.3" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=28.3" defer><\/script>\n  <script src="../assets/js/universe.js?v=28.3" defer><\/script>\n  <script src="../assets/js/v18-voyage.js?v=28.3" defer><\/script>\n  <script src="../assets/js/mascot-copilot.js?v=28.3" defer><\/script>\n  <script src="../assets/js/v28-studio.js?v=28.3" defer><\/script>\n</body>\n</html>\n';
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }));
         a.download = fileName;

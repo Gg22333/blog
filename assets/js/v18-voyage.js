@@ -1030,18 +1030,25 @@
             '<input type="text" id="v18-gb-text" maxlength="140" placeholder="写句逛展感想或欧气打卡（140字内）…" required>' +
             '<button type="button" class="v18-btn" id="v18-doodle-toggle">🎨 附带像素涂鸦</button><button type="submit" class="v18-btn primary">📌 贴上便签墙</button>' +
           '<div id="v18-doodle-box" style="display:none;margin-top:.65rem;padding:.7rem;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(9,13,28,.55)"><div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem;font-size:.78rem"><span>🎨 16×16 迷你像素涂鸦（随手画个表情贴在便签上）</span><div style="display:flex;gap:.3rem;align-items:center" id="v18-doodle-pal"><button type="button" data-col="1" style="width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#fbbf24;cursor:pointer"></button><button type="button" data-col="2" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#f472b6;cursor:pointer"></button><button type="button" data-col="3" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#38bdf8;cursor:pointer"></button><button type="button" data-col="4" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#34d399;cursor:pointer"></button><button type="button" data-col="5" style="width:20px;height:20px;border-radius:50%;border:1px solid #fff;background:#f8fafc;cursor:pointer"></button><button type="button" data-col="0" style="width:20px;height:20px;border-radius:50%;border:1px solid #94a3b8;background:#1e293b;cursor:pointer"></button><button type="button" id="v18-doodle-clear" class="v18-btn" style="padding:.15rem .45rem;font-size:.72rem">清空</button></div></div><canvas id="v18-doodle-cv" width="192" height="192" style="border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0f172a;cursor:crosshair;touch-action:none;display:block"></canvas></div></form>' +
+          '<div class="v27-souls-tpl" style="display:flex;gap:.35rem;flex-wrap:wrap;margin:.45rem 0 .2rem;font-size:.72rem;align-items:center"><span style="opacity:.75">🔥 快捷建言：</span><button type="button" class="v18-btn" data-gb-tpl="前有隐藏动态卡，因此需要准备十连！" style="padding:.18rem .5rem;font-size:.72rem">前有隐藏动态卡</button><button type="button" class="v18-btn" data-gb-tpl="前有红温向导娘，请谨慎自由提问！" style="padding:.18rem .5rem;font-size:.72rem">红温警告</button><button type="button" class="v18-btn" data-gb-tpl="[演武场战报] 刚去斗蛐蛐押了一把，心跳拉满！" style="padding:.18rem .5rem;font-size:.72rem">斗蛐蛐打卡</button><button type="button" class="v18-btn" data-gb-tpl="[刚从404爬回来] 向导娘脚力真狠，但我下次还敢！" style="padding:.18rem .5rem;font-size:.72rem">404 留念章</button></div>' +
           '<div class="v18-gb-list">' +
             (notes.length
               ? notes.slice(0, 12).map(function (n, idx) {
                   var ownerTag = n.isAdmin ? '<span class="v18-owner-tag">👑 站主</span>' : '';
                   var delBtn = isAdminActive() ? '<button type="button" class="v18-gb-del" data-gb-del-id="' + esc(n.id || '') + '" data-gb-del-idx="' + idx + '" title="管理员删除">删除</button>' : '';
-                  var dUrl = (n.doodle && window._ZEZEZE_DOODLE_TO_URL) ? window._ZEZEZE_DOODLE_TO_URL(n.doodle) : ''; var dImg = dUrl ? '<img src="' + dUrl + '" alt="像素涂鸦" style="width:44px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f172a;image-rendering:pixelated;flex-shrink:0;">' : ''; return '<div class="v18-gb-item' + (n.isAdmin ? ' is-owner' : '') + '"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + ownerTag + '</b><span class="v18-gb-right">' + esc(n.date || '') + delBtn + '</span></div><div style="display:flex;align-items:flex-start;gap:.65rem;">' + dImg + '<p style="margin:0;flex:1;">' + esc(n.text || '') + '</p></div></div>';
+                  var dUrl = (n.doodle && window._ZEZEZE_RENDER_DOODLE_URL) ? window._ZEZEZE_RENDER_DOODLE_URL(n.doodle) : ''; var dImg = dUrl ? '<img src="' + dUrl + '" alt="像素涂鸦" style="width:44px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0f172a;image-rendering:pixelated;flex-shrink:0;">' : ''; return '<div class="v18-gb-item' + (n.isAdmin ? ' is-owner' : '') + '"><div class="v18-gb-meta"><b>' + esc(n.author || '夜航旅人') + ownerTag + '</b><span class="v18-gb-right">' + esc(n.date || '') + delBtn + '</span></div><div style="display:flex;align-items:flex-start;gap:.65rem;">' + dImg + '<p style="margin:0;flex:1;">' + esc(n.text || '') + '</p></div></div>';
                 }).join('')
               : '<p class="v18-poll-tip" style="margin:0.4rem 0 0;">还没有便签，来当第一位留下足迹的访客吧～</p>') +
           '</div>' +
         '</div>';
 
       if (window._ZEZEZE_BIND_DOODLE_PAD) window._ZEZEZE_BIND_DOODLE_PAD();
+      sec.querySelectorAll('[data-gb-tpl]').forEach(function (tb) {
+        tb.addEventListener('click', function () {
+          var inp = sec.querySelector('#v18-gb-text');
+          if (inp) { inp.value = tb.getAttribute('data-gb-tpl'); inp.focus(); }
+        });
+      });
       sec.querySelector('#v18-gb-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var author = sec.querySelector('#v18-gb-author').value.trim() || '夜航旅人';
@@ -1355,7 +1362,7 @@
         '<article class="v19-pillar-card" data-pillar="album">' +
           '<div class="v19-pillar-top"><span class="v19-pillar-ico">🎴</span><span class="v19-pillar-badge">已收集 ' + stats.unlockedCount + ' / ' + stats.totalArt + '</span></div>' +
           '<h3>抽卡与星穹全图鉴</h3>' +
-          '<p>收录 35 幅原创画作与 3 张隐藏动态异画，随时查图鉴与真实掉落概率。</p>' +
+          '<p>收录 精选画作与 3 张隐藏动态异画，随时查图鉴与真实掉落概率。</p>' +
           '<span class="v19-pillar-cta">打开完整图鉴 →</span>' +
         '</article>' +
         '<article class="v19-pillar-card v19-pillar-accent" data-pillar="arcade">' +
@@ -1528,8 +1535,8 @@
     playBar.innerHTML =
       '<div class="v20-play-grid">' +
         '<button type="button" class="v20-play-card" data-play-go="arcade"><span>🎮</span><div><strong>夜航游乐场（赚祈愿券）</strong><small>审美 PK / 拼图 / 猜画 / 欧皇对决</small></div></button>' +
-        '<button type="button" class="v20-play-card" data-play-go="arena"><span>🏟</span><div><strong>AI 演武场（电子斗蛐蛐）</strong><small>9 位 AI 娘 1v1 / 3v3 · 面板机制 · 押注赢券</small></div></button>' +
-        '<button type="button" class="v20-play-card" data-play-go="album"><span>🌌</span><div><strong>星穹馆藏（35 张全图鉴）</strong><small>收藏册 · 虚拟画廊 · 月报海报 · 存档箱</small></div></button>' +
+        '<button type="button" class="v20-play-card" data-play-go="arena"><span>🏟</span><div><strong>AI 演武场（电子斗蛐蛐）</strong><small>10 位角色 1v1 / 3v3 · 押祈愿券对赌 · 猜中 2× 翻倍</small></div></button>' +
+        '<button type="button" class="v20-play-card" data-play-go="album"><span>🌌</span><div><strong>星穹馆藏（全息集换图鉴）</strong><small>收藏册 · 虚拟画廊 · 月报海报 · 存档箱</small></div></button>' +
       '</div>';
     if (gachaSec.nextSibling) gachaSec.parentNode.insertBefore(playBar, gachaSec.nextSibling);
     else gachaSec.parentNode.appendChild(playBar);
@@ -1622,21 +1629,29 @@
       }, true);
     }
 
-    setTimeout(function () {
-      tagZones();
+    function dispatchOpenHash(delay) {
       var hStr = String(location.hash || '');
       var m = hStr.match(/view=(all|works|gallery|play|blog)/i);
-      applyView(m ? m[1].toLowerCase() : 'all', false);
-      var om = hStr.match(/open=(arena|arcade|album)/i);
+      if (m) applyView(m[1].toLowerCase(), false);
+      var om = hStr.match(/open=(arena|arcade|album|frame)/i);
       if (om) {
         var mod = om[1].toLowerCase();
         setTimeout(function () {
           if (mod === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
           else if (mod === 'album' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
           else if (mod === 'arcade' && typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
-        }, 380);
+          else if (mod === 'frame' && typeof window.__ZEZEZE_OPEN_CINEMA__ === 'function') window.__ZEZEZE_OPEN_CINEMA__();
+        }, delay || 80);
       }
+    }
+    setTimeout(function () {
+      tagZones();
+      var hStr = String(location.hash || '');
+      var m = hStr.match(/view=(all|works|gallery|play|blog)/i);
+      applyView(m ? m[1].toLowerCase() : 'all', false);
+      dispatchOpenHash(380);
     }, 220);
+    window.addEventListener('hashchange', function () { dispatchOpenHash(60); });
 
     window.ZEZEZE_SET_VIEW = function (v) { applyView(v, true); };
   }
@@ -1698,9 +1713,11 @@
       if (pal) pal.addEventListener('click', function (e) { var c = e.target.getAttribute('data-col'); if (c !== null) curCol = Number(c); });
       if (clr) clr.addEventListener('click', window._ZEZEZE_RESET_DOODLE);
       function paintAt(ev) { var r = cv.getBoundingClientRect(); var cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left, cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top; var gx = Math.floor(cx / (r.width / 16)), gy = Math.floor(cy / (r.height / 16)); if (gx >= 0 && gx < 16 && gy >= 0 && gy < 16) { grid[gy * 16 + gx] = curCol; hasDrawn = grid.some(function (v) { return v > 0; }); drawGrid(); } }
-      cv.addEventListener('pointerdown', function (e) { drawing = true; paintAt(e); });
-      cv.addEventListener('pointermove', function (e) { if (drawing) paintAt(e); });
+      cv.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (_) {} } paintAt(e); });
+      cv.addEventListener('pointermove', function (e) { if (drawing) { e.preventDefault(); paintAt(e); } });
+      cv.addEventListener('touchmove', function (e) { if (drawing) e.preventDefault(); }, { passive: false });
       window.addEventListener('pointerup', function () { drawing = false; });
+      window.addEventListener('pointercancel', function () { drawing = false; });
       drawGrid();
     };
     setTimeout(window._ZEZEZE_BIND_DOODLE_PAD, 400);

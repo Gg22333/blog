@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v25.2';
+const CACHE_NAME = 'zezeze-night-gallery-v28.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,17 +6,20 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=25.0',
-  './assets/js/home.js?v=25.0',
-  './assets/css/core.css',
-  './assets/css/universe.css',
-  './assets/js/site-data.js',
-  './assets/js/core-engine.js',
-  './assets/js/gallery-arcade.js',
-  './assets/js/experience-suite.js',
-  './assets/js/universe.js',
-  './assets/js/v18-voyage.js',
-  './assets/js/mascot-copilot.js',
+  './assets/css/home.css?v=28.3',
+  './assets/css/core.css?v=28.3',
+  './assets/css/universe.css?v=28.3',
+  './assets/js/site-data.js?v=28.3',
+  './assets/js/home.js?v=28.3',
+  './assets/js/core-engine.js?v=28.3',
+  './assets/js/gallery-arcade.js?v=28.3',
+  './assets/js/experience-suite.js?v=28.3',
+  './assets/js/universe.js?v=28.3',
+  './assets/js/v18-voyage.js?v=28.3',
+  './assets/js/mascot-copilot.js?v=28.3',
+  './assets/js/terminal-os.js?v=28.3',
+  './assets/css/v28-studio.css?v=28.3',
+  './assets/js/v28-studio.js?v=28.3',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -30,11 +33,13 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(CORE_ASSETS.map((url) =>
-        fetch(new Request(url, { cache: 'no-cache' }))
-          .then((res) => { if (res && res.ok) return cache.put(url, res); })
-          .catch(() => {})
-      ))
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      )
     )
   );
   self.skipWaiting();
@@ -61,32 +66,33 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
-  const isNavigation = req.mode === 'navigate' ||
-    (req.headers.get('accept') || '').includes('text/html');
-  if (isNavigation) {
+
+  const isCodeOrDoc = req.mode === 'navigate' || /\.(?:html|css|js|json)$/i.test(url.pathname);
+  if (isCodeOrDoc) {
     event.respondWith(
-      fetch(req, { cache: 'no-cache' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html'))
-      )
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
+
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req, { cache: 'no-cache' }).then((res) => {
+      return fetch(req).then((res) => {
         if (res && res.ok && url.origin === self.location.origin) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         }
         return res;
-      }).catch(() => Response.error());
+      });
     })
   );
 });

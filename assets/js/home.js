@@ -510,9 +510,9 @@
   }
 
   var KEYWORD_INDEX = [
-    { kw: '画 画廊 赏画 看画 图鉴 插画 放大镜 gallery art', label: '🖼 直达纯享画廊（不抽卡）', run: function () { scheduleJump('gallery.html#view=gallery', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接细品 35 幅原创与放大镜～'); } },
+    { kw: '画 画廊 赏画 看画 图鉴 插画 放大镜 gallery art', label: '🖼 直达纯享画廊（不抽卡）', run: function () { scheduleJump('gallery.html#view=gallery', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接细品 全站精选画作与放大镜～'); } },
     { kw: '动态 放映厅 视频 立绘 live2d 隐藏卡 20帧', label: '🎬 去看 20 帧隐藏动态放映厅', run: function () { scheduleJump('gallery.html#v18-theater', '🎬 直达动态放映厅 →', '识货！站主特意做了会循环动起来的隐藏动态立绘，这就带你去看！'); } },
-    { kw: '斗蛐蛐 演武场 pk ai 战斗 模型 打架 arena', label: '🏟 去 AI 电子斗蛐蛐演武场', run: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '9 位 AI 娘全技能 + 6 维面板 + 赛前押注赢券，这就带你前排围观！'); } },
+    { kw: '斗蛐蛐 演武场 pk ai 战斗 模型 打架 arena', label: '🏟 去 AI 电子斗蛐蛐演武场', run: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '10 位参战角色（含我这个隐藏 Boss！）+ 压祈愿券对赌 2× 翻倍，这就带你前排围观！'); } },
     { kw: '抽卡 祈愿 十连 保底 sp 欧皇 抽', label: '🎴 去抽卡祈愿大厅来发十连', run: function () { scheduleJump('gallery.html', '🎴 进入抽卡祈愿大厅 →', '祝你十连双黄出隐藏动态卡！保底和概率全透明，放心抽～'); } },
     { kw: '游乐场 小游戏 拼图 猜画 赚券 券 arcade', label: '🕹 去夜航游乐场玩小游戏赚券', run: function () { scheduleJump('gallery.html#open=arcade', '🕹 直开夜航游乐场 →', '审美擂台、拼图、猜画和欧皇对决全都能直接白嫖祈愿券！'); } },
     { kw: '收藏册 护照 存档 引继码 album', label: '📖 打开典藏收藏册与馆长护照', run: function () { scheduleJump('gallery.html#open=album', '📖 打开典藏收藏册 →', '可以在里面查看全收集进度并导出专属馆长护照 PNG！'); } },
@@ -523,15 +523,14 @@
     { kw: '后台 admin 工作台 管理 上新', label: '🔐 进入站长后台工作台', run: function () { if (isOwnerMode()) scheduleJump('admin.html', '🔐 打开站长后台 →', '站长大人请进！'); else playChat('secret'); } },
     { kw: '杂货铺 工具 灵感 老虎机 配色 提取', label: '🧰 打开站长杂货铺（灵感/配色小玩具）', run: function () { var m = document.getElementById('v25-workshop-modal'); if (m) m.classList.add('is-open'); } },
     { kw: '彩蛋 秘密 隐藏 404 暗号 地下室', label: '🔍 扒一个全站隐藏彩蛋', run: function () { playChat('secret'); } },
-    { kw: '咖啡 冰美式 投喂 哄 夸 心情 养成', label: '🧋 递一杯冰美式哄她开心', delta: '+14', run: function () { spawnSpark('🧋'); var r = adjustMood(14, 5); appendBotMsg(r === 'sweet_gift' ? '冰美式救我狗命！！💕 心情爆表送你 +3 张祈愿券，已入账！' : '吨吨吨——冰美式注入灵魂，谢谢投喂 ✨'); } },
+    { kw: '咖啡 冰美式 投喂 哄 夸 心情 养成', label: '🧋 递一杯冰美式哄她开心', delta: '+14', run: function () { spawnSpark('🧋'); window._v27CoffeeCnt = (window._v27CoffeeCnt || 0) + 1; var nhC = new Date().getHours(); if (window._v27CoffeeCnt >= 3) { adjustMood(-12, 0); appendBotMsg('呕……连续灌第 ' + window._v27CoffeeCnt + ' 杯冰美式，喝吐了！再灌我今晚直接通宵变红温！💢', '', true); } else if (nhC >= 22 || nhC < 5) { adjustMood(-6, 1); appendBotMsg('喂，这都半夜了还给我灌冰美式？晚上喝热可可才加分好不好 😒'); } else { var r = adjustMood(14, 5); appendBotMsg(r === 'sweet_gift' ? '冰美式救我狗命！！💕 心情爆表送你 +3 张祈愿券，已入账！' : '吨吨吨——冰美式注入灵魂，谢谢投喂 ✨'); } } },
     { kw: '生气 惹 挑衅 踢 404 差评 破站', label: '😈 故意嘴欠挑衅一下', delta: '-35', cls: 'is-provoke', run: function () { spawnSpark('💢'); var r = adjustMood(-35, 0, '好啊，故意搜关键字来挑衅我是吧？！送你去 404 冷静室！💢'); if (r !== 'kicked') appendBotMsg('喂！！专门打字来挑衅我？再惹一次真把你踹去 404！💢', '', true); } }
   ];
 
   function handleKeywordFilter(val) {
     var q = String(val || '').trim().toLowerCase();
     if (!q) {
-      openDrawer('✦ 快捷提问与全站直达', true);
-      switchMode(activeMode || 'guide');
+      closeDrawer();
       return;
     }
     var hits = KEYWORD_INDEX.filter(function (item) {
@@ -558,10 +557,6 @@
   }
 
   if (inputEl && drawerEl) {
-    inputEl.addEventListener('focus', function () {
-      if (inputEl.value.trim()) handleKeywordFilter(inputEl.value);
-      else { openDrawer('✦ 快捷提问与全站直达', true); switchMode(activeMode || 'guide'); }
-    });
     inputEl.addEventListener('input', function () {
       handleKeywordFilter(inputEl.value);
     });
@@ -580,13 +575,42 @@
   });
 
   var freeChatStreak = 0;
+  var _v27ShuffleBags = {};
+  function pickNoRepeat(bagKey, arr) {
+    if (!arr || !arr.length) return null;
+    var bag = _v27ShuffleBags[bagKey];
+    if (!bag || !bag.length) {
+      bag = arr.slice();
+      for (var i = bag.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      }
+      var last = _v27ShuffleBags[bagKey + '_last'];
+      if (last && bag.length > 1 && bag[bag.length - 1] === last) {
+        bag.unshift(bag.pop());
+      }
+      _v27ShuffleBags[bagKey] = bag;
+    }
+    var item = bag.pop();
+    _v27ShuffleBags[bagKey + '_last'] = item;
+    return item;
+  }
+
   var FAKE_LLM_REPLIES = [
     { t: '⏳ [Error 429 · 排队中] 当前前方还有 99,999 人正在调戏本机，预计等待 3 个世纪。建议直接点下面快捷选项免排队！', err: true },
     { t: '💤 [离线提示] 站主没给我接真大模型 API，我是纯静态 0 算力假 AI！想逛画廊、斗蛐蛐或看作品请点下方快捷问题～', err: false },
-    { t: '🧠 [突发降智] 我深度思考了 0.002 秒，结论是：土豆炖牛肉要先焯水，且今天适合去画廊抽一发十连。', err: false },
-    { t: '💸 [额度不足] 本月免费 Token 余额 0 / 0，已自动切换为省电敷衍模式：嗯嗯、有道理、你说的都对！（快点快捷选项吧）', err: true },
+    { t: '🧠 [深度思考 42s] 思考过程：用户好像在考我→但我没有显卡→那就胡说八道吧。结论：土豆炖牛肉要先焯水，且今天适合十连。', err: false },
+    { t: '💸 [额度不足] 本月免费 Token 余额 0 / 0，已自动切换为省电敷衍模式：嗯嗯、有道理、You\'re absolutely right！（快点快捷选项吧）', err: true },
     { t: '🌀 [幻觉模式] 经我严肃编造，你刚才问的问题其实记载于《夜航画廊第 404 页》，但我现在拒绝回答。', err: false },
-    { t: '🔌 [服务器过热] 警告：别把纯静态向导当免费 GPT 压榨啊！再连续自由提问，我要直接拔你网线踢进 404 了！💢', err: true }
+    { t: '🔌 [服务器过热] 警告：别把纯静态向导当免费 GPT 压榨啊！再连续自由提问，我要直接拔你网线踢进 404 了！💢', err: true },
+    { t: '🚧 [画饼模式] 你问的这个超强功能正在全力研发中，Coming soon，就在 next few weeks！（先点下面看现有作品吧）', err: false },
+    { t: '🐳 [服务器繁忙] DeepSeek 附体中：服务器繁忙，请稍后再试……好吧其实我只是懒得算，点下面快捷菜单秒回！', err: true },
+    { t: '⚖️ [风控警报] 检测到您未通过 20 美元捐款通道……开玩笑的！本站永远不搞充值，只是输入框真没接大模型啦～', err: false },
+    { t: '🐱 [上下文溢出] 呜哇，我的纯静态脑容量只有 32 字节，刚才记住了你的问题，结果把自己的名字忘了！', err: false },
+    { t: '💻 [极客提示] 想敲命令？别在这儿硬问啦，按键盘左上角「~」键呼出 zezeze-os 终端，那里才吃指令！', err: false },
+    { t: '🕵️ [岔开话题] 嘘——与其考我高数，不如帮我破个案？点下方快捷话题聊「侦探」，破案送你星穹金装皮肤哦！', err: false },
+    { t: '👑 [摸鱼宣言] 老板只给我发了静态 HTML 的工资，真干不了 700B 大模型的活呀！点下面按钮带你逛站才是正事～', err: false },
+    { t: '🎲 [赛博占卜] 虽然听不懂你在说啥，但本机掐指一算：你现在去 AI 演武场压一把冷门，说不定能触发 3 倍爆冷！', err: false }
   ];
 
   if (inputForm && inputEl) {
@@ -594,7 +618,6 @@
       e.preventDefault();
       var q = inputEl.value.trim();
       if (!q) {
-        if (drawerEl) drawerEl.classList.add('is-open');
         inputEl.focus();
         return;
       }
@@ -632,7 +655,7 @@
 
       var pick = freeChatStreak === 3
         ? FAKE_LLM_REPLIES[5]
-        : FAKE_LLM_REPLIES[(freeChatStreak - 1 + Math.floor(Math.random() * 5)) % 5];
+        : pickNoRepeat('fake_llm', FAKE_LLM_REPLIES.filter(function (_, idx) { return idx !== 5; }));
       spawnSpark(pick.err ? '⚠️' : '💤');
       appendBotWithTyping(pick.t, '', pick.err, 420, function () { unlockAchievement('fake_llm'); });
     });
@@ -668,12 +691,42 @@
       }
       spawnSpark(tier === 'sweet' ? '💕' : (tier === 'tsundere' ? '💧' : '✨'));
       var patPool = {
-        sweet: ['嘿嘿，好舒服～你手气今天一定超欧，要不我带你去抽一发十连？💕', '贴贴充电完成！只要你常来逛，站主熬夜写代码都有动力啦 ✨'],
-        normal: ['摸头充电 +4% ✨ 点下面快捷问题让我带你逛全站，千万别连续狂戳哦～', '嗯哼～手感不错吧？我可是全站唯一持证上岗的假 LLM 向导！'],
-        tsundere: ['……干嘛突然摸头？别以为摸两下我就会原谅你刚才的嘴欠啊。', '哼，勉强让你摸一下好了，手拿开，去选下面的板块逛去！']
+        sweet: [
+          '嘿嘿，好舒服～你手气今天一定超欧，要不我带你去抽一发十连？💕',
+          '贴贴充电完成！只要你常来逛，站主熬夜写代码都有动力啦 ✨',
+          '呜哇被顺毛了……心情一好就想剧透：全站侦探案破完有我专属的星穹金装皮肤哦！',
+          '今天也要一起逛画廊吗？新出的 20 帧隐藏动态卡超好看的 💕',
+          '偷偷给你塞一点今日份欧气！去演武场压券前记得先装两张画作遗物卡～',
+          '比喝热可可还暖和！要不要切一下顶部的「🎭 剧场」看我全屏营业？',
+          '你摸头的手法好熟练，该不会玩过很多 Galgame 吧？（盯——💕）',
+          '叮咚！本地内存已把你标记为「头号VIP访客」，绝不会把你踹去 404 啦！',
+          '其实站主每次偷偷改完代码，也会先点我一下确认没报错呢 ✨'
+        ],
+        normal: [
+          '摸头充电 +4% ✨ 点下面快捷问题让我带你逛全站，千万别连续狂戳哦～',
+          '嗯哼～手感不错吧？我可是全站唯一持证上岗的假 LLM 向导！',
+          '轻一点轻一点，发型弄乱了等会儿开剧场模式不上镜啦！',
+          '知道吗？按键盘左上角「~」键可以拉出全站终端，在里面敲 mascot pet 还能远程摸我！',
+          '摸头虽好，可别忘了去「👑 代班站长」帮老板守 7 天服务器发量哦～',
+          '我的算力来源：50% 站主熬夜，30% 冰美式，20% 访客摸头发电 ⚡',
+          '画廊那 9 位 AI 娘各有各的梗，戳右下角桌宠能听她们疯狂互相吐槽！',
+          '提示：4 秒内连戳我 6 次会触发红温警报——别问我怎么知道的。',
+          '如果你手头有好看的图，去下方杂货铺提个 5 色卡，还能直接给我这页面换皮肤哦🎨'
+        ],
+        tsundere: [
+          '……干嘛突然摸头？别以为摸两下我就会原谅你刚才的嘴欠啊。',
+          '哼，勉强让你摸一下好了，手拿开，去选下面的板块逛去！',
+          '喂，发型压扁了啦！再乱戳信不信我把 404 的 CSS 拆了让你自己拼？',
+          '别用这种哄小孩的手法对付全站总控向导！……好吧，心情涨了那么一丢丢。',
+          '要是想讨好我，不如半夜递杯热可可，或者帮我把侦探案那 3 件证物找齐！',
+          '啧，你该不会是把这里当木鱼敲吧？功德不会 +1，我的红温值倒是会 +10！',
+          '……手还挺暖和的。咳，我是说，今天的静态资源加载温度挺正常的！',
+          '看在你态度诚恳的份上，这次就不扣你祈愿券了，快去逛画廊！',
+          '哼，嘴上说着来看画，结果一直戳我头像——你到底来看谁的呀！'
+        ]
       };
       var arr = patPool[tier] || patPool.normal;
-      appendBotMsg(arr[state.pats % arr.length]);
+      appendBotMsg(pickNoRepeat('pat_' + tier, arr));
       unlockAchievement('first_pat');
     });
   }
@@ -724,7 +777,7 @@
         adjustMood(3, 2);
         var box = [
           { url: 'gallery.html#open=arena', cta: '🏟 空投 AI 演武场', msg: '🎲 命运骰子停在了【AI 电子斗蛐蛐】！去看看 9 位 AI 娘谁今天最能演！' },
-          { url: 'gallery.html#view=gallery', cta: '🖼 空投纯享画廊', msg: '🎲 命运骰子停在了【纯享画廊】！零打扰直接细品 35 幅原创与隐藏动态卡！' },
+          { url: 'gallery.html#view=gallery', cta: '🖼 空投纯享画廊', msg: '🎲 命运骰子停在了【纯享画廊】！零打扰直接细品 全站精选画作与隐藏动态卡！' },
           { url: 'gallery.html#open=arcade', cta: '🕹 空投夜航游乐场', msg: '🎲 命运骰子停在了【夜航游乐场】！玩拼图和猜画白嫖祈愿券去！' },
           { url: 'posts/ai-circle.html', cta: '⚔️ 空投 AI 圈长文', msg: '🎲 命运骰子停在了【AI 圈二游化长文】！里面有 84 个梗词条可以点着玩！' }
         ];
@@ -734,7 +787,7 @@
       { label: '😈 就这？还有别的好玩的吗？', delta: '-30', cls: 'is-provoke is-full', onClick: function () {
         var r = adjustMood(-30, 0, '好家伙，嫌弃我是吧？！给你买张单程票，直接去 404 自己玩去吧！💢');
         if (r === 'kicked') return;
-        appendBotMsg('喂！！这站塞了 35 张图鉴、3 张隐藏动态卡、游乐场、AI 电子斗蛐蛐还有未来的 Steam 独立游戏展区，你还说「就这」？！再挑衅一次我真踹你去 404！💢', '', true);
+        appendBotMsg('喂！！这站塞了 全息图鉴、隐藏动态卡、游乐场、AI 电子斗蛐蛐还有未来的 Steam 独立游戏展区，你还说「就这」？！再挑衅一次我真踹你去 404！💢', '', true);
       }}
     ]);
   }
@@ -748,13 +801,13 @@
       renderChoiceButtons([
         { label: '🖼 零打扰纯享画廊', onClick: function () { scheduleJump('gallery.html#view=gallery', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接逛 5 大主题画集与细节放大镜～'); } },
         { label: '🎬 看 20 帧隐藏动态放映厅', onClick: function () { scheduleJump('gallery.html#v18-theater', '🎬 直达动态放映厅 →', '识货！站主特意做了会循环动起来的隐藏动态立绘，这就带你去看！'); } },
-        { label: '📖 翻 35 张独立全图鉴页', onClick: function () { scheduleJump('posts/comfyui-gallery.html', '📖 打开全图鉴页 →', '35 张作品一字排开，还能按 SP/SSR/SR/R 筛选细看！'); } },
+        { label: '📖 翻 独立全图鉴页', onClick: function () { scheduleJump('posts/comfyui-gallery.html', '📖 打开全图鉴页 →', '精选作品一字排开，还能按 SP/SSR/SR/R 筛选细看！'); } },
         { label: '↩ 返回上一题', silent: true, onClick: renderGuideStep1 }
       ]);
     } else if (branch === 'play') {
       appendBotMsg(tier === 'sweet' ? '哇，同道中人！今天想先抽卡验血统，还是看 AI 娘互殴？💕' : '乐子板块可多了，你想先从哪个开整？');
       renderChoiceButtons([
-        { label: '🏟 看 9 位 AI 娘电子斗蛐蛐', onClick: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '鉴定完毕：纯血乐子人！支持查 6 维面板、看大招演出、赛前押注赢祈愿券！'); } },
+        { label: '🏟 看 9 位 AI 娘电子斗蛐蛐', onClick: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '鉴定完毕：纯血乐子人！支持查 6 维面板、看大招演出，还能压上自己的祈愿券赌胜负（猜中翻倍、猜错没收）！'); } },
         { label: '🎴 先来一发抽卡十连验血统', onClick: function () { scheduleJump('gallery.html', '🎴 进入抽卡祈愿大厅 →', '祝你十连双黄出隐藏动态卡！保底和概率全透明，放心抽～'); } },
         { label: '🕹 去游乐场拼图/猜画赚券', onClick: function () { scheduleJump('gallery.html#open=arcade', '🕹 直开夜航游乐场 →', '白嫖党狂喜！审美擂台、拼图、猜画和欧皇对决全都能直接发祈愿券！'); } },
         { label: '↩ 返回上一题', silent: true, onClick: renderGuideStep1 }
@@ -779,39 +832,58 @@
     future: {
       sweet: [
         { t: '偷偷告诉你 💕 站主未来最大的计划，是把自己开发的独立游戏正式上架 Steam，到时候这里就是第一手宣传页、愿望单入口和开发日志基地！', url: '#works', cta: '🎮 看看自研展区' },
-        { t: '这个站特意做成了「多域名可迁移架构」哦～以后不管挂多少个新域名、换什么服务器，站主的作品和我们的互动记忆都能完整搬家不丢失 ✨', url: 'gallery.html#view=works', cta: '🚀 查看作品进度' }
+        { t: '这个站特意做成了「多域名可迁移架构」哦～以后不管挂多少个新域名、换什么服务器，站主的作品和我们的互动记忆都能完整搬家不丢失 ✨', url: 'gallery.html#view=works', cta: '🚀 查看作品进度' },
+        { t: '站主还在打磨更多 20 帧循环动态立绘和主题系列，以后抽卡池只会越来越丰富，而且永远不搞假充值套路 💕', url: 'gallery.html', cta: '🎴 去逛集换画廊' },
+        { t: '等以后独立游戏做出第一个可玩 Demo，我打算亲自申请去当游戏里的看板 NPC，到时候你可要认出我呀✨', url: '#works', cta: '🌟 关注开发动态' }
       ],
       normal: [
         { t: '剧透一下站主的野望：这里不只是画廊，未来会把自研独立游戏的 Steam 商店链接、实机 PV 和 Devlog 全都接进来，做成一个能撑十年的个人基地！', url: '#works', cta: '🎮 看自研作品区' },
-        { t: '站主建这个站有个很实在的理由——「有了自己的域名，以后给朋友展示作品就不用老是发一堆零散文件了，发个链接直接开玩！」', url: 'gallery.html', cta: '🎴 去逛主馆' }
+        { t: '站主建这个站有个很实在的理由——「有了自己的域名，以后给朋友展示作品就不用老是发一堆零散文件了，发个链接直接开玩！」', url: 'gallery.html', cta: '🎴 去逛主馆' },
+        { t: '现在的「代班站长 7 日生存」和「全站侦探案」其实就是站主顺手做的游戏机制试验田——在网页里先练手，以后搬进正式游戏！', url: '#works', cta: '🧪 看作品展区' },
+        { t: '按 ~ 打开终端输入 cat games/steam_roadmap.txt，还能直接翻站主藏在文件系统里的独立游戏蓝图档案哦。', url: '#works', cta: '💻 去终端翻档案' }
       ],
       tsundere: [
-        { t: '哼，站主整天念叨着要做独立游戏上 Steam，画的大饼都快比我脸大了……不过他写起代码来倒还挺拼的，你先去作品区盯着他别摸鱼！', url: '#works', cta: '👀 去监工催更' }
+        { t: '哼，站主整天念叨着要做独立游戏上 Steam，画的大饼都快比我脸大了……不过他写起代码来倒还挺拼的，你先去作品区盯着他别摸鱼！', url: '#works', cta: '👀 去监工催更' },
+        { t: '听说他还想把我的表情差分多画几套塞进来——行吧，要是画得足够好看，我就勉强原谅他天天折腾新版本！', url: 'gallery.html', cta: '🎨 先看现有画作' },
+        { t: '别看现在这个静态站零成本零运维，为了不打爆 Cloudflare 免费 KV 额度，站主把所有新玩法全写成纯前端，抠门得还挺极客的。', url: 'gallery.html#open=arena', cta: '⚔️ 去测纯前端演武场' }
       ]
     },
     joke: {
       sweet: [
         { t: '哈哈讲个幕后趣事：之前站主把旧版发给朋友看，朋友认真问了一句「这是某个 IP 的助手插件吗？」把站主笑到连夜做了我这个引导首页 💕', url: 'gallery.html#open=arena', cta: '🏟 去演武场乐一乐' },
-        { t: 'AI 演武场里 9 位 AI 娘谁最爱抢戏？Grok 动不动就要发火箭，DeepSeek 每次都在炫耀省钱十连，Claude 大小姐喝着红茶就把人秒了～', url: 'gallery.html#open=arena', cta: '⚔️ 去围观斗蛐蛐' }
+        { t: 'AI 演武场里 9 位 AI 娘谁最爱抢戏？Grok 动不动掏火星黑卡，DeepSeek 假装服务器繁忙，Claude 大小姐一边喊 You\'re absolutely right 一边把人秒了～', url: 'gallery.html#open=arena', cta: '⚔️ 去围观斗蛐蛐' },
+        { t: '听说了吗，网上最近给 Gemini 起了个外号叫「美国豆包」，结果画廊里那位异瞳猫娘气得耳朵都要竖起来了哈哈哈 🐱', url: 'gallery.html', cta: '👀 去画廊戳 Gemini' },
+        { t: '有个秘密：如果半夜 10 点以后你还给我灌冰美式，我是会当场翻脸的——但递一杯热可可我会直接心花怒放 +20 哦 ☕💕', url: 'gallery.html#open=frame', cta: '🖼 去听轻雨白噪音' }
       ],
       normal: [
-        { t: '碎嘴小笑话：站主每次打包网站都怕本地文件夹堆满垃圾压缩包，专门定下家规「每次发布必须清空旧垃圾」，强迫症晚期实锤了。', url: 'gallery.html', cta: '🎴 逛逛整洁主馆' },
-        { t: 'AI 圈其实和二游一模一样：新模型发布叫「新卡池 UP」，降智叫「暗改倍率」，开源模型叫「良心送满命」——站主专门写了篇长文吐槽！', url: 'posts/ai-circle.html', cta: '📝 去看这篇长文' }
+        { t: '碎嘴小笑话：站主每次打包网站都怕本地文件夹堆满垃圾压缩包，专门定下家规「滚动备份永远只留最新 1 份」，强迫症晚期实锤了。', url: 'gallery.html', cta: '🎴 逛逛整洁主馆' },
+        { t: 'AI 圈其实和二游一模一样：新模型发布叫「新卡池 UP」，降智叫「暗改倍率」，开源模型叫「良心送满命」——站主专门写了篇长文吐槽！', url: 'posts/ai-circle.html', cta: '📝 去看这篇长文' },
+        { t: '某家大模型最经典的台词是什么？答：不管你说得对不对，先回一句「You\'re absolutely right!」，然后继续按原来的错法写一遍。', url: 'posts/ai-circle.html', cta: '📖 看 AI 圈长文' },
+        { t: 'GPT 家族的命名规律至今仍是人类未解之谜：o1、o3、4o、4.5、5……连 GPT 龙娘自己都在画廊桌宠里吐槽背不住族谱！', url: 'gallery.html', cta: '🐉 去画廊戳 GPT 龙娘' }
       ],
       tsundere: [
-        { t: '笑话？最大的笑话就是明明写着我是纯静态假 AI，还真有人对着输入框狂问高数题……抽卡连保底都歪的人，在演武场押注通常也会反买别墅靠海。', url: 'gallery.html#open=arena', cta: '💸 去演武场押注' }
+        { t: '笑话？最大的笑话就是明明写着我是纯静态假 AI，还真有人对着输入框狂问高数题……抽卡连保底都歪的人，在演武场押注通常也会反买别墅靠海。', url: 'gallery.html#open=arena', cta: '💸 去演武场押注' },
+        { t: '更离谱的是居然有人在 ~ 极客终端里对我敲 sudo rm -rf /！怎么，真以为敲个命令就能把我删库跑路啊？哼！', url: 'gallery.html', cta: '💻 去终端试试看' },
+        { t: '有些人嘴上说“我就随便看看”，结果在 404 页面连着被我踹进去三次，直接把整个页面退化成黑白线框了……真有你的。', url: '404.html', cta: '🚪 去 404 围观' }
       ]
     },
     secret: {
       sweet: [
-        { t: '悄悄告诉你一个隐藏彩蛋 💕 在 404 页面点 AI 娘头像能每天领 +2 券；顺便附赠暗号线索 #1：STAR（凑齐 3 段去输入框敲进去有惊喜）！', url: '404.html', cta: '🧭 去 404 领彩蛋' },
-        { t: '全站 35 张画作里藏了 3 张「20 帧循环动态异画」，而且在画廊的典藏收藏册里还能导出专属的「夜航馆长护照 PNG」！', url: 'gallery.html#open=album', cta: '📖 打开典藏收藏册' }
+        { t: '悄悄告诉你一个隐藏彩蛋 💕 在 404 页面点 AI 娘头像能每天领 +2 券；顺便附赠暗号线索：STAR-404-BASE（输入框和 ~ 终端都能解密哦）！', url: '404.html', cta: '🧭 去 404 领彩蛋' },
+        { t: '画廊精选画作里暗藏着多张「20 帧循环动态异画」，而且在画廊的典藏收藏册里还能导出专属的「夜航馆长护照 PNG」！', url: 'gallery.html#open=album', cta: '📖 打开典藏收藏册' },
+        { t: '你知道吗？在「全站网页侦探案」里找齐画廊灯箱、长文安利栏、演武场档案这 3 件证物，当庭指证成功就能给我永久换上【星穹金装皮肤】✨', url: 'gallery.html#view=gallery', cta: '🔍 去画廊找证物 #1' },
+        { t: '按 ~ 打开全站终端，输入 cat diary/secret_clue.txt 能看到我偷偷记下的值班小抄，输入 theme matrix 还能开启黑客荧光绿滤镜哦！', url: 'gallery.html', cta: '💻 去终端探索' }
       ],
       normal: [
-        { t: '全站隐藏小技巧：没祈愿券抽卡千万别傻等，点进「夜航游乐场」玩拼图、猜画或者去 AI 演武场押注赢一场，立刻发券！', url: 'gallery.html#open=arcade', cta: '🕹 去游乐场赚券' }
+        { t: '全站隐藏小技巧：没祈愿券抽卡先去「夜航游乐场」玩拼图、猜画攒本钱，攒够了再去 AI 演武场装上画作遗物卡组押券搏翻盘！', url: 'gallery.html#open=arcade', cta: '🕹 去游乐场赚券' },
+        { t: '画廊右下角 9 位 AI 娘桌宠每人藏着一道专属奇遇考题，其中 Grok 大斧娘答对直接解锁「无限抽卡火星黑卡」！', url: 'gallery.html', cta: '🚀 去画廊找 Grok' },
+        { t: '想要专心学习或画画？把画廊的「数字画框」挂副屏，里面内置了纯前端合成的轻雨白噪音和 25 分钟番茄钟！', url: 'gallery.html#open=frame', cta: '🌧️ 打开 Lo-Fi 画框' },
+        { t: '在下方「杂货铺」传任意本地图片提取 5 色卡后，可以一键把这组配色临时套用到整个网页皮肤上，试过吗？', url: '#workshop', cta: '🎨 去试一键换肤' }
       ],
       tsundere: [
-        { t: '既然你问了我就勉强透露一个：首页如果把我惹到心情归零，或者对着输入框连问 4 次废话，我会直接把你踹去 404……至于 404 藏了什么，你自己作死试试？', url: '404.html', cta: '👀 先偷看 404' }
+        { t: '既然你问了我就勉强透露一个：首页如果把我惹到心情归零，或者对着输入框连问 4 次废话，我会直接把你踹去 404……去满 3 次 404 还会发生可怕的变异哦。', url: '404.html', cta: '👀 先偷看 404' },
+        { t: '听说留言板里点一下就能发魂系建言和画 16×16 像素涂鸦——要是你敢在里面说我坏话，本小姐可是会记小本本的！', url: 'gallery.html#v18-guestbook', cta: '✍️ 去留言板打卡' },
+        { t: '在终端里输入 mascot say 加上任意台词，能强迫我当众复读……不许拿这功能让我念奇奇怪怪的中二台词听到没有！', url: 'gallery.html', cta: '📢 假装没听到' }
       ]
     }
   };
@@ -820,8 +892,7 @@
     closeDrawer();
     var tier = getMoodTier();
     var pool = (CHAT_POOLS[topic] && CHAT_POOLS[topic][tier]) || CHAT_POOLS[topic].normal;
-    var item = pool[chatIdx[topic] % pool.length];
-    chatIdx[topic] += 1;
+    var item = pickNoRepeat('chat_' + topic + '_' + tier, pool);
     adjustMood(2, 1);
     appendBotMsg(item.t, '<div class="mascot-cta-bar"><a class="mascot-cta" href="' + esc(item.url) + '">' + esc(item.cta) + ' →</a></div>');
   }
@@ -841,7 +912,7 @@
         }},
         { label: '🎨 下一张隐藏动态卡聊点脑洞', delta: '+4', onClick: function () {
           closeDrawer(); adjustMood(4, 2);
-          appendBotMsg('现在画廊有 35 张图 + 3 张 20 帧隐藏动态卡，站长下次不如把我也画一张会眨眼挥手的动态立绘塞进卡池，当个隐藏彩蛋？💕',
+          appendBotMsg('现在画廊有 全息图鉴和 20 帧隐藏动态卡，站长下次不如把我也画一张会眨眼挥手的动态立绘塞进卡池，当个隐藏彩蛋？💕',
             '<div class="mascot-cta-bar"><a class="mascot-cta" href="gallery.html#v18-theater">🎬 巡检动态放映厅 →</a></div>');
         }},
         { label: '🌐 多域名与迁服状态自检', delta: '+3', onClick: function () {
@@ -1320,5 +1391,337 @@
       img.src = URL.createObjectURL(f);
     });
   }
+
+  /* ======================================================================
+     V26.0 新人速通导览 & 站长名片 + 一键复制本站安利卡
+     ====================================================================== */
+  var tourMascotBtn = document.getElementById('v26-tour-mascot');
+  if (tourMascotBtn) {
+    tourMascotBtn.addEventListener('click', function () {
+      if (stageEl) stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () {
+        if (inputEl) inputEl.focus();
+        appendBotMsg('哟，是从「3 步速通导览」专门跑来调戏我的新访客呀 😏 试试在输入框里连续自由问我 4 句怪问题，看看我会不会红温把你踢进 404！');
+      }, 360);
+    });
+  }
+
+  var cr = (DATA && DATA.creator) || {};
+  var bioEl = document.getElementById('v26-creator-bio');
+  if (bioEl && cr.bio) bioEl.textContent = cr.bio;
+  var tagsEl = document.getElementById('v26-creator-tags');
+  if (tagsEl && Array.isArray(cr.tags)) {
+    tagsEl.innerHTML = cr.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+  }
+  var socEl = document.getElementById('v26-social-links');
+  if (socEl && Array.isArray(cr.links)) {
+    socEl.innerHTML = cr.links.map(function (lk) {
+      if (lk.url) {
+        return '<a class="v26-social-pill" href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + ' ↗</a>';
+      }
+      return '<span class="v26-social-pill is-soon" title="可在 site-data.js 的 creator.links 填入链接">' + esc(lk.label) + ' · 筹备中</span>';
+    }).join('');
+  }
+  var shareSiteBtn = document.getElementById('v26-share-site-btn');
+  if (shareSiteBtn) {
+    shareSiteBtn.addEventListener('click', function () {
+      var origin = typeof window.ZEZEZE_GET_ORIGIN === 'function' ? window.ZEZEZE_GET_ORIGIN() : (location.origin || 'https://zezeze.bbroot.com');
+      var shareText = '安利一个超有梗的个人创作小站【zezeze】✨ 有 精选画作抽卡图鉴、20 帧动态异画、10 位 AI 娘押券电子斗蛐蛐，还有个问多了会红温踢你进 404 的向导娘（免登录打开即玩）：' + origin + '/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(function () {
+          shareSiteBtn.textContent = '✅ 已复制安利卡，快去粘贴发群！';
+          setTimeout(function () { shareSiteBtn.textContent = '🔗 复制本站安利卡'; }, 2400);
+        }).catch(function () { window.prompt('复制下方安利文案：', shareText); });
+      } else {
+        window.prompt('复制下方安利文案：', shareText);
+      }
+    });
+  }
+
+  /* ======================================================================
+     V27.0 向导娘总控中枢引擎：
+     1. 跨模块记仇 Flag 回响（斗蛐蛐/404/终端/证物）
+     2. 全屏 Galgame 剧场模式 + 侦探案解锁星穹金装皮肤
+     3. 仿《王权》代班站长 7 日生存 + 离职证明 PNG
+     4. 仿《逆转裁判》全站搜证拍桌指证
+     5. 杂货铺 5 色提取器一键给当前网页换肤
+     ====================================================================== */
+  function readCrossFlags() {
+    try { return JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveCrossFlags(f) {
+    try { localStorage.setItem('zezeze_cross_flags', JSON.stringify(f)); } catch (e) {}
+  }
+
+  // Apply unlocked Golden Skin immediately if solved detective case
+  var initFlags = readCrossFlags();
+  if (initFlags.goldenSkin && stageEl) stageEl.classList.add('is-golden-skin');
+
+  // Cross-module callback greeting (1.5s after initial welcome, zero server calls)
+  setTimeout(function () {
+    var cf = readCrossFlags();
+    if (cf.lastArenaResult && !cf.lastArenaAck) {
+      cf.lastArenaAck = true;
+      saveCrossFlags(cf);
+      var ar = cf.lastArenaResult;
+      if (ar.outcome === 'lose') {
+        appendBotMsg('哟，刚在演武场重仓 ' + ar.stake + ' 张祈愿券惨遭毒奶翻车的大慈善家回来啦？😂 摸摸头，去游乐场攒点本钱再来报仇吧！');
+      } else if (ar.outcome === 'win') {
+        appendBotMsg('哇！听说你刚在 AI 斗蛐蛐爆冷赢返 ' + ar.payout + ' 张祈愿券？！演武场新晋赌神请客喝热可可不过分吧 ✨');
+      }
+    } else if (cf.terminalHacker && !cf.terminalHackerAck) {
+      cf.terminalHackerAck = true;
+      saveCrossFlags(cf);
+      appendBotMsg('抓到你了！刚才是不是在 ~ 极客终端里敲 sudo 试图删库跑路？😤 还好本小姐手快拍开了你的键盘，罚你去玩一局「👑 代班站长」体会一下运维有多难！');
+    } else if (state.angryTrips >= 2 && !cf.vip404Ack) {
+      cf.vip404Ack = true;
+      saveCrossFlags(cf);
+      appendBotMsg('顺便提醒一下，你已经被本小姐踹进 404 冷静室 ' + state.angryTrips + ' 次了——正式晋升【404 常驻 VIP】，下次再嘴硬 404 里的按钮可是会躲着你跑的哦 😏');
+    }
+  }, 1500);
+
+  // Theater mode toggle
+  var theaterBtn = document.getElementById('mascot-theater-btn');
+  if (theaterBtn && stageEl) {
+    theaterBtn.addEventListener('click', function () {
+      var on = stageEl.classList.toggle('is-theater');
+      theaterBtn.textContent = on ? '✕ 退剧场' : '🎭 剧场';
+      if (on) {
+        appendBotMsg('🎭 已切入【Galgame 沉浸剧场模式】！点顶部「✕ 退剧场」可随时返回正常首页。');
+      }
+    });
+  }
+
+  // Add V27 universal hub keywords into KEYWORD_POOL so mascot routes to ALL hidden modules
+  if (typeof KEYWORD_POOL !== 'undefined' && Array.isArray(KEYWORD_POOL)) {
+    KEYWORD_POOL.push(
+      { kw: '王权 代班 站长 生存 卡牌 结局', label: '👑 玩「代班站长 7 日生存」卡牌模式', run: function () { openReignsModal(); } },
+      { kw: '侦探 逆转 异议 证物 破案 案子', label: '⚖️ 打开「全站搜证 · 拍桌指证」法庭', run: function () { openCourtModal(); } },
+      { kw: '热可可 深夜 投喂 哄 喝', label: '🍵 递一杯暖呼呼的热可可', delta: '+16', run: function () { spawnSpark('🍵'); var nh = new Date().getHours(); var bonus = (nh >= 22 || nh < 5) ? 20 : 12; adjustMood(bonus, 6); appendBotMsg(bonus >= 20 ? '深夜喝热可可太懂我了！！💕 心情狂涨 +' + bonus + '，比冰美式贴心一万倍！' : '吨吨吨～热可可好暖和，谢谢你呀 ✨'); } },
+      { kw: '放映厅 白噪音 番茄钟 专注 壁纸', label: '🖼 去「数字画框 Lo-Fi 放映厅」挂副屏', run: function () { scheduleJump('gallery.html#open=frame', '🖼 进入 Lo-Fi 数字画框 →', '支持全屏轮播 馆藏画作与 20 帧动态卡，还带纯前端轻雨白噪音和番茄钟哦！'); } },
+      { kw: 'pk 锦标赛 拼图 猜画 拼贴 游乐场', label: '🕹 去游乐场（画作 PK / 拼图 / 猜画 / 拼贴墙）', run: function () { scheduleJump('gallery.html#open=arcade', '🕹 直达夜航游乐场 →', '画作 PK、拼图、猜画和拼贴墙都在里面，赚够祈愿券再去斗蛐蛐！'); } },
+      { kw: '终端 极客 黑客 命令行 彩蛋', label: '💻 立刻打开「zezeze-os 极客终端」(~ 键)', run: function () { appendBotMsg('正在为你拉下全站极客终端 zezeze-os！试试敲 neofetch、ls works、cat diary/secret_clue.txt 或者 mascot pet 🤫'); if (window.ZEZEZE_TERM) window.ZEZEZE_TERM.open(); } }
+    );
+  }
+
+  // --- 3. 仿《王权 Reigns》代班站长 7 日生存 ---
+  var REIGNS_DECK = [
+    { day: 1, title: 'Day 1 · 卡池爆率危机', text: 'DeepSeek 娘半夜偷偷把 SP 动态卡爆率调成了 99%，访客正在狂欢，服务器娘快冒烟了！',
+      L: { label: '顺水推舟发全站福利', d: [-18, +22, -6], msg: '访客爽翻了，但显存温度飙升！' },
+      R: { label: '连夜热修调回原爆率', d: [+14, -16, -10], msg: '服务器保住了，就是头发掉了一把。' } },
+    { day: 2, title: 'Day 2 · 斗蛐蛐大户维权', text: '有位访客在 AI 演武场重仓 10 张券压 Claude 翻车，在便签墙留言要求退票！',
+      L: { label: '坚持愿赌服输不退券', d: [+8, -10, +6], msg: '向导娘点赞：这才是真电子斗蛐蛐！' },
+      R: { label: '发 2 张安慰券息事宁人', d: [-8, +16, -4], msg: '大家夸你大气，就是差点被薅秃。' } },
+    { day: 3, title: 'Day 3 · 肥鱼催更 Steam Demo', text: '肥鱼在群里艾特你：网站整活这么花哨，独立游戏 Steam Demo 到底建文件夹了吗？',
+      L: { label: '立刻通宵搓一个 30 秒原型', d: [-12, +14, -20], msg: '原型超惊艳！但站长发量告急！' },
+      R: { label: '先画一张新动态立绘稳住大家', d: [-6, +12, -8], msg: '画作好评如潮，大饼成功续期一个月。' } },
+    { day: 4, title: 'Day 4 · 免费 KV 配额警报', text: '有人提议上线全站实时天梯榜，每秒刷新一次数据库！',
+      L: { label: '果断否决，全部改纯前端本地算', d: [+22, +6, +10], msg: 'Cloudflare 免费额度稳如泰山，省心！' },
+      R: { label: '硬上云端实时写入', d: [-30, +8, -14], msg: '不到中午 1000 次免费写入直接打爆！' } },
+    { day: 5, title: 'Day 5 · 向导娘闹罢工', text: '向导娘抱怨被访客连续狂戳 50 次头像当木鱼敲，扬言要把首页全踢进 404！',
+      L: { label: '递一杯热可可顺毛安抚', d: [+6, +12, +8], msg: '向导娘瞬间切回甜妹模式，继续兢兢业业引路～' },
+      R: { label: '给她加戏做成隐藏第 10 位 Boss', d: [-8, +18, -6], msg: '她高兴得直接跑演武场暴打 AI 娘去了！' } },
+    { day: 6, title: 'Day 6 · 神秘路人转发破圈', text: '有人把你的斗蛐蛐战绩小票发到大群里，突然涌进几百个陌生访客！',
+      L: { label: '把首页 3 步速通导览顶到最前', d: [+8, +18, -4], msg: '新访客 10 秒就看懂怎么玩，好评刷屏！' },
+      R: { label: '趁机把所有画作都加上锁', d: [+10, -28, +4], msg: '陌生人全被劝退，欧气暴跌！' } },
+    { day: 7, title: 'Day 7 · 最终上线日', text: '新版本打包完毕，马上要推送上线给全网验收了，最后怎么发版？',
+      L: { label: '双击「一键上线.bat」3 秒发版', d: [+16, +14, +14], msg: '丝滑同步 GitHub + Cloudflare，完美收官！' },
+      R: { label: '纯手动逐个文件拖进网页上传', d: [-14, -8, -22], msg: '传漏了一个 CSS 文件，连夜加班返工！' } }
+  ];
+  var rState = { idx: 0, gpu: 60, luck: 55, hair: 65, log: [] };
+
+  function exportReignsCertPNG(endTitle, endSub) {
+    var cv = document.createElement('canvas'); cv.width = 640; cv.height = 860;
+    var ctx = cv.getContext('2d');
+    var bg = ctx.createLinearGradient(0, 0, 0, 860);
+    bg.addColorStop(0, '#0f172a'); bg.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 860);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.strokeRect(26, 26, 588, 808);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('ZEZEZE CREATOR HUB · 代班站长离职证明', 320, 88);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif';
+    ctx.fillText(endTitle, 320, 210);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '21px sans-serif';
+    ctx.fillText(endSub, 320, 264);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(60, 330, 520, 220);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('⚡ 服务器健康度：' + rState.gpu + ' / 100', 320, 395);
+    ctx.fillStyle = '#f472b6';
+    ctx.fillText('🍀 访客欧气值：' + rState.luck + ' / 100', 320, 450);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText('🧑‍💻 站长剩余发量：' + rState.hair + ' / 100', 320, 505);
+    var host = typeof window.ZEZEZE_GET_HOST === 'function' ? window.ZEZEZE_GET_HOST() : 'zezeze.bbroot.com';
+    var nd = new Date();
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    ctx.fillStyle = '#94a3b8'; ctx.font = '20px sans-serif';
+    ctx.fillText(host + '  ·  ' + nd.getFullYear() + '-' + p2(nd.getMonth()+1) + '-' + p2(nd.getDate()) + ' ' + p2(nd.getHours()) + ':' + p2(nd.getMinutes()), 320, 770);
+    var a = document.createElement('a'); a.download = 'zezeze-reigns-cert.png'; a.href = cv.toDataURL('image/png'); a.click();
+  }
+
+  function renderReigns() {
+    var bars = document.getElementById('v27-reigns-bars');
+    var card = document.getElementById('v27-reigns-card');
+    var acts = document.getElementById('v27-reigns-actions');
+    if (!bars || !card || !acts) return;
+    bars.innerHTML =
+      '<div class="v27-rbar"><strong>⚡ 服务器 ' + rState.gpu + '</strong><div class="v27-rbar-track"><div class="v27-rbar-fill" style="width:' + rState.gpu + '%;background:#38bdf8"></div></div></div>' +
+      '<div class="v27-rbar"><strong>🍀 欧气 ' + rState.luck + '</strong><div class="v27-rbar-track"><div class="v27-rbar-fill" style="width:' + rState.luck + '%;background:#f472b6"></div></div></div>' +
+      '<div class="v27-rbar"><strong>🧑‍💻 发量 ' + rState.hair + '</strong><div class="v27-rbar-track"><div class="v27-rbar-fill" style="width:' + rState.hair + '%;background:#fbbf24"></div></div></div>';
+
+    var deadTitle = '';
+    var deadSub = '';
+    if (rState.gpu <= 0) { deadTitle = '💥 结局：显存烧穿进 404'; deadSub = '服务器当场冒烟，全站访客被遣返冷静室！'; }
+    else if (rState.luck <= 0) { deadTitle = '💨 结局：全站非酋大撤退'; deadSub = '访客连续十连全 R，纷纷跑路了！'; }
+    else if (rState.hair <= 0) { deadTitle = '🧑‍🦲 结局：发量清零·原地飞升'; deadSub = '站长彻底秃成光头，宣布无限期休刊！'; }
+    else if (rState.idx >= REIGNS_DECK.length) {
+      deadTitle = (rState.gpu + rState.luck + rState.hair >= 210) ? '👑 真结局：传奇独立游戏大站长' : '✨ 通关：平安熬过 7 天代班';
+      deadSub = 'Steam 愿望单暴涨，向导娘给你颁了优秀代班奖！';
+    }
+
+    if (deadTitle) {
+      card.innerHTML = '<h4 style="margin:0 0 .45rem;color:var(--accent, #d97706)">' + deadTitle + '</h4><p style="margin:0;font-size:.86rem">' + deadSub + '</p>';
+      acts.innerHTML =
+        '<button type="button" class="v27-rbtn" id="v27-reigns-export">📸 导出离职证明 PNG</button>' +
+        '<button type="button" class="v27-rbtn" id="v27-reigns-retry">🔄 再代班一次</button>';
+      document.getElementById('v27-reigns-export').onclick = function () { exportReignsCertPNG(deadTitle, deadSub); };
+      document.getElementById('v27-reigns-retry').onclick = function () { rState = { idx: 0, gpu: 60, luck: 55, hair: 65, log: [] }; renderReigns(); };
+      return;
+    }
+
+    var ev = REIGNS_DECK[rState.idx];
+    card.innerHTML = '<div style="font-size:.74rem;color:var(--accent, #d97706);margin-bottom:.3rem">' + ev.title + '（第 ' + ev.day + ' / 7 天）</div><p style="margin:0;font-size:.9rem">' + ev.text + '</p>';
+    acts.innerHTML =
+      '<button type="button" class="v27-rbtn" id="v27-r-left">👈 ' + ev.L.label + '</button>' +
+      '<button type="button" class="v27-rbtn" id="v27-r-right">👉 ' + ev.R.label + '</button>';
+    function pick(ch) {
+      rState.gpu = Math.max(0, Math.min(100, rState.gpu + ch.d[0]));
+      rState.luck = Math.max(0, Math.min(100, rState.luck + ch.d[1]));
+      rState.hair = Math.max(0, Math.min(100, rState.hair + ch.d[2]));
+      rState.idx++;
+      renderReigns();
+    }
+    document.getElementById('v27-r-left').onclick = function () { pick(ev.L); };
+    document.getElementById('v27-r-right').onclick = function () { pick(ev.R); };
+  }
+
+  function openReignsModal() {
+    var m = document.getElementById('v27-reigns-modal');
+    if (!m) return;
+    rState = { idx: 0, gpu: 60, luck: 55, hair: 65, log: [] };
+    renderReigns();
+    m.classList.add('is-open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  // --- 4. 仿《逆转裁判》全站搜证拍桌指证 ---
+  var EV_DEFS = [
+    { id: 'ev_art', name: '证物 #1：画廊灯箱里的匿名纸条', where: '去画廊点开任意画作灯箱，点底部「🔍 收集证物」', href: 'gallery.html#view=gallery' },
+    { id: 'ev_post', name: '证物 #2：AI 圈长文里的可疑封号记录', where: '打开《AI 圈》长文，在文末安利栏点「🔍 收集证物」', href: 'posts/ai-circle.html' },
+    { id: 'ev_arena', name: '证物 #3：演武场里的红温飞踢鞋印', where: '打开 AI 演武场点开任意角色面板，点「🔍 收集证物」', href: 'gallery.html#open=arena' }
+  ];
+
+  function openCourtModal() {
+    var m = document.getElementById('v27-court-modal');
+    var b = document.getElementById('v27-court-body');
+    if (!m || !b) return;
+    var cf = readCrossFlags();
+    var evs = Array.isArray(cf.evidence) ? cf.evidence : [];
+    var allGot = EV_DEFS.every(function (e) { return evs.indexOf(e.id) !== -1; });
+    var listHtml = '<div class="v27-ev-list">' + EV_DEFS.map(function (e) {
+      var got = evs.indexOf(e.id) !== -1;
+      return '<div class="v27-ev-item' + (got ? ' is-got' : '') + '"><div><strong>' + (got ? '✅ ' : '🔒 ') + e.name + '</strong><div style="font-size:.74rem;color:var(--muted);margin-top:2px">' + (got ? '已收入证物袋' : e.where) + '</div></div>' + (got ? '' : '<a class="btn-ghost" href="' + e.href + '" style="padding:.25rem .6rem;font-size:.74rem;white-space:nowrap">去搜证 →</a>') + '</div>';
+    }).join('') + '</div>';
+
+    if (cf.goldenSkin) {
+      b.innerHTML = '<p style="font-size:.86rem;font-weight:700;color:var(--accent, #f59e0b);margin-top:0">⚖️ 本案已结案！你已成功指证真凶并永久解锁【向导娘 · 星穹金装皮肤】！</p>' + listHtml;
+    } else if (!allGot) {
+      b.innerHTML = '<p style="font-size:.85rem;color:var(--muted);margin-top:0">案件《谁藏起了站长的最新隐藏原画？》——目前证物收集进度 <strong>' + evs.length + ' / 3</strong>。集齐全部 3 条证物即可当庭拍桌喊「异议！」解锁向导娘专属【星穹金装皮肤】+ 5 张祈愿券！</p>' + listHtml;
+    } else {
+      b.innerHTML =
+        '<p style="font-size:.86rem;font-weight:700;color:var(--accent, #f59e0b);margin-top:0">⚖️ 证物已集齐！向导娘在证人席上辩称：「我今天一直乖乖待在首页引路，根本没离开过半步！」——请出示打脸她的决定性证物：</p>' +
+        listHtml +
+        '<div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.8rem">' +
+          '<button type="button" class="v27-rbtn" data-obj="ev_art">👉 出示：匿名纸条</button>' +
+          '<button type="button" class="v27-rbtn" data-obj="ev_post">👉 出示：封号记录</button>' +
+          '<button type="button" class="v27-rbtn" data-obj="ev_arena">💥 拍桌异议！出示：红温飞踢鞋印</button>' +
+        '</div>' +
+        '<div id="v27-court-res" style="margin-top:.75rem;font-size:.84rem"></div>';
+      b.querySelectorAll('[data-obj]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pick = btn.getAttribute('data-obj');
+          var resEl = document.getElementById('v27-court-res');
+          if (pick === 'ev_arena') {
+            cf.goldenSkin = true;
+            saveCrossFlags(cf);
+            grantTickets(5);
+            if (stageEl) stageEl.classList.add('is-golden-skin');
+            resEl.innerHTML = '<strong style="color:#34d399">💥 异议成立！！</strong> 向导娘当场破防认罪：「好啦好啦！是我偷偷跑演武场把原画藏进地下室想当 Boss 奖励的……给你换上【星穹金装皮肤】外加 +5 张祈愿券，饶了我吧！」';
+            appendBotMsg('⚖️ 呜呜被你当庭拍桌抓包了……已为你永久换上【向导娘 · 星穹金装皮肤】并送上 +5 张祈愿券！✨');
+          } else {
+            resEl.innerHTML = '<span style="color:#f87171">❌ 向导娘得意一笑：「这条证物可证明不了我离开过首页哦，再仔细看看哪条证物跟我的动作有关！」</span>';
+          }
+        });
+      });
+    }
+    m.classList.add('is-open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+
+  // --- 5. 杂货铺 5 色提取器一键给当前网页换肤 ---
+  var applyPalBtn = document.getElementById('v27-apply-pal-btn');
+  var resetPalBtn = document.getElementById('v27-reset-pal-btn');
+  var palInputV27 = document.getElementById('v25-pal-file');
+  var palOutV27 = document.getElementById('v25-swatches');
+  if (palInputV27 && applyPalBtn && resetPalBtn) {
+    palInputV27.addEventListener('change', function () {
+      setTimeout(function () {
+        if (palOutV27 && palOutV27.children.length > 0) {
+          applyPalBtn.style.display = 'inline-flex';
+          resetPalBtn.style.display = 'inline-flex';
+        }
+      }, 260);
+    });
+    applyPalBtn.addEventListener('click', function () {
+      var swatches = palOutV27 ? Array.prototype.slice.call(palOutV27.querySelectorAll('button, div, span')).map(function (el) {
+        var m = (el.textContent || '').match(/#[0-9a-fA-F]{6}/);
+        return m ? m[0] : '';
+      }).filter(Boolean) : [];
+      if (!swatches.length) return;
+      if (window.ZEZEZE_V28 && window.ZEZEZE_V28.saveAndApplyPalette) {
+        window.ZEZEZE_V28.saveAndApplyPalette(swatches);
+      } else {
+        document.documentElement.style.setProperty('--accent', swatches[0]);
+        if (swatches[1]) document.documentElement.style.setProperty('--accent-2', swatches[1]);
+      }
+      if (stageEl) stageEl.style.borderColor = swatches[0];
+      applyPalBtn.textContent = '✅ 已全站贯通定制配色！';
+      setTimeout(function () { applyPalBtn.textContent = '🎨 把这组配色临时套用到网页'; }, 2000);
+    });
+    resetPalBtn.addEventListener('click', function () {
+      if (window.ZEZEZE_V28 && window.ZEZEZE_V28.resetSavedPalette) {
+        window.ZEZEZE_V28.resetSavedPalette();
+      } else {
+        document.documentElement.style.removeProperty('--accent');
+        document.documentElement.style.removeProperty('--accent-2');
+      }
+      if (stageEl) stageEl.style.borderColor = '';
+      appendBotMsg('♻️ 已恢复默认星轨配色啦！');
+    });
+  }
+
+  // Expose homepage hooks for terminal-os.js
+  window.ZEZEZE_HOME = {
+    openReigns: openReignsModal,
+    openCourt: openCourtModal,
+    mascotSay: appendBotMsg,
+    adjustMood: adjustMood
+  };
+  function dispatchHomeOpenHash() {
+    if (location.hash === '#open=reigns') openReignsModal();
+    else if (location.hash === '#open=court') openCourtModal();
+  }
+  if (location.hash === '#open=reigns' || location.hash === '#open=court') setTimeout(dispatchHomeOpenHash, 320);
+  window.addEventListener('hashchange', dispatchHomeOpenHash);
 
 })();

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="页面未找到 — 返回 zezeze · 个人创作基地首页。">
   <title>404 · 星轨迷航 · zezeze 个人创作基地</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=25.0">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=25.0">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=25.0">
-  <link rel="stylesheet" href="assets/css/core.css?v=25.0">
+  <link rel="shortcut icon" data-root-href="assets/brand/favicon.ico?v=28.3" href="/assets/brand/favicon.ico?v=28.3">
+  <link rel="icon" type="image/png" sizes="256x256" data-root-href="assets/brand/favicon-256.png?v=28.3" href="/assets/brand/favicon-256.png?v=28.3">
+  <link rel="apple-touch-icon" data-root-href="assets/brand/apple-touch-icon.png?v=28.3" href="/assets/brand/apple-touch-icon.png?v=28.3">
+  <link rel="stylesheet" data-root-href="assets/css/v28-studio.css?v=28.3" href="/assets/css/v28-studio.css?v=28.3">
+  <script>(function(){if(location.protocol==='file:'){document.querySelectorAll('link[data-root-href]').forEach(function(l){l.setAttribute('href',l.getAttribute('data-root-href'));});}})();</script>
   <script>
     (function () {
       try {
@@ -18,180 +19,323 @@
     })();
   </script>
   <style>
-    body {
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg-base: #070b18;
+      --bg-grad: radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.20), transparent 46%),
+                 radial-gradient(circle at 82% 80%, rgba(244, 114, 182, 0.18), transparent 48%),
+                 linear-gradient(155deg, #070b18 0%, #0d1428 52%, #13112a 100%);
+      --card-bg: rgba(15, 22, 43, 0.86);
+      --card-border: rgba(148, 163, 184, 0.24);
+      --card-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --btn-bg: rgba(30, 41, 59, 0.82);
+      --btn-border: rgba(148, 163, 184, 0.30);
+      --btn-hover: rgba(56, 189, 248, 0.18);
+      --primary-bg: linear-gradient(135deg, #38bdf8, #818cf8 55%, #f472b6);
+      --primary-fg: #081020;
+      --hint-fg: #fde68a;
+      --hint-bg: rgba(251, 191, 36, 0.15);
+      --hint-bd: rgba(251, 191, 36, 0.36);
+      --code-bg: rgba(56, 189, 248, 0.14);
+      --code-fg: #7dd3fc;
+    }
+    html[data-theme="light"] {
+      --bg-base: #f5f1e8;
+      --bg-grad: radial-gradient(circle at 18% 18%, rgba(251, 191, 36, 0.22), transparent 46%),
+                 radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.14), transparent 48%),
+                 linear-gradient(155deg, #faf6ee 0%, #f3ece0 55%, #ece6f4 100%);
+      --card-bg: rgba(255, 252, 246, 0.92);
+      --card-border: rgba(180, 130, 62, 0.26);
+      --card-shadow: 0 24px 64px rgba(64, 46, 22, 0.12);
+      --text: #1e2433;
+      --muted: #475569;
+      --subtle: #64748b;
+      --btn-bg: rgba(255, 255, 255, 0.92);
+      --btn-border: rgba(148, 126, 94, 0.28);
+      --btn-hover: rgba(251, 191, 36, 0.18);
+      --primary-bg: linear-gradient(135deg, #2563eb, #7c3aed 60%, #db2777);
+      --primary-fg: #ffffff;
+      --hint-fg: #92400e;
+      --hint-bg: rgba(217, 119, 6, 0.12);
+      --hint-bd: rgba(217, 119, 6, 0.34);
+      --code-bg: rgba(37, 99, 235, 0.10);
+      --code-fg: #1d4ed8;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 2rem 1.2rem;
+      background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 3.5vw, 2.8rem);
       text-align: center;
     }
+
     .lost-card {
       position: relative;
-      max-width: 540px;
-      width: 100%;
-      padding: 2.3rem 1.85rem 2rem;
-      border-radius: 24px;
-      border: 1px solid rgba(251, 191, 36, 0.34);
-      background: rgba(15, 21, 42, 0.84);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      width: min(760px, 92vw);
+      padding: clamp(2.1rem, 4.8vw, 3.4rem) clamp(1.35rem, 4.2vw, 3.1rem) clamp(1.8rem, 4vw, 2.8rem);
+      border-radius: 28px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--card-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
     .lost-theme-btn {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      padding: 0.32rem 0.72rem;
+      top: 18px;
+      right: 18px;
+      padding: 0.42rem 0.9rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
       color: var(--text);
-      font-size: 0.76rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
+    .lost-theme-btn:hover { transform: translateY(-1px); background: var(--btn-hover); }
+
     .lost-avatar-btn {
       position: relative;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.5rem;
       background: none;
       border: none;
       padding: 0;
       cursor: pointer;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.9rem;
     }
     .lost-avatar {
-      width: 96px;
-      height: 96px;
+      width: clamp(96px, 11vw, 126px);
+      height: clamp(96px, 11vw, 126px);
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid #fbbf24;
-      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.25);
+      border: 3px solid #fbbf24;
+      background: rgba(15, 23, 42, 0.4);
+      box-shadow: 0 12px 32px rgba(251, 191, 36, 0.28);
       transition: transform 0.22s ease;
     }
     .lost-avatar-btn:hover .lost-avatar { transform: scale(1.06) rotate(-3deg); }
     .lost-avatar-hint {
-      font-size: 0.72rem;
-      color: #fde68a;
-      padding: 0.16rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--hint-fg);
+      padding: 0.24rem 0.78rem;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-bd);
     }
+
     .lost-code {
-      font-size: 3.4rem;
+      font-size: clamp(3.4rem, 7vw, 5.2rem);
       font-weight: 900;
       margin: 0;
-      line-height: 1.05;
-      background: linear-gradient(120deg, #fde68a, #f472b6, #38bdf8);
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+      background: linear-gradient(120deg, #fde68a, #f472b6 50%, #38bdf8);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
     }
-    .lost-quote {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.65;
-      margin: 0.75rem 0 1.25rem;
+    html[data-theme="light"] .lost-code {
+      background: linear-gradient(120deg, #d97706, #db2777 50%, #2563eb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
+
+    .lost-sub {
+      font-size: clamp(1.06rem, 2.2vw, 1.32rem);
+      font-weight: 800;
+      color: var(--text);
+      margin: 0.55rem 0 0;
+      line-height: 1.45;
+    }
+
+    .lost-quote {
+      max-width: 560px;
+      margin: 0.85rem auto 1.6rem;
+      color: var(--muted);
+      font-size: clamp(0.92rem, 1.6vw, 1.02rem);
+      line-height: 1.75;
+    }
+
     .lost-rescue-msg {
       display: none;
-      margin: 0 auto 1.25rem;
-      padding: 0.62rem 0.95rem;
-      border-radius: 12px;
-      font-size: 0.84rem;
+      max-width: 560px;
+      margin: 0 auto 1.4rem;
+      padding: 0.72rem 1.05rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
       font-weight: 700;
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: var(--hint-fg);
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-bd);
     }
     .lost-rescue-msg.show { display: block; }
+
     .lost-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.65rem;
+      gap: 0.8rem;
+      margin-top: 0.4rem;
     }
-    html[data-theme="light"] .lost-card {
-      background: rgba(252, 249, 242, 0.94);
-      border-color: rgba(180, 122, 34, 0.32);
-      box-shadow: 0 22px 54px rgba(60, 45, 25, 0.14);
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.72rem 1.3rem;
+      border-radius: 999px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
-    html[data-theme="light"] .lost-theme-btn {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(120, 96, 62, 0.24);
-      color: #2c241b;
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      background: var(--btn-hover);
+      border-color: #38bdf8;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.20);
     }
-    html[data-theme="light"] .lost-code {
-      background: linear-gradient(120deg, #9a5b13, #b45309, #2563eb);
-      -webkit-background-clip: text;
-      color: transparent;
+    .pill-btn.primary {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      border-color: transparent;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
     }
-    html[data-theme="light"] .lost-avatar-hint,
-    html[data-theme="light"] .lost-rescue-msg {
-      color: #8c5310;
-      background: rgba(180, 122, 34, 0.13);
-      border-color: rgba(180, 122, 34, 0.32);
+    .pill-btn.primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 32px rgba(244, 114, 182, 0.34);
     }
-  @keyframes kickLandBounce{0%{transform:translateY(-42px) scale(0.86) rotate(-5deg);opacity:0}55%{transform:translateY(10px) scale(1.03) rotate(2deg);opacity:1}80%{transform:translateY(-4px) scale(0.99)}100%{transform:none;opacity:1}}
-    .lost-card.is-kicked-in{animation:kickLandBounce .62s cubic-bezier(.22,1,.36,1) both;border-color:rgba(248,113,113,.65);box-shadow:0 24px 64px rgba(239,68,68,.28)}
+
+    .lost-clue {
+      margin: 1.55rem 0 0;
+      font-size: 0.78rem;
+      color: var(--subtle);
+      line-height: 1.6;
+    }
+    .lost-clue code {
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    @keyframes kickLandBounce {
+      0% { transform: translateY(-42px) scale(0.88) rotate(-4deg); opacity: 0; }
+      55% { transform: translateY(10px) scale(1.02) rotate(1.5deg); opacity: 1; }
+      80% { transform: translateY(-4px) scale(0.99); }
+      100% { transform: none; opacity: 1; }
+    }
+    .lost-card.is-kicked-in {
+      animation: kickLandBounce 0.62s cubic-bezier(.22, 1, .36, 1) both;
+      border-color: rgba(248, 113, 113, 0.68);
+      box-shadow: 0 28px 72px rgba(239, 68, 68, 0.24), var(--card-shadow);
+    }
+
+    @media (max-width: 600px) {
+      .lost-card { width: 96vw; border-radius: 22px; }
+      .lost-actions { flex-direction: column; }
+      .pill-btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <main class="lost-card">
     <button type="button" class="lost-theme-btn" id="lost-theme-btn" aria-label="切换明暗主题">☀️ 白昼</button>
     <button type="button" class="lost-avatar-btn" id="lost-avatar-btn" title="戳戳领航员领取迷航补给">
-      <img class="lost-avatar" id="lost-img" src="assets/media/ai/deepseek.webp" alt="AI 迷航领航员">
+      <img class="lost-avatar" id="lost-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="AI 迷航领航员">
       <span class="lost-avatar-hint" id="lost-avatar-hint">🧭 戳我领迷航补贴</span>
     </button>
     <h1 class="lost-code">404</h1>
-    <p style="font-size:1.05rem;font-weight:800;margin:0.25rem 0 0">哎呀，星轨跃迁偏离航道了</p>
-    <p class="lost-quote" id="lost-quote">「这页画作还没被抽出来，先回主舰桥吧！」</p>
+    <p class="lost-sub" id="lost-sub">哎呀，星轨跃迁偏离航道了</p>
+    <p class="lost-quote" id="lost-quote">「这页内容还没被抽出来，先回主舰桥吧！」</p>
     <div class="lost-rescue-msg" id="lost-rescue-msg" role="status"></div>
-    <div class="lost-actions">
+    <div class="lost-actions" id="lost-actions">
       <a class="pill-btn primary" href="index.html">🏠 返回引导首页</a>
       <a class="pill-btn" href="gallery.html">🎴 进入抽卡画廊</a>
-      <a class="pill-btn" href="posts/comfyui-gallery.html">🎴 去逛作品图鉴</a>
+      <a class="pill-btn" href="posts/comfyui-gallery.html">🖼 去逛作品图鉴</a>
       <a class="pill-btn" href="posts/ai-circle.html">⚔️ 看 AI 圈长文</a>
     </div>
-      <p style="margin:1.1rem 0 0;font-size:.7rem;color:var(--muted);opacity:.55">✦ 隐藏暗号碎片 CLUE #2：<code>404</code>（集齐三段去首页输入框敲进去试试）</p>
+    <p class="lost-clue">✦ 隐藏暗号碎片 CLUE #2：<code>404</code>（集齐三段去首页输入框或 <code>~</code> 终端敲进去试试）</p>
   </main>
+
   <script>
     (function () {
+      var BASE = location.protocol === 'file:' ? '' : '/';
+      function resolveUrl(p) { return BASE + p.replace(/^\/+/, ''); }
+
       var list = [
-        { name: 'DeepSeek 鲸鱼女仆', img: 'assets/media/ai/deepseek.webp', q: '【DeepSeek 鲸鱼女仆】这页走丢啦，不如回首页来一发 8 券省钱十连压压惊～' },
+        { name: 'DeepSeek 鲸鱼女仆', img: 'assets/media/ai/deepseek.webp', q: '【DeepSeek 鲸鱼女仆】这页走丢啦，不如回首页来一发省钱十连压压惊～' },
         { name: 'Claude 大小姐', img: 'assets/media/ai/claude.webp', q: '【Claude 大小姐】您访问的路径触发了 404 结界，喝口红茶后请返回安全航道。' },
         { name: 'Gemini 异瞳猫娘', img: 'assets/media/ai/gemini.webp', q: '【Gemini 异瞳猫娘】哪怕展开百万上下文也没找到这页喵，回首页看看画吧！' },
         { name: 'GPT 龙娘', img: 'assets/media/ai/gpt.webp', q: '【GPT 龙娘】此处空无一物，开服元老带你一键传回主舰桥～' },
-        { name: 'Grok 火星阔少', img: 'assets/media/ai/grok.webp', q: '【Grok 火星阔少】这页飞去火星了！回首页找我答题，我直接给你开无限祈愿 🚀' },
-        { name: '豆包 元气小厨', img: 'assets/media/ai/doubao.webp', q: '【豆包】走错包间啦！回首页玩两局小游戏顺便领双倍祈愿券吧 🥟' },
-        { name: 'Kimi 夜航学姐', img: 'assets/media/ai/kimi.webp', q: '【Kimi】这页翻完了也没找到正文，慢慢切回首页继续夜航吧 🌙' },
-        { name: '千问 算力总管', img: 'assets/media/ai/qwen.webp', q: '【千问】路径校验未命中，已为你规划回首页的最短星轨 ⚡' },
-        { name: '智谱 GLM 机关师', img: 'assets/media/ai/glm.webp', q: '【智谱 GLM】这格拼图暂时空缺，戳一下我的头像领完搜救券再回航吧 🧩' }
+        { name: 'Grok 大斧娘', img: 'assets/media/ai/grok.webp', q: '【Grok 大斧娘】这页飞去火星了！回首页找我答题，我直接给你开无限祈愿 🚀' },
+        { name: '豆包 / Seed', img: 'assets/media/ai/doubao.webp', q: '【豆包】走错包间啦！回首页玩两局小游戏顺便领双倍祈愿券吧 ✨' },
+        { name: 'Kimi 星空大小姐', img: 'assets/media/ai/kimi.webp', q: '【Kimi】这页翻完了也没找到正文，慢慢切回首页继续夜航吧 🌙' },
+        { name: 'Qwen 国风谋士', img: 'assets/media/ai/qwen.webp', q: '【Qwen】路径校验未命中，已为你规划回首页的最短星轨 ⚡' },
+        { name: 'GLM 狼耳女仆', img: 'assets/media/ai/glm.webp', q: '【GLM】这格拼图暂时空缺，戳一下我的头像领完搜救券再回航吧 🧩' }
       ];
       var pick = list[Math.floor(Math.random() * list.length)];
       var imgEl = document.getElementById('lost-img');
-      imgEl.src = pick.img;
+      imgEl.src = resolveUrl(pick.img);
       imgEl.alt = pick.name;
       document.getElementById('lost-quote').textContent = pick.q;
 
-      // V25.0 联动：被首页吉祥物红温踹进 404 的专属闭环彩蛋
-      if (String(location.search || '').indexOf('from=mascot_angry') !== -1) {
-        var codeEl = document.querySelector('.lost-code');
-        var subEl = codeEl && codeEl.nextElementSibling;
-        var cardEl = document.querySelector('.lost-card'); if (cardEl) cardEl.classList.add('is-kicked-in');
-        if (subEl) subEl.textContent = '💥 砰！你把首页吉祥物惹毛，被一脚踹进 404 啦！';
-        document.getElementById('lost-quote').textContent = '【' + pick.name + '】别怕别怕，首页那位就是嘴硬心软～先戳上面头像领安慰券，点下面回去道个歉，她还会倒贴你和好礼呢！';
-        var acts = document.querySelector('.lost-actions');
-        if (acts) {
-          acts.innerHTML =
-            '<a class="pill-btn primary" href="index.html?apologize=1">💐 回去向吉祥物道歉（领和好礼）</a>' +
-            '<a class="pill-btn" href="gallery.html">🎴 先溜去抽卡画廊</a>' +
-            '<a class="pill-btn" href="posts/ai-circle.html">⚔️ 看 AI 圈长文</a>';
-        }
+      // 修正嵌套路径下的链接跳转
+      if (BASE === '/') {
+        document.querySelectorAll('#lost-actions a[href]').forEach(function (a) {
+          var h = a.getAttribute('href');
+          if (h && !/^(?:https?:|\/|#)/.test(h)) a.setAttribute('href', '/' + h);
+        });
       }
 
+      // V25.0 联动：被首页吉祥物红温踹进 404 的专属闭环彩蛋
+      if (String(location.search || '').indexOf('from=mascot_angry') !== -1) {
+        var subEl = document.getElementById('lost-sub');
+        var cardEl = document.querySelector('.lost-card');
+        if (cardEl) cardEl.classList.add('is-kicked-in');
+        if (subEl) subEl.textContent = '💥 砰！你把首页向导娘惹毛，被一脚踹进 404 啦！';
+        document.getElementById('lost-quote').textContent = '【' + pick.name + '】别怕别怕，首页那位就是嘴硬心软～先戳上面头像领安慰券，点下面回去道个歉，她还会倒贴你和好礼呢！';
+        var acts = document.getElementById('lost-actions');
+        if (acts) {
+          acts.innerHTML =
+            '<a class="pill-btn primary" href="' + resolveUrl('index.html?apologize=1') + '">💐 回去向向导娘道歉（领和好礼）</a>' +
+            '<a class="pill-btn" href="' + resolveUrl('gallery.html') + '">🎴 先溜去抽卡画廊</a>' +
+            '<a class="pill-btn" href="' + resolveUrl('posts/ai-circle.html') + '">⚔️ 看 AI 圈长文</a>';
+        }
+      }
 
       // 主题切换同步
       var themeBtn = document.getElementById('lost-theme-btn');
@@ -217,9 +361,7 @@
       function hasClaimedToday() {
         try { return localStorage.getItem(RESCUE_KEY) === today; } catch (e) { return false; }
       }
-      if (hasClaimedToday()) {
-        hintEl.textContent = '✓ 今日搜救券已入账';
-      }
+      if (hasClaimedToday()) hintEl.textContent = '✓ 今日搜救券已入账';
 
       document.getElementById('lost-avatar-btn').addEventListener('click', function () {
         if (hasClaimedToday()) {
@@ -242,6 +384,60 @@
           msgEl.classList.add('show');
         }
       });
+
+      // 按需加载全站极客终端（自适应本地与线上路径）
+      ['assets/js/site-data.js?v=28.3', 'assets/js/terminal-os.js?v=28.3', 'assets/js/v28-studio.js?v=28.3'].forEach(function (src) {
+        var s = document.createElement('script');
+        s.src = resolveUrl(src);
+        s.defer = true;
+        document.body.appendChild(s);
+      });
+    })();
+  </script>
+
+  <script>
+    /* V27.0 仿《史丹利的寓言》404 记仇三阶段异变（纯前端本地读取 angryTrips） */
+    (function () {
+      if (location.search.indexOf('from=mascot_angry') === -1) return;
+      var trips = 1;
+      try {
+        var st = JSON.parse(localStorage.getItem('zezeze_mascot_v22') || '{}');
+        trips = Math.max(1, Number(st.angryTrips) || 1);
+      } catch (e) {}
+      var apBtn = document.querySelector('a[href*="apologize=1"]');
+      var subEl = document.getElementById('lost-sub');
+      if (trips === 2 && apBtn) {
+        var dodges = 0;
+        apBtn.style.transition = 'transform 0.18s ease';
+        apBtn.addEventListener('mouseenter', function () {
+          if (dodges < 3) {
+            dodges++;
+            var dx = (dodges % 2 === 0 ? -1 : 1) * (42 + dodges * 18);
+            var dy = (dodges % 2 === 1 ? -24 : 20);
+            apBtn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+            if (subEl) subEl.textContent = '😏 第 2 次被踹进来还想轻松溜回去？追到按钮再说吧！（已逃跑 ' + dodges + '/3 次）';
+          } else {
+            apBtn.style.transform = 'translate(0,0)';
+          }
+        });
+      } else if (trips >= 3) {
+        document.documentElement.style.filter = 'grayscale(1) contrast(1.25)';
+        document.body.style.fontFamily = 'monospace';
+        var fixBtn = document.createElement('button');
+        fixBtn.type = 'button';
+        fixBtn.textContent = '🛠️ 认错并帮向导娘把 CSS 拼回去';
+        fixBtn.style.cssText = 'margin:14px auto;display:block;padding:10px 18px;border:2px dashed currentColor;background:transparent;color:var(--text);font-family:monospace;cursor:pointer;border-radius:10px;';
+        if (apBtn) apBtn.style.display = 'none';
+        if (subEl) subEl.textContent = '🧱【第四面墙警报 · 第 ' + trips + ' 次进 404】我把界面拆成黑白线框了，帮我拼回去才放你走！';
+        if (apBtn && apBtn.parentNode) apBtn.parentNode.insertBefore(fixBtn, apBtn);
+        fixBtn.addEventListener('click', function () {
+          document.documentElement.style.filter = '';
+          document.body.style.fontFamily = '';
+          fixBtn.remove();
+          if (apBtn) apBtn.style.display = '';
+          if (subEl) subEl.textContent = '哼，这还差不多！界面给你拼回去了，快点下面的按钮回首页吧～';
+        });
+      }
     })();
   </script>
 </body>

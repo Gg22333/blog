@@ -999,3 +999,116 @@ dialog.v15-hub-dialog::backdrop {
 @media (max-width: 700px) {
   .v162-theme-strip { grid-template-columns: 1fr; }
 }
+
+/* === V28.3 演武场出手顺序行动条 + 过渡打击/前冲/闪避动画 === */
+.v19-turn-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.72rem;
+  margin-bottom: 0.65rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  font-size: 0.76rem;
+}
+html[data-theme="light"] .v19-turn-bar {
+  background: rgba(255, 252, 245, 0.94);
+  border-color: rgba(180, 122, 34, 0.28);
+  color: #2c241b;
+}
+.v19-tb-mod {
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-theme="light"] .v19-tb-mod {
+  background: rgba(180, 122, 34, 0.14);
+  color: #92400e;
+  border-color: rgba(180, 122, 34, 0.34);
+}
+.v19-tb-queue {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.v19-tb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.48rem 0.18rem 0.22rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.v19-tb-chip.side-a { border-color: rgba(56, 189, 248, 0.48); }
+.v19-tb-chip.side-b { border-color: rgba(244, 63, 94, 0.48); }
+.v19-tb-chip.is-now {
+  transform: scale(1.08);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(236, 72, 153, 0.24));
+  border-color: #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.38);
+}
+.v19-tb-chip img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.v19-tb-chip b { font-size: 0.7rem; color: #fbbf24; }
+.v19-tb-chip em { font-style: normal; font-weight: 700; }
+html[data-theme="light"] .v19-tb-chip { background: rgba(255, 255, 255, 0.9); color: #1f2430; }
+html[data-theme="light"] .v19-tb-chip b { color: #b45309; }
+.v19-tb-arr { opacity: 0.45; font-weight: 900; }
+
+/* 战斗卡片平滑过渡动画 */
+.v15-fighter {
+  transition: transform 0.28s cubic-bezier(.22, 1, .36, 1), box-shadow 0.28s ease, border-color 0.25s ease, opacity 0.3s ease;
+}
+.v15-fighter .v15-hp-fill,
+.v15-fighter .v19-shield-fill,
+.v15-fighter .v19-enr-fill {
+  transition: width 0.38s cubic-bezier(.22, 1, .36, 1);
+}
+.v15-fighter.is-acting {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 10px 26px rgba(251, 191, 36, 0.22) !important;
+  transform: translateY(-2px);
+}
+@keyframes v28LungeA {
+  0% { transform: translateX(0) scale(1); }
+  38% { transform: translateX(24px) scale(1.04); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes v28LungeB {
+  0% { transform: translateX(0) scale(1); }
+  38% { transform: translateX(-24px) scale(1.04); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes v28CritShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1.2deg); box-shadow: 0 0 22px rgba(251, 191, 36, 0.7); }
+  45% { transform: translateX(8px) rotate(1.2deg); }
+  70% { transform: translateX(-5px); }
+}
+@keyframes v28Dodge {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  40% { transform: translateY(-8px) scale(0.96); opacity: 0.65; }
+}
+@keyframes v28HealPulse {
+  0%, 100% { box-shadow: none; }
+  45% { box-shadow: 0 0 20px rgba(52, 211, 153, 0.55); }
+}
+.v15-fighter.lunge-a { animation: v28LungeA 0.44s cubic-bezier(.22, 1, .36, 1); }
+.v15-fighter.lunge-b { animation: v28LungeB 0.44s cubic-bezier(.22, 1, .36, 1); }
+.v15-fighter.crit-hit { animation: v28CritShake 0.44s ease; }
+.v15-fighter.dodge { animation: v28Dodge 0.42s ease; }
+.v15-fighter.heal-fx { animation: v28HealPulse 0.48s ease; }

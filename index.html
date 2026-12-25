@@ -4,15 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>zezeze · 个人创作基地｜画廊 · 独立游戏 · 随笔 · AI 演武场</title>
-  <meta name="description" content="zezeze 的个人创作基地：收录原创画作、20 帧动态立绘、AI 圈观察随笔、自研独立游戏企划，以及抽卡图鉴与 AI 电子斗蛐蛐小玩法。">
+  <meta name="description" content="zezeze 的个人创作基地：收录精选画作、20 帧动态立绘、AI 圈观察随笔、自研独立游戏企划，以及抽卡图鉴与 AI 电子斗蛐蛐小玩法。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="zezeze · 个人创作基地">
-  <meta property="og:description" content="原创画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
-  <meta property="og:image" content="assets/brand/og-cover.jpg">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=25.0">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=25.0">
-  <link rel="stylesheet" href="assets/css/home.css?v=25.0">
+  <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
+  <meta property="og:url" content="https://zezeze.bbroot.com/">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=28.3">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
+  <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=28.3">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=28.3">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=28.3">
+  <link rel="stylesheet" href="assets/css/home.css?v=28.3">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=28.3">
 </head>
 <body>
   <header class="home-header">
@@ -40,7 +48,7 @@
           <div class="hero-status-row"><span class="hero-kicker">✦ ZEZEZE CREATOR HUB · 个人创作基地</span><div class="owner-live-pill" id="home-owner-status" title="站长实时在线状态"><span class="live-dot is-green" id="ost-dot-el"></span><span id="ost-text-el">爆肝写独立游戏中</span></div></div>
           <h1 class="hero-title">欢迎来到 <span class="grad">zezeze</span> 的<br>个人画廊与创作小站</h1>
           <p class="hero-lead">
-            这里用来安放我折腾的原创画作、动态立绘、AI 圈观察随笔，以及未来的自研独立游戏与宣传页；顺带还做了一套抽卡图鉴、小游戏和 AI 电子斗蛐蛐。想看什么直接点，绝不迷路。
+            这里用来安放我折腾的精选画作、动态立绘、AI 圈观察随笔，以及未来的自研独立游戏与宣传页；顺带还做了一套抽卡图鉴、小游戏和 AI 电子斗蛐蛐。想看什么直接点，绝不迷路。
           </p>
           <div class="hero-cta-row">
             <a class="btn-primary" href="gallery.html">🎴 进入抽卡画廊</a>
@@ -48,10 +56,10 @@
             <a class="btn-ghost" href="gallery.html#open=arena">🏟 玩 AI 电子斗蛐蛐</a>
           </div>
           <div class="hero-stats">
-            <span>🖼 <strong>35</strong> 幅原创画作</span>
-            <span>✨ <strong>3</strong> 张隐藏动态立绘</span>
-            <span>🏟 <strong>9</strong> 位 AI 娘演武场</span>
-            <span>📝 <strong>2</strong> 篇深度长文随笔</span>
+            <span>🖼 <strong>星穹集换画廊</strong></span>
+            <span>✨ <strong>隐藏动态立绘</strong></span>
+            <span>🏟 <strong>AI 娘演武场</strong></span>
+            <span>📝 <strong>深度观察随笔</strong></span>
           </div>
         </div>
 
@@ -71,6 +79,8 @@
                 <span class="mascot-mood-pill" id="mascot-mood-pill">😊 元气向导</span>
                 <span class="mascot-aff-pill" id="mascot-aff-pill">Lv.1 初识</span>
                 <button type="button" class="mascot-ach-pill" id="mascot-ach-btn" title="查看向导攻略成就">🏆 <span id="mascot-ach-count">0/6</span></button>
+                <button type="button" class="mascot-ach-pill" id="mascot-theater-btn" title="切换 Galgame 全屏沉浸剧场模式">🎭 剧场</button>
+                <button type="button" class="mascot-ach-pill" id="mascot-term-btn" title="打开全站极客虚拟终端 (~)" onclick="window.ZEZEZE_TERM&&window.ZEZEZE_TERM.toggle()">&gt;_ 终端</button>
               </div>
               <div class="mascot-mood-meter" title="心情值会影响她的语气：高心情更甜，低心情更毒舌，归零会被踢进 404">
                 <span class="mood-label">心情 <strong id="mascot-mood-val">68</strong></span>
@@ -98,9 +108,48 @@
           <!-- 仿 LLM 底部输入框 -->
           <form class="mascot-input-bar" id="mascot-input-form" autocomplete="off">
             <button type="button" class="mascot-drawer-toggle" id="mascot-drawer-toggle" title="展开/收起快捷选项" aria-label="展开或收起快捷选项">✦</button>
-            <input type="text" id="mascot-input" class="mascot-input" maxlength="80" placeholder="点此展开快捷选项，或输关键字（如：画廊/斗蛐蛐/Steam）…">
+            <input type="text" id="mascot-input" class="mascot-input" maxlength="80" placeholder="输入关键字（如：画廊/斗蛐蛐/终端），或点左侧 ✦ 展开快捷选项…">
             <button type="submit" class="mascot-send-btn" id="mascot-send-btn" aria-label="发送">发送</button>
           </form>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- V26.0 第一次来？10 秒速通本站精华 -->
+    <section class="v26-tour-sec" id="v26-first-timer" aria-label="新人 3 步速通导览">
+      <div class="wrap">
+        <div class="v26-tour-bar">
+          <div class="v26-tour-head">
+            <span class="v26-tour-pill">✨ 第一次来？</span>
+            <strong>3 步速通本站最好玩的 3 个彩蛋（免登录打开即玩）</strong>
+          </div>
+          <div class="v26-tour-grid">
+            <a class="v26-tour-card" href="gallery.html#view=gallery">
+              <span class="v26-step">01</span>
+              <div>
+                <strong>10 秒看会动的隐藏卡</strong>
+                <small>直达纯享画廊，点开 20 帧循环动态异画与 3D 展柜</small>
+              </div>
+              <span class="v26-go">→</span>
+            </a>
+            <a class="v26-tour-card" href="gallery.html#open=arena">
+              <span class="v26-step">02</span>
+              <div>
+                <strong>押 2 券看一局 AI 斗蛐蛐</strong>
+                <small>10 位 AI 娘回合乱斗，押中 2× 翻倍还能导出战绩小票</small>
+              </div>
+              <span class="v26-go">→</span>
+            </a>
+            <button type="button" class="v26-tour-card is-btn" id="v26-tour-mascot">
+              <span class="v26-step">03</span>
+              <div>
+                <strong>调戏向导娘触发 404 彩蛋</strong>
+                <small>在上面对话框连续自由发问，把她逗红温会被踹进 404</small>
+              </div>
+              <span class="v26-go">↑</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -118,8 +167,8 @@
         <div class="portal-grid">
           <a class="portal-card wide featured" href="gallery.html">
             <div class="portal-top"><span class="portal-ico">🎴</span><span class="portal-tag">核心互动主馆</span></div>
-            <h3>抽卡祈愿画廊（35 张全图鉴）</h3>
-            <p>把全站 35 幅画作做成 SP / SSR / SR / R 集换式卡池，支持单抽、十连、保底、3 张隐藏动态异画觉醒、3 套卡背皮肤与馆长护照存档。</p>
+            <h3>抽卡祈愿画廊（全息集换图鉴）</h3>
+            <p>把全站精选画作做成 SP / SSR / SR / R 集换式卡池，支持单抽、十连、保底、隐藏动态异画觉醒、3 套卡背皮肤与馆长护照存档。</p>
             <span class="portal-go">进入抽卡祈愿画廊 →</span>
           </a>
 
@@ -177,7 +226,7 @@
               <span class="sec-eyebrow">FEATURED ART · 精选画作速览</span>
               <h2>点开即可查看大图</h2>
             </div>
-            <a class="work-btn" href="gallery.html#view=gallery">查看全部 35 幅 →</a>
+            <a class="work-btn" href="gallery.html#view=gallery">进入纯享画廊 →</a>
           </div>
           <div class="art-strip" id="home-art-strip"></div>
         </div>
@@ -205,6 +254,30 @@
         </div>
       </div>
     </section>
+
+    <!-- V26.0 关于站长 & 出没阵地 + 一键复制安利卡 -->
+    <section class="home-sec v26-creator-sec" id="v26-creator-sec">
+      <div class="wrap">
+        <div class="v26-creator-card" id="v26-creator-card">
+          <div class="v26-creator-main">
+            <img class="v26-creator-ava" src="assets/brand/brand-icon.webp" alt="zezeze" width="60" height="60">
+            <div>
+              <div class="v26-creator-top">
+                <h3>关于站长 · zezeze</h3>
+                <span class="v26-creator-badge">独立创作中</span>
+              </div>
+              <p id="v26-creator-bio">喜欢画画、折腾 AI 工作流与憋自研独立游戏的夜航创作者。这个零构建静态小站用来存放所有好玩的作品与实验玩具。</p>
+              <div class="v26-creator-tags" id="v26-creator-tags"></div>
+            </div>
+          </div>
+          <div class="v26-creator-side">
+            <div class="v26-social-links" id="v26-social-links"></div>
+            <button type="button" class="v26-share-btn" id="v26-share-site-btn">🔗 复制本站安利卡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="home-footer">
@@ -232,6 +305,10 @@
           <input type="file" id="v25-pal-file" accept="image/*" hidden>
         </label>
         <div class="v25-swatches" id="v25-swatches"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem">
+          <button type="button" class="btn-primary" id="v27-apply-pal-btn" style="display:none;padding:.42rem .85rem;font-size:.8rem">🎨 把这组配色临时套用到网页</button>
+          <button type="button" class="btn-ghost" id="v27-reset-pal-btn" style="display:none;padding:.42rem .85rem;font-size:.8rem">♻️ 恢复默认配色</button>
+        </div>
       </div>
     </div>
   </div>
@@ -260,8 +337,34 @@
   </div>
 
 
-  <script src="assets/js/site-data.js?v=25.0"></script>
-  <script src="assets/js/home.js?v=25.0"></script>
+  
+  <!-- V27.0 仿《王权》代班站长 7 日生存 -->
+  <div class="v25-modal" id="v27-reigns-modal" aria-hidden="true">
+    <div class="v25-modal-card">
+      <div class="v25-modal-head">
+        <h3>👑 代班站长 7 日生存（左右抉择）</h3>
+        <button type="button" class="v25-close" data-close-modal="v27-reigns-modal" aria-label="关闭">×</button>
+      </div>
+      <div class="v27-reigns-bars" id="v27-reigns-bars"></div>
+      <div class="v27-reigns-card" id="v27-reigns-card"></div>
+      <div class="v27-reigns-actions" id="v27-reigns-actions"></div>
+    </div>
+  </div>
+
+  <!-- V27.0 仿《逆转裁判》全站搜证拍桌指证 -->
+  <div class="v25-modal" id="v27-court-modal" aria-hidden="true">
+    <div class="v25-modal-card is-secret">
+      <div class="v25-modal-head">
+        <h3>⚖️ 全站网页侦探案 · 拍桌指证</h3>
+        <button type="button" class="v25-close" data-close-modal="v27-court-modal" aria-label="关闭">×</button>
+      </div>
+      <div id="v27-court-body"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/site-data.js?v=28.3"></script>
+  <script src="assets/js/home.js?v=28.3"></script>
+  <script src="assets/js/terminal-os.js?v=28.3" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -283,5 +386,6 @@
   </div>
 
 
+  <script src="assets/js/v28-studio.js?v=28.3" defer></script>
 </body>
 </html>

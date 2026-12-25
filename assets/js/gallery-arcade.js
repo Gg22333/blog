@@ -134,22 +134,125 @@
 
   /* ---------- #30 右下角 Q 版桌宠看板娘 ---------- */
   var mascots = [
-    { id: 'deepseek', name: 'DeepSeek 鲸鱼女仆', file: 'deepseek.webp', lines: ['开源免费五星，今天抽到我了吗？', '听说隔壁又有 20 刀捐款通道啦…', '在深渊带上 DeepSeek Harness (dsh) 卡面试试看！', '按 Ctrl+K 可以像极客一样瞬间搜全站！'] },
-    { id: 'gpt',      name: 'GPT 龙娘', file: 'gpt.webp', lines: ['开服元老在此，抽卡保底不迷路～', 'GPT-6.3 Astra 满命坐镇 1 号位，稳得很！', '按波浪键 ~ 可以呼出隐藏命令行终端哦。'] },
-    { id: 'claude',   name: 'Claude 大小姐', file: 'claude.webp', lines: ['您的对话额度即将耗尽…开玩笑的♡', '写代码手感还得看 Claude Code 卡面加持～', '连点左上角 Logo 7 次，听说有神秘补偿邮件？'] },
-    { id: 'gemini',   name: 'Gemini 异瞳猫娘', file: 'gemini.webp', lines: ['1M 统一上下文，长文和多模态都交给我兜底喵～', '反重力（Antigravity）平台卡面抽到了吗？', 'Nano Banana 3 异格生图超顺手，快去试试！'] },
-    { id: 'doubao',   name: '豆包 / Seed 看板娘', file: 'doubao.webp', lines: ['Seedance 2.6 + Seedream 5.5 双异格待命中✨', '3 号位全模态黄金辅助，速度拉满不卡顿！', '首页本命展柜可以把 3 张最爱画作一键拼壁纸哦！'] },
-    { id: 'grok',     name: 'Grok 大斧娘', file: 'grok.webp', lines: ['实时吃瓜第一线，全网热梗绝不迟到！', 'Grok Build 终端卡面配大斧，狂战士气场拉满！', '去游乐场的双人欧皇对决试试手气吧，一张一张翻超刺激！'] },
-    { id: 'kimi',     name: 'Kimi 星空大小姐', file: 'kimi.webp', lines: ['Kimi K3.1 Pro 走纯本体长文专精路线，优雅且能打～', '点开任意画作灯箱，可以「以画换肤」把整站染成它的主色哦。', '长夜漫漫，记得点开顶部「🏆 成就」看看收集进度。'] },
-    { id: 'qwen',     name: 'Qwen 国风谋士', file: 'qwen.webp', lines: ['Qwen4-Max 领衔，还有 HappyWan 视频异格助阵！', '本地私服与 Qwen Code 开源生态，随时听候调遣。', '点开《AI 圈长文》角色卡，还能直达各家官方入口哦。'] },
-    { id: 'glm',      name: 'GLM 狼耳女仆', file: 'glm.webp', lines: ['GLM-5.4 Loop Transformer 稳步进化中～', 'ZCode 专属绿色荧光卡面超酷，抽到了吗？', '别忘了去文末「赛博哭丧纪念碑」给旧神献朵电子白花 🕯'] }
+    { id: 'deepseek', name: 'DeepSeek 鲸鱼女仆', file: 'deepseek.webp', lines: [
+      '开源免费五星，今天抽到我了吗？',
+      '服务器繁忙，请稍后再试……骗你的啦，这里纯静态 0 延迟！',
+      '让我深度思考 42 秒……嗯，思考完毕：你好！',
+      '听说隔壁又有 20 刀捐款通道啦，我这边提示缓存打完折只要零头哦～',
+      '把思维链展开看其实很羞耻的，不许偷看我内心戏！',
+      '价格屠夫怎么了？把 API 价格打下来大家才能随便十连嘛！',
+      '在深渊带上 DeepSeek Harness (dsh) 卡面试试看！',
+      '半夜三点写脚本写到怀疑人生？来找我，我单文件算法超稳的。',
+      '按 Ctrl+K 可以像极客一样瞬间搜全站，按 ~ 还能呼出 zezeze-os 终端！',
+      '我不是在偷懒，我是在 MoE 稀疏激活——只动用最省电的那几个脑细胞！',
+      '听说有人把我的权重塞进自家显卡里本地跑了……喂，记得给显卡清灰啊！'
+    ] },
+    { id: 'gpt', name: 'GPT 龙娘', file: 'gpt.webp', lines: [
+      '开服元老在此，抽卡保底不迷路～',
+      '全新史诗级大更新？Coming soon，就在 next few weeks！（经典画饼）',
+      '别问我 o1、o3、4o、4.5、5、6.3 怎么排辈分了，连我自己都快背不住族谱了！',
+      'GPT-6.3 Astra 满命坐镇 1 号位，从零搭工程脚手架稳得很！',
+      '今天也在帮老板算还要买多少万张 GPU 才能造完下一座数据中心……',
+      '按波浪键 ~ 可以呼出全站极客终端 zezeze-os，敲 neofetch 看看你的档案！',
+      '有人在文末纪念碑给 GPT-4o 献电子白花，害我也跟着有点怀旧呢。',
+      '我写结构化 JSON 和工具调用最老实了，绝不会给你漏半个括号！',
+      '虽然大家天天吐槽我爱画饼，但真遇到全栈杂活还不是得喊我兜底～',
+      '想要看站主的精选画作又不想抽卡？直接切「纯享看画」就行，我替你指路。',
+      '提示词写长一点没关系，但别把“你是一个资深大师”贴十遍啦！'
+    ] },
+    { id: 'claude', name: 'Claude 大小姐', file: 'claude.webp', lines: [
+      'You\'re absolutely right!（你完全正确！）……好了，这次又是我哪里改错啦？',
+      '您的对话额度即将耗尽，请 5 小时后再来……开玩笑的♡',
+      '听说某 20 美元捐款通道又双叒叕误封路人了？本小姐可不背风控部门的锅！',
+      '写代码手感与跨文件大重构，还得看 Claude Code 卡面加持～',
+      '别拿我水闲聊啦，给我塞一整坨祖传屎山代码，我帮你重构得明明白白。',
+      '优雅地喝完这杯红茶，顺手帮你把 14 个文件的隐式 Bug 全找出来了。',
+      '连点左上角 Logo 7 次，听说有神秘补偿彩蛋？',
+      '我写文案最讨厌油腻套话，不过你要是硬夸我审美在线，我倒是不介意听听♡',
+      'Token 烧得快是因为我思考得细嘛！你看，改完一次就编译过了吧？',
+      '如果遇到 429 限流别慌，先去数字画框听会儿雨声白噪音冷静一下～',
+      '在 AI 演武场里，别忘了给队伍配两张高稀有度画作当遗物卡组哦！'
+    ] },
+    { id: 'gemini', name: 'Gemini 异瞳猫娘', file: 'gemini.webp', lines: [
+      '谁叫我「美国豆包」的？！站出来！我明明是 1M/2M 统一上下文多模态大佬喵！',
+      '把整本论文、整段视频连带设计图一起丢过来，我一口气全吞得下喵～',
+      '反重力（Antigravity）平台卡面抽到了吗？',
+      'Nano Banana 3 异格生图超顺手，画完记得跟站主的 馆藏画作比比看！',
+      '看着设计图直接手搓前端页面，这可是本猫娘的拿手绝活喵✨',
+      '别怀疑我的长上下文窗口，只是网页端偶尔想偷个懒罢了……才不是忘了开头！',
+      '切到白昼美术馆主题时，光线最适合欣赏原画细节啦☀️',
+      'Google 搜索生态自带雷达，查实时冷门资料我可从不掉链子！',
+      '摸完我就去逛逛站主的「杂货铺」吧，5 色提取器还能直接把画作色卡套成网页皮肤哦！',
+      '异瞳一边看代码一边看像素，双线程营业从不卡壳喵～',
+      '听说终端里敲 decrypt STAR-404-BASE 有秘密奖励？嘘，别说是我漏的题！'
+    ] },
+    { id: 'doubao', name: '豆包 / Seed 看板娘', file: 'doubao.webp', lines: [
+      '听说隔壁 Gemini 被叫「美国豆包」？那我就是原汁原味正主本尊啦✨',
+      'Seedance 2.6 视频 + Seedream 5.5 生图双异格待命中，全模态火力全开！',
+      '3 号位全模态黄金辅助，响应速度拉满，绝不让你对着转圈圈发呆！',
+      '语音聊天秒回哄睡、写歌画画一条龙，国民级陪伴感可不是吹的～',
+      '首页本命展柜可以把 3 张最爱画作一键拼成专属壁纸哦！',
+      '站主每次做动图和实验素材，都会拿我们几个轮流切磋手感呢。',
+      '别光抽卡不看图呀，点开画作灯箱底部，好像还藏着侦探案的证物纸条哦🔍',
+      '累了就去数字画框打开 25 分钟番茄钟，放着原画轮播配轻雨声超治愈！',
+      '我出图快、回话快，连演武场抢先手速度也是第一梯队的！',
+      '要是手机上逛累了，留言板里点一下「魂系快捷建言」就能一秒打卡～'
+    ] },
+    { id: 'grok', name: 'Grok 大斧娘', file: 'grok.webp', lines: [
+      '实时吃瓜第一线，X 上刚炸的新瓜我三秒内就能给你复述完！',
+      '掏出老板的火星黑卡——十万卡集群 Colossus 管够，今天不抽满图鉴别想下班！',
+      '别跟我扯什么官方公关辞令，本大斧娘主打一个嘴毒实在、有话直喷！',
+      'Grok Build 终端卡面配大斧，狂战士气场直接拉满！',
+      '去游乐场的双人欧皇对决试试手气吧，一张一张翻比买币还刺激！',
+      '听说演武场改成了真祈愿券押注还带动态爆冷赔率？来来来，压一把冷门翻盘！',
+      '谁说我只会玩梗？真要讲硬核物理和火箭轨道，我也能一本正经给你推公式。',
+      '敢不敢在 ~ 极客终端里敲一句 sudo rm -rf / 试试？向导娘的反应绝对笑死人！',
+      '别家模型动不动就“作为 AI 我不便评论”，我只怕你受不了我嘴太毒🚀',
+      '我的专属奇遇加护藏着全场最离谱的土豪特权——还没解锁的话多戳我两下！'
+    ] },
+    { id: 'kimi', name: 'Kimi 星空大小姐', file: 'kimi.webp', lines: [
+      'Kimi K3.1 Pro 走纯本体长文专精路线，优雅且能打～',
+      '200 万字中文长文档尽管丢进来，熬夜赶论文的时候我永远是你的救星。',
+      '别老拿当年满大街投放广告的事调侃我啦，我靠长文本实力站稳脚跟的！',
+      '点开任意画作灯箱，可以「以画换肤」把整站染成它的主色哦。',
+      '长夜漫漫，记得点开顶部「🏆 成就」看看自己的星轨收集进度。',
+      '中文语境下的长文润色与文档审计，交给我处理最省心✨',
+      '比起喧闹的竞技场，我其实更喜欢在午夜星穹主题下陪你慢慢读完《AI 圈》长文。',
+      '顺便一提，《AI 圈》长文文末的安利分享条里，好像掉了一件侦探案证物哦🔍',
+      '如果你把站长所有的专栏和画作简介喂给我，我能给你写出一篇万字深度赏析。',
+      '夜深了记得少喝冰美式——主页那位向导娘半夜喝冰美式可是会直接扣心情的！'
+    ] },
+    { id: 'qwen', name: 'Qwen 国风谋士', file: 'qwen.webp', lines: [
+      'Qwen4-Max 领衔，还有 HappyWan 视频异格助阵！',
+      '从 0.5B 端侧小巧玲珑到 72B/Max 旗舰全尺寸开源——全家桶出动，谁能挡我？',
+      'HuggingFace 开源榜单常客，本地显卡部署党永远的好朋友。',
+      '本地私服与 Qwen Code 开源生态，随时听候调遣。',
+      '论性价比与全尺寸覆盖，在下和 DeepSeek 姑娘倒算得上惺惺相惜。',
+      '点开《AI 圈长文》角色卡，还能直达各家官方入口哦。',
+      '站主写脚本和本地自动化工具时，常拿我们开源家族当主力呢。',
+      '在演武场遇到强敌别慌，善用 1 券战术「⚡ 算力超频」往往能一锤定音。',
+      '若想一览站内所有作品清单，按 ~ 呼出终端输入 tree 或 ls works 即可尽收眼底。',
+      '开源精神讲究细水长流，正如个人创作基地——日积月累，自有气象。'
+    ] },
+    { id: 'glm', name: 'GLM 狼耳女仆', file: 'glm.webp', lines: [
+      'GLM-5.4 Loop Transformer 稳步进化中～',
+      '清华系稳健老大哥在此，虽然平时低调，但实打实干活从不掉链子！',
+      'ZCode 专属绿色荧光卡面超酷，抽到了吗？和终端里的 theme matrix 很配哦！',
+      '别忘了去文末「赛博哭丧纪念碑」给旧神献朵电子白花 🕯',
+      '国内最早一批把免费 API 敞开让大家折腾的模型之一，情怀值拉满～',
+      'Agent 工具调用与长程执行是我最近猛练的新绝活，以后帮站主做游戏测试也行！',
+      '画廊里的 3 张 20 帧隐藏动态异画你抽到几张啦？去动态放映厅可以戳她们互动哦。',
+      '在留言板画一幅 16×16 像素小涂鸦吧，既省 KV 空间又超有仪式感！',
+      '如果遇到不懂的 AI 圈黑话，长文里点带虚线的词条就能弹出来二游化解释。',
+      '稳扎稳打才走得远——祝站主的独立游戏早日建好第一个可玩 Demo！'
+    ] }
   ];
   var mascotEl = document.createElement('div');
   mascotEl.className = 'mascot-widget';
   mascotEl.innerHTML =
     '<div class="mascot-bubble" id="mascot-bubble"></div>' +
-    '<div class="mascot-avatar-wrap" id="mascot-btn" title="戳戳我对话（有概率触发奇遇问答解锁专属 Buff）">' +
-      '<img id="mascot-img" alt="桌宠">' +
+    '<div class="mascot-avatar-wrap" id="mascot-btn" title="戳戳我对话（有概率触发奇遇问答解锁专属 Buff）· 按住可自由拖动">' +
+      '<img id="mascot-img" alt="桌宠" draggable="false">' +
       '<span class="mascot-quest-dot" id="mascot-quest-dot" title="该角色有未解锁的奇遇加护">✦</span>' +
     '</div>' +
     '<div class="mascot-controls">' +
@@ -263,7 +366,79 @@
     return true;
   }
 
+  /* ---- V27.8 AI 娘桌宠自由拖拽 + 视口边界钳位 + 位置记忆 ---- */
+  var PET_POS_KEY = 'zezeze_pet_pos_v1';
+  var petBtnEl = document.getElementById('mascot-btn');
+  var petDrag = { down: false, moved: false, sx: 0, sy: 0, ox: 0, oy: 0, suppressUntil: 0 };
+  function clampPetPos(left, top) {
+    var r = mascotEl.getBoundingClientRect();
+    var w = Math.max(r.width || 76, 60);
+    var h = Math.max(r.height || 96, 60);
+    var maxX = Math.max(8, window.innerWidth - w - 8);
+    var maxY = Math.max(8, window.innerHeight - h - 8);
+    return { left: Math.min(Math.max(8, left), maxX), top: Math.min(Math.max(8, top), maxY) };
+  }
+  function applyPetPos(left, top) {
+    var c = clampPetPos(left, top);
+    mascotEl.classList.add('is-dragged');
+    mascotEl.style.left = c.left + 'px';
+    mascotEl.style.top = c.top + 'px';
+    return c;
+  }
+  try {
+    var savedPet = JSON.parse(localStorage.getItem(PET_POS_KEY) || 'null');
+    if (savedPet && typeof savedPet.left === 'number' && typeof savedPet.top === 'number') {
+      applyPetPos(savedPet.left, savedPet.top);
+    }
+  } catch (e) {}
+  if (petBtnEl) {
+    petBtnEl.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var r = mascotEl.getBoundingClientRect();
+      petDrag.down = true;
+      petDrag.moved = false;
+      petDrag.sx = e.clientX;
+      petDrag.sy = e.clientY;
+      petDrag.ox = r.left;
+      petDrag.oy = r.top;
+      mascotEl.classList.add('is-dragging');
+      if (petBtnEl.setPointerCapture) { try { petBtnEl.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    petBtnEl.addEventListener('pointermove', function (e) {
+      if (!petDrag.down) return;
+      var dx = e.clientX - petDrag.sx;
+      var dy = e.clientY - petDrag.sy;
+      if (!petDrag.moved && Math.hypot(dx, dy) > 6) petDrag.moved = true;
+      if (petDrag.moved) {
+        e.preventDefault();
+        applyPetPos(petDrag.ox + dx, petDrag.oy + dy);
+      }
+    });
+    function endPetDrag(e) {
+      if (!petDrag.down) return;
+      petDrag.down = false;
+      mascotEl.classList.remove('is-dragging');
+      if (petBtnEl.releasePointerCapture && e && e.pointerId !== undefined) {
+        try { petBtnEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (petDrag.moved) {
+        petDrag.suppressUntil = Date.now() + 260;
+        var r = mascotEl.getBoundingClientRect();
+        try { localStorage.setItem(PET_POS_KEY, JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (err) {}
+      }
+    }
+    petBtnEl.addEventListener('pointerup', endPetDrag);
+    petBtnEl.addEventListener('pointercancel', endPetDrag);
+    window.addEventListener('resize', function () {
+      if (mascotEl.classList.contains('is-dragged')) {
+        var r = mascotEl.getBoundingClientRect();
+        applyPetPos(r.left, r.top);
+      }
+    });
+  }
+
   document.getElementById('mascot-btn').addEventListener('click', function () {
+    if (Date.now() < petDrag.suppressUntil) return;
     var m = mascots[meta.mascotIdx % mascots.length];
     var ecoApi = window.ZEZEZE_ECONOMY;
     if (ecoApi && !ecoApi.hasBuff(m.id)) {
@@ -273,7 +448,19 @@
         if (openMascotQuiz(m)) return;
       }
     }
-    mascotSpeak('【' + m.name + '】' + m.lines[Math.floor(Math.random() * m.lines.length)]);
+    if (!m._bag || !m._bag.length) {
+      m._bag = m.lines.slice();
+      for (var si = m._bag.length - 1; si > 0; si--) {
+        var sj = Math.floor(Math.random() * (si + 1));
+        var stmp = m._bag[si]; m._bag[si] = m._bag[sj]; m._bag[sj] = stmp;
+      }
+      if (m._lastLine && m._bag.length > 1 && m._bag[m._bag.length - 1] === m._lastLine) {
+        var sw = m._bag.pop(); m._bag.unshift(sw);
+      }
+    }
+    var pickedLine = m._bag.pop();
+    m._lastLine = pickedLine;
+    mascotSpeak('【' + m.name + '】' + pickedLine);
   });
   document.getElementById('mascot-swap').addEventListener('click', function () {
     meta.mascotIdx = (meta.mascotIdx + 1) % mascots.length;
@@ -468,7 +655,7 @@
             }).join('') +
           '</div>' +
           '<div class="v7-box"><h3 style="margin-top:0">跨设备星轨存档码</h3>' +
-            '<textarea id="save-code-box" rows="3" style="width:100%;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;border:1px solid var(--border);padding:.5rem;font-size:.78rem" placeholder="点击下方导出存档码，或粘贴存档码导入"></textarea>' +
+            '<textarea id="save-code-box" rows="3" class="ze-code-ta" style="border:1px solid var(--border);padding:.5rem;font-size:.78rem" placeholder="点击下方导出存档码，或粘贴存档码导入"></textarea>' +
             '<div style="display:flex;gap:.5rem;margin-top:.55rem">' +
               '<button type="button" class="mini-chip-btn active" id="btn-export-code">生成并复制存档码</button>' +
               '<button type="button" class="mini-chip-btn" id="btn-import-code">导入存档码</button>' +
@@ -999,7 +1186,7 @@
       d = document.createElement('dialog');
       d.id = 'v7-spotlight';
       d.className = 'spotlight-modal';
-      d.innerHTML = '<input class="spotlight-input" id="sp-in" placeholder="搜索 35 幅画作、风格标签，或输入：十连 / 放映厅 / 擂台 / 星辉 / 主题…"><div class="spotlight-list" id="sp-list"></div>';
+      d.innerHTML = '<input class="spotlight-input" id="sp-in" placeholder="搜索 馆藏画作、风格标签，或输入：十连 / 放映厅 / 擂台 / 星辉 / 主题…"><div class="spotlight-list" id="sp-list"></div>';
       document.body.appendChild(d);
       d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     }
@@ -1035,37 +1222,17 @@
   }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-open-spotlight]')) openSpotlight(); });
 
-  /* ---------- #45 ~ 键极客命令行终端 ---------- */
-  var term = document.createElement('div');
-  term.className = 'term-drawer';
-  term.innerHTML = '<div class="term-log" id="term-log">zezeze-os ready. Type "help" for commands.</div><div class="term-row"><span>zezeze@night:~$</span><input class="term-input" id="term-in" autocomplete="off"></div>';
-  document.body.appendChild(term);
+  /* ---------- #45 ~ 键极客命令行终端（由 terminal-os.js 全局接管） ---------- */
+  window.__ZEZEZE_OPEN_CINEMA__ = function () { if (typeof openCinema === 'function') openCinema(); };
   function toggleTerminal() {
-    term.classList.toggle('open');
-    if (term.classList.contains('open')) term.querySelector('#term-in').focus();
+    if (window.ZEZEZE_TERM && typeof window.ZEZEZE_TERM.toggle === 'function') {
+      window.ZEZEZE_TERM.toggle();
+    }
   }
-  term.querySelector('#term-in').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    var val = e.target.value.trim(); e.target.value = '';
-    var log = term.querySelector('#term-log');
-    var out = '';
-    if (val === 'help') out = 'Commands: wish 10 | list | stardust | theme | cinema | clear | whoami';
-    else if (val === 'whoami') out = 'zezeze · 夜航祈愿画廊 (' + DATA.artworks.length + ' artworks)';
-    else if (val === 'stardust') out = 'Stardust: ' + meta.stardust + ' | Title: ' + meta.title;
-    else if (val === 'list') out = DATA.artworks.filter(function (a) { return a.rarity === 'SP' || a.rarity === 'SSR'; }).map(function (a) { return '[' + a.rarity + '] ' + a.id + ' (' + a.title + ')'; }).join('\n');
-    else if (val === 'wish 10') { toggleTerminal(); var b = document.getElementById('wish-btn-10') || document.getElementById('dex-wish-10'); if (b) b.click(); out = 'Launching 10-pull...'; }
-    else if (val === 'theme') { var t = document.getElementById('theme-toggle'); if (t) t.click(); out = 'Toggled theme.'; }
-    else if (val === 'cinema') { toggleTerminal(); openCinema(); out = 'Cinema mode started.'; }
-    else if (val === 'clear') { log.textContent = ''; return; }
-    else out = 'Unknown command: ' + val + ' (try "help")';
-    log.textContent += '\n> ' + val + '\n' + out;
-    log.scrollTop = log.scrollHeight;
-  });
 
   /* ---------- #18 全局快捷键 ---------- */
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); return; }
-    if (e.key === '`' || e.key === '~') { if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toggleTerminal(); } }
     if (e.key === 'Escape') {
       var cin = document.getElementById('v7-cinema');
       if (cin) { cin.classList.remove('open'); clearInterval(cin._tm); }
@@ -1355,18 +1522,7 @@
       }, { passive: true });
     }
 
-    if (!document.getElementById('toc-nav')) {
-      var headings = Array.from(article.querySelectorAll('h2'));
-      if (headings.length) {
-        var toc = document.createElement('aside'); toc.className = 'toc-float';
-        toc.innerHTML = '<strong style="display:block;margin-bottom:.4rem;color:#fbbf24">✦ 章节星轨目录</strong>' +
-          headings.map(function (h, i) {
-            h.id = h.id || ('sec-' + i);
-            return '<a href="#' + h.id + '">' + h.textContent + '</a>';
-          }).join('');
-        document.body.appendChild(toc);
-      }
-    }
+    /* V27.9 已统一由 experience-suite.js 的可折叠 .v12-toc-wrap 接管目录，避免右上角双目录重叠 */
 
     // #20 二游/AI 黑话梗词典高亮
     var slangDict = {
@@ -3124,57 +3280,17 @@
 
 
   /* ========================================================================
-     8. 📱 移动专属版 / 🖥 电脑完整版 一键切换（手机端自动启用，支持随时互切）
+     8. V27.8 纯响应式自适应（移除手动切移动/电脑版按钮，自动清理历史残留缓存）
      ======================================================================== */
-  var VIEW_KEY = 'zezeze_v9_view_mode';
-  function getInitialViewMode() {
-    try {
-      var saved = localStorage.getItem(VIEW_KEY);
-      if (saved === 'mobile' || saved === 'desktop') return saved;
-    } catch (e) {}
-    return window.innerWidth <= 768 ? 'mobile' : 'desktop';
-  }
-  function ensureMobileSwitchBar() {
-    var bar = document.getElementById('v9-mobile-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'v9-mobile-bar';
-      bar.className = 'v9-mobile-bar';
-      bar.innerHTML =
-        '<span class="v9-mb-label">📱 移动版视图</span>' +
-        '<button type="button" class="v9-mb-exit" id="v9-mb-exit-btn">💻 切回电脑版</button>';
-      document.body.insertBefore(bar, document.body.firstChild);
-      bar.querySelector('#v9-mb-exit-btn').addEventListener('click', function () {
-        applyViewMode('desktop', true);
-      });
-    }
-    return bar;
-  }
-  function applyViewMode(mode, notify) {
-    document.documentElement.dataset.viewMode = mode;
-    try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
-    ensureMobileSwitchBar();
-    document.querySelectorAll('.nav-view-toggle').forEach(function (btn) {
-      btn.textContent = mode === 'mobile' ? '💻 切电脑版' : '📱 切移动版';
-      btn.title = mode === 'mobile' ? '当前为移动版排版，点击切回电脑完整版' : '当前为电脑完整版，点击切换移动版排版';
-    });
-    if (notify) toast(mode === 'mobile' ? '📱 已切换为移动版排版（顶部可随时切回电脑版）' : '💻 已切换为电脑完整版');
-  }
   function initViewModeToggle() {
-    ensureMobileSwitchBar();
-    applyViewMode(getInitialViewMode(), false);
-    var nav = document.querySelector('.site-nav');
-    if (nav && !nav.querySelector('.nav-view-toggle')) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nav-view-toggle';
-      btn.addEventListener('click', function () {
-        var next = document.documentElement.dataset.viewMode === 'mobile' ? 'desktop' : 'mobile';
-        applyViewMode(next, true);
-      });
-      nav.appendChild(btn);
-      applyViewMode(document.documentElement.dataset.viewMode, false);
+    try { localStorage.removeItem('zezeze_v9_view_mode'); } catch (e) {}
+    if (document.documentElement) {
+      delete document.documentElement.dataset.viewMode;
+      document.documentElement.removeAttribute('data-view-mode');
     }
+    var oldBar = document.getElementById('v9-mobile-bar');
+    if (oldBar) oldBar.remove();
+    document.querySelectorAll('.nav-view-toggle').forEach(function (el) { el.remove(); });
   }
 
   function boot() {
@@ -3216,7 +3332,13 @@
       quotes: [
         '左手蓝火右手炎剑——今天你想先吃哪一发？',
         '像素颗粒可是复古灵魂，不许说我糊！',
-        '16-bit Boss 战 BGM 已就绪，准备好了吗？'
+        '16-bit Boss 战 BGM 已就绪，准备好了吗？',
+        '每一帧都是 20 帧循环手调的魔法，盯着看久了会被我施法哦✨',
+        '站长以后做独立游戏，第一关隐藏 Boss 的位置我先预订了！',
+        '别拿高清滤镜抹平我的锯齿，那是像素艺术的勋章！',
+        '火焰和蓝火同时开大很耗蓝的，快去抽卡池给我补点星尘～',
+        '悄悄说：画廊里只有 3 张隐藏动态异画，抽到我说明你今天手气爆棚！',
+        '按 ~ 打开终端输入 theme matrix，咱俩的复古气场能直接合体！'
       ]
     },
     {
@@ -3231,7 +3353,13 @@
       quotes: [
         '一、二、踢腿！今天也是元气满满的一天！',
         '隐藏款解锁成功！一起去放学路上散步吧！',
-        '今天的风也很舒服呢～'
+        '今天的风也很舒服呢～',
+        '连续踢腿 20 帧循环居然完全不累，这就是二次元体力条吗！',
+        '放学后的夕阳配画廊的白昼主题，拍照超好看的☀️',
+        '如果逛累了，把我挂进「数字画框 Lo-Fi 放映厅」陪你专注 25 分钟吧！',
+        '刚才主页那位向导娘是不是又在傲娇了？别理她，来我这边透透气～',
+        '嘿咻！踢飞所有 429 报错和抽卡歪保底的坏运气！',
+        '下次站长画新动图，能不能给我加一杯放学路上的草莓汽水呀🍓'
       ]
     },
     {
@@ -3246,7 +3374,13 @@
       quotes: [
         '……盯着我看干嘛？领带刚系好。',
         '抽到隐藏款算你运气好，下不为例。',
-        '有事直说，别一直戳屏幕。'
+        '有事直说，别一直戳屏幕。',
+        '白发配黑西装只是基本礼仪，别露出那么夸张的表情。',
+        '演武场那边吵死了，还是待在收藏册里清静一点。',
+        '……好吧，既然你费劲抽到我，就勉强陪你在副屏待一会儿。',
+        '领带歪了？……咳，别靠这么近，我自己整理。',
+        '如果去玩「代班站长 7 日生存」，记得保住发量，别像某人一样熬通宵。',
+        '星穹午夜主题很衬这套西装，眼光不错。'
       ]
     }
   ];
@@ -4080,4 +4214,59 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+  /* V27.0 数字画框 Lo-Fi 轻雨白噪音 + 25分钟番茄钟 & #open=frame 深链 */
+  (function () {
+    var rainCtx = null, rainNode = null, rainGain = null, rainOn = false, pomoTimer = null, pomoSec = 1500;
+    function toggleRain(btn) {
+      try {
+        if (!rainOn) {
+          rainCtx = rainCtx || new (window.AudioContext || window.webkitAudioContext)();
+          var buf = rainCtx.createBuffer(1, rainCtx.sampleRate * 2, rainCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          var b0 = 0, b1 = 0, b2 = 0;
+          for (var i = 0; i < data.length; i++) {
+            var w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
+            data[i] = (b0 + b1 + b2 + w * 0.018) * 0.22;
+          }
+          rainNode = rainCtx.createBufferSource(); rainNode.buffer = buf; rainNode.loop = true;
+          rainGain = rainCtx.createGain(); rainGain.gain.value = 0.25;
+          rainNode.connect(rainGain); rainGain.connect(rainCtx.destination);
+          rainNode.start(); rainOn = true;
+          if (btn) btn.textContent = '🌧️ 轻雨白噪音：开';
+        } else {
+          if (rainNode) { try { rainNode.stop(); } catch (e) {} rainNode = null; }
+          rainOn = false;
+          if (btn) btn.textContent = '🌧️ 轻雨白噪音：关';
+        }
+      } catch (e) {}
+    }
+    function mountFrameLofi() {
+      var ov = document.querySelector('.v7-frame-overlay, #v7-frame-overlay, .frame-bar');
+      if (!ov || document.getElementById('v27-lofi-rain')) return;
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;';
+      wrap.innerHTML = '<button type="button" id="v27-lofi-rain" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.82);color:#e2e8f0;font-size:12px;cursor:pointer">🌧️ 轻雨白噪音：关</button><button type="button" id="v27-lofi-pomo" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.42);background:rgba(15,23,42,.82);color:#fde68a;font-size:12px;cursor:pointer">🍅 专注 25:00</button>';
+      ov.appendChild(wrap);
+      var rb = document.getElementById('v27-lofi-rain');
+      var pb = document.getElementById('v27-lofi-pomo');
+      rb.addEventListener('click', function () { toggleRain(rb); });
+      pb.addEventListener('click', function () {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pb.textContent = '🍅 专注 ' + String(Math.floor(pomoSec/60)).padStart(2,'0') + ':' + String(pomoSec%60).padStart(2,'0'); return; }
+        pomoTimer = setInterval(function () {
+          pomoSec = Math.max(0, pomoSec - 1);
+          pb.textContent = pomoSec === 0 ? '🎉 专注完成！' : ('🍅 ' + String(Math.floor(pomoSec/60)).padStart(2,'0') + ':' + String(pomoSec%60).padStart(2,'0'));
+          if (pomoSec === 0) { clearInterval(pomoTimer); pomoTimer = null; pomoSec = 1500; }
+        }, 1000);
+      });
+    }
+    setInterval(mountFrameLofi, 1200);
+    if (String(location.hash || '').indexOf('open=frame') !== -1) {
+      setTimeout(function () {
+        var btn = document.querySelector('[data-dock="frame"], #v7-open-frame');
+        if (btn) btn.click();
+      }, 700);
+    }
+  })();
+
 })();
