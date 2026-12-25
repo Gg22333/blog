@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.23: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.24: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1799,6 +1799,11 @@
     var maxTokValEl = document.getElementById('lai-maxtok-val');
     var topPSlider = document.getElementById('lai-topp');
     var topPValEl = document.getElementById('lai-topp-val');
+    var ctxNumInput = document.getElementById('lai-ctx-num');
+    var maxTokNumInput = document.getElementById('lai-maxtok-num');
+    var budgetSlider = document.getElementById('lai-budget');
+    var budgetNumInput = document.getElementById('lai-budget-num');
+    var hwPresetsWrap = document.getElementById('lai-hw-presets');
     var resetParamsBtn = document.getElementById('lai-reset-params-btn');
     var quickBar = document.getElementById('local-ai-quickbar');
     var qbCtx = document.getElementById('local-ai-qb-ctx');
@@ -1807,23 +1812,25 @@
 
     if (!toggleBtn || !panel) return;
 
-    var CFG_KEY = 'zezeze_local_ai_cfg_v3';
+    var CFG_KEY = 'zezeze_local_ai_cfg_v4';
     var CUSTOM_REPO_KEY = 'zezeze_local_ai_custom_repo_v1';
     var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
-    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 6, maxNewTokens: 160, topP: 0.85 };
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 12, maxNewTokens: 256, ctxBudget: 4096, topP: 0.85 };
     var cfg = Object.assign({}, DEFAULT_CFG);
     try {
       var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
       if (savedCfg && typeof savedCfg === 'object') {
         if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
         if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
-        if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(2, Math.min(12, Math.round(savedCfg.maxTurns)));
-        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(48, Math.min(512, Math.round(savedCfg.maxNewTokens)));
+        if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(1, Math.min(200, Math.round(savedCfg.maxTurns)));
+        if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(32, Math.min(4096, Math.round(savedCfg.maxNewTokens)));
+        if (typeof savedCfg.ctxBudget === 'number') cfg.ctxBudget = Math.max(512, Math.min(65536, Math.round(savedCfg.ctxBudget)));
         if (typeof savedCfg.topP === 'number') cfg.topP = Math.max(0.5, Math.min(1.0, savedCfg.topP));
       }
     } catch (e) {}
 
-    var apiCfg = { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '', preset: 'rust' };
+    var siteAiCfg = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig) || {};
+    var apiCfg = { baseUrl: siteAiCfg.defaultEndpoint || 'http://127.0.0.1:8080/v1', model: 'local-model', apiKey: '', preset: 'rust' };
     try {
       var savedApi = JSON.parse(localStorage.getItem(API_CFG_KEY) || 'null');
       if (savedApi && typeof savedApi === 'object') {
@@ -1977,6 +1984,8 @@
     if (modelSelect) {
       if (isMobile) {
         modelSelect.value = 'onnx-community/Qwen3-0.6B-ONNX';
+      } else if (siteAiCfg.defaultModel && modelSelect.querySelector('option[value="' + siteAiCfg.defaultModel + '"]')) {
+        modelSelect.value = siteAiCfg.defaultModel;
       }
       var syncCustomRepoVis = function () {
         if (customRepoRow) customRepoRow.hidden = (modelSelect.value !== '__custom__');
@@ -2050,7 +2059,7 @@
       var usedTurns = Math.ceil(usedMsgs / 2);
       var joined = endpointHistory.map(function (m) { return m.content || ''; }).join('\n');
       var estTokens = usedMsgs ? Math.round(joined.length * 1.15) + usedMsgs * 8 + 120 : 0;
-      var maxBudget = 4096;
+      var maxBudget = cfg.ctxBudget || 4096;
       var turnPct = Math.round((usedMsgs / Math.max(1, maxMsgs)) * 100);
       var tokPct = usedMsgs ? Math.round((estTokens / Math.max(1, maxBudget - cfg.maxNewTokens)) * 100) : 0;
       var pct = Math.min(100, Math.max(turnPct, tokPct));
@@ -2072,16 +2081,20 @@
       if (autoTempChk) autoTempChk.checked = !!cfg.autoTemp;
       if (tempSlider) tempSlider.value = String(cfg.temperature);
       if (tempValEl) tempValEl.textContent = cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2);
-      if (ctxSlider) ctxSlider.value = String(cfg.maxTurns);
+      if (ctxSlider) ctxSlider.value = String(Math.min(120, cfg.maxTurns));
+      if (ctxNumInput) ctxNumInput.value = String(cfg.maxTurns);
       if (ctxValEl) ctxValEl.textContent = cfg.maxTurns + ' 轮';
-      if (maxTokSlider) maxTokSlider.value = String(cfg.maxNewTokens);
+      if (maxTokSlider) maxTokSlider.value = String(Math.min(2048, cfg.maxNewTokens));
+      if (maxTokNumInput) maxTokNumInput.value = String(cfg.maxNewTokens);
       if (maxTokValEl) maxTokValEl.textContent = cfg.maxNewTokens + ' tok';
+      if (budgetSlider) budgetSlider.value = String(Math.min(32768, cfg.ctxBudget || 4096));
+      if (budgetNumInput) budgetNumInput.value = String(cfg.ctxBudget || 4096);
       if (topPSlider) topPSlider.value = String(cfg.topP);
       if (topPValEl) topPValEl.textContent = cfg.topP.toFixed(2);
       if (paramsMini) {
         paramsMini.textContent =
           '温度: ' + (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) +
-          ' · 上下文: ' + cfg.maxTurns + ' 轮 · 长度: ' + cfg.maxNewTokens;
+          ' · 上下文: ' + cfg.maxTurns + ' 轮 / ' + Math.round((cfg.ctxBudget || 4096) / 1024) + 'K · 长度: ' + cfg.maxNewTokens;
       }
     }
 
@@ -2171,6 +2184,44 @@
         pushConfigToWorker();
       });
     }
+    if (ctxNumInput) {
+      ctxNumInput.addEventListener('change', function () {
+        var v = Math.round(Number(ctxNumInput.value) || 12);
+        cfg.maxTurns = Math.max(1, Math.min(200, v));
+        pushConfigToWorker();
+      });
+    }
+    if (maxTokNumInput) {
+      maxTokNumInput.addEventListener('change', function () {
+        var v = Math.round(Number(maxTokNumInput.value) || 256);
+        cfg.maxNewTokens = Math.max(32, Math.min(4096, v));
+        pushConfigToWorker();
+      });
+    }
+    if (budgetSlider) {
+      budgetSlider.addEventListener('input', function () {
+        cfg.ctxBudget = Math.max(512, Math.min(65536, Math.round(Number(budgetSlider.value) || 4096)));
+        pushConfigToWorker();
+      });
+    }
+    if (budgetNumInput) {
+      budgetNumInput.addEventListener('change', function () {
+        cfg.ctxBudget = Math.max(512, Math.min(65536, Math.round(Number(budgetNumInput.value) || 4096)));
+        pushConfigToWorker();
+      });
+    }
+    if (hwPresetsWrap) {
+      hwPresetsWrap.querySelectorAll('.lai-hw-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          hwPresetsWrap.querySelectorAll('.lai-hw-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          cfg.maxTurns = Number(btn.getAttribute('data-turns')) || 12;
+          cfg.maxNewTokens = Number(btn.getAttribute('data-maxtok')) || 256;
+          cfg.ctxBudget = Number(btn.getAttribute('data-budget')) || 4096;
+          pushConfigToWorker();
+        });
+      });
+    }
 
     function setGenBusy(busy) {
       if (stopGenBtn) stopGenBtn.hidden = !busy;
@@ -2226,12 +2277,15 @@
         showEnvAlert('⚠️ 当前浏览器未开放 WebGPU 接口：点确认后将自动以 <strong>CPU (WASM) 兼容模式</strong>运行；如需高速大参数模型，推荐用新版 Chrome/Edge 开启图形加速，或切换到「🦀 本机引擎」直连 Rust/Ollama。', false);
         return;
       }
-      navigator.gpu.requestAdapter().then(function (adapter) {
+      Promise.resolve()
+        .then(function () { return navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); })
+        .then(function (ad) { return ad || navigator.gpu.requestAdapter(); })
+        .then(function (adapter) {
         if (!adapter) {
           hasWebGpuAdapter = false;
           renderModelGuide();
-          setBadge('无 GPU · 可用 CPU', false);
-          showEnvAlert('⚠️ 未获取到 WebGPU 显卡适配器（通常是浏览器关闭了图形加速）：点下方按钮会自动切为 <strong>CPU (WASM) 模式</strong>，也可以切到「🦀 本机引擎」直连本机算力。', false);
+          setBadge('WebGPU 被拦截 · 可用 CPU', false);
+          showEnvAlert('⚠️ 浏览器未放行 WebGPU 显卡适配器（即使已开「图形加速」，Chrome/Edge 也可能因显卡驱动黑名单或 ANGLE 后端拦截 WebGPU）。<strong>两步修复：</strong>地址栏打开 <code>chrome://flags/#enable-unsafe-webgpu</code>（Edge 为 <code>edge://flags/#enable-unsafe-webgpu</code>）设为 Enabled 并重启浏览器；或直接点下方走 <strong>CPU (WASM) 模式</strong> / 切右侧「🦀 本机引擎」跑满独显。', false);
         } else {
           hasWebGpuAdapter = true;
           renderModelGuide();
@@ -2243,11 +2297,55 @@
       });
     }
 
+    var cacheMgrEl = document.getElementById('local-ai-cache-mgr');
+    var cacheListEl = document.getElementById('local-ai-cache-list');
+    var clearAllBtn = document.getElementById('local-ai-clear-all-btn');
+    var permClearChatBtn = document.getElementById('mascot-clear-chat-btn');
+    var currentLoadedModelId = '';
+
+    function extractRepoFromUrl(url) {
+      var m = String(url || '').match(/https?:\/\/[^/]+\/([^/]+\/[^/]+)\/(?:resolve|raw)\//i);
+      return m ? m[1] : '其他缓存文件';
+    }
+
+    function deleteSingleModelCache(repoId) {
+      if (!window.caches || typeof window.caches.keys !== 'function') return;
+      var unloadedActive = false;
+      if (state === 'ready' && engineMode === 'browser' && currentLoadedModelId === repoId) {
+        stopAndUnload();
+        unloadedActive = true;
+      }
+      window.caches.keys().then(function (keys) {
+        var targets = keys.filter(function (k) {
+          return !k.startsWith('zezeze-') && /transformers|huggingface|onnx|webgpu|hf/i.test(k);
+        });
+        if (targets.indexOf('transformers-cache') === -1) targets.push('transformers-cache');
+        return Promise.all(targets.map(function (k) {
+          return window.caches.open(k).then(function (cache) {
+            return cache.keys().then(function (reqs) {
+              var dels = reqs.filter(function (req) {
+                return extractRepoFromUrl(req.url) === repoId;
+              }).map(function (req) { return cache.delete(req); });
+              return Promise.all(dels);
+            });
+          }).catch(function () {});
+        }));
+      }).then(function () {
+        refreshCacheStatus();
+        var b = createStreamingBotBubble(true);
+        if (b) b.textContent = '✅ 已单独卸载模型「' + repoId + '」的本地缓存（其他已缓存模型已保留）' + (unloadedActive ? '，已切回静态模式～' : '～');
+      }).catch(function () { refreshCacheStatus(); });
+    }
+
     function refreshCacheStatus() {
-      if (!window.caches || typeof window.caches.open !== 'function') return;
-      window.caches.has('transformers-cache').then(function (exists) {
-        if (!exists) {
+      if (!window.caches || typeof window.caches.keys !== 'function') return;
+      window.caches.keys().then(function (allKeys) {
+        var targets = allKeys.filter(function (k) {
+          return !k.startsWith('zezeze-') && /transformers|huggingface|onnx|webgpu|hf/i.test(k);
+        });
+        if (!targets.length) {
           if (clearCacheBtn) clearCacheBtn.hidden = true;
+          if (cacheMgrEl) cacheMgrEl.hidden = true;
           if (state === 'idle' && activeTab === 'browser' && startBtn && location.protocol !== 'file:') {
             startBtn.textContent = '🚀 确认下载并唤醒真 AI';
             if (!isMobile) setBadge('未下载 · 0 流量', false);
@@ -2255,16 +2353,75 @@
           }
           return;
         }
-        return window.caches.open('transformers-cache').then(function (c) { return c.keys(); }).then(function (keys) {
-          var hasFiles = keys && keys.length > 0;
+        var grouped = {};
+        return Promise.all(targets.map(function (k) {
+          return window.caches.open(k).then(function (cache) {
+            return cache.keys().then(function (reqs) {
+              return Promise.all(reqs.map(function (req) {
+                var repo = extractRepoFromUrl(req.url);
+                if (!grouped[repo]) grouped[repo] = { files: 0, bytes: 0 };
+                grouped[repo].files += 1;
+                return cache.match(req).then(function (resp) {
+                  var cl = resp && resp.headers && Number(resp.headers.get('content-length'));
+                  if (cl > 0) grouped[repo].bytes += cl;
+                }).catch(function () {});
+              }));
+            });
+          }).catch(function () {});
+        })).then(function () {
+          var repos = Object.keys(grouped);
+          var hasFiles = repos.length > 0;
           if (clearCacheBtn) clearCacheBtn.hidden = !hasFiles;
+          if (cacheMgrEl) cacheMgrEl.hidden = !hasFiles;
+          if (cacheListEl) {
+            cacheListEl.innerHTML = '';
+            repos.forEach(function (repo) {
+              var info = grouped[repo];
+              var mbTxt = info.bytes > 0 ? (' · ' + (info.bytes / 1048576).toFixed(1) + ' MB') : '';
+              var row = document.createElement('div');
+              row.className = 'local-ai-cache-item';
+              var nameSpan = document.createElement('span');
+              nameSpan.className = 'local-ai-cache-name';
+              nameSpan.title = repo;
+              nameSpan.textContent = repo;
+              var metaSpan = document.createElement('span');
+              metaSpan.className = 'local-ai-cache-meta';
+              metaSpan.textContent = '(' + info.files + ' 文件' + mbTxt + ')';
+              nameSpan.appendChild(metaSpan);
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'local-ai-act danger';
+              delBtn.textContent = '🗑 仅删此模型';
+              delBtn.addEventListener('click', function () { deleteSingleModelCache(repo); });
+              row.appendChild(nameSpan);
+              row.appendChild(delBtn);
+              cacheListEl.appendChild(row);
+            });
+          }
           if (hasFiles && state === 'idle' && activeTab === 'browser' && startBtn && location.protocol !== 'file:') {
             startBtn.textContent = '⚡ 从本地缓存唤醒 / 切换模型';
-            setBadge('已本地缓存 · 免重下', true);
+            setBadge('已缓存 ' + repos.length + ' 个模型', true);
             if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(true);
+          } else if (!hasFiles && state === 'idle' && activeTab === 'browser' && startBtn && location.protocol !== 'file:') {
+            startBtn.textContent = '🚀 确认下载并唤醒真 AI';
+            if (!isMobile) setBadge('未下载 · 0 流量', false);
+            if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
           }
         });
       }).catch(function () {});
+    }
+
+    if (clearAllBtn) clearAllBtn.addEventListener('click', clearLocalModelCache);
+    if (permClearChatBtn) {
+      permClearChatBtn.addEventListener('click', function () {
+        if (state === 'ready') {
+          startNewChat();
+        } else {
+          if (chatLogEl) chatLogEl.innerHTML = '';
+          var b = createStreamingBotBubble(true, '🧹 已清屏');
+          if (b) b.textContent = '✨ 对话记录已清空！当前是 0 流量静态模式，想聊点什么或去哪个板块都可以直接问我～';
+        }
+      });
     }
 
     function clearLocalModelCache() {
@@ -2331,6 +2488,7 @@
         endpointAbortCtrl = null;
       }
       endpointHistory = [];
+      currentLoadedModelId = '';
       state = 'idle';
       setGenBusy(false);
       activeBubbles = {};
@@ -2403,7 +2561,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.23', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.24', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2422,6 +2580,7 @@
             if (statusText) statusText.textContent = '正在缓存 ' + (d.file || '模型权重') + '（' + d.loadedMB + ' / ' + d.totalMB + ' MB）';
           } else if (d.type === 'ready') {
             state = 'ready';
+            currentLoadedModelId = d.model || chosenModel;
             if (progFill) progFill.style.width = '100%';
             if (pctText) pctText.textContent = '100%';
             if (progWrap) progWrap.hidden = true;
@@ -2582,12 +2741,13 @@
         '- 提到画廊画作时一律称「精选画作 / 馆藏画作 / 全息图鉴」，不要称作“原创”。',
         '【网站真实板块】',
         '- 首页：向导娘互动、摸头调心情、切换本地真 AI 或本机引擎。',
-        '- 抽卡大厅（gacha.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
-        '- 全息图鉴（gallery.html）：星穹画廊精选画作收藏；AI 演武场（arena.html）：AI 娘与模型角色展示。',
-        '- 随笔与留言（blog.html）：站长随笔与留言板；自研作品（projects.html）：小工具与作品展示。',
+        '- 抽卡大厅（gallery.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
+        '- 全息图鉴（posts/comfyui-gallery.html）：星穹画廊精选画作收藏；AI 演武场（arena.html）：AI 娘与模型角色展示。',
+        '- 随笔与留言（blog.html）：站长随笔与留言板；自研作品（works.html）：小工具与作品展示。',
         '【回答规范（心情 / 网站 / 常识）】',
         '- 只用简体中文，日常闲聊 1-3 句，常识/技术问题优先给出客观准确的解答，不确定的事直接说“不确定/未收录”。',
         '- 严禁客服套话（如“很高兴为您提供服务”）、严禁自问自答、严禁遇到“？”时突然换无关话题。',
+        ((window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) ? ('【站长补充设定】' + window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) : ''),
         (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt
       ].join('\n');
 
@@ -2744,6 +2904,7 @@
           moodTier: tier,
           affLabel: aff,
           isOwner: isOwner,
+          customAddon: (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '',
           config: Object.assign({}, cfg)
         });
         return true;
@@ -2903,6 +3064,95 @@
         wTempText.textContent = 'T=' + info.tempLabel;
       }
     };
+  })();
+
+
+
+  // ── V30.24: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  (function initFirstVisitSpotlightTour() {
+    var TOUR_KEY = 'zezeze_first_tour_v1';
+    var overlay = document.getElementById('ze-spotlight-overlay');
+    var guide = document.getElementById('ze-spotlight-guide');
+    var badgeEl = document.getElementById('ze-sg-step-badge');
+    var titleEl = document.getElementById('ze-sg-title');
+    var descEl = document.getElementById('ze-sg-desc');
+    var nextBtn = document.getElementById('ze-sg-next-btn');
+    var doneBtn = document.getElementById('ze-sg-done-btn');
+    var replayBtn = document.getElementById('mascot-tour-btn');
+    var stageEl = document.querySelector('.mascot-stage.mascot-llm');
+    var wingRightEl = document.getElementById('hero-wing-right');
+    var navEl = document.querySelector('.site-nav');
+
+    if (!overlay || !guide || !stageEl) return;
+
+    var curStep = 0;
+    var activeTarget = null;
+
+    function clearHighlight() {
+      if (activeTarget) {
+        activeTarget.classList.remove('is-spotlight-target');
+        activeTarget = null;
+      }
+    }
+
+    function applyStep(step) {
+      curStep = step;
+      clearHighlight();
+      if (step === 1) {
+        activeTarget = stageEl;
+        stageEl.classList.add('is-spotlight-target');
+        if (badgeEl) badgeEl.textContent = '✨ 初次见面 · 核心互动区 (1/2)';
+        if (titleEl) titleEl.textContent = '嗨！我是 zezeze 向导娘，就住在这里～';
+        if (descEl) descEl.textContent = '第一次来怕找不到重点？中间这块就是全站互动台：可以直接找我聊天、点头像摸摸头调心情，也能点「🧠 本地 AI」体验浏览器大模型或接入你的本机引擎。';
+        if (nextBtn) {
+          nextBtn.hidden = false;
+          nextBtn.textContent = '👀 看看站内重点';
+        }
+        try { stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      } else {
+        var target2 = (wingRightEl && window.innerWidth >= 1260) ? wingRightEl : (navEl || stageEl);
+        activeTarget = target2;
+        target2.classList.add('is-spotlight-target');
+        if (badgeEl) badgeEl.textContent = '🧭 全站传送门 · 快速探索 (2/2)';
+        if (titleEl) titleEl.textContent = '站内 5 大板块，一键直达不迷路！';
+        if (descEl) descEl.textContent = '顶部导航栏与右侧传送门可直达「抽卡大厅（免费 15 抽）」「全息图鉴」「AI 演武场」「随笔与留言」「自研作品」——随时可以回来找我玩！';
+        if (nextBtn) nextBtn.hidden = true;
+      }
+    }
+
+    function openTour() {
+      overlay.hidden = false;
+      guide.hidden = false;
+      applyStep(1);
+    }
+
+    function closeTour(focusInput) {
+      clearHighlight();
+      overlay.hidden = true;
+      guide.hidden = true;
+      try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+      if (focusInput) {
+        var inp = document.getElementById('mascot-input');
+        if (inp) { try { inp.focus(); } catch (e) {} }
+      }
+    }
+
+    if (nextBtn) nextBtn.addEventListener('click', function () { applyStep(2); });
+    if (doneBtn) doneBtn.addEventListener('click', function () { closeTour(true); });
+    overlay.addEventListener('click', function () { closeTour(false); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !overlay.hidden) closeTour(false);
+    });
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () { openTour(); });
+    }
+
+    var tourAllowed = !(window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.enableFirstTour === false);
+    var seen = false;
+    try { seen = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) {}
+    if (tourAllowed && !seen) {
+      setTimeout(openTour, 520);
+    }
   })();
 
 })();

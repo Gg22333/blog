@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.23）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.24）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 import {
@@ -19,10 +19,10 @@ const SYSTEM_PROMPT = [
   '- 提到画廊画作时一律称「精选画作 / 馆藏画作 / 全息图鉴」，不要称作“原创”。',
   '【网站真实板块】',
   '- 首页：向导娘互动、摸头调心情、切换本地真 AI 或本机引擎。',
-  '- 抽卡大厅（gacha.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
-  '- 全息图鉴（gallery.html）：星穹画廊精选画作收藏与集换卡片展示。',
+  '- 抽卡大厅（gallery.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
+  '- 全息图鉴（posts/comfyui-gallery.html）：星穹画廊精选画作收藏与集换卡片展示。',
   '- AI 演武场（arena.html）：各大 AI 娘与模型角色展示评测。',
-  '- 随笔与留言（blog.html）：站长随笔与访客留言板；自研作品（projects.html）：小工具与作品展示。',
+  '- 随笔与留言（blog.html）：站长随笔与访客留言板；自研作品（works.html）：小工具与作品展示。',
   '【回答规范（心情 / 网站 / 常识）】',
   '- 只用简体中文，简短自然（日常闲聊 1-3 句，常识/技术问题准确说清重点）。',
   '- 遇到常识、科学、生活或技术问题，必须优先给出客观准确的答案，禁止为了卖萌胡编乱造；不确定的事直接说“不确定/未收录”。',
@@ -39,10 +39,11 @@ const FEW_SHOT_ANCHORS = [
 ];
 let isGenerating = false;
 let config = {
-  maxTurns: 6,
+  maxTurns: 12,
   autoTemp: true,
   temperature: 0.55,
-  maxNewTokens: 160,
+  maxNewTokens: 256,
+  ctxBudget: 4096,
   topP: 0.85
 };
 
@@ -54,10 +55,14 @@ function clamp(v, lo, hi, fallback) {
 
 function applyConfig(patch) {
   if (!patch || typeof patch !== 'object') return;
-  if (patch.maxTurns != null) config.maxTurns = Math.round(clamp(patch.maxTurns, 2, 12, 6));
+  if (patch.maxTurns != null) config.maxTurns = Math.round(clamp(patch.maxTurns, 1, 200, 12));
   if (patch.autoTemp != null) config.autoTemp = !!patch.autoTemp;
   if (patch.temperature != null) config.temperature = Number(clamp(patch.temperature, 0.1, 1.3, 0.55).toFixed(2));
-  if (patch.maxNewTokens != null) config.maxNewTokens = Math.round(clamp(patch.maxNewTokens, 48, 512, 160));
+  if (patch.maxNewTokens != null) config.maxNewTokens = Math.round(clamp(patch.maxNewTokens, 32, 4096, 256));
+  if (patch.ctxBudget != null) {
+    config.ctxBudget = Math.round(clamp(patch.ctxBudget, 512, 65536, 4096));
+    maxTokensBudget = config.ctxBudget;
+  }
   if (patch.topP != null) config.topP = Number(clamp(patch.topP, 0.5, 1.0, 0.85).toFixed(2));
 }
 
@@ -99,7 +104,7 @@ function trimHistoryToBudget() {
     trimmed = true;
   }
   const sysEst = estimateTokens([{ role: 'system', content: SYSTEM_PROMPT }]);
-  while (history.length > 2 && (sysEst + estimateTokens(history) + config.maxNewTokens) > MAX_TOKENS_BUDGET) {
+  while (history.length > 2 && (sysEst + estimateTokens(history) + config.maxNewTokens) > maxTokensBudget) {
     history.shift();
     if (history.length && history[0].role === 'assistant') history.shift();
     trimmed = true;
@@ -115,7 +120,7 @@ function postContextStats(trimmed) {
   const histEst = usedMsgs ? estimateTokens(history) : 0;
   const estTokens = usedMsgs ? (sysEst + histEst) : 0;
   const turnPct = Math.round((usedMsgs / Math.max(1, maxMsgs)) * 100);
-  const tokPct = usedMsgs ? Math.round((estTokens / Math.max(1, MAX_TOKENS_BUDGET - config.maxNewTokens)) * 100) : 0;
+  const tokPct = usedMsgs ? Math.round((estTokens / Math.max(1, maxTokensBudget - config.maxNewTokens)) * 100) : 0;
   const pct = Math.min(100, Math.max(turnPct, tokPct));
   self.postMessage({
     type: 'ctx_stats',
@@ -124,7 +129,7 @@ function postContextStats(trimmed) {
     usedTurns,
     maxTurns: config.maxTurns,
     estTokens,
-    maxTokensBudget: MAX_TOKENS_BUDGET,
+    maxTokensBudget: maxTokensBudget,
     pct,
     isNearFull: pct >= 75 && pct < 100,
     isFull: pct >= 100 || !!trimmed,
@@ -182,7 +187,7 @@ self.addEventListener('message', async (ev) => {
       let hasF16 = false;
       if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
         try {
-          adapter = await navigator.gpu.requestAdapter();
+          adapter = (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })) || (await navigator.gpu.requestAdapter());
           if (adapter && adapter.features && typeof adapter.features.has === 'function') {
             hasF16 = adapter.features.has('shader-f16');
           }
@@ -338,7 +343,8 @@ self.addEventListener('message', async (ev) => {
         }
       };
       const moodCfg = MOOD_STYLE[moodTier] || MOOD_STYLE.normal;
-      const dynamicSystem = SYSTEM_PROMPT + '\n' + ownerTag + moodCfg.prompt;
+      const customAddon = (typeof msg.customAddon === 'string' && msg.customAddon.trim()) ? ('\n【站长补充设定】\n' + msg.customAddon.trim()) : '';
+      const dynamicSystem = SYSTEM_PROMPT + customAddon + '\n' + ownerTag + moodCfg.prompt;
       const effTemp = config.autoTemp ? moodCfg.temp : config.temperature;
 
       const prior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));

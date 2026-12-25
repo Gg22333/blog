@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.23">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.24">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.23">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.23">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.23">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.23">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.24">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.24">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.24">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.24">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.23">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.24">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.23" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.24" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -117,6 +117,8 @@
                 <button type="button" class="mascot-ach-pill" id="mascot-ach-btn" title="查看向导攻略成就">🏆 <span id="mascot-ach-count">0/6</span></button>
                 <button type="button" class="mascot-ach-pill" id="mascot-theater-btn" title="切换 Galgame 全屏沉浸剧场模式">🎭 剧场</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-term-btn" title="打开全站极客虚拟终端 (~)" onclick="window.ZEZEZE_TERM&&window.ZEZEZE_TERM.toggle()">&gt;_ 终端</button>
+                <button type="button" class="mascot-ach-pill" id="mascot-clear-chat-btn" title="清空当前对话记录（静态模式与本地 AI 均可用）">🧹 清空对话</button>
+                <button type="button" class="mascot-ach-pill" id="mascot-tour-btn" title="重播首次访问聚焦引导">✨ 引导</button>
                 <button type="button" class="mascot-ach-pill mascot-local-ai-btn" id="mascot-local-ai-btn" title="可选开启电脑端 WebGPU 本地真 AI 对话（0 服务器消耗，手动确认后才下载）">🧠 本地 AI</button>
               </div>
               <div class="mascot-mood-meter" title="心情值会影响她的语气：高心情更甜，低心情更毒舌，归零会被踢进 404">
@@ -175,7 +177,7 @@
                 <div class="local-ai-model-card" id="local-ai-model-card" aria-live="polite"></div>
                 <div class="local-ai-btn-row">
                   <button type="button" class="local-ai-act primary" id="local-ai-start-btn">🚀 确认下载并唤醒真 AI</button>
-                  <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 删除本地缓存</button>
+                  <button type="button" class="local-ai-act danger" id="local-ai-clear-cache-btn" hidden>🗑 清空全部缓存</button>
                   <button type="button" class="local-ai-act" id="local-ai-cancel-btn">收起</button>
                 </div>
               </div>
@@ -233,11 +235,24 @@
               </div>
               <div class="local-ai-disclaimer-bar">⚖️ 免责声明：所有本地真 AI 回复均由你的本机设备离线生成，无论输出何种内容均与本网站及站长无关。</div>
             </div>
+            <div class="local-ai-cache-mgr" id="local-ai-cache-mgr" hidden>
+              <div class="local-ai-cache-mgr-head">
+                <span>📦 本机已缓存模型（支持按需单个卸载，不必全删）</span>
+                <button type="button" class="local-ai-act danger" id="local-ai-clear-all-btn">🗑 全部清空</button>
+              </div>
+              <div class="local-ai-cache-list" id="local-ai-cache-list"></div>
+            </div>
             <details class="local-ai-params" id="local-ai-params">
               <summary class="local-ai-params-sum">
-                <span>⚙️ 模型参数调节（温度 / 上下文 / 回复长度 / Top-P）</span>
-                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 6 轮 · 长度: 160</span>
+                <span>⚙️ 模型参数与硬件推荐配置（不限死轮数 / 长度 / 上下文）</span>
+                <span class="local-ai-params-mini" id="local-ai-params-mini">温度: 随心情 · 上下文: 12 轮 · 长度: 256</span>
               </summary>
+              <div class="lai-hw-presets" id="lai-hw-presets">
+                <span class="lai-hw-label">📋 按显卡/内存一键套用推荐配置：</span>
+                <button type="button" class="lai-hw-btn" data-hw="lite" data-turns="6" data-maxtok="256" data-budget="2048">🪶 轻薄本 / CPU（6轮 · 2K）</button>
+                <button type="button" class="lai-hw-btn" data-hw="mid" data-turns="24" data-maxtok="512" data-budget="8192">⚡ 主流独显 3060/4060/Mac M（24轮 · 8K）</button>
+                <button type="button" class="lai-hw-btn" data-hw="pro" data-turns="100" data-maxtok="1024" data-budget="32768">🔥 高配独显 4080/5070Ti 16GB+（100轮 · 32K）</button>
+              </div>
               <div class="local-ai-params-grid">
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
@@ -251,19 +266,27 @@
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
-                    <span>🧠 上下文上限（轮数）</span>
-                    <strong id="lai-ctx-val">6 轮</strong>
+                    <span>🧠 上下文轮数（1–200 自由填）</span>
+                    <input type="number" id="lai-ctx-num" class="lai-num-input" min="1" max="200" step="1" value="12" aria-label="上下文轮数">
                   </span>
-                  <input type="range" id="lai-ctx" min="2" max="12" step="1" value="6">
-                  <span class="local-ai-param-sub">满载后自动滑窗遗忘最早一轮，防显存爆掉</span>
+                  <input type="range" id="lai-ctx" min="2" max="120" step="2" value="12">
+                  <span class="local-ai-param-sub">显存充裕（如 5070 Ti）可直接填 100 轮，超限才滑窗</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
-                    <span>✍️ 最大回复长度</span>
-                    <strong id="lai-maxtok-val">160 tok</strong>
+                    <span>✍️ 单次最大回复（32–4096 tok）</span>
+                    <input type="number" id="lai-maxtok-num" class="lai-num-input" min="32" max="4096" step="32" value="256" aria-label="最大回复长度">
                   </span>
-                  <input type="range" id="lai-maxtok" min="48" max="512" step="16" value="160">
-                  <span class="local-ai-param-sub">数值越大回答越长，生成耗时也会略增</span>
+                  <input type="range" id="lai-maxtok" min="64" max="2048" step="32" value="256">
+                  <span class="local-ai-param-sub">数值越大允许长文回复，高配显卡可放开到 1024+</span>
+                </label>
+                <label class="local-ai-param">
+                  <span class="local-ai-param-head">
+                    <span>📦 上下文 Token 预算（512–65536）</span>
+                    <input type="number" id="lai-budget-num" class="lai-num-input" min="512" max="65536" step="512" value="4096" aria-label="上下文 Token 预算">
+                  </span>
+                  <input type="range" id="lai-budget" min="1024" max="32768" step="1024" value="4096">
+                  <span class="local-ai-param-sub">高显存或本机 Rust/Ollama 引擎可设 16K–32K+</span>
                 </label>
                 <label class="local-ai-param">
                   <span class="local-ai-param-head">
@@ -571,9 +594,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.23"></script>
-  <script src="assets/js/home.js?v=30.23"></script>
-  <script src="assets/js/terminal-os.js?v=30.23" defer></script>
+  <script src="assets/js/site-data.js?v=30.24"></script>
+  <script src="assets/js/home.js?v=30.24"></script>
+  <script src="assets/js/terminal-os.js?v=30.24" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -595,6 +618,24 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.23" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.24" defer></script>
+
+  <!-- V30.24 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
+  <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
+    <div class="ze-sg-pointer" aria-hidden="true">▲</div>
+    <div class="ze-sg-head">
+      <img class="ze-sg-ava" src="assets/brand/mascot-live.webp" alt="zezeze 向导娘" width="44" height="44">
+      <div>
+        <div class="ze-sg-badge" id="ze-sg-step-badge">✨ 初次见面 · 重点聚焦 (1/2)</div>
+        <h3 class="ze-sg-title" id="ze-sg-title">嗨！我是 zezeze 向导娘，就住在这里～</h3>
+      </div>
+    </div>
+    <p class="ze-sg-desc" id="ze-sg-desc">第一次来怕迷路？中间这块就是全站核心互动台：可以直接找我聊天、点我头像摸摸头调心情，也能点「🧠 本地 AI」体验浏览器大模型或接入本机引擎。</p>
+    <div class="ze-sg-actions">
+      <button type="button" class="ze-sg-btn primary" id="ze-sg-next-btn">👀 顺便看站内重点</button>
+      <button type="button" class="ze-sg-btn" id="ze-sg-done-btn">🚀 知道了，直接开始</button>
+    </div>
+  </aside>
 </body>
 </html>

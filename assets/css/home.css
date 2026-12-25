@@ -3446,3 +3446,303 @@ html[data-theme="light"] .lai-mc-device-warn {
   background: rgba(239, 68, 68, 0.12);
   color: #b91c1c;
 }
+
+/* ========================================================================
+   V30.24 首页视觉聚焦优化 + 首次访问聚光灯引导 + 硬件推荐配置单
+   ======================================================================== */
+@media (min-width: 1260px) {
+  .home-hero {
+    padding-top: 1.15rem;
+    padding-bottom: 1.65rem;
+  }
+  .hero-stage-shell {
+    grid-template-columns: 238px minmax(0, 860px) 238px;
+    gap: 1.25rem;
+  }
+  .hero-wing {
+    opacity: 0.84;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+  }
+  .hero-wing:hover,
+  .hero-wing:focus-within {
+    opacity: 1;
+  }
+  .home-hero-grid .mascot-stage.mascot-llm {
+    border-color: rgba(167, 139, 250, 0.42);
+    box-shadow: 0 18px 46px rgba(10, 12, 28, 0.55), 0 0 0 1px rgba(167, 139, 250, 0.16);
+  }
+  html[data-theme="light"] .home-hero-grid .mascot-stage.mascot-llm {
+    border-color: rgba(124, 58, 237, 0.34);
+    box-shadow: 0 16px 38px rgba(87, 65, 42, 0.14), 0 0 0 1px rgba(124, 58, 237, 0.12);
+  }
+}
+
+.lai-hw-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+}
+.lai-hw-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  width: 100%;
+}
+.lai-hw-btn {
+  padding: 0.22rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.lai-hw-btn:hover,
+.lai-hw-btn.is-active {
+  border-color: rgba(167, 139, 250, 0.78);
+  background: rgba(124, 58, 237, 0.26);
+  color: #f8fafc;
+}
+.lai-num-input {
+  width: 68px;
+  padding: 0.14rem 0.34rem;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: right;
+}
+.lai-num-input:focus {
+  outline: none;
+  border-color: rgba(167, 139, 250, 0.85);
+}
+html[data-theme="light"] .lai-hw-btn {
+  background: #fff;
+  color: #44403c;
+  border-color: rgba(120, 96, 68, 0.25);
+}
+html[data-theme="light"] .lai-hw-btn:hover,
+html[data-theme="light"] .lai-hw-btn.is-active {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.55);
+  color: #5b21b6;
+}
+html[data-theme="light"] .lai-num-input {
+  background: #fff;
+  color: #1c1917;
+  border-color: rgba(120, 96, 68, 0.3);
+}
+
+/* First-visit Spotlight Onboarding */
+.ze-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  background: rgba(5, 8, 20, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: zeSpotFadeIn 0.32s ease forwards;
+}
+.ze-spotlight-overlay[hidden],
+.ze-spotlight-guide[hidden] {
+  display: none !important;
+}
+.is-spotlight-target {
+  position: relative !important;
+  z-index: 9500 !important;
+  border-color: rgba(167, 139, 250, 0.92) !important;
+  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.35), 0 0 48px rgba(56, 189, 248, 0.42) !important;
+  animation: zeSpotPulse 2.2s ease-in-out infinite;
+}
+.ze-spotlight-guide {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 9600;
+  width: min(460px, calc(100vw - 24px));
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  background: linear-gradient(155deg, rgba(18, 22, 42, 0.96), rgba(15, 23, 42, 0.94));
+  color: #f1f5f9;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 28px rgba(124, 58, 237, 0.28);
+  animation: zeSpotCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ze-sg-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #a78bfa;
+  font-size: 0.92rem;
+  text-shadow: 0 0 12px rgba(167, 139, 250, 0.8);
+  animation: zeSpotBounce 1.2s ease-in-out infinite;
+}
+.ze-sg-head {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-bottom: 0.52rem;
+}
+.ze-sg-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(167, 139, 250, 0.75);
+  flex-shrink: 0;
+}
+.ze-sg-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #c4b5fd;
+  letter-spacing: 0.02em;
+}
+.ze-sg-title {
+  margin: 0.1rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.3;
+  color: #f8fafc;
+}
+.ze-sg-desc {
+  margin: 0 0 0.78rem;
+  font-size: 0.78rem;
+  line-height: 1.58;
+  color: #cbd5e1;
+}
+.ze-sg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.ze-sg-btn {
+  padding: 0.42rem 0.86rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(30, 41, 59, 0.78);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease;
+}
+.ze-sg-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(167, 139, 250, 0.75);
+}
+.ze-sg-btn.primary {
+  background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  border-color: transparent;
+  color: #fff;
+}
+html[data-theme="light"] .ze-spotlight-overlay {
+  background: rgba(28, 25, 23, 0.48);
+}
+html[data-theme="light"] .ze-spotlight-guide {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(250, 246, 240, 0.96));
+  color: #1c1917;
+  border-color: rgba(124, 58, 237, 0.42);
+  box-shadow: 0 20px 50px rgba(41, 37, 36, 0.24);
+}
+html[data-theme="light"] .ze-sg-title { color: #1c1917; }
+html[data-theme="light"] .ze-sg-badge { color: #6d28d9; }
+html[data-theme="light"] .ze-sg-desc { color: #44403c; }
+html[data-theme="light"] .ze-sg-btn {
+  background: #fff;
+  color: #292524;
+  border-color: rgba(120, 96, 68, 0.3);
+}
+html[data-theme="light"] .ze-sg-btn.primary {
+  background: linear-gradient(135deg, #7c3aed, #0284c7);
+  color: #fff;
+}
+@keyframes zeSpotFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes zeSpotCardIn {
+  from { opacity: 0; transform: translate(-50%, 18px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes zeSpotBounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -5px); }
+}
+@keyframes zeSpotPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.34), 0 0 42px rgba(56, 189, 248, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(167, 139, 250, 0.55), 0 0 58px rgba(56, 189, 248, 0.56); }
+}
+
+/* V30.24: Selective per-model cache manager */
+.local-ai-cache-mgr {
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.local-ai-cache-mgr[hidden] { display: none !important; }
+.local-ai-cache-mgr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.local-ai-cache-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.local-ai-cache-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.32rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.71rem;
+}
+.local-ai-cache-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.local-ai-cache-meta {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 0.35rem;
+  font-size: 0.68rem;
+}
+html[data-theme="light"] .local-ai-cache-mgr {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(120, 96, 68, 0.22);
+}
+html[data-theme="light"] .local-ai-cache-mgr-head { color: #292524; }
+html[data-theme="light"] .local-ai-cache-item {
+  background: rgba(248, 244, 236, 0.9);
+  border-color: rgba(120, 96, 68, 0.2);
+}
+html[data-theme="light"] .local-ai-cache-name { color: #1c1917; }
