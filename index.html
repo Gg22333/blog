@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.26">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.29">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.26">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.26">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.26">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.26">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.29">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.29">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.29">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.29">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.26">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.29">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.26" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.29" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -209,7 +209,7 @@
             </div>
             <div class="local-ai-progress-wrap" id="local-ai-progress-wrap" hidden>
               <div class="local-ai-prog-track"><div class="local-ai-prog-fill" id="local-ai-prog-fill"></div></div>
-              <div class="local-ai-prog-meta"><span id="local-ai-status-text">准备加载…</span><span id="local-ai-pct">0%</span></div>
+              <div class="local-ai-prog-meta"><span id="local-ai-status-text">准备加载…</span><span style="display:inline-flex;align-items:center;gap:0.45rem"><span id="local-ai-pct">0%</span><button type="button" class="local-ai-act danger" id="local-ai-abort-load-btn">✕ 取消加载</button></span></div>
             </div>
             <div class="local-ai-active-row" id="local-ai-active-row" hidden>
               <div class="local-ai-active-top">
@@ -256,7 +256,7 @@
                   </span>
                   <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.55">
                   <span class="local-ai-param-sub">
-                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label>
+                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label><label class="local-ai-inline-chk" style="margin-left:.65rem"><input type="checkbox" id="lai-site-sync" checked> 🔗 站内事件记忆 &amp; AI 反向调心情</label>
                   </span>
                 </label>
                 <label class="local-ai-param">
@@ -290,6 +290,18 @@
                   </span>
                   <input type="range" id="lai-topp" min="0.5" max="1.0" step="0.05" value="0.85">
                   <span class="local-ai-param-sub">越低越严谨稳定，越高越发散有梗</span>
+                </label>
+                <label class="local-ai-param" style="grid-column:1 / -1">
+                  <span class="local-ai-param-head">
+                    <span>🎯 提示词精度（按模型智力自适应，防小模型撑爆）</span>
+                  </span>
+                  <select id="lai-prompt-tier" class="local-ai-select" aria-label="提示词精度档位">
+                    <option value="auto" selected>🤖 自动匹配模型智力（0.6B 精简 / 1.7B 均衡 / 7B+ 完整）</option>
+                    <option value="compact">🪶 精简防撑爆（~120 tok · 推荐 0.5B–0.6B）</option>
+                    <option value="standard">⚖️ 标准均衡（~260 tok · 推荐 1.5B–3B）</option>
+                    <option value="rich">🌟 完整细腻（~420 tok · 推荐 7B+ 本机强模型）</option>
+                  </select>
+                  <span class="local-ai-param-sub">小模型自动裁剪事件记忆与规则防撑爆，大模型解锁全量站内事件与细腻交互</span>
                 </label>
               </div>
               <div class="local-ai-params-foot">
@@ -589,9 +601,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.26"></script>
-  <script src="assets/js/home.js?v=30.26"></script>
-  <script src="assets/js/terminal-os.js?v=30.26" defer></script>
+  <script src="assets/js/site-data.js?v=30.29"></script>
+  <script src="assets/js/home.js?v=30.29"></script>
+  <script src="assets/js/terminal-os.js?v=30.29" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -613,9 +625,9 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.26" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.29" defer></script>
 
-  <!-- V30.26 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.29 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>

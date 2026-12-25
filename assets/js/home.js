@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.26: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.29: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1764,6 +1764,8 @@
     var progFill = document.getElementById('local-ai-prog-fill');
     var statusText = document.getElementById('local-ai-status-text');
     var pctText = document.getElementById('local-ai-pct');
+    var abortLoadBtn = document.getElementById('local-ai-abort-load-btn');
+    var loadWatchdog = null;
     var activeRow = document.getElementById('local-ai-active-row');
     var liveTip = document.getElementById('local-ai-live-tip');
     var newChatBtn = document.getElementById('local-ai-newchat-btn');
@@ -1792,6 +1794,8 @@
     var tempSlider = document.getElementById('lai-temp');
     var tempValEl = document.getElementById('lai-temp-val');
     var autoTempChk = document.getElementById('lai-auto-temp');
+    var siteSyncChk = document.getElementById('lai-site-sync');
+    var promptTierSel = document.getElementById('lai-prompt-tier');
     var ctxSlider = document.getElementById('lai-ctx');
     var ctxValEl = document.getElementById('lai-ctx-val');
     var maxTokSlider = document.getElementById('lai-maxtok');
@@ -1814,12 +1818,14 @@
     var CFG_KEY = 'zezeze_local_ai_cfg_v4';
     var CUSTOM_REPO_KEY = 'zezeze_local_ai_custom_repo_v1';
     var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
-    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 12, maxNewTokens: 256, ctxBudget: 4096, topP: 0.85 };
+    var DEFAULT_CFG = { autoTemp: true, temperature: 0.55, maxTurns: 12, maxNewTokens: 256, ctxBudget: 4096, topP: 0.85, siteSync: true, promptTier: 'auto' };
     var cfg = Object.assign({}, DEFAULT_CFG);
     try {
       var savedCfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
       if (savedCfg && typeof savedCfg === 'object') {
         if (typeof savedCfg.autoTemp === 'boolean') cfg.autoTemp = savedCfg.autoTemp;
+        if (typeof savedCfg.siteSync === 'boolean') cfg.siteSync = savedCfg.siteSync;
+        if (savedCfg.promptTier === 'auto' || savedCfg.promptTier === 'compact' || savedCfg.promptTier === 'standard' || savedCfg.promptTier === 'rich') cfg.promptTier = savedCfg.promptTier;
         if (typeof savedCfg.temperature === 'number') cfg.temperature = Math.max(0.1, Math.min(1.3, savedCfg.temperature));
         if (typeof savedCfg.maxTurns === 'number') cfg.maxTurns = Math.max(1, Math.min(200, Math.round(savedCfg.maxTurns)));
         if (typeof savedCfg.maxNewTokens === 'number') cfg.maxNewTokens = Math.max(32, Math.min(4096, Math.round(savedCfg.maxNewTokens)));
@@ -2043,10 +2049,151 @@
       return out;
     }
 
+    function extractMoodDeltaClient(text) {
+      var m = String(text || '').match(/\[\s*MOOD\s*:\s*([+-]?\d+)\s*\]/i);
+      if (!m) return 0;
+      var n = parseInt(m[1], 10);
+      if (isNaN(n)) return 0;
+      return Math.max(-6, Math.min(6, n));
+    }
+
+    function applyAiMoodDelta(delta, bubEl) {
+      if (!delta || typeof adjustMood !== 'function') return;
+      var curMood = Number((document.getElementById('mascot-mood-val') || {}).textContent);
+      if (isNaN(curMood)) curMood = 68;
+      var safeDelta = delta;
+      // 安全底线：AI 单次回复绝不直接把心情扣到 0 触发 404 踢人
+      if (safeDelta < 0 && curMood + safeDelta < 12) {
+        safeDelta = Math.min(0, 12 - curMood);
+      }
+      if (!safeDelta) return;
+      var affGain = safeDelta > 0 ? Math.max(1, Math.round(safeDelta / 2)) : 0;
+      adjustMood(safeDelta, affGain);
+      if (typeof spawnSpark === 'function') spawnSpark(safeDelta > 0 ? '💖' : '💢');
+      if (bubEl && bubEl.parentNode) {
+        var sender = bubEl.parentNode.querySelector('.chat-sender');
+        if (sender && !sender.querySelector('.chat-mood-pill')) {
+          var pill = document.createElement('span');
+          pill.className = 'chat-mood-pill ' + (safeDelta > 0 ? 'up' : 'down');
+          pill.textContent = (safeDelta > 0 ? '💖 心情 +' : '💢 心情 ') + safeDelta;
+          sender.appendChild(pill);
+        }
+      }
+    }
+
+    function resolvePromptTierClient(modelId) {
+      if (cfg.promptTier === 'compact' || cfg.promptTier === 'standard' || cfg.promptTier === 'rich') return cfg.promptTier;
+      var id = String(modelId || '').toLowerCase();
+      if (/(?:0\.5b|0\.6b|0\.8b|tiny|mini|smol|135m|360m|500m|600m)/.test(id)) return 'compact';
+      if (/(?:7b|8b|9b|12b|14b|20b|24b|27b|32b|70b|72b|pro|max|plus|r1|v3)/.test(id)) return 'rich';
+      return 'standard';
+    }
+
+    function buildSiteContextSnapshot(tier) {
+      var parts = [];
+      try {
+        var mRaw = JSON.parse(localStorage.getItem('zezeze_mascot_v2') || 'null');
+        if (mRaw && typeof mRaw === 'object') {
+          var pCnt = Number(mRaw.pats || 0);
+          var aCnt = Array.isArray(mRaw.achievements) ? mRaw.achievements.length : 0;
+          var trips = Number(mRaw.angryTrips || 0);
+          var line = '互动档案：累计摸头 ' + pCnt + ' 次，向导成就 ' + aCnt + ' 枚';
+          if (trips > 0) line += '，曾进 404 冷静室 ' + trips + ' 次';
+          parts.push(line);
+        }
+      } catch (e) {}
+      try {
+        if (window.ZEZEZE_ECONOMY && typeof window.ZEZEZE_ECONOMY.getTickets === 'function') {
+          parts.push('当前祈愿券余额：' + window.ZEZEZE_ECONOMY.getTickets() + ' 张');
+        }
+      } catch (e) {}
+      try {
+        var st = JSON.parse(localStorage.getItem('zezeze_owner_status_cache') || 'null');
+        if (st && st.label) {
+          parts.push('站长当前在线状态：' + st.label + (st.note ? '（' + String(st.note).slice(0, 28) + '）' : ''));
+        }
+      } catch (e) {}
+      try {
+        var gs = JSON.parse(localStorage.getItem('zezeze_gacha_state_v1') || 'null');
+        if (gs && typeof gs === 'object') {
+          var pulls = Number(gs.totalPulls || gs.pulls || 0);
+          var unlockedCnt = Array.isArray(gs.unlocked) ? gs.unlocked.length : (gs.unlocked && typeof gs.unlocked === 'object' ? Object.keys(gs.unlocked).length : 0);
+          if (pulls > 0 || unlockedCnt > 0) {
+            parts.push('抽卡大厅记录：已祈愿 ' + pulls + ' 抽，已点亮 ' + unlockedCnt + ' 幅图鉴画作');
+          }
+        }
+      } catch (e) {}
+      try {
+        var gh = JSON.parse(localStorage.getItem('zezeze_gacha_history_v1') || 'null');
+        if (Array.isArray(gh) && gh.length) {
+          var latest = gh[0];
+          if (latest && (latest.title || latest.name)) {
+            parts.push('最近一抽抽到：' + (latest.rarity ? '[' + latest.rarity + '] ' : '') + (latest.title || latest.name));
+          }
+        }
+      } catch (e) {}
+      try {
+        var cf = JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {};
+        if (cf.lastArenaResult && cf.lastArenaResult.outcome) {
+          var ar = cf.lastArenaResult;
+          var extra = (ar.winSide ? ar.winSide + '获胜' : '') + (ar.mvpName ? '，MVP 为 ' + ar.mvpName : '');
+          if (ar.outcome === 'win') {
+            parts.push('最近 AI 演武场：押注猜中赢返 +' + ar.payout + ' 张券' + (extra ? '（' + extra + '）' : ''));
+          } else if (ar.outcome === 'lose') {
+            parts.push('最近 AI 演武场：押注 ' + ar.stake + ' 张券毒奶翻车' + (extra ? '（' + extra + '）' : ''));
+          } else if (ar.outcome === 'watch' && extra) {
+            parts.push('最近 AI 演武场观战：' + extra);
+          }
+        }
+        var badges = [];
+        if (cf.goldenSkin) badges.push('已破案解锁向导娘限定金皮');
+        if (cf.terminalHacker) badges.push('曾触发 ~ 极客终端彩蛋');
+        if (Array.isArray(cf.evidence) && cf.evidence.length) badges.push('已收集侦探证物 ' + cf.evidence.length + ' 件');
+        if (badges.length) parts.push('隐藏彩蛋：' + badges.join('，'));
+      } catch (e) {}
+      if (tier === 'compact') {
+        // 0.5B-0.6B 精简模式：仅保留最核心 2 条（祈愿券 + 最近演武场/抽卡），防止撑爆小模型注意力
+        return parts.slice(0, 2).join('；').slice(0, 72);
+      }
+      if (tier === 'standard') {
+        return parts.slice(0, 4).join('；').slice(0, 150);
+      }
+      return parts.join('；');
+    }
+
+    function collectPreWakeTurns() {
+      if (!chatLogEl) return [];
+      var raw = [];
+      var rows = chatLogEl.querySelectorAll('.chat-row');
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var isU = r.classList.contains('is-user');
+        var isB = r.classList.contains('is-bot');
+        if (!isU && !isB) continue;
+        var tagEl = r.querySelector('.chat-ai-tag');
+        var tagTxt = tagEl ? String(tagEl.textContent || '') : '';
+        if (/静态模式|新对话/.test(tagTxt)) continue;
+        var msgEl = r.querySelector('.chat-msg');
+        if (msgEl && msgEl.classList.contains('is-err')) continue;
+        var bub = r.querySelector('.chat-bubble');
+        if (!bub) continue;
+        var clone = bub.cloneNode(true);
+        clone.querySelectorAll('.chat-cta-wrap, .chat-ach-toast').forEach(function (n) { n.remove(); });
+        var txt = String(clone.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt || txt === '思考中…' || /^[⚠️❌✅🔌🧹🎭]/.test(txt)) continue;
+        raw.push({ role: isU ? 'user' : 'assistant', content: txt.slice(0, 260) });
+      }
+      var clean = sanitizeClientTurns(raw);
+      if (clean.length && clean[clean.length - 1].role === 'user') clean.pop();
+      return clean.slice(-8);
+    }
+
     function stripThinkClient(text) {
       return String(text || '')
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/<think>[\s\S]*$/gi, '')
+        .replace(/\[\s*MOOD\s*:\s*[+-]?\d+\s*\]/gi, '')
+        .replace(/\[\s*M(?:O(?:O(?:D(?::[+-]?\d*)?)?)?)?$/i, '')
         .trim();
     }
 
@@ -2076,6 +2223,8 @@
 
     function syncParamUI() {
       if (autoTempChk) autoTempChk.checked = !!cfg.autoTemp;
+      if (siteSyncChk) siteSyncChk.checked = cfg.siteSync !== false;
+      if (promptTierSel) promptTierSel.value = cfg.promptTier || 'auto';
       if (tempSlider) tempSlider.value = String(cfg.temperature);
       if (tempValEl) tempValEl.textContent = cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2);
       if (ctxSlider) ctxSlider.value = String(Math.min(120, cfg.maxTurns));
@@ -2154,6 +2303,18 @@
     if (autoTempChk) {
       autoTempChk.addEventListener('change', function () {
         cfg.autoTemp = !!autoTempChk.checked;
+        pushConfigToWorker();
+      });
+    }
+    if (siteSyncChk) {
+      siteSyncChk.addEventListener('change', function () {
+        cfg.siteSync = !!siteSyncChk.checked;
+        pushConfigToWorker();
+      });
+    }
+    if (promptTierSel) {
+      promptTierSel.addEventListener('change', function () {
+        cfg.promptTier = promptTierSel.value || 'auto';
         pushConfigToWorker();
       });
     }
@@ -2465,7 +2626,7 @@
         worker.postMessage({ type: 'reset' });
       } else if (engineMode === 'endpoint' && state === 'ready') {
         if (endpointAbortCtrl) { try { endpointAbortCtrl.abort(); } catch (e) {} }
-        endpointHistory = [];
+        endpointHistory = (cfg.siteSync !== false) ? collectPreWakeTurns() : [];
         renderCtxStats(computeEndpointCtxStats(false));
       }
       if (chatLogEl) chatLogEl.innerHTML = '';
@@ -2476,6 +2637,7 @@
     }
 
     function stopAndUnload() {
+      if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
       if (worker) {
         try { worker.terminate(); } catch (e) {}
         worker = null;
@@ -2558,7 +2720,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.26', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.29', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2566,7 +2728,28 @@
           return;
         }
 
+        worker.addEventListener('error', function (ev) {
+          var errMsg = (ev && ev.message) ? ev.message : '推理线程脚本加载异常（可能是 CDN 被拦截或缓存损坏）';
+          stopAndUnload();
+          setBadge('线程启动失败', false);
+          showEnvAlert('❌ 本地 AI 线程异常：' + errMsg + '。请点 Ctrl+F5 强制刷新页面，或检查网络是否能访问 jsDelivr/UNPKG。', true);
+        });
+        worker.addEventListener('messageerror', function () {
+          stopAndUnload();
+          setBadge('通信异常', false);
+          showEnvAlert('❌ 本地 AI 线程消息解析失败，请重试。', true);
+        });
+        if (loadWatchdog) clearTimeout(loadWatchdog);
+        loadWatchdog = setTimeout(function () {
+          if (state === 'loading') {
+            stopAndUnload();
+            setBadge('连接超时', false);
+            showEnvAlert('⏱️ 启动推理引擎超过 25 秒无响应（通常是浏览器未能连上推理库 CDN，或被代理/防火墙拦截）。请重试，或切到右侧「🦀 本机引擎」直连本机模型。', true);
+          }
+        }, 25000);
+
         worker.addEventListener('message', function (ev) {
+          if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
           var d = ev.data || {};
           if (d.type === 'status') {
             if (statusText) statusText.textContent = d.text || '';
@@ -2591,7 +2774,11 @@
             toggleBtn.textContent = '🧠 真 AI 在线';
             if (liveTip) liveTip.textContent = '✅ ' + bLabel + ' 已就绪，现在可以直接自由聊天';
             if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: d.dtype, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
-            var wakeLine = AWAKEN_LINES[Math.floor(Math.random() * AWAKEN_LINES.length)];
+            var preTurns = (cfg.siteSync !== false) ? collectPreWakeTurns() : [];
+            if (preTurns.length && worker) {
+              worker.postMessage({ type: 'seed_history', turns: preTurns });
+            }
+            var wakeLine = AWAKEN_LINES[Math.floor(Math.random() * AWAKEN_LINES.length)] + (preTurns.length ? '（已衔接唤醒前的 ' + Math.floor(preTurns.length / 2) + ' 轮对话记忆～）' : '');
             var b = createStreamingBotBubble(false, '🧠 ' + shortName);
             if (b) b.textContent = wakeLine;
           } else if (d.type === 'ctx_stats') {
@@ -2610,6 +2797,9 @@
             setGenBusy(false);
             var bubDone = activeBubbles[d.reqId];
             if (bubDone && d.text) bubDone.textContent = d.text;
+            if (cfg.siteSync !== false && typeof d.moodDelta === 'number' && d.moodDelta !== 0) {
+              applyAiMoodDelta(d.moodDelta, bubDone);
+            }
             if (liveTip && d.tps) {
               liveTip.textContent = '✅ 本地生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
             }
@@ -2715,7 +2905,7 @@
         if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: 'API', tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
         renderCtxStats(computeEndpointCtxStats(false));
         var b = createStreamingBotBubble(false, '🦀 本机引擎');
-        if (b) b.textContent = '🔌 已直连 ' + modelName + '！现在可以直接用你的本机引擎 / 强模型自由聊天啦（0 站长服务器消耗）～';
+        if (b) b.textContent = '🔌 已直连 ' + modelName + '！现在可以直接用你的本机引擎自由聊天啦（0 站长服务器消耗）' + (endpointHistory.length ? '，并已衔接刚才的 ' + Math.floor(endpointHistory.length / 2) + ' 轮对话记忆～' : '～');
       });
     }
 
@@ -2730,7 +2920,18 @@
       };
       var mCfg = MOOD_STYLE[tier] || MOOD_STYLE.normal;
       var effTemp = cfg.autoTemp ? mCfg.temp : cfg.temperature;
-      var sysPrompt = [
+      var pTier = resolvePromptTierClient(apiCfg.model || 'local-model');
+      var customAddonEp = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '';
+      var siteSnapEp = (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTier) : '';
+      var sysPrompt = (pTier === 'compact' ? [
+        '你是「zezeze 向导娘」，个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘。画作称「精选画作/全息图鉴」，不说“原创”，不编造身世。',
+        '板块：首页(互动/本地AI)、抽卡大厅(gallery.html免费抽卡)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
+        '规范：只用简体中文，闲聊1-2句，常识题直接答准，不确定就说不确定，严禁客服套话和自问自答。',
+        customAddonEp ? ('【站长补充】' + customAddonEp.slice(0, 80)) : '',
+        siteSnapEp ? ('【站内近况】' + siteSnapEp) : '',
+        (isOwner ? '对方是站长 zezeze。' : '对方是来逛小站的访客。') + '心情' + moodNum + '/100(' + tier + ')，好感' + aff + '。',
+        (cfg.siteSync !== false ? '回复末尾附隐藏标签：[MOOD:+3](友善/夸奖)、[MOOD:-3](挑衅/吐槽)或[MOOD:0](中性)，正文不提。' : '')
+      ] : [
         '【身份与边界】',
         '- 你是「zezeze 向导娘」（绝不拼错名字），是个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘向导。',
         '- 你不是画师本人，严禁编造自己或站长的居住城市、年龄、学历或虚假身世。',
@@ -2738,23 +2939,28 @@
         '【网站真实板块】',
         '- 首页：向导娘互动、摸头调心情、切换本地真 AI 或本机引擎。',
         '- 抽卡大厅（gallery.html）：免费星轨祈愿抽卡（新访客赠 15 抽、10 抽保底 SP/SSR，无任何充值付费）。',
-        '- 全息图鉴（posts/comfyui-gallery.html）：星穹画廊精选画作收藏；AI 演武场（arena.html）：AI 娘与模型角色展示。',
+        '- 全息图鉴（posts/comfyui-gallery.html）：星穹画廊精选画作收藏；AI 演武场（arena.html）：AI 娘电子斗蛐蛐与遗物押注。',
         '- 随笔与留言（blog.html）：站长随笔与留言板；自研作品（works.html）：小工具与作品展示。',
         '【回答规范（心情 / 网站 / 常识）】',
         '- 只用简体中文，日常闲聊 1-3 句，常识/技术问题优先给出客观准确的解答，不确定的事直接说“不确定/未收录”。',
         '- 严禁客服套话（如“很高兴为您提供服务”）、严禁自问自答、严禁遇到“？”时突然换无关话题。',
-        ((window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) ? ('【站长补充设定】' + window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) : ''),
-        (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt
-      ].join('\n');
+        customAddonEp ? ('【站长补充设定】' + customAddonEp) : '',
+        siteSnapEp ? ('【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】' + siteSnapEp) : '',
+        (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt,
+        (cfg.siteSync !== false ? '【隐藏心情标签（仅末尾附加，严禁在正文提及）】若对方夸奖/友善/投喂在末尾加 [MOOD:+2] 到 [MOOD:+5]；若对方挑衅/吐槽/敷衍加 [MOOD:-2] 到 [MOOD:-5]；普通中性提问加 [MOOD:0]。' : '')
+      ]).filter(Boolean).join('\n');
 
       var prior = sanitizeClientTurns(endpointHistory.slice(-(cfg.maxTurns * 2)));
       if (prior.length && prior[prior.length - 1].role === 'user') prior.pop();
-      var anchors = prior.length === 0 ? [
+      var anchors = prior.length === 0 ? (pTier === 'compact' ? [
+        { role: 'user', content: '你好' },
+        { role: 'assistant', content: '你好呀！我是 zezeze 向导娘～欢迎来个人创作基地，想先去抽卡大厅试手气，还是去全息图鉴逛逛精选画作呀？' }
+      ] : [
         { role: 'user', content: '你好' },
         { role: 'assistant', content: '你好呀！我是 zezeze 向导娘～欢迎来个人创作基地，想先去抽卡大厅试手气，还是去全息图鉴逛逛精选画作呀？' },
         { role: 'user', content: '地球绕太阳公转一圈大概多久？' },
         { role: 'assistant', content: '大约 365.25 天，也就是一个回归年，所以每四年会多出一个 2 月 29 日（闰年）来补齐这个小数差～' }
-      ] : [];
+      ]) : [];
       var messages = [{ role: 'system', content: sysPrompt }].concat(anchors, prior, [{ role: 'user', content: text }]);
 
       var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(normalizeEndpointBase(apiCfg.baseUrl));
@@ -2820,8 +3026,10 @@
         }
         return pump();
       }).then(function () {
+        var epMoodDelta = (cfg.siteSync !== false) ? extractMoodDeltaClient(rawReply) : 0;
         var clean = stripThinkClient(rawReply) || '（本机引擎未返回正文）';
         if (bub) bub.textContent = clean;
+        if (epMoodDelta) applyAiMoodDelta(epMoodDelta, bub);
         endpointHistory.push({ role: 'user', content: text });
         endpointHistory.push({ role: 'assistant', content: clean });
         var trimmed = false;
@@ -2870,6 +3078,7 @@
         if (b) b.textContent = SLEEP_LINES[Math.floor(Math.random() * SLEEP_LINES.length)];
       });
     }
+    if (abortLoadBtn) abortLoadBtn.addEventListener('click', function () { stopAndUnload(); refreshCacheStatus(); setBadge('已取消加载', false); });
     if (clearCacheBtn) clearCacheBtn.addEventListener('click', clearLocalModelCache);
     if (clearCacheBtn2) clearCacheBtn2.addEventListener('click', clearLocalModelCache);
 
@@ -2901,6 +3110,9 @@
           affLabel: aff,
           isOwner: isOwner,
           customAddon: (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '',
+          siteSync: cfg.siteSync !== false,
+          promptTier: cfg.promptTier || 'auto',
+          siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(resolvePromptTierClient(currentLoadedModelId)) : '',
           config: Object.assign({}, cfg)
         });
         return true;
@@ -3064,7 +3276,7 @@
 
 
 
-  // ── V30.26: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.29: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');

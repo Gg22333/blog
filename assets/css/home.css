@@ -3746,3 +3746,42 @@ html[data-theme="light"] .local-ai-cache-item {
   border-color: rgba(120, 96, 68, 0.2);
 }
 html[data-theme="light"] .local-ai-cache-name { color: #1c1917; }
+
+/* V30.29: AI 反向心情波动内联徽章（双主题对比度一致） */
+.chat-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: .4rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  vertical-align: middle;
+  animation: moodPillPop .32s cubic-bezier(.22,1,.36,1);
+}
+.chat-mood-pill.up {
+  background: rgba(244, 114, 182, .18);
+  color: #f9a8d4;
+  border: 1px solid rgba(244, 114, 182, .42);
+}
+.chat-mood-pill.down {
+  background: rgba(248, 113, 113, .18);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, .42);
+}
+[data-theme="light"] .chat-mood-pill.up {
+  background: rgba(219, 39, 119, .1);
+  color: #be185d;
+  border-color: rgba(219, 39, 119, .32);
+}
+[data-theme="light"] .chat-mood-pill.down {
+  background: rgba(220, 38, 38, .1);
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, .32);
+}
+@keyframes moodPillPop {
+  from { opacity: 0; transform: translateY(3px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

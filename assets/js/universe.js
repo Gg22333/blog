@@ -1184,11 +1184,11 @@
     var oddsB = Math.max(1.4, Math.min(3.0, Math.round((1.95 * ratioB) * 10) / 10));
     return { a: oddsA, b: oddsB };
   }
-  function saveArenaCrossFlag(outcome, stake, payout) {
+  function saveArenaCrossFlag(outcome, stake, payout, extra) {
     try {
       var cf = JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {};
-      cf.lastArenaResult = { outcome: outcome, stake: stake, payout: payout, ts: Date.now() };
-      cf.lastArenaAck = false;
+      cf.lastArenaResult = Object.assign({ outcome: outcome, stake: stake, payout: payout, ts: Date.now() }, extra || {});
+      cf.lastArenaAck = (outcome === 'watch');
       localStorage.setItem('zezeze_cross_flags', JSON.stringify(cf));
     } catch (e) {}
   }
@@ -1267,10 +1267,11 @@
         var od = getDynamicOdds();
         return '<div class="v15-toolbar" style="margin-top:-6px;gap:6px;flex-wrap:wrap">' +
           '<span style="font-size:.76rem;opacity:.85">🎨 画作遗物卡组（已选 ' + arenaState.relicIds.length + '/2 · 蓝方赔率 ' + od.a + '× / 红方 ' + od.b + '×）：</span>' +
-          avail.map(function (a) {
+          avail.map(function (a, rIdx) {
             var on = arenaState.relicIds.indexOf(a.id) !== -1;
-            var fx = a.rarity === 'SP' ? '首回满怒' : (a.rarity === 'SSR' ? '攻+16%' : (a.rarity === 'SR' ? '暴+14%' : '回血+8'));
-            return '<button type="button" class="v15-btn' + (on ? ' active' : '') + '" data-relic-id="' + esc(a.id) + '" style="font-size:.72rem;padding:3px 8px">' + (on ? '✓ ' : '') + '[' + a.rarity + '] ' + esc(a.title.slice(0, 6)) + ' (' + fx + ')</button>';
+            var fxList = ['首回怒+45', '攻+16%', '暴击+15%', '护盾+28', '速度+10', '生命+24', '攻+10%/盾+14', '闪避+10%'];
+            var fx = fxList[rIdx % fxList.length];
+            return '<button type="button" class="v15-btn' + (on ? ' active' : '') + '" data-relic-id="' + esc(a.id) + '" data-relic-slot="' + rIdx + '" title="点击装配/卸下此遗物：' + fx + '" style="font-size:.72rem;padding:3px 8px">' + (on ? '✓ ' : '') + '[' + a.rarity + '] ' + esc(a.title.slice(0, 6)) + ' (' + fx + ')</button>';
           }).join('') +
           '<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">' +
             '<button type="button" class="v15-btn" id="v27-tactic-boost" title="局中花 1 券让我方下回合必暴 + 怒气 +35">⚡ 算力超频 (1券)</button>' +
@@ -1365,6 +1366,35 @@
         renderArena();
       });
     });
+    function flashArenaBanner(msg) {
+      var bn = body.querySelector('#v19-ult-banner');
+      if (bn) {
+        bn.textContent = msg;
+        bn.classList.add('show');
+        clearTimeout(bn._t);
+        bn._t = setTimeout(function () { bn.classList.remove('show'); }, 2200);
+      }
+      var logEl = body.querySelector('#v15-battle-log');
+      if (logEl) {
+        var row = document.createElement('div');
+        row.className = 'v15-log-entry event';
+        row.textContent = msg;
+        logEl.appendChild(row);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+    var preBoostBtn = body.querySelector('#v27-tactic-boost');
+    var preSilBtn = body.querySelector('#v27-tactic-silence');
+    if (preBoostBtn) {
+      preBoostBtn.onclick = function () {
+        if (!arenaState.running) flashArenaBanner('💡「⚡ 算力超频」是局中盘外招，点击「开打」后即可随时花 1 券让我方必暴 + 怒气+35！');
+      };
+    }
+    if (preSilBtn) {
+      preSilBtn.onclick = function () {
+        if (!arenaState.running) flashArenaBanner('💡「🚫 429 限流」是局中盘外招，点击「开打」后即可随时花 1 券强制沉默敌方 1 回合！');
+      };
+    }
     body.querySelectorAll('[data-apreset]').forEach(function (b) {
       b.addEventListener('click', function () {
         stopArenaTimer();
@@ -1571,49 +1601,94 @@
     var myUnits = (arenaState.lockedBet && arenaState.lockedBet.side === 'b') ? unitsB : unitsA;
     var oppUnits = (arenaState.lockedBet && arenaState.lockedBet.side === 'b') ? unitsA : unitsB;
     if (arenaState.relicIds && arenaState.relicIds.length) {
+      var stCore2 = getCoreState();
+      var uIds2 = (stCore2.unlocked && stCore2.unlocked.length) ? stCore2.unlocked : DATA.artworks.slice(0, 4).map(function (a) { return a.id; });
+      var avail2 = DATA.artworks.filter(function (a) { return uIds2.indexOf(a.id) !== -1; }).slice(0, 8);
+      var fxNames = ['首回怒+45', '攻+16%', '暴击+15%', '护盾+28', '速度+10', '生命+24', '攻+10%/盾+14', '闪避+10%'];
       var relicNotes = [];
       arenaState.relicIds.forEach(function (rid) {
-        var art = DATA.artworks.find(function (a) { return a.id === rid; });
+        var slotIdx = avail2.findIndex(function (a) { return a.id === rid; });
+        var art = slotIdx !== -1 ? avail2[slotIdx] : DATA.artworks.find(function (a) { return a.id === rid; });
         if (!art) return;
+        var kind = (slotIdx !== -1 ? slotIdx : 0) % 8;
         myUnits.forEach(function (u) {
-          if (art.rarity === 'SP') { u.enr = Math.min(100, u.enr + 45); u.shield += 20; }
-          else if (art.rarity === 'SSR') { u.atkBonus += 0.16; }
-          else if (art.rarity === 'SR') { u.crit = Math.min(0.85, u.crit + 0.14); }
-          else { u.hp += 18; u.curHp += 18; }
+          if (kind === 0) { u.enr = Math.min(100, u.enr + 45); }
+          else if (kind === 1) { u.atkBonus += 0.16; }
+          else if (kind === 2) { u.crit = Math.min(0.88, u.crit + 0.15); }
+          else if (kind === 3) { u.shield += 28; }
+          else if (kind === 4) { u.spd += 10; }
+          else if (kind === 5) { u.hp += 24; u.curHp += 24; }
+          else if (kind === 6) { u.atkBonus += 0.10; u.shield += 14; }
+          else { u.dodge = Math.min(0.45, (u.dodge || 0.06) + 0.10); }
           syncUnitUI(u);
         });
-        relicNotes.push('[' + art.rarity + '] ' + art.title);
+        relicNotes.push('[' + art.rarity + '] ' + art.title + '（' + fxNames[kind] + '）');
       });
-      if (relicNotes.length) appendLog('🎨 <strong>画作遗物生效：</strong>' + esc(relicNotes.join(' + ')) + ' 已为己方阵容注入画风 Buff！', 'event');
+      if (relicNotes.length) appendLog('🎨 <strong>画作遗物生效：</strong>' + esc(relicNotes.join(' + ')) + ' 已为己方阵容注入独立 Buff！', 'event');
     }
     var bBoost = body.querySelector('#v27-tactic-boost');
     var bSil = body.querySelector('#v27-tactic-silence');
+    function showTacticBanner(msg) {
+      var bn = body.querySelector('#v19-ult-banner');
+      if (bn) {
+        bn.textContent = msg;
+        bn.classList.add('show');
+        clearTimeout(bn._t);
+        bn._t = setTimeout(function () { bn.classList.remove('show'); }, 2200);
+      }
+      var balEl2 = body.querySelector('#v15-arena-bal');
+      if (balEl2 && window.ZEZEZE_ECONOMY) balEl2.textContent = '🎟️ 余额：' + window.ZEZEZE_ECONOMY.getTickets();
+    }
     if (bBoost) {
+      bBoost.disabled = false;
+      bBoost.classList.remove('active');
+      bBoost.textContent = '⚡ 算力超频 (1券)';
       bBoost.onclick = function () {
-        if (!arenaState.running || arenaState.tacticBoostUsed) return;
+        if (!arenaState.running) { showTacticBanner('💡 请先点「开打」再发动「⚡ 算力超频」！'); return; }
+        if (arenaState.tacticBoostUsed) { showTacticBanner('⚡ 本局「算力超频」已发动过啦！'); return; }
         if (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.spendTickets) {
           var sr = window.ZEZEZE_ECONOMY.spendTickets(1, '演武场盘外招：算力超频');
-          if (!sr.ok) { appendLog('🎟️ 祈愿券不足，无法发动「算力超频」！', 'event'); return; }
+          if (!sr.ok) {
+            showTacticBanner('🎟️ 祈愿券不足（需要 1 张），无法发动「算力超频」！');
+            appendLog('🎟️ 祈愿券不足，无法发动「算力超频」！', 'event');
+            return;
+          }
         }
         arenaState.tacticBoostUsed = true;
+        bBoost.disabled = true;
+        bBoost.classList.add('active');
+        bBoost.textContent = '✅ 已超频';
         var aliveM = myUnits.filter(function (u) { return u.curHp > 0; });
         if (aliveM.length) {
           var u = aliveM[0]; u.insight = true; u.enr = Math.min(100, u.enr + 35); syncUnitUI(u);
+          showTacticBanner('⚡ 盘外招【算力超频】→ ' + u.name + ' 下次必暴 + 怒气 +35！');
           appendLog('⚡ <strong>盘外招【算力超频】！</strong>你塞了 1 张券给 <strong>' + esc(u.name) + '</strong>，下次必暴且怒气 +35！', 'ult');
         }
       };
     }
     if (bSil) {
+      bSil.disabled = false;
+      bSil.classList.remove('active');
+      bSil.textContent = '🚫 429限流 (1券)';
       bSil.onclick = function () {
-        if (!arenaState.running || arenaState.tacticSilenceUsed) return;
+        if (!arenaState.running) { showTacticBanner('💡 请先点「开打」再发动「🚫 429 限流」！'); return; }
+        if (arenaState.tacticSilenceUsed) { showTacticBanner('🚫 本局「429 限流」已发动过啦！'); return; }
         if (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.spendTickets) {
           var sr = window.ZEZEZE_ECONOMY.spendTickets(1, '演武场盘外招：429 限流');
-          if (!sr.ok) { appendLog('🎟️ 祈愿券不足，无法发动「429 限流」！', 'event'); return; }
+          if (!sr.ok) {
+            showTacticBanner('🎟️ 祈愿券不足（需要 1 张），无法发动「429 限流」！');
+            appendLog('🎟️ 祈愿券不足，无法发动「429 限流」！', 'event');
+            return;
+          }
         }
         arenaState.tacticSilenceUsed = true;
+        bSil.disabled = true;
+        bSil.classList.add('active');
+        bSil.textContent = '✅ 已限流';
         var aliveO = oppUnits.filter(function (u) { return u.curHp > 0; });
         if (aliveO.length) {
           var t = aliveO[Math.floor(Math.random() * aliveO.length)]; t.silence = Math.max(t.silence, 1); syncUnitUI(t);
+          showTacticBanner('🚫 盘外招【429 限流】→ 敌方 ' + t.name + ' 强制沉默 1 回合！');
           appendLog('🚫 <strong>盘外招【429 限流警告】！</strong>你贴了 1 张券给敌方 <strong>' + esc(t.name) + '</strong>，强制沉默 1 回合！', 'event');
         }
       };
@@ -1716,13 +1791,14 @@
             var payout = Math.max(lb.stake + 1, Math.round(lb.stake * multOd));
             var netProfit = payout - lb.stake;
             if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(payout, 'AI 演武场押注猜中（' + multOd + '× 派彩）', false);
-            saveArenaCrossFlag('win', lb.stake, payout);
+            saveArenaCrossFlag('win', lb.stake, payout, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });
             betLine = ' · 🎉 <strong>押注神预测（' + multOd + '×）！</strong>赢返 <strong>+' + payout + ' 祈愿券</strong>（净赚 +' + netProfit + ' 张）！';
           } else {
-            saveArenaCrossFlag('lose', lb.stake, 0);
+            saveArenaCrossFlag('lose', lb.stake, 0, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });
             betLine = ' · 💸 <strong>毒奶翻车！</strong>下注的 <strong>' + lb.stake + ' 张祈愿券</strong> 已血本无归，回首页小心被向导娘嘲讽！';
           }
         } else {
+          saveArenaCrossFlag('watch', 0, 0, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });
           betLine = ' · 👀 纯观战结束（未押注，本局不发放祈愿券）';
         }
         var balEl2 = body.querySelector('#v15-arena-bal');

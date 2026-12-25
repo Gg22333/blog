@@ -1,13 +1,100 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.26）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.29）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
-import {
-  AutoTokenizer,
-  AutoModelForCausalLM,
-  TextStreamer,
-  InterruptableStoppingCriteria,
-  env
-} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+let AutoTokenizer = null;
+let AutoModelForCausalLM = null;
+let TextStreamer = null;
+let InterruptableStoppingCriteria = null;
+let env = null;
+let stoppingCriteria = null;
+
+
+// V30.29: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
+(function installLargeBufferGuards() {
+  const THRESHOLD = 256 * 1024 * 1024; // 256 MB
+  const CHUNK_SIZE = 16 * 1024 * 1024; // 16 MB 分片流式写入，零额外峰值拷贝
+  if (typeof self !== 'undefined' && typeof self.Response === 'function' && !self.Response.__zeSafePatched) {
+    const OrigResponse = self.Response;
+    function SafeResponse(body, init) {
+      let bytes = null;
+      if (body instanceof ArrayBuffer && body.byteLength > THRESHOLD) {
+        bytes = new Uint8Array(body);
+      } else if (ArrayBuffer.isView(body) && body.byteLength > THRESHOLD) {
+        bytes = new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
+      }
+      if (bytes && typeof ReadableStream === 'function') {
+        let offset = 0;
+        const stream = new ReadableStream({
+          pull(controller) {
+            if (offset >= bytes.byteLength) {
+              controller.close();
+              return;
+            }
+            const end = Math.min(offset + CHUNK_SIZE, bytes.byteLength);
+            controller.enqueue(bytes.subarray(offset, end));
+            offset = end;
+          }
+        });
+        return new OrigResponse(stream, init);
+      }
+      return new OrigResponse(body, init);
+    }
+    SafeResponse.prototype = OrigResponse.prototype;
+    Object.setPrototypeOf(SafeResponse, OrigResponse);
+    SafeResponse.__zeSafePatched = true;
+    self.Response = SafeResponse;
+  }
+  if (typeof self !== 'undefined' && typeof self.Cache === 'function' && self.Cache.prototype && !self.Cache.prototype.__zeSafePut) {
+    const origPut = self.Cache.prototype.put;
+    self.Cache.prototype.put = function (request, response) {
+      return Promise.resolve().then(() => origPut.call(this, request, response)).catch((err) => {
+        const msg = err && err.message ? err.message : String(err);
+        if (/ArrayBuffer|exceeds|QuotaExceeded|storage|too large/i.test(msg)) {
+          try {
+            self.postMessage({
+              type: 'status',
+              text: '⚠️ 权重单文件触发浏览器磁盘缓存上限，已自动跳过写盘并直接从内存编译运行…'
+            });
+          } catch (_) {}
+          return undefined;
+        }
+        throw err;
+      });
+    };
+    self.Cache.prototype.__zeSafePut = true;
+  }
+})();
+
+const TRANSFORMERS_CDNS = [
+  { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' },
+  { name: 'UNPKG', url: 'https://unpkg.com/@huggingface/transformers@3' },
+  { name: 'esm.sh', url: 'https://esm.sh/@huggingface/transformers@3' }
+];
+
+async function ensureTransformersLoaded() {
+  if (AutoTokenizer && AutoModelForCausalLM && TextStreamer && env) return;
+  let lastErr = null;
+  for (const cdn of TRANSFORMERS_CDNS) {
+    try {
+      self.postMessage({ type: 'status', text: `推理线程已启动，正在从 ${cdn.name} 拉取 Transformers.js 引擎…` });
+      const mod = await import(cdn.url);
+      AutoTokenizer = mod.AutoTokenizer;
+      AutoModelForCausalLM = mod.AutoModelForCausalLM;
+      TextStreamer = mod.TextStreamer;
+      InterruptableStoppingCriteria = mod.InterruptableStoppingCriteria;
+      env = mod.env;
+      if (!stoppingCriteria && InterruptableStoppingCriteria) {
+        stoppingCriteria = new InterruptableStoppingCriteria();
+      }
+      return;
+    } catch (err) {
+      lastErr = err;
+      self.postMessage({ type: 'status', text: `${cdn.name} 拉取超时/受阻，正自动切换下一镜像源…` });
+    }
+  }
+  throw lastErr || new Error('无法从任何 CDN 加载 Transformers.js 推理引擎，请检查网络或代理');
+}
 
 const DEFAULT_ACTIVE_MODEL_ID = 'onnx-community/Qwen3-1.7B-ONNX';
 let activeModelId = DEFAULT_ACTIVE_MODEL_ID;
@@ -31,6 +118,20 @@ const SYSTEM_PROMPT = [
   '- 严禁编造不存在的网址、表格或长篇无关故事。'
 ].join('\n');
 
+const SYSTEM_PROMPT_COMPACT = [
+  '你是「zezeze 向导娘」，个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘。画作称「精选画作/全息图鉴」，不说“原创”，不编造身世。',
+  '板块：首页(互动/本地AI)、抽卡大厅(gallery.html免费抽卡)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
+  '规范：只用简体中文，闲聊1-2句，常识题直接答准，不确定就说不确定，严禁客服套话和自问自答。'
+].join('\n');
+
+function resolvePromptTier(modelId, pref) {
+  if (pref === 'compact' || pref === 'standard' || pref === 'rich') return pref;
+  const id = String(modelId || '').toLowerCase();
+  if (/(?:0\.5b|0\.6b|0\.8b|tiny|mini|smol|135m|360m|500m|600m)/.test(id)) return 'compact';
+  if (/(?:7b|8b|9b|12b|14b|20b|24b|27b|32b|70b|72b|pro|max|plus|r1|v3)/.test(id)) return 'rich';
+  return 'standard';
+}
+
 const FEW_SHOT_ANCHORS = [
   { role: 'user', content: '你好' },
   { role: 'assistant', content: '你好呀！我是 zezeze 向导娘～欢迎来个人创作基地，想先去抽卡大厅试手气，还是去全息图鉴逛逛精选画作呀？' },
@@ -38,7 +139,6 @@ const FEW_SHOT_ANCHORS = [
   { role: 'assistant', content: '大约 365.25 天，也就是一个回归年，所以每四年会多出一个 2 月 29 日（闰年）来补齐这个小数差～' }
 ];
 let maxTokensBudget = 4096;
-const stoppingCriteria = new InterruptableStoppingCriteria();
 
 let tokenizer = null;
 let model = null;
@@ -143,18 +243,35 @@ function postContextStats(trimmed) {
   });
 }
 
+function extractMoodDelta(text) {
+  const m = String(text || '').match(/\[\s*MOOD\s*:\s*([+-]?\d+)\s*\]/i);
+  if (!m) return 0;
+  const n = parseInt(m[1], 10);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(-6, Math.min(6, n));
+}
+
 function stripThinkTags(text) {
   return String(text || '')
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/<think>[\s\S]*$/gi, '')
+    .replace(/\[\s*MOOD\s*:\s*[+-]?\d+\s*\]/gi, '')
+    .replace(/\[\s*M(?:O(?:O(?:D(?::[+-]?\d*)?)?)?)?$/i, '')
     .replace(/!\[.*?\]\(.*?\)/g, '')
     .replace(/\|{2,}.*$/s, '')
     .trim();
 }
 
-async function loadModelWithFallback(modelId, candidates, onProgress) {
+function isFatalNoRetryError(err) {
+  const m = String((err && err.message) || err || '');
+  return /ArrayBuffer|allocation failed|out of memory|OOM|AbortError|QuotaExceeded|Failed to construct 'Response'|exceeds the supported range/i.test(m);
+}
+
+async function loadModelWithFallback(modelId, candidates, onProgress, resetProgress) {
   let lastErr = null;
-  for (const cand of candidates) {
+  for (let i = 0; i < candidates.length; i++) {
+    const cand = candidates[i];
+    if (typeof resetProgress === 'function') resetProgress();
     try {
       self.postMessage({
         type: 'status',
@@ -168,10 +285,16 @@ async function loadModelWithFallback(modelId, candidates, onProgress) {
       return { model: m, backend: cand.device, dtype: cand.dtype, backendLabel: cand.label };
     } catch (err) {
       lastErr = err;
-      self.postMessage({
-        type: 'status',
-        text: `${cand.label} (${cand.dtype}) 不可用，正自动尝试下一兼容精度…`
-      });
+      if (isFatalNoRetryError(err)) {
+        const raw = (err && err.message) ? err.message : String(err);
+        throw new Error(raw + '。浏览器单标签页内存/缓存上限不足以承载此 1.5B+ 权重，建议改选 0.6B（仅 543MB）或切换「🦀 本机引擎 (Rust/Ollama)」。');
+      }
+      if (i + 1 < candidates.length) {
+        self.postMessage({
+          type: 'status',
+          text: `${cand.label} (${cand.dtype}) 不可用，正尝试 ${candidates[i + 1].label}…`
+        });
+      }
     }
   }
   throw lastErr || new Error('所有可用精度与后端均加载失败');
@@ -181,12 +304,13 @@ self.addEventListener('message', async (ev) => {
   const msg = ev.data || {};
 
   if (msg.type === 'abort') {
-    if (isGenerating) stoppingCriteria.interrupt();
+    if (isGenerating && stoppingCriteria) stoppingCriteria.interrupt();
     return;
   }
 
   if (msg.type === 'load') {
     try {
+      await ensureTransformersLoaded();
       if (msg.config) applyConfig(msg.config);
       activeModelId = (typeof msg.modelId === 'string' && msg.modelId.trim()) ? msg.modelId.trim() : DEFAULT_ACTIVE_MODEL_ID;
       let adapter = null;
@@ -202,13 +326,16 @@ self.addEventListener('message', async (ev) => {
         }
       }
 
+      const isLargeModel = /(?:1\.5B|1\.7B|2B|3B|4B|7B|8B)/i.test(activeModelId);
       const candidates = [];
       if (adapter) {
         if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
         candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
-        candidates.push({ device: 'webgpu', dtype: 'q8', label: 'WebGPU (Q8)' });
+        if (!isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q8', label: 'WebGPU (Q8)' });
       }
-      candidates.push({ device: 'wasm', dtype: 'q8', label: 'CPU (WASM Q8)' });
+      if (!isLargeModel) {
+        candidates.push({ device: 'wasm', dtype: 'q8', label: 'CPU (WASM Q8)' });
+      }
       candidates.push({ device: 'wasm', dtype: 'q4', label: 'CPU (WASM Q4)' });
 
       env.allowLocalModels = false;
@@ -247,7 +374,7 @@ self.addEventListener('message', async (ev) => {
       };
 
       tokenizer = await AutoTokenizer.from_pretrained(activeModelId, { progress_callback: onProgress });
-      const loaded = await loadModelWithFallback(activeModelId, candidates, onProgress);
+      const loaded = await loadModelWithFallback(activeModelId, candidates, onProgress, () => fileProgress.clear());
       model = loaded.model;
 
       history = [];
@@ -276,7 +403,7 @@ self.addEventListener('message', async (ev) => {
   }
 
   if (msg.type === 'reset') {
-    if (isGenerating) stoppingCriteria.interrupt();
+    if (isGenerating && stoppingCriteria) stoppingCriteria.interrupt();
     history = [];
     self.postMessage({ type: 'reset_done' });
     postContextStats(false);
@@ -349,15 +476,35 @@ self.addEventListener('message', async (ev) => {
         }
       };
       const moodCfg = MOOD_STYLE[moodTier] || MOOD_STYLE.normal;
-      const customAddon = (typeof msg.customAddon === 'string' && msg.customAddon.trim()) ? ('\n【站长补充设定】\n' + msg.customAddon.trim()) : '';
-      const dynamicSystem = SYSTEM_PROMPT + customAddon + '\n' + ownerTag + moodCfg.prompt;
+      const pTier = resolvePromptTier(activeModelId, msg.promptTier || config.promptTier);
+      const basePrompt = pTier === 'compact' ? SYSTEM_PROMPT_COMPACT : SYSTEM_PROMPT;
+      const customAddonRaw = (typeof msg.customAddon === 'string' && msg.customAddon.trim()) ? msg.customAddon.trim() : '';
+      const customAddon = customAddonRaw
+        ? ('\n【站长补充】' + (pTier === 'compact' ? customAddonRaw.slice(0, 80) : customAddonRaw))
+        : '';
+      const siteSyncOn = msg.siteSync !== false;
+      const rawSiteCtx = (siteSyncOn && typeof msg.siteContext === 'string' && msg.siteContext.trim()) ? msg.siteContext.trim() : '';
+      const siteCtxBlock = rawSiteCtx
+        ? (pTier === 'compact'
+            ? ('\n【站内近况】' + rawSiteCtx.slice(0, 75))
+            : ('\n【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】\n' + rawSiteCtx))
+        : '';
+      const moodLine = pTier === 'compact'
+        ? (`\n${ownerTag}心情${moodVal}/100(${moodTier})，好感${affLabel}。`)
+        : ('\n' + ownerTag + moodCfg.prompt);
+      const moodTagRule = siteSyncOn
+        ? (pTier === 'compact'
+            ? '\n回复末尾附隐藏标签：[MOOD:+3](友善/夸奖)、[MOOD:-3](挑衅/吐槽)或[MOOD:0](中性)，正文不提。'
+            : '\n【隐藏心情标签（仅末尾附加，严禁在正文提及）】若对方夸奖/友善/投喂在末尾加 [MOOD:+2] 到 [MOOD:+5]；若对方挑衅/吐槽/敷衍加 [MOOD:-2] 到 [MOOD:-5]；普通中性提问加 [MOOD:0]。')
+        : '';
+      const dynamicSystem = basePrompt + customAddon + siteCtxBlock + moodLine + moodTagRule;
       const effTemp = config.autoTemp ? moodCfg.temp : config.temperature;
 
       const prior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
-      const anchorTurns = prior.length === 0 ? FEW_SHOT_ANCHORS : [];
+      const anchorTurns = prior.length === 0 ? (pTier === 'compact' ? FEW_SHOT_ANCHORS.slice(0, 2) : FEW_SHOT_ANCHORS) : [];
       const messages = [
         { role: 'system', content: dynamicSystem },
         ...anchorTurns,
@@ -418,6 +565,7 @@ self.addEventListener('message', async (ev) => {
 
       await model.generate(genOpts);
 
+      const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
       let cleanReply = stripThinkTags(rawReply);
       if (!cleanReply) cleanReply = '（已停止生成）';
       history.push({ role: 'user', content: userText });
@@ -429,6 +577,8 @@ self.addEventListener('message', async (ev) => {
         type: 'done',
         reqId,
         text: cleanReply,
+        moodDelta,
+        promptTier: pTier,
         tps: (tokenCount / sec).toFixed(1),
         effTemp: effTemp.toFixed(2),
         stopped: !!(stoppingCriteria.interrupted || autoStopped)
