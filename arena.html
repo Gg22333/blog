@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 电子斗蛐蛐演武场 · zezeze 个人创作基地</title>
+  <meta name="description" content="独立极速版 AI 演武场（电子斗蛐蛐）：10 位 AI 娘 1v1 / 3v3 ATB 行动条乱斗、真实模型参考数值、6 大随机赛场词条与祈愿券押注。">
+  <meta name="theme-color" content="#070b18">
+  <link rel="icon" href="assets/brand/favicon.ico?v=30.3" sizes="any">
+  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.3" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.3">
+  <link rel="stylesheet" href="assets/css/core.css?v=30.3">
+  <link rel="stylesheet" href="assets/css/universe.css?v=30.3">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.3">
+  <style>
+    .arena-page-hero { padding: 1.8rem 0 1rem; }
+    .arena-page-hero h1 { margin: 0.35rem 0 0.4rem; font-size: clamp(1.5rem, 3.2vw, 2.15rem); line-height: 1.2; }
+    .arena-page-hero p { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 68ch; }
+    .arena-standalone-shell {
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 20px;
+      padding: clamp(0.85rem, 2vw, 1.35rem);
+      margin-bottom: 2.5rem;
+      box-shadow: 0 18px 48px -24px rgba(2, 6, 23, 0.72);
+    }
+    html[data-theme="light"] .arena-standalone-shell {
+      background: rgba(255, 252, 246, 0.92);
+      border-color: rgba(120, 96, 68, 0.22);
+      box-shadow: 0 14px 36px -22px rgba(68, 52, 34, 0.22);
+    }
+    .v15-arena-standalone-body { max-height: none !important; overflow: visible !important; padding: 0 !important; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至演武场</a>
+  <header class="site-header ze-unified-header">
+    <div class="wrap header-inner ze-unified-header-inner">
+      <a class="home-brand brand" href="index.html">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.3" alt="zezeze" width="30" height="30" decoding="async">
+        <span>zezeze</span>
+      </a>
+      <nav class="site-nav ze-unified-nav" aria-label="主导航">
+        <a href="index.html" data-nav-key="home">🏠 首页</a>
+        <a href="gallery.html" data-nav-key="gacha">🎴 抽卡大厅</a>
+        <a href="posts/comfyui-gallery.html" data-nav-key="atlas">🖼 全息图鉴</a>
+        <a href="arena.html" data-nav-key="arena" aria-current="page">🏟 AI 斗蛐蛐</a>
+        <a href="blog.html" data-nav-key="blog">📝 随笔与留言</a>
+        <a href="works.html" data-nav-key="works">🚀 自研作品</a>
+      </nav>
+      <div class="ze-nav-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色 / 浅色模式" title="切换深色 / 浅色模式"><svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="arena-page-hero">
+      <span class="sec-eyebrow">AI ARENA · 独立极速专页 · ATB 行动条引擎</span>
+      <h1>🏟 AI 电子斗蛐蛐演武场</h1>
+      <p>独立轻量加载，直达战场：10 位 AI 娘 1v1 / 3v3 回合乱斗、真实模型参考数值、实时出手顺序条与 6 种随机赛场词条，祈愿券余额与抽卡大厅自动互通。</p>
+    </section>
+
+    <section class="arena-standalone-shell" aria-label="AI 演武场对战台">
+      <div id="arena-standalone-root"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>zezeze · 个人创作基地 · AI 演武场独立专页</p>
+      <p><a href="index.html">🏠 首页</a> · <a href="gallery.html">🎴 抽卡大厅</a> · <a href="posts/comfyui-gallery.html">🖼 全息图鉴</a> · <a href="works.html">🚀 自研作品</a></p>
+    </div>
+  </footer>
+
+  <!-- 轻量祈愿券同步垫片（与抽卡大厅共用 localStorage['zezeze_v17_economy']，避免加载重型抽卡脚本） -->
+  <script>
+    (function () {
+      var ECO_KEY = 'zezeze_v17_economy';
+      function loadEco() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(ECO_KEY) || '{}');
+          if (typeof raw.tickets !== 'number' || !isFinite(raw.tickets)) raw.tickets = 15;
+          return raw;
+        } catch (e) { return { tickets: 15 }; }
+      }
+      function saveEco(d) { try { localStorage.setItem(ECO_KEY, JSON.stringify(d)); } catch (e) {} }
+      if (!window.ZEZEZE_ECONOMY) {
+        window.ZEZEZE_ECONOMY = {
+          getTickets: function () { return loadEco().tickets; },
+          addTickets: function (n) {
+            var d = loadEco();
+            d.tickets = Math.max(0, (d.tickets || 0) + (Number(n) || 0));
+            saveEco(d);
+            return d.tickets;
+          },
+          spendTickets: function (n) {
+            var d = loadEco();
+            var amt = Math.max(0, Number(n) || 0);
+            if ((d.tickets || 0) < amt) return { ok: false, balance: d.tickets || 0 };
+            d.tickets -= amt;
+            saveEco(d);
+            return { ok: true, balance: d.tickets, infinite: false };
+          }
+        };
+      }
+      if (!window.ZEZEZE_CARD_CONTROLLER) {
+        window.ZEZEZE_CARD_CONTROLLER = {
+          toast: function (title, desc) {
+            var wrap = document.getElementById('ze-mini-toast');
+            if (!wrap) {
+              wrap = document.createElement('div');
+              wrap.id = 'ze-mini-toast';
+              wrap.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(125,211,252,.4);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-width:90vw;text-align:center;transition:opacity .25s';
+              document.body.appendChild(wrap);
+            }
+            wrap.innerHTML = '<strong>' + String(title || '') + '</strong>' + (desc ? ' <span style="opacity:.82">· ' + String(desc) + '</span>' : '');
+            wrap.style.opacity = '1';
+            clearTimeout(wrap._t);
+            wrap._t = setTimeout(function () { wrap.style.opacity = '0'; }, 3200);
+          }
+        };
+      }
+      var tb = document.getElementById('theme-toggle');
+      if (tb) {
+        tb.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', cur);
+          try { localStorage.setItem('theme', cur); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+  <script src="assets/js/site-data.js?v=30.3" defer></script>
+  <script src="assets/js/universe.js?v=30.3" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.3" defer></script>
+</body>
+</html>

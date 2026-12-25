@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/interact (V28.3)
+ * Cloudflare Pages Function: /api/interact (V30.3)
  *
  * 提供统一的全站真实互动与云存档接口（基于 Cloudflare KV，免费额度配额保护）：
  *  - boot    : 首页单次合并读取（poll + notes + gacha，3合1 节省请求数）
@@ -221,44 +221,6 @@ export async function onRequestPost({ request, env }) {
   }
   const type = body && body.type;
 
-  if (type === 'auth_check') {
-    const auth = checkAdminAuth(request, env, body);
-    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, isAdmin: false, message: auth.message }, auth.status);
-    return jsonResp(request, { ok: true, configured: true, isAdmin: true });
-  }
-
-  if (type === 'delete_note') {
-    const auth = checkAdminAuth(request, env, body);
-    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
-    const noteId = String(body.noteId || '').trim();
-    const noteIndex = Number.isInteger(body.noteIndex) ? body.noteIndex : -1;
-    const raw = await env.ZEZEZE_KV.get('notes:wall');
-    const list = raw ? JSON.parse(raw) : [];
-    let next;
-    if (noteId) {
-      next = list.filter((it) => String(it && it.id || '') !== noteId);
-    } else if (noteIndex >= 0 && noteIndex < list.length) {
-      next = list.filter((_, idx) => idx !== noteIndex);
-    } else {
-      return jsonResp(request, { ok: false, message: '缺少要删除的便签标识' }, 400);
-    }
-    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify(next));
-    if (!putRes.ok) {
-      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再删除' }, 429);
-    }
-    return jsonResp(request, { ok: true, configured: true, removed: list.length - next.length, notes: next });
-  }
-
-  if (type === 'clear_notes') {
-    const auth = checkAdminAuth(request, env, body);
-    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
-    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify([]));
-    if (!putRes.ok) {
-      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再清空' }, 429);
-    }
-    return jsonResp(request, { ok: true, configured: true, notes: [] });
-  }
-
   if (type === 'poll') {
     const pollId = sanitizeKey(body.pollId || 'default');
     const optionId = sanitizeKey(body.optionId);
@@ -352,6 +314,44 @@ export async function onRequestPost({ request, env }) {
       return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满' }, 429);
     }
     return jsonResp(request, { ok: true, configured: true, group, counts });
+  }
+
+  if (type === 'auth_check') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, isAdmin: false, message: auth.message }, auth.status);
+    return jsonResp(request, { ok: true, configured: true, isAdmin: true });
+  }
+
+  if (type === 'delete_note') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
+    const noteId = String(body.noteId || '').trim();
+    const noteIndex = Number.isInteger(body.noteIndex) ? body.noteIndex : -1;
+    const raw = await env.ZEZEZE_KV.get('notes:wall');
+    const list = raw ? JSON.parse(raw) : [];
+    let next;
+    if (noteId) {
+      next = list.filter((it) => String(it && it.id || '') !== noteId);
+    } else if (noteIndex >= 0 && noteIndex < list.length) {
+      next = list.filter((_, idx) => idx !== noteIndex);
+    } else {
+      return jsonResp(request, { ok: false, message: '缺少要删除的便签标识' }, 400);
+    }
+    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify(next));
+    if (!putRes.ok) {
+      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再删除' }, 429);
+    }
+    return jsonResp(request, { ok: true, configured: true, removed: list.length - next.length, notes: next });
+  }
+
+  if (type === 'clear_notes') {
+    const auth = checkAdminAuth(request, env, body);
+    if (!auth.ok) return jsonResp(request, { ok: false, configured: true, message: auth.message }, auth.status);
+    const putRes = await safeKvPut(env, 'notes:wall', JSON.stringify([]));
+    if (!putRes.ok) {
+      return jsonResp(request, { ok: false, configured: true, quotaExceeded: true, message: '今日云端免费写入额度已满，明日可再清空' }, 429);
+    }
+    return jsonResp(request, { ok: true, configured: true, notes: [] });
   }
 
   if (type === 'owner_status') {

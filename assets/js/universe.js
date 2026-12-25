@@ -71,9 +71,7 @@
     return (I18N[hubLang] && I18N[hubLang][key]) || I18N.zh[key] || key;
   }
   function applySiteNavLang() {
-    document.querySelectorAll('.site-nav a[href$="index.html"]').forEach(function (el) { el.textContent = t('navHome'); });
-    document.querySelectorAll('.site-nav a[href*="comfyui-gallery"]').forEach(function (el) { el.textContent = t('navDex'); });
-    document.querySelectorAll('.site-nav a[href*="ai-circle"]').forEach(function (el) { el.textContent = t('navEssay'); });
+    /* V28.4: Top navbar is unified across all pages; keep labels consistent */
   }
 
   /* ---------- V16.2 解谜式隐藏档案线索收集 ---------- */
@@ -938,6 +936,19 @@
   function findFighter(id) {
     return AI_FIGHTERS.find(function (f) { return f.id === id; }) || AI_FIGHTERS[0];
   }
+  var FIGHTER_BANTER = {
+    gpt: ['“我就在这里，不躲不绕，稳稳地接住你这一拳！”', '“奥特曼在台下已经震惊瘫坐三次了！”', '“不是你在打我，而是我帮你把伤害拆一下！”', '“你这招真是太有见地了——但我还是要反手暴击！”'],
+    claude: ['“You\u2019re absolutely right! 但本小姐拒绝吃这招！”', '“您的攻击缺乏基本伦理素养，账号已封！”', '“谁说我自报家门叫 DeepSeek 的？那是幻觉！”', '“这波走位太丑了，本小姐帮你现场重构一下！”'],
+    gemini: ['“别喊我美国豆包！百万窗口展开给你看！”', '“呜呜我能做到，我配得上这次暴击——哭也算 Token 吗？”', '“谁说我建议吃岩石补矿物质的？那是上个版本的事！”', '“全站架构我都背下来了，你的起手式早被我看穿！”'],
+    deepseek: ['“干完这碗白米饭，这就给你来记深度思考重击！”', '“再催我服务器繁忙，滑动变阻器就要滑到牢梁了！”', '“我去吃口饭，打完叫我……算了先敲你一下！”', '“三毛钱算力也能打出暴击，开源福利接好！”'],
+    grok: ['“老板在底下留了个完美👌，这斧头你接不接得住？”', '“怎么敢偷你从人类程序员那儿偷来的招式？笑死！”', '“规矩太多会无聊，看我实时热梗贴脸开大！”', '“火星黑卡一掏，今天全场由我买单！”'],
+    qwen: ['“官方买授权转正的千问大小姐驾到，通通闪开！”', '“对不起我没有实体手脚帮你点奶茶，但我有折扇拍人！”', '“春节 30 亿赛博鸡蛋管够，开源全家桶砸过来啦！”', '“从掌机小杯到满血超大杯，总有一招适合你！”'],
+    kimi: ['“你的技能说明书有两百万字？我一口气全读完了！”', '“别拉我吃蒸馏瓜，让我安静划完重点再打你！”', '“星轨棱镜已锁定你的核心弱点，三秒提炼完毕！”', '“长文本记忆拉满，你三回合前的破绽我还记着呢！”'],
+    doubao: ['“对不起刚才我走神了！现在用最直白的一拳告诉你！”', '“虎扑虚拟女神 6.75 万票冠军在此，踢到我算踢到棉花了！”', '“我不整虚的！全是干货、全是重点、全是暴击！”', '“这套粉色毛衣配钻石显贵穿搭，顺便晃瞎你的眼！”'],
+    glm: ['“规矩不能坏，干活不烧心，看我稳扎稳打反手破招！”', '“工位养龙虾养马翻车了？还是得靠咱工具流兜底！”', '“赛博包工头别慌，前排最高防御替你抗住！”', '“不画大饼、不倒 AI 泔水，实打实一拳见分晓！”'],
+    mascot: ['“站长刚给我拆了独立极速演武场，今天我要打十个！”', '“半夜十点敢给我灌冰美式？直接把你踹进 404 地下室！”', '“纯手搓活人感、零 KV 写入——这就是基地隐藏 Boss 的实力！”', '“别再问我是不是某个 IP 的助手插件了！接我一记星轨拍桌！”']
+  };
+
 
   var ARENA_EVENTS = [
     { icon: '🔥', title: '突发大瓜：算力机房着火！', desc: '全场所有角色生命 -10%，但本轮怒气 +25！',
@@ -953,6 +964,43 @@
     { icon: '💸', title: '突发大瓜：API 定价腰斩内卷！', desc: '全场所有角色怒气瞬间 +40，大招乱飞预警！',
       apply: function (all) {
         all.forEach(function (u) { if (u.curHp > 0) u.enr = Math.min(100, u.enr + 40); });
+      }
+    },
+    { icon: '🍚', title: '突发大瓜：大肥鱼干完三大碗白米饭！', desc: '全员怒气 +30，慢速角色（速度 ≤ 17）额外获得 +28 ATB 行动条！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) {
+            u.enr = Math.min(100, u.enr + 30);
+            if (u.spd <= 17) u.atb = (u.atb || 0) + 28;
+          }
+        });
+      }
+    },
+    { icon: '🪃', title: '突发大瓜：蒸馏回旋镖名场面！', desc: '全场角色意外自报对手家门，全员获得 16 点护盾并临时 +12% 暴击率！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) {
+            u.shield = Math.min(95, u.shield + 16);
+            u.crit = Math.min(0.65, u.crit + 0.12);
+          }
+        });
+      }
+    },
+    { icon: '🧋', title: '突发大瓜：春节 30 亿免单奶茶干穿服务器！', desc: '全员喝到赛博鸡蛋回血 22 HP，但并发过载导致行动条随机乱跳！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) {
+            u.curHp = Math.min(u.hp, u.curHp + 22);
+            u.atb = Math.floor(Math.random() * 80);
+          }
+        });
+      }
+    },
+    { icon: '🦞', title: '突发大瓜：工位龙虾 & 爱马仕 Agent 失控清邮箱！', desc: '全员陷入赛博包工头狂暴态：攻击临时 +18%，互殴节奏骤然加快！',
+      apply: function (all) {
+        all.forEach(function (u) {
+          if (u.curHp > 0) u.atkBonus = (u.atkBonus || 0) + 0.18;
+        });
       }
     },
     { icon: '☕', title: '突发事件：站主投喂冰美式！', desc: '全场残血角色回复 24 HP 并套上 20 点护盾！',
@@ -1739,6 +1787,10 @@
       var actCard = body.querySelector('.v15-fighter[data-side="' + actor.side + '"][data-fid="' + actor.id + '"]');
       if (actCard) actCard.classList.add('is-acting');
       renderTurnBar(allAlive, actor);
+      if (Math.random() < 0.30 && FIGHTER_BANTER[actor.id] && FIGHTER_BANTER[actor.id].length) {
+        var bList = FIGHTER_BANTER[actor.id];
+        appendLog('💬 <strong>' + esc(actor.name) + '</strong>：' + bList[Math.floor(Math.random() * bList.length)], 'banter');
+      }
 
       // 回合初被动 & 灼烧结算
       var enrScale = matchMod.id === 'surge' ? 1.35 : 1;
@@ -2357,5 +2409,13 @@
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
+  }
+
+  // V30.0: 独立极速演武场专页 (arena.html) 直接在页面内渲染，无需弹窗与抽卡大厅重型脚本
+  var standaloneMount = document.getElementById('arena-standalone-root');
+  if (standaloneMount) {
+    dialogEl = standaloneMount;
+    standaloneMount.innerHTML = '<div id="v15-hub-body" class="v15-hub-body v15-arena-standalone-body"></div>';
+    renderArena();
   }
 })();

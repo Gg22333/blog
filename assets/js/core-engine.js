@@ -803,7 +803,7 @@
         if (act === 'wish') {
           var stg = document.querySelector('.gacha-stage');
           if (stg) stg.scrollIntoView({ behavior: 'smooth' });
-          else location.href = rootPrefix + 'index.html';
+          else location.href = rootPrefix + 'gallery.html';
         } else if (act === 'album') {
           if (window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
         } else if (act === 'arcade') {
@@ -3908,9 +3908,9 @@
     });
   };
 
-  // Header sound toggle button
-  var nav = document.querySelector('.site-nav');
-  if (nav && !document.getElementById('sound-toggle')) {
+  // Header sound toggle button (mount cleanly in unified .ze-nav-actions)
+  var navActions = document.querySelector('.ze-nav-actions') || document.querySelector('.site-nav');
+  if (navActions && !document.getElementById('sound-toggle')) {
     var sb = document.createElement('button');
     sb.id = 'sound-toggle';
     sb.type = 'button';
@@ -3925,7 +3925,8 @@
       sb.classList.toggle('muted', !next);
       if (next) window.zezezePlaySound('flip');
     });
-    nav.appendChild(sb);
+    var tBtn = navActions.querySelector('#theme-toggle');
+    if (tBtn) navActions.insertBefore(sb, tBtn); else navActions.appendChild(sb);
   }
 
   // Record history whenever gacha modal opens
@@ -4372,9 +4373,6 @@
 
   /* ---------- #51 二游中二翻译腔切换 ---------- */
   var chuuniMap = [
-    ['.site-nav a[href$="index.html"]', '祈愿大厅', '星穹召唤祭坛'],
-    ['.site-nav a[href*="comfyui-gallery"]', '全图鉴', '星海圣遗物录'],
-    ['.site-nav a[href*="#posts"], .site-nav a[href*="ai-circle"]', '专栏随笔', '异界观测手记'],
     ['#wish-btn-10', '✦ 十连祈愿（划封拆包）', '✦ 十连·星穹降临仪式'],
     ['#wish-btn-1', '✦ 单抽一次', '✦ 单骑命运启示']
   ];

@@ -69,20 +69,9 @@
     }
   }
 
-  /* ---------- 导航栏星辉 + 称号徽章 ---------- */
+  /* ---------- V28.4: 保持顶栏极简统一，星辉兑换屋通过底栏与 Ctrl+K 唤起 ---------- */
+  window.ZEZEZE_OPEN_HUB = function (tab) { openHubModal(tab || 'shop'); };
   function syncNavBadges() {
-    var nav = document.querySelector('.site-nav');
-    if (!nav) return;
-    var pill = nav.querySelector('.nav-stardust-pill');
-    if (!pill) {
-      pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = 'nav-stardust-pill';
-      pill.title = '打开星辉兑换屋与收藏中心';
-      pill.addEventListener('click', function () { openHubModal('shop'); });
-      nav.insertBefore(pill, nav.querySelector('#theme-toggle'));
-    }
-    pill.innerHTML = '✧ ' + meta.stardust + ' <span class="nav-title-badge">' + meta.title + '</span>';
 
     var ped = document.getElementById('pedestal-grid');
     if (ped) {
@@ -1937,16 +1926,8 @@
     getCount: getUnlockedCount
   };
 
+  window.ZEZEZE_OPEN_ACH = openAchModal;
   function mountNavAndDockAch() {
-    var nav = document.querySelector('.site-nav');
-    if (nav && !nav.querySelector('.nav-ach-pill')) {
-      var pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = 'nav-ach-pill';
-      pill.title = '打开全站星轨成就殿堂';
-      pill.addEventListener('click', openAchModal);
-      nav.appendChild(pill);
-    }
     var dock = document.querySelector('.v7-dock');
     if (dock && !document.getElementById('v8-dock-ach-btn')) {
       var btn = document.createElement('button');

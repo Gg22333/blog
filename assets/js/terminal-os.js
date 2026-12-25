@@ -457,7 +457,7 @@
         );
       });
       hitPosts.slice(0, 5).forEach(function (p) {
-        var href = BASE + (p.url || 'gallery.html#posts');
+        var href = BASE + (p.url || 'blog.html');
         printLine(
           '📝 [专栏] ' + esc(p.title) + ' — <a class="zt-link" href="' + esc(href) + '">阅读全文 ↗</a>',
           'zt-ok', true
@@ -471,7 +471,7 @@
       var sub = parts[1].toLowerCase();
       if (sub === 'home' || sub === 'index') { location.href = BASE + 'index.html'; return; }
       if (sub === 'gallery') { location.href = BASE + 'gallery.html'; return; }
-      if (sub === 'arena') { location.href = BASE + 'gallery.html#open=arena'; return; }
+      if (sub === 'arena') { location.href = BASE + 'arena.html'; return; }
       if (sub === 'frame') { location.href = BASE + 'gallery.html#open=frame'; return; }
       if (sub === 'arcade') { location.href = BASE + 'gallery.html#open=arcade'; return; }
       if (sub === 'post' && parts[2]) {

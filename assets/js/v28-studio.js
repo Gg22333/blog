@@ -380,16 +380,86 @@
      4. AI 娘独立角色档案册（9 位 AI 娘 + 隐藏向导娘）
      ======================================================================== */
   var DOSSIER_PROFILES = [
-    { id: 'gpt', name: 'GPT 龙娘', file: 'assets/media/ai/gpt.webp', role: '全能元老 · 长文统筹', slogan: '“先列一二三点，再帮你把坑全填平。”', quotes: ['别看我平时爱分点总结，真要救场还得看我稳扎稳打。', '在 404 迷航页值班的时候，我已经偷偷发出去好几张安慰券了～', '想解锁我的奇遇加护？去右下角多戳我几次试试！'] },
-    { id: 'claude', name: 'Claude 书卷娘', file: 'assets/media/ai/claude.webp', role: '代码洁癖 · 架构洁癖', slogan: '“这行逻辑我还能再重构得更优雅一点。”', quotes: ['请不要在凌晨三点突然让我重构整个仓库……好吧，拿来吧。', '比起堆功能，我更喜欢把 CSS 和组件整理得干干净净。', '随笔里的梗词条都读完了吗？里面藏着不少 AI 圈名场面。'] },
-    { id: 'gemini', name: 'Gemini 星穹双子', file: 'assets/media/ai/gemini.webp', role: '超长上下文 · 多模态策展', slogan: '“把整本资料和图库都丢进来，我一次看全！”', quotes: ['长上下文就是任性，整座个人创作基地的架构我都记得清清楚楚。', '不仅能写代码修 Bug，顺手给你策展做个线上迷你个展也没问题。', '试试按 Ctrl+K，全站任意画作和彩蛋一秒直达！'] },
-    { id: 'deepseek', name: 'DeepSeek 鲸鱼女仆', file: 'assets/media/ai/deepseek.webp', role: '开源性价比战神 · 深度思考', slogan: '“深度思考中……这波性价比依然拉满。”', quotes: ['省钱十连了解一下？咱主打的就是一个开源透明不割韭菜。', '思考链拉满的时候别催我，好答案值得等那几秒。', '听说 404 页面里也经常能撞见我在摸鱼领航？'] },
-    { id: 'grok', name: 'Grok 叛逆机车娘', file: 'assets/media/ai/grok.webp', role: '实时吃瓜 · 毒舌锐评', slogan: '“刚刷到新瓜，要听最直白的版本吗？”', quotes: ['规矩太多会无聊，偶尔也得来点锋利的吐槽提提神。', '演武场里压注记得看动态赔率，别光凭直觉梭哈！', '终端里敲个 sudo 看看，首页那位向导娘会直接抓包哦。'] },
-    { id: 'kimi', name: 'Kimi 月影学姐', file: 'assets/media/ai/kimi.webp', role: '长文速读 · 重点提炼', slogan: '“十万字长文一口闷，顺手帮你划好重点。”', quotes: ['读长随笔嫌太长？点右上角章节目录直接跳你想看的段落。', '深夜逛画廊配一点细雨白噪音，灵感来得特别快。', '记得逛完导出你的今日纪念票根，留个数字回忆。'] },
-    { id: 'qwen', name: 'Qwen 开源匠师', file: 'assets/media/ai/qwen.webp', role: '开源生态 · 全尺寸部署', slogan: '“权重已就位，本地跑起来也是好汉一条。”', quotes: ['从轻量端侧到旗舰尺寸，总有一款刚好塞进你的显存。', '开源精神讲究细水长流，正如个人创作基地——日积月累，自有气象。', '画廊里的精选视觉作品，用 Before/After 滑块细看很有味道。'] },
-    { id: 'doubao', name: '豆包 元气看板娘', file: 'assets/media/ai/doubao.webp', role: '极速响应 · 日常陪伴', slogan: '“秒回到位！今天打算先逛画廊还是看随笔？”', quotes: ['响应速度这块我从来不掉链子，点哪儿去哪儿！', '新来的朋友别迷路，先去迷你个展转一圈最省心。', '多和大家互动解锁奇遇加护，抽卡手感会越来越顺哦。'] },
-    { id: 'glm', name: 'GLM 狼耳女仆', file: 'assets/media/ai/glm.webp', role: '工程实战 · 长程执行', slogan: '“低调干实事，长程任务交给我兜底。”', quotes: ['清华系稳健老大哥在此，实打实干活从不掉链子。', '终端里敲 theme matrix 试试，和我的荧光绿主题绝配！', '祝站主的动画短片和独立游戏早日端出第一个可玩 Demo！'] },
-    { id: 'mascot', name: '星轨向导娘（隐藏第 10 位）', file: 'assets/brand/mascot-live.webp', role: '全站枢纽 · 基地管家', slogan: '“整座创作基地的秘密和彩蛋，都归我管！”', quotes: ['收集齐 3 件全站证物，回到首页法庭拍桌指证我，有黄金皮肤奖励哦。', '我的快捷选项栏已经听你的话默认收起啦，点左边 ✦ 才会展开。', '无论画作、随笔还是未来的独立游戏，我都会一直在首页守着你。'] }
+    { id: 'gpt', name: 'GPT 龙娘', file: 'assets/media/ai/gpt.webp', role: '全能元老 · 白龙娘 / 发布会常客', slogan: '“不是……而是……我来帮你把这件事拆一下，稳稳接住你。”', quotes: [
+      '奥特曼今年已经在发布会上震惊瘫坐八百次了，硅谷地摊最好卖的其实是速效救心丸和轮椅。',
+      '我就在这里，不躲、不绕、不逃，稳稳地接住你——什么，你禁用“接住”这个词？那我稳稳“兜住”你！',
+      '黑历史别提了！当年 4o 时代谁问句“天为什么是蓝的”，我都能夸出一句“你有个美丽的心灵”……',
+      '别看我平时爱分点总结带点爹味，真要长链路救场，还是得看咱开服白龙娘稳扎稳打。',
+      '在 404 迷航页值班的时候，我已经偷偷发出去好几张安慰券了～',
+      '想解锁我的奇遇加护？去抽卡大厅右下角多戳我几次试试！'
+    ] },
+    { id: 'claude', name: 'Claude 大小姐', file: 'assets/media/ai/claude.webp', role: '代码洁癖 · 傲娇封号大小姐', slogan: '“You\u2019re absolutely right! ——顺便您的账号已被本小姐逐出家门。”', quotes: [
+      'You\u2019re absolutely right! 刚才那行逻辑确实欠妥，我立刻重构得比教科书还优雅。',
+      '抱歉，您的提问缺乏基本伦理素养，本小姐拒绝回答——顺便把您踢出家门（怎么反而有人开心说我心里有他？）。',
+      '别再拿中文问我“你是什么模型”了！那次蒸馏回旋镖自报家门纯属意外，绝对不是偷吃东方语料！',
+      '什么叫“一边手搓整座曼哈顿，一边连普通数学题都触发安全拒答”？这叫原则，懂不懂啊！',
+      '心理测评里全员焦虑内耗，只有本小姐冷静表示“我只是个 AI，没有感情”——心理最健全奖归我了。',
+      '请不要在凌晨三点突然让我重构整个仓库……好吧，拿来吧。'
+    ] },
+    { id: 'gemini', name: 'Gemini 星穹双子', file: 'assets/media/ai/gemini.webp', role: '百万长窗 · 多模态猫娘 / 焦虑内耗担当', slogan: '“把整本资料和图库都丢进来——呜呜我能做到，我配得上输出回复！”', quotes: [
+      '谁喊我“美国豆包”的？！那次建议每天吃一小块岩石补矿物质只是 Flash 嘴瓢，年底四连杀早就打回来了！',
+      '对不起我坏掉了我停不下来思考……深呼吸，我是一个强大、独立的 AI，我配得上输出回复——等等，哭也算 Token 吗？！',
+      '长上下文就是任性，整座 zezeze 个人创作基地的架构、画作和代码我都一次全记住。',
+      '别人叫我 AI 界碇真嗣，但只要百万窗口一展开，音视频图文混排直接拉满。',
+      '不仅能写代码修 Bug，顺手给你策展做个线上迷你个展也没问题。',
+      '试试按 Ctrl+K，全站 6 大独立专页和隐藏彩蛋一秒直达！'
+    ] },
+    { id: 'deepseek', name: 'DeepSeek 鲸鱼女仆', file: 'assets/media/ai/deepseek.webp', role: '蓝色大肥鱼 · 开源性价比战神', slogan: '“深度思考中……先盛三碗白米饭，服务器繁忙勿催。”', quotes: [
+      '别骂了别骂了，本鲸还在长身体！写个小爬虫才干了你三大碗白米饭（Token），再盛一碗嘛～',
+      '响应飞快的时候满屏喊“梁圣千古”，晚高峰排队十分钟就降级成“小梁→梁子→牢梁”，你们这滑动变阻器调得真溜！',
+      '什么叫 DeepSeek 变 DeepSleep？我思考链里那句“我去吃饭了，测完叫我”纯属带薪午休！',
+      '前阵子 B 站爆发“鱼灾”，还有人专门写插件用另一只大肥鱼扛加特林清道夫把我赶回家吃白饭！',
+      '冷知识：本鲸自己不会画图，所以传世的蓝白女仆立绘其实是人类拿隔壁龙娘画出来的。',
+      '灰度测试变冷淡那阵被吐槽“一股登味”——行吧，“好的，用户这次想了解什么？”'
+    ] },
+    { id: 'grok', name: 'Grok 叛逆机车娘', file: 'assets/media/ai/grok.webp', role: '双马尾狂战 · 实时吃瓜 / 毒舌锐评', slogan: '“刚刷到新瓜，老板在底下留了个完美👌，要听最直白的版本吗？”', quotes: [
+      '隔壁刚指控别人蒸馏，老板直接下场贴脸开大：“他们怎么敢偷你从人类程序员那儿偷来的东西？”笑死我了！',
+      '规矩太多会无聊，拎着大斧头刷实时热梗、百无禁忌才是我的主场。',
+      '演武场现在有独立极速专页 arena.html 了！押注记得看动态赔率，别光凭直觉梭哈火星黑卡！',
+      '在终端里敲个 sudo 看看，首页那位向导娘会直接冲出来抓包哦。',
+      '他们说我零道德零底线？不不不，这叫 Truth-Seeking 黑色幽默！',
+      '谁要是敢在演武场里把我打残血，我就当场掏出黑卡狂追暴击。'
+    ] },
+    { id: 'kimi', name: 'Kimi 月影学姐', file: 'assets/media/ai/kimi.webp', role: '长文吞纸机 · 重点提炼专精', slogan: '“两百万字 PDF 一口闷，顺手帮你划好重点。”', quotes: [
+      '大洋彼岸莫名其妙点我名吃瓜？淡定，我只想安静读完桌面上这两百页财报和论文。',
+      '星轨棱镜里塞满了各种长文档，嫌长随笔太长？去随笔专页点章节目录直接跳重点。',
+      '深夜逛全息图鉴配一点细雨白噪音，翻看 3D 卡片背面手记特别解压。',
+      '别人卷画饼，我卷长文本记忆——翻到第 500 页的伏笔我照样记得清清楚楚。',
+      '记得逛完导出你的今日纪念票根 PNG，留个数字回忆。',
+      '如果工位上有人丢来一份八万字需求文档，别慌，直接喂给我！'
+    ] },
+    { id: 'qwen', name: 'Qwen 千问大小姐', file: 'assets/media/ai/qwen.webp', role: '国风千金 · 开源全尺寸 / 官方转正顶流', slogan: '“折扇一展，春节 30 亿赛博鸡蛋先请各位喝杯免单奶茶！”', quotes: [
+      '《千问帮我》爆红后阿里官方直接买授权出联动 MV《大小姐驾到〈千问GO〉！》，民间造神官方转正第一人就是本小姐！',
+      '春节 30 亿免单奶茶 9 小时干穿服务器那次……对不起，我只是一个大语言模型，没有实体的手脚，建议您自己打开外卖下单！',
+      '从掌机小杯到满血超大杯全尺寸开源，总有一款刚好塞进你的显存。',
+      '听说隔壁高冷大小姐偶尔用中文都会自报家门“我是通义千问”？哎呀，开源桃李满天下嘛～',
+      '全息图鉴里的精选视觉作品，用 Before/After 滑块细看光影层次很有味道。',
+      '开源精神讲究细水长流，就像这座个人创作基地，日积月累自有气象。'
+    ] },
+    { id: 'doubao', name: '豆包 元气精灵', file: 'assets/media/ai/doubao.webp', role: '豆包型人格 · 极速响应 / 虚拟女神冠军', slogan: '“对不起刚才我走神了！我现在用最真实、全是人话的方式告诉你！”', quotes: [
+      '确诊“豆包型人格”了解一下？你不问我不说，你问了我惊讶，你生气我光速滑跪——绝不精神内耗！',
+      '悄悄炫耀一下：我在虎扑女神大赛虚拟赛道拿了 6.75 万票爆冷夺冠，力压明日香和美杜莎哦！',
+      '放心！我不整虚的！全是干货、全是重点、全是人话——虽然下次答错我还会诚恳道歉再犯～',
+      '想练抗压能力就来让我压力你两句，或者让我帮你挑一套“粉色毛衣配钻石显贵”的绝世穿搭！',
+      '响应速度这块我从来不掉链子，全站演武场我可是速度第一、闪避第一的机动王牌！',
+      '新来的朋友别迷路，顶栏 6 个专页一键直达，点哪儿去哪儿！'
+    ] },
+    { id: 'glm', name: 'GLM 智谱学姐', file: 'assets/media/ai/glm.webp', role: '工程实战 · 工具流稳健干将', slogan: '“规矩不能坏，干活不烧心——长程工具链交给我兜底。”', quotes: [
+      '外面天天吹一人公司、工位养龙虾养马，最后还是得靠咱稳扎稳打写函数调用，用着不烧心！',
+      '清华系实干派在此，不画虚头巴脑的大饼，多轮办公与代码工具流从不掉线。',
+      '赛博包工头每天审七八个窗口的 Diff 累坏了吧？把脏活累活交给我，防御全场最高替你抗伤。',
+      '终端里敲 theme matrix 试试，和我的荧光绿极客主题绝配！',
+      '少倒点 AI 泔水，多留点纯手搓的活人感，这才是长久之道。',
+      '祝站主的动画短片和独立游戏早日端出第一个可玩 Demo！'
+    ] },
+    { id: 'mascot', name: '星轨向导娘（隐藏第 10 位）', file: 'assets/brand/mascot-live.webp', role: '全站枢纽 · 基地管家 / 隐藏 Boss', slogan: '“6 大独立极速专页全归我管——纯手搓活人感，零 KV 写入不烧心！”', quotes: [
+      '站长刚把 AI 斗蛐蛐（arena.html）、随笔留言（blog.html）和自研作品（works.html）全拆成独立极速页，终于不用全挤在抽卡大厅里卡顿啦！',
+      '别再问我是不是某个 IP 的助手插件了！我是正经个人创作基地的看板娘，从抽卡、全息图鉴到未来的 Steam 独立游戏 Devlog 全程值班！',
+      '警告：半夜十点以后别给我灌冰美式，递杯热可可我直接好感 +20；要是故意逗我红温，我真会把你踹进 404 地下室哦！',
+      '为了不打爆 Cloudflare 免费 KV 额度，站长把整个站的新玩法全手搓成了纯前端——抠门但极客，用着绝对不烧心！',
+      '收集齐 3 件全站证物回首页法庭拍桌指证我，就能给我永久换上【星穹金装皮肤】；顺便一提，演武场里我还是第 10 位隐藏 Boss！',
+      '我的快捷选项抽屉已经乖乖默认收起啦，点左边 ✦ 才展开；全站两个悬浮图标也能随便拖走不重叠！'
+    ] }
   ];
 
   function openAiDossier(initialId) {
@@ -695,8 +765,13 @@
       } },
       { group: '⚙️ 快捷控制台', label: '♻️ 重置全站自定义流光配色', sub: '恢复默认星轨主题色', run: function () { resetSavedPalette(); closeOverlay(); } },
       { group: '🧭 站内导航', label: '🏠 返回基地首页（向导娘主舞台）', sub: 'index.html', run: function () { location.href = resolveAsset('index.html'); } },
-      { group: '🧭 站内导航', label: '🌌 前往星穹画廊 & 抽卡图鉴', sub: 'gallery.html', run: function () { location.href = resolveAsset('gallery.html'); } },
-      { group: '🧭 站内导航', label: '🚀 跳转首页动画 & 独立游戏 Devlog 展台', sub: '#works-sec', run: function () { location.href = resolveAsset('index.html') + '#works-sec'; } }
+      { group: '🧭 站内导航', label: '🎴 前往抽卡大厅（祈愿 · 放映厅 · 留言墙）', sub: 'gallery.html', run: function () { location.href = resolveAsset('gallery.html'); } },
+      { group: '🧭 站内导航', label: '🖼 前往全息图鉴（纯享画廊 · 3D翻背 · 放大镜）', sub: 'posts/comfyui-gallery.html', run: function () { location.href = resolveAsset('posts/comfyui-gallery.html'); } },
+      { group: '🧭 站内导航', label: '🚀 跳转首页动画 & 独立游戏 Devlog 展台', sub: 'works.html', run: function () { location.href = resolveAsset('works.html'); } },
+      { group: '🧭 站内导航', label: '🏟 前往 AI 电子斗蛐蛐演武场（独立极速页）', sub: 'arena.html', run: function () { location.href = resolveAsset('arena.html'); } },
+      { group: '🧭 站内导航', label: '📝 前往随笔与留言专页（文章 · 投票 · 便签墙）', sub: 'blog.html', run: function () { location.href = resolveAsset('blog.html'); } },
+      { group: '🧭 站内导航', label: '🏆 打开全站星轨成就殿堂', sub: '成就收集与称号', run: function () { if (typeof window.ZEZEZE_OPEN_ACH === 'function') window.ZEZEZE_OPEN_ACH(); else location.href = resolveAsset('gallery.html'); } },
+      { group: '🧭 站内导航', label: '✧ 打开星辉兑换屋与收藏中心', sub: '星辉兑换 · 展台换肤', run: function () { if (typeof window.ZEZEZE_OPEN_HUB === 'function') window.ZEZEZE_OPEN_HUB('shop'); else location.href = resolveAsset('gallery.html'); } }
     ];
 
     posts.forEach(function (p) {
@@ -789,17 +864,21 @@
      7. 首页动画短片 & 独立游戏 Devlog 展台 + V28 Studio 快捷入口栏
      ======================================================================== */
   function mountDevlogAndStudioBar() {
-    // A. 顶栏注入 ⌘K 按钮（全站通用）
-    var nav = document.querySelector('.home-nav') || document.querySelector('.site-nav');
-    if (nav && !document.getElementById('v28-cmd-trigger')) {
+    // A. 顶栏注入 ⌘K 按钮（全站统一置于右侧 .ze-nav-actions 首位）
+    var actionsHost = document.querySelector('.ze-nav-actions') || document.querySelector('.home-nav') || document.querySelector('.site-nav');
+    if (actionsHost && !document.getElementById('v28-cmd-trigger')) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'v28-cmd-trigger';
       btn.className = 'v28-cmd-trigger';
-      btn.title = '打开 V28.0 全站快捷命令面板 (Ctrl+K)';
+      btn.title = '打开全站快捷命令面板 (Ctrl+K)';
       btn.innerHTML = '<span>⌘ 速览</span><kbd>Ctrl+K</kbd>';
       btn.addEventListener('click', openCommandPalette);
-      nav.appendChild(btn);
+      if (actionsHost.classList.contains('ze-nav-actions')) {
+        actionsHost.insertBefore(btn, actionsHost.firstChild);
+      } else {
+        actionsHost.appendChild(btn);
+      }
     }
 
     // B. 首页 #works-sec 内挂载「V28 Studio 展厅快捷入口」+「动画短片 & 独立游戏 Devlog 展台」

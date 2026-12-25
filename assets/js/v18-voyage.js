@@ -968,7 +968,7 @@
         } else if (act === 'poll') {
           var psec = document.getElementById('v18-poll');
           if (psec) psec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          else location.href = ROOT + 'gallery.html#v18-poll';
+          else location.href = ROOT + 'blog.html#v18-poll';
         } else if (act === 'theme') {
           var tbtn = document.getElementById('theme-toggle');
           if (tbtn) tbtn.click();
@@ -996,8 +996,6 @@
     btn.addEventListener('click', openVoyageConsole);
     if (dock) {
       dock.insertBefore(btn, dock.firstChild);
-    } else if (nav) {
-      nav.appendChild(btn);
     }
   }
 
@@ -1292,347 +1290,28 @@
      7. V23.0 首页吸顶导览条 (#v19-hub-nav) + 逛展重点地图 (#v19-guide-hub)
         解决“找不到重点、引导不足、自主探索门槛高”与移动端顶栏遮挡
      ====================================================================== */
-  function syncHubStickyTop() {
-    var nav = document.getElementById('v19-hub-nav');
-    var hdr = document.querySelector('.site-header');
-    if (!nav || !hdr) return;
-    var h = Math.ceil(hdr.getBoundingClientRect().height);
-    if (h > 30) nav.style.top = h + 'px';
-  }
-
-  function mountQuickHubNav() {
-    if (document.getElementById('v19-hub-nav')) return;
+  function mountUnifiedGalleryRouter() {
     var gachaSec = document.querySelector('section.gacha-stage');
-    if (!gachaSec || !gachaSec.parentNode) return;
+    if (!gachaSec) return;
 
-    // 7a. 吸顶分区快跳条
-    var nav = document.createElement('nav');
-    nav.id = 'v19-hub-nav';
-    nav.className = 'v19-hub-nav';
-    nav.setAttribute('aria-label', '站内板块快捷导览');
-    nav.innerHTML =
-      '<div class="v19-hub-inner">' +
-        '<span class="v19-hub-label">导览</span>' +
-        '<button type="button" class="v19-hub-pill" data-jump="gacha">✦ 抽卡祭坛</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="guide">🗺️ 逛展地图</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="showcase">🖼 精选画廊</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="series">📚 系列画集</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="posts">📝 AI 随笔</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="theater">🎬 放映厅</button>' +
-        '<button type="button" class="v19-hub-pill" data-jump="guestbook">💬 便签墙</button>' +
-        '<button type="button" class="v19-hub-pill v19-hub-arcade" data-jump="arcade">🎟️ 游乐场赚券</button>' +
-      '</div>';
-    gachaSec.parentNode.insertBefore(nav, gachaSec.nextSibling);
+    function setNavActive(key) {
+      document.querySelectorAll('.ze-unified-nav a[data-nav-key]').forEach(function (a) {
+        if (a.getAttribute('data-nav-key') === key) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    }
 
-    // 7b. 紧贴首屏下方的「站内逛展地图 + 新手 3 步路线」
-    var stats = getArchiveStats();
-    var tickets = (window.ZEZEZE_ECONOMY && typeof window.ZEZEZE_ECONOMY.getTickets === 'function')
-      ? window.ZEZEZE_ECONOMY.getTickets() : 15;
-    var hasPulled = stats.totalPulls > 0 || stats.unlockedCount > 0;
-    var guideCollapsed = false;
-    try { guideCollapsed = localStorage.getItem('zezeze_v19_steps_hide') === '1'; } catch (e) {}
+    function scrollToId(id) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
-    var hub = document.createElement('section');
-    hub.id = 'v19-guide-hub';
-    hub.className = 'wrap v19-guide-hub';
-    hub.setAttribute('aria-label', '全站核心板块导览');
-    hub.innerHTML =
-      '<div class="v19-guide-head">' +
-        '<div>' +
-          '<span class="v19-guide-eyebrow">QUICK START · 一眼看懂全站重点</span>' +
-          '<h2>不知道先逛哪？从这 4 个核心入口开始</h2>' +
-        '</div>' +
-        '<button type="button" class="v19-steps-toggle" id="v19-steps-toggle">' + (guideCollapsed ? '展开新手路线 ▾' : '收起新手路线 ▴') + '</button>' +
-      '</div>' +
-      '<div class="v19-steps-bar' + (guideCollapsed ? ' is-hidden' : '') + '" id="v19-steps-bar">' +
-        '<button type="button" class="v19-step-chip' + (hasPulled ? ' is-done' : '') + '" data-step="pull">' +
-          '<span class="v19-step-num">' + (hasPulled ? '✓' : '1') + '</span>' +
-          '<span><strong>先抽一发十连</strong><small>体验抽卡与隐藏动态觉醒</small></span>' +
-        '</button>' +
-        '<button type="button" class="v19-step-chip" data-step="arcade">' +
-          '<span class="v19-step-num">2</span>' +
-          '<span><strong>去游乐场赚券</strong><small>玩 PK / 拼图 / 猜画白嫖祈愿券</small></span>' +
-        '</button>' +
-        '<button type="button" class="v19-step-chip" data-step="guestbook">' +
-          '<span class="v19-step-num">3</span>' +
-          '<span><strong>看画集或留便签</strong><small>给喜欢的画作投票打卡</small></span>' +
-        '</button>' +
-      '</div>' +
-      '<div class="v19-pillars-grid">' +
-        '<article class="v19-pillar-card" data-pillar="album">' +
-          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🎴</span><span class="v19-pillar-badge">已收集 ' + stats.unlockedCount + ' / ' + stats.totalArt + '</span></div>' +
-          '<h3>抽卡与星穹全图鉴</h3>' +
-          '<p>收录 精选画作与 3 张隐藏动态异画，随时查图鉴与真实掉落概率。</p>' +
-          '<span class="v19-pillar-cta">打开完整图鉴 →</span>' +
-        '</article>' +
-        '<article class="v19-pillar-card v19-pillar-accent" data-pillar="arcade">' +
-          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🎮</span><span class="v19-pillar-badge" id="v19-hub-tkt">余券 ' + tickets + ' 张 · 最高+5</span></div>' +
-          '<h3>夜航游乐场（赚券）</h3>' +
-          '<p>没券了来这里！审美擂台、拼图、猜画与双人欧皇对决，玩完直接发券。</p>' +
-          '<span class="v19-pillar-cta">立即玩小游戏 →</span>' +
-        '</article>' +
-        '<article class="v19-pillar-card" data-pillar="series">' +
-          '<div class="v19-pillar-top"><span class="v19-pillar-ico">🖼</span><span class="v19-pillar-badge">5 大画集 · 剧场</span></div>' +
-          '<h3>主题画廊与放映厅</h3>' +
-          '<p>不想抽卡也能直接赏画：本命 3D 展柜、五大主题画集与 20 帧动态立绘。</p>' +
-          '<span class="v19-pillar-cta">直达主题画集 →</span>' +
-        '</article>' +
-        '<article class="v19-pillar-card" data-pillar="posts">' +
-          '<div class="v19-pillar-top"><span class="v19-pillar-ico">📝</span><span class="v19-pillar-badge">随笔 · 投票 · 便签</span></div>' +
-          '<h3>AI 随笔与访客互动</h3>' +
-          '<p>读 AI 圈观察长文与创作手记，参与下期企划投票并在公开便签墙打卡。</p>' +
-          '<span class="v19-pillar-cta">去读随笔与留言 →</span>' +
-        '</article>' +
-      '</div>';
-
-    nav.parentNode.insertBefore(hub, nav.nextSibling);
-
-    function jumpTo(target) {
-      if (target === 'arcade') {
-        if (typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
+    function dispatchHash(delay) {
+      var hStr = String(location.hash || '');
+      if (!hStr || hStr === '#view=all') {
+        setNavActive('gacha');
         return;
       }
-      if (target === 'album') {
-        if (window.ZEZEZE_V16 && typeof window.ZEZEZE_V16.open === 'function') { window.ZEZEZE_V16.open('album'); return; }
-        var dexBtn = document.querySelector('[data-open-album], #open-dex-btn');
-        if (dexBtn) { dexBtn.click(); return; }
-      }
-      var el = null;
-      if (target === 'gacha' || target === 'pull') el = document.querySelector('section.gacha-stage');
-      else if (target === 'guide') el = document.getElementById('v19-guide-hub');
-      else if (target === 'showcase') el = document.querySelector('section.showcase-sec');
-      else if (target === 'series') el = document.getElementById('series');
-      else if (target === 'posts') el = document.getElementById('posts');
-      else if (target === 'theater') el = document.getElementById('v18-theater');
-      else if (target === 'guestbook') el = document.getElementById('v18-guestbook');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (target === 'pull') {
-        var btn10 = Array.from(document.querySelectorAll('button')).find(function (b) { return b.textContent.indexOf('十连祈愿') !== -1; });
-        if (btn10) {
-          btn10.classList.add('v19-cta-pulse');
-          setTimeout(function () { btn10.classList.remove('v19-cta-pulse'); }, 2200);
-        }
-      }
-    }
-
-    nav.querySelectorAll('.v19-hub-pill').forEach(function (btn) {
-      btn.addEventListener('click', function () { jumpTo(btn.getAttribute('data-jump')); });
-    });
-    hub.querySelectorAll('.v19-step-chip').forEach(function (btn) {
-      btn.addEventListener('click', function () { jumpTo(btn.getAttribute('data-step')); });
-    });
-    hub.querySelectorAll('.v19-pillar-card').forEach(function (card) {
-      card.addEventListener('click', function () { jumpTo(card.getAttribute('data-pillar')); });
-    });
-
-    var toggleBtn = hub.querySelector('#v19-steps-toggle');
-    var stepsBar = hub.querySelector('#v19-steps-bar');
-    if (toggleBtn && stepsBar) {
-      toggleBtn.addEventListener('click', function () {
-        var hidden = stepsBar.classList.toggle('is-hidden');
-        toggleBtn.textContent = hidden ? '展开新手路线 ▾' : '收起新手路线 ▴';
-        try { localStorage.setItem('zezeze_v19_steps_hide', hidden ? '1' : '0'); } catch (e) {}
-      });
-    }
-
-    syncHubStickyTop();
-    window.addEventListener('resize', syncHubStickyTop, { passive: true });
-    setTimeout(syncHubStickyTop, 450);
-  }
-
-
-  /* ======================================================================
-     8. V23.0 个人创作基地整合：身份名片 + 5 大分区视图 + 自研作品/Steam展位 (#v20-works)
-        零功能削减，全面撑起画廊 / 独立游戏宣发 / 随笔 / 互动玩法长期扩展
-     ====================================================================== */
-  function mountSiteClarityHeader() {
-    if (document.getElementById('v20-site-intro')) return;
-    var mainEl = document.getElementById('main');
-    var gachaSec = document.querySelector('section.gacha-stage');
-    if (!mainEl || !gachaSec) return;
-
-    // 8a. 顶部个人创作基地名片 + 5 大视图切换
-    var intro = document.createElement('section');
-    intro.id = 'v20-site-intro';
-    intro.className = 'wrap v20-site-intro';
-    intro.setAttribute('aria-label', '站点简介与分区视图切换');
-    intro.innerHTML =
-      '<div class="v20-intro-box">' +
-        '<div class="v20-intro-identity">' +
-          '<div class="v20-intro-kicker">ZEZEZE CREATOR HUB · 画廊 · 独立游戏 · 随笔 · 互动玩具</div>' +
-          '<p class="v20-intro-desc"><strong>zezeze 的个人创作基地</strong> —— 收录个人画作、动态立绘、AI 观察随笔，以及未来的自研独立游戏与宣传页，顺带做了一套抽卡图鉴与 AI 电子斗蛐蛐小玩法。</p>' +
-        '</div>' +
-        '<div class="v20-view-bar" role="tablist" aria-label="切换浏览视图">' +
-          '<button type="button" class="v20-vbtn active" data-v20-view="all">🏠 全部总览</button>' +
-          '<button type="button" class="v20-vbtn" data-v20-view="works">🚀 自研作品</button>' +
-          '<button type="button" class="v20-vbtn" data-v20-view="gallery">🖼 纯享画廊</button>' +
-          '<button type="button" class="v20-vbtn" data-v20-view="play">🎴 抽卡与玩法</button>' +
-          '<button type="button" class="v20-vbtn" data-v20-view="blog">📝 随笔与互动</button>' +
-          '<button type="button" class="v20-vbtn v20-copy-view" id="v20-copy-view-btn" title="复制当前视图直达链接发给朋友">🔗 分享此视图</button>' +
-        '</div>' +
-      '</div>';
-    mainEl.insertBefore(intro, gachaSec);
-
-    // 8b. 数据驱动的「🚀 自研作品与创作企划 (#v20-works)」（支持未来无缝接入 Steam 商店链接与宣传页）
-    var works = Array.isArray(DATA.works) ? DATA.works : [];
-    var worksSec = null;
-    if (works.length && !document.getElementById('v20-works')) {
-      worksSec = document.createElement('section');
-      worksSec.id = 'v20-works';
-      worksSec.className = 'wrap section v20-works-sec';
-      worksSec.setAttribute('data-v20-zone', 'works');
-      worksSec.innerHTML =
-        '<div class="sec-head">' +
-          '<div>' +
-            '<span class="eyebrow">CREATOR WORKS · 自研作品与项目展厅</span>' +
-            '<h2>🚀 自研作品与未来企划</h2>' +
-            '<p>这里集中展示我的个人制作——后续开发的独立游戏 Steam 商店页、宣传 PV 与工具项目都会直接挂在这里。</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="v20-works-grid">' +
-          works.map(function (w) {
-            var steamBtn = w.steamUrl
-              ? '<a class="v20-work-btn steam" href="' + esc(w.steamUrl) + '" target="_blank" rel="noopener">🎮 前往 Steam 商店页 ↗</a>'
-              : '';
-            var actBtn = w.actionLabel
-              ? '<button type="button" class="v20-work-btn" data-work-act="' + esc(w.actionType || '') + '">' + esc(w.actionLabel) + '</button>'
-              : '';
-            return (
-              '<article class="v20-work-card is-' + esc(w.status || 'live') + '">' +
-                '<div class="v20-work-top"><span class="v20-work-badge">' + esc(w.badge || '自研项目') + '</span></div>' +
-                '<h3>' + esc(w.title) + '</h3>' +
-                '<p>' + esc(w.summary) + '</p>' +
-                '<div class="v20-work-tags">' + (w.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-                '<div class="v20-work-actions">' + steamBtn + actBtn + '</div>' +
-              '</article>'
-            );
-          }).join('') +
-        '</div>';
-      var showcaseEl = document.querySelector('section.showcase-sec');
-      if (showcaseEl && showcaseEl.parentNode) showcaseEl.parentNode.insertBefore(worksSec, showcaseEl);
-      else mainEl.appendChild(worksSec);
-
-      worksSec.querySelectorAll('[data-work-act]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var act = btn.getAttribute('data-work-act');
-          if (act === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
-          else if (act === 'guestbook') {
-            applyView('all', false);
-            var gb = document.getElementById('v18-guestbook');
-            if (gb) gb.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else if (act && act.indexOf('view:') === 0) {
-            applyView(act.slice(5), true);
-          }
-        });
-      });
-    }
-
-    // 8c. 在「🎴 抽卡与玩法」专注视图中附带「三大核心玩法直达栏」
-    var playBar = document.createElement('section');
-    playBar.id = 'v20-play-hub';
-    playBar.className = 'wrap v20-play-hub';
-    playBar.setAttribute('data-v20-zone', 'play');
-    playBar.innerHTML =
-      '<div class="v20-play-grid">' +
-        '<button type="button" class="v20-play-card" data-play-go="arcade"><span>🎮</span><div><strong>夜航游乐场（赚祈愿券）</strong><small>审美 PK / 拼图 / 猜画 / 欧皇对决</small></div></button>' +
-        '<button type="button" class="v20-play-card" data-play-go="arena"><span>🏟</span><div><strong>AI 演武场（电子斗蛐蛐）</strong><small>10 位角色 1v1 / 3v3 · 押祈愿券对赌 · 猜中 2× 翻倍</small></div></button>' +
-        '<button type="button" class="v20-play-card" data-play-go="album"><span>🌌</span><div><strong>星穹馆藏（全息集换图鉴）</strong><small>收藏册 · 虚拟画廊 · 月报海报 · 存档箱</small></div></button>' +
-      '</div>';
-    if (gachaSec.nextSibling) gachaSec.parentNode.insertBefore(playBar, gachaSec.nextSibling);
-    else gachaSec.parentNode.appendChild(playBar);
-
-    playBar.querySelectorAll('[data-play-go]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var go = btn.getAttribute('data-play-go');
-        if (go === 'arcade' && typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
-        else if (go === 'arena' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('arena');
-        else if (go === 'album' && window.ZEZEZE_V16 && window.ZEZEZE_V16.open) window.ZEZEZE_V16.open('album');
-      });
-    });
-
-    function tagZones() {
-      var map = [
-        [document.querySelector('section.gacha-stage'), 'play'],
-        [document.getElementById('v20-play-hub'), 'play'],
-        [document.getElementById('v19-guide-hub'), 'all-only'],
-        [document.getElementById('v20-works'), 'works'],
-        [document.querySelector('section.showcase-sec'), 'gallery'],
-        [document.getElementById('fan-deck') ? document.getElementById('fan-deck').closest('section') : null, 'gallery'],
-        [document.getElementById('v18-theater'), 'gallery'],
-        [document.getElementById('series'), 'gallery'],
-        [document.getElementById('posts'), 'blog'],
-        [document.getElementById('journal'), 'blog'],
-        [document.getElementById('v18-poll'), 'blog'],
-        [document.getElementById('v18-guestbook'), 'blog']
-      ];
-      map.forEach(function (pair) {
-        if (pair[0] && !pair[0].getAttribute('data-v20-zone')) {
-          pair[0].setAttribute('data-v20-zone', pair[1]);
-        }
-      });
-    }
-
-    var currentView = 'all';
-    function applyView(view, updateHash) {
-      tagZones();
-      if (['all', 'works', 'gallery', 'play', 'blog'].indexOf(view) === -1) view = 'all';
-      currentView = view;
-      document.documentElement.setAttribute('data-v20-view', view);
-      intro.querySelectorAll('[data-v20-view]').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-v20-view') === view);
-      });
-      document.querySelectorAll('[data-v20-zone]').forEach(function (sec) {
-        var z = sec.getAttribute('data-v20-zone');
-        var show = false;
-        if (view === 'all') {
-          show = (sec.id !== 'v20-play-hub'); // play-hub only shows in focused play view so all-view stays clean
-        } else {
-          show = (z === view);
-        }
-        sec.classList.toggle('v20-zone-hidden', !show);
-      });
-      if (updateHash && window.history && history.replaceState) {
-        var newHash = view === 'all' ? '' : '#view=' + view;
-        if (location.hash !== newHash) {
-          history.replaceState(null, '', location.pathname + location.search + newHash);
-        }
-      }
-      syncHubStickyTop();
-    }
-
-    intro.querySelectorAll('[data-v20-view]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        applyView(b.getAttribute('data-v20-view'), true);
-      });
-    });
-
-    var copyBtn = intro.querySelector('#v20-copy-view-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        var shareUrl = location.origin + location.pathname + (currentView === 'all' ? '' : '#view=' + currentView);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).catch(function () {});
-        }
-        var old = copyBtn.textContent;
-        copyBtn.textContent = '✓ 链接已复制';
-        setTimeout(function () { copyBtn.textContent = old; }, 1600);
-      });
-    }
-
-    var hubNav = document.getElementById('v19-hub-nav');
-    if (hubNav) {
-      hubNav.addEventListener('click', function (e) {
-        var btn = e.target.closest('.v19-hub-pill');
-        if (!btn) return;
-        var j = btn.getAttribute('data-jump');
-        if (j && j !== 'arcade' && currentView !== 'all') applyView('all', false);
-      }, true);
-    }
-
-    function dispatchOpenHash(delay) {
-      var hStr = String(location.hash || '');
-      var m = hStr.match(/view=(all|works|gallery|play|blog)/i);
-      if (m) applyView(m[1].toLowerCase(), false);
       var om = hStr.match(/open=(arena|arcade|album|frame)/i);
       if (om) {
         var mod = om[1].toLowerCase();
@@ -1642,18 +1321,41 @@
           else if (mod === 'arcade' && typeof window.ZEZEZE_OPEN_PLAYGROUND === 'function') window.ZEZEZE_OPEN_PLAYGROUND('pk');
           else if (mod === 'frame' && typeof window.__ZEZEZE_OPEN_CINEMA__ === 'function') window.__ZEZEZE_OPEN_CINEMA__();
         }, delay || 80);
+        return;
+      }
+      if (/^#(posts|journal|v18-poll|v18-guestbook|view=blog)$/i.test(hStr)) {
+        setNavActive('blog');
+        var targetId = hStr === '#view=blog' ? 'posts' : hStr.slice(1);
+        setTimeout(function () { scrollToId(targetId); }, delay || 120);
+        return;
+      }
+      if (/^#(v18-theater|series|view=gallery)$/i.test(hStr)) {
+        setNavActive('gacha');
+        var gId = hStr === '#view=gallery' ? 'v18-theater' : hStr.slice(1);
+        setTimeout(function () { scrollToId(gId); }, delay || 120);
       }
     }
-    setTimeout(function () {
-      tagZones();
-      var hStr = String(location.hash || '');
-      var m = hStr.match(/view=(all|works|gallery|play|blog)/i);
-      applyView(m ? m[1].toLowerCase() : 'all', false);
-      dispatchOpenHash(380);
-    }, 220);
-    window.addEventListener('hashchange', function () { dispatchOpenHash(60); });
 
-    window.ZEZEZE_SET_VIEW = function (v) { applyView(v, true); };
+    document.querySelectorAll('.ze-unified-nav a[data-nav-key]').forEach(function (a) {
+      var k = a.getAttribute('data-nav-key');
+      if (k === 'gacha') {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          if (k === 'blog') {
+            setNavActive('blog');
+            if (history.replaceState) history.replaceState(null, '', location.pathname + '#posts');
+            scrollToId('posts');
+            return;
+          }
+          setNavActive('gacha');
+          if (history.replaceState) history.replaceState(null, '', location.pathname);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    });
+
+    setTimeout(function () { dispatchHash(360); }, 180);
+    window.addEventListener('hashchange', function () { dispatchHash(60); });
   }
 
   function boot() {
@@ -1661,8 +1363,7 @@
     try { var fh = window.ZEZEZE_GET_HOST && window.ZEZEZE_GET_HOST(); if (fh) document.querySelectorAll('.site-footer p').forEach(function (p) { if (p.textContent.trim() === 'zezeze.bbroot.com') p.textContent = fh; }); } catch (e) {}
 
     mountEventBanner();
-    mountSiteClarityHeader();
-    mountQuickHubNav();
+    mountUnifiedGalleryRouter();
     mountTheaterSection();
     mountPollSection();
     mountGuestbookWall();

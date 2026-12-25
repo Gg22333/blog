@@ -2435,21 +2435,21 @@
         '<div class="v13-journey-title">✦ 夜航下一站<span>逛完图鉴，可以把心仪三卡摆回首页展柜，或者顺手翻翻 AI 圈随笔</span></div>' +
         '<div class="v13-journey-links">' +
           '<button type="button" class="v13-journey-btn primary" id="v13-j-card">🎴 导出收藏名片</button>' +
-          '<a class="v13-journey-btn" href="../index.html">🌌 回祈愿大厅</a>' +
+          '<a class="v13-journey-btn" href="../gallery.html">🎴 回抽卡画廊</a>' +
           '<a class="v13-journey-btn" href="ai-circle.html">📖 读 AI 圈随笔</a>' +
         '</div>';
     } else if (isEssay) {
       bar.innerHTML =
         '<div class="v13-journey-title">✦ 夜航下一站<span>读完随笔放松一下，回画廊抽两发十连或者去全图鉴挑本命</span></div>' +
         '<div class="v13-journey-links">' +
-          '<a class="v13-journey-btn primary" href="../index.html">✦ 去祈愿大厅抽卡</a>' +
-          '<a class="v13-journey-btn" href="comfyui-gallery.html">🖼️ 逛全图鉴</a>' +
+          '<a class="v13-journey-btn primary" href="../gallery.html">✦ 去抽卡画廊抽卡</a>' +
+          '<a class="v13-journey-btn" href="comfyui-gallery.html">🖼 逛全息图鉴</a>' +
         '</div>';
     } else {
       bar.innerHTML =
         '<div class="v13-journey-title">✦ 夜航下一站<span>抽完卡去全图鉴点亮收藏进度，或看看站里的 AI 圈 2026 随笔</span></div>' +
         '<div class="v13-journey-links">' +
-          '<a class="v13-journey-btn primary" href="posts/comfyui-gallery.html">🖼️ 进入全图鉴</a>' +
+          '<a class="v13-journey-btn primary" href="posts/comfyui-gallery.html">🖼 进入全息图鉴</a>' +
           '<a class="v13-journey-btn" href="posts/ai-circle.html">📖 读 AI 圈随笔</a>' +
           '<button type="button" class="v13-journey-btn" id="v13-j-card">🎴 导出收藏名片</button>' +
         '</div>';

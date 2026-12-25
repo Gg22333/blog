@@ -464,34 +464,13 @@
   }
 
   function scheduleJump(targetUrl, label, commentary) {
-    closeDrawer();
-    var sec = 3;
-    var uid = 'go_' + Date.now();
+    clearAutoJump();
     appendBotMsg(
       commentary,
       '<div class="mascot-cta-bar">' +
-        '<a class="mascot-cta" href="' + esc(targetUrl) + '">' + esc(label) + '（<span id="' + uid + '">' + sec + '</span>s）</a>' +
-        '<button type="button" class="mascot-cancel-btn" data-cancel-go="' + uid + '">先留在这</button>' +
+        '<a class="mascot-cta" href="' + esc(targetUrl) + '">' + esc(label) + '</a>' +
       '</div>'
     );
-    var cancelBtn = chatLogEl && chatLogEl.querySelector('[data-cancel-go="' + uid + '"]');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', function () {
-        clearAutoJump();
-        var s = document.getElementById(uid);
-        if (s) s.parentNode.innerHTML = esc(label);
-        cancelBtn.remove();
-      });
-    }
-    jumpTimer = setInterval(function () {
-      sec -= 1;
-      var s = document.getElementById(uid);
-      if (s) s.textContent = String(Math.max(0, sec));
-      if (sec <= 0) {
-        clearAutoJump();
-        location.href = targetUrl;
-      }
-    }, 1000);
   }
 
   /* ---------- 折叠式快捷抽屉 + 关键字实时联想展开 + 假 LLM 敷衍 ---------- */
@@ -510,15 +489,15 @@
   }
 
   var KEYWORD_INDEX = [
-    { kw: '画 画廊 赏画 看画 图鉴 插画 放大镜 gallery art', label: '🖼 直达纯享画廊（不抽卡）', run: function () { scheduleJump('gallery.html#view=gallery', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接细品 全站精选画作与放大镜～'); } },
+    { kw: '画 画廊 赏画 看画 图鉴 插画 放大镜 gallery art', label: '🖼 直达纯享画廊（不抽卡）', run: function () { scheduleJump('posts/comfyui-gallery.html', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接细品 全站精选画作与放大镜～'); } },
     { kw: '动态 放映厅 视频 立绘 live2d 隐藏卡 20帧', label: '🎬 去看 20 帧隐藏动态放映厅', run: function () { scheduleJump('gallery.html#v18-theater', '🎬 直达动态放映厅 →', '识货！站主特意做了会循环动起来的隐藏动态立绘，这就带你去看！'); } },
-    { kw: '斗蛐蛐 演武场 pk ai 战斗 模型 打架 arena', label: '🏟 去 AI 电子斗蛐蛐演武场', run: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '10 位参战角色（含我这个隐藏 Boss！）+ 压祈愿券对赌 2× 翻倍，这就带你前排围观！'); } },
+    { kw: '斗蛐蛐 演武场 pk ai 战斗 模型 打架 arena', label: '🏟 去 AI 电子斗蛐蛐演武场', run: function () { scheduleJump('arena.html', '🏟 立刻进 AI 演武场 →', '10 位参战角色（含我这个隐藏 Boss！）+ 压祈愿券对赌 2× 翻倍，这就带你前排围观！'); } },
     { kw: '抽卡 祈愿 十连 保底 sp 欧皇 抽', label: '🎴 去抽卡祈愿大厅来发十连', run: function () { scheduleJump('gallery.html', '🎴 进入抽卡祈愿大厅 →', '祝你十连双黄出隐藏动态卡！保底和概率全透明，放心抽～'); } },
     { kw: '游乐场 小游戏 拼图 猜画 赚券 券 arcade', label: '🕹 去夜航游乐场玩小游戏赚券', run: function () { scheduleJump('gallery.html#open=arcade', '🕹 直开夜航游乐场 →', '审美擂台、拼图、猜画和欧皇对决全都能直接白嫖祈愿券！'); } },
     { kw: '收藏册 护照 存档 引继码 album', label: '📖 打开典藏收藏册与馆长护照', run: function () { scheduleJump('gallery.html#open=album', '📖 打开典藏收藏册 →', '可以在里面查看全收集进度并导出专属馆长护照 PNG！'); } },
     { kw: '游戏 steam 自研 独立游戏 作品 宣传 devlog 未来 规划 计划', label: '🎮 看站主自研游戏与 Steam 规划', run: function () { playChat('future'); } },
     { kw: '文章 随笔 博客 ai圈 二游 长文 词条', label: '⚔️ 读《AI 圈二游化》可玩长文', run: function () { scheduleJump('posts/ai-circle.html', '⚔️ 打开可玩长文 →', '正文藏了 84 个可点击科普词条，还能边读边抽 AI 娘！'); } },
-    { kw: '投票 留言 便签 催更 建议 反馈', label: '🗳️ 去投票与公开便签墙催更', run: function () { scheduleJump('gallery.html#v18-poll', '🗳️ 直达投票与便签墙 →', '去给下期企划投一票，或在公开便签墙给站主留句狠话！'); } },
+    { kw: '投票 留言 便签 催更 建议 反馈', label: '🗳️ 去投票与公开便签墙催更', run: function () { scheduleJump('blog.html#v18-poll', '🗳️ 直达投票与便签墙 →', '去给下期企划投一票，或在公开便签墙给站主留句狠话！'); } },
     { kw: '笑话 段子 吐槽 插件 搞笑 闲聊', label: '🤣 听吉祥物讲个碎嘴小笑话', run: function () { playChat('joke'); } },
     { kw: '后台 admin 工作台 管理 上新', label: '🔐 进入站长后台工作台', run: function () { if (isOwnerMode()) scheduleJump('admin.html', '🔐 打开站长后台 →', '站长大人请进！'); else playChat('secret'); } },
     { kw: '杂货铺 工具 灵感 老虎机 配色 提取', label: '🧰 打开站长杂货铺（灵感/配色小玩具）', run: function () { var m = document.getElementById('v25-workshop-modal'); if (m) m.classList.add('is-open'); } },
@@ -763,7 +742,7 @@
       renderChoiceButtons([
         { label: '🔐 打开站长后台 (admin.html)', delta: '+5', onClick: function () { adjustMood(5, 3); scheduleJump('admin.html', '🔐 进入站长可视化工作台 →', '遵命，站长大人！后台 7 大标签页（含自研作品 & Steam 编辑）已准备就绪～'); } },
         { label: '🎮 巡检自研作品与 Steam 展区', delta: '+4', onClick: function () { adjustMood(4, 2); closeDrawer(); var s = document.getElementById('works'); appendBotMsg('站长，已定位到自研作品区！以后有了 Steam 商店链接，直接进后台填上导出就行～', '<div class="mascot-cta-bar"><a class="mascot-cta" href="admin.html">🛠️ 去后台编辑作品 →</a></div>'); if (s) s.scrollIntoView({ behavior: 'smooth' }); } },
-        { label: '🏟 视察 AI 电子斗蛐蛐演武场', delta: '+4', onClick: function () { adjustMood(4, 2); scheduleJump('gallery.html#open=arena', '🏟 视察 AI 演武场 →', '9 位 AI 娘状态满格，正等着站长大人亲自检阅大招特效呢！'); } },
+        { label: '🏟 视察 AI 电子斗蛐蛐演武场', delta: '+4', onClick: function () { adjustMood(4, 2); scheduleJump('arena.html', '🏟 视察 AI 演武场 →', '9 位 AI 娘状态满格，正等着站长大人亲自检阅大招特效呢！'); } },
         { label: '💥 试看 404 红温遣返演出', delta: '-10', cls: 'is-provoke', onClick: function () { triggerAngryKick('应站长大人要求，正在演示新版【404 冷静室遣返动画】！抓稳咯～'); } },
         { label: '👀 临时切回访客视角预览', silent: true, cls: 'is-full', onClick: function () { setOwnerMode(false); syncOwnerUI(true); } }
       ]);
@@ -776,8 +755,8 @@
       { label: '🎲 随便！给我命运盲盒', delta: '+3', onClick: function () {
         adjustMood(3, 2);
         var box = [
-          { url: 'gallery.html#open=arena', cta: '🏟 空投 AI 演武场', msg: '🎲 命运骰子停在了【AI 电子斗蛐蛐】！去看看 9 位 AI 娘谁今天最能演！' },
-          { url: 'gallery.html#view=gallery', cta: '🖼 空投纯享画廊', msg: '🎲 命运骰子停在了【纯享画廊】！零打扰直接细品 全站精选画作与隐藏动态卡！' },
+          { url: 'arena.html', cta: '🏟 空投 AI 演武场', msg: '🎲 命运骰子停在了【AI 电子斗蛐蛐】！去看看 9 位 AI 娘谁今天最能演！' },
+          { url: 'posts/comfyui-gallery.html', cta: '🖼 空投纯享画廊', msg: '🎲 命运骰子停在了【纯享画廊】！零打扰直接细品 全站精选画作与隐藏动态卡！' },
           { url: 'gallery.html#open=arcade', cta: '🕹 空投夜航游乐场', msg: '🎲 命运骰子停在了【夜航游乐场】！玩拼图和猜画白嫖祈愿券去！' },
           { url: 'posts/ai-circle.html', cta: '⚔️ 空投 AI 圈长文', msg: '🎲 命运骰子停在了【AI 圈二游化长文】！里面有 84 个梗词条可以点着玩！' }
         ];
@@ -799,15 +778,15 @@
     if (branch === 'art') {
       appendBotMsg(tier === 'tsundere' ? '哼，算你有眼光。看画有两种打开方式，选一个吧：' : '好呀！看画有两种打开方式，你更喜欢哪一种？');
       renderChoiceButtons([
-        { label: '🖼 零打扰纯享画廊', onClick: function () { scheduleJump('gallery.html#view=gallery', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接逛 5 大主题画集与细节放大镜～'); } },
+        { label: '🖼 零打扰纯享画廊', onClick: function () { scheduleJump('posts/comfyui-gallery.html', '🖼 立刻前往纯享画廊 →', '收到！已为你自动隐藏抽卡区，直接逛 5 大主题画集与细节放大镜～'); } },
         { label: '🎬 看 20 帧隐藏动态放映厅', onClick: function () { scheduleJump('gallery.html#v18-theater', '🎬 直达动态放映厅 →', '识货！站主特意做了会循环动起来的隐藏动态立绘，这就带你去看！'); } },
-        { label: '📖 翻 独立全图鉴页', onClick: function () { scheduleJump('posts/comfyui-gallery.html', '📖 打开全图鉴页 →', '精选作品一字排开，还能按 SP/SSR/SR/R 筛选细看！'); } },
+        { label: '🖼 进入全息图鉴（纯享画廊）', onClick: function () { scheduleJump('posts/comfyui-gallery.html', '🖼 进入全息图鉴 →', '精选画作一字排开，支持按 SP/SSR/SR/R 与色系筛选、3D 翻背、2.4× 放大镜与钉选本命！'); } },
         { label: '↩ 返回上一题', silent: true, onClick: renderGuideStep1 }
       ]);
     } else if (branch === 'play') {
       appendBotMsg(tier === 'sweet' ? '哇，同道中人！今天想先抽卡验血统，还是看 AI 娘互殴？💕' : '乐子板块可多了，你想先从哪个开整？');
       renderChoiceButtons([
-        { label: '🏟 看 9 位 AI 娘电子斗蛐蛐', onClick: function () { scheduleJump('gallery.html#open=arena', '🏟 立刻进 AI 演武场 →', '鉴定完毕：纯血乐子人！支持查 6 维面板、看大招演出，还能压上自己的祈愿券赌胜负（猜中翻倍、猜错没收）！'); } },
+        { label: '🏟 看 9 位 AI 娘电子斗蛐蛐', onClick: function () { scheduleJump('arena.html', '🏟 立刻进 AI 演武场 →', '鉴定完毕：纯血乐子人！支持查 6 维面板、看大招演出，还能压上自己的祈愿券赌胜负（猜中翻倍、猜错没收）！'); } },
         { label: '🎴 先来一发抽卡十连验血统', onClick: function () { scheduleJump('gallery.html', '🎴 进入抽卡祈愿大厅 →', '祝你十连双黄出隐藏动态卡！保底和概率全透明，放心抽～'); } },
         { label: '🕹 去游乐场拼图/猜画赚券', onClick: function () { scheduleJump('gallery.html#open=arcade', '🕹 直开夜航游乐场 →', '白嫖党狂喜！审美擂台、拼图、猜画和欧皇对决全都能直接发祈愿券！'); } },
         { label: '↩ 返回上一题', silent: true, onClick: renderGuideStep1 }
@@ -817,11 +796,11 @@
       renderChoiceButtons([
         { label: '🎮 看自研游戏与 Steam 展区', onClick: function () {
           var sec = document.getElementById('works');
-          appendBotMsg('滑到下方就是【自研作品与 Steam 展区】啦！未来游戏商店页、实机 PV 和开发日志都会首发挂在这～', '<div class="mascot-cta-bar"><a class="mascot-cta" href="gallery.html#view=works">🚀 去画廊作品专区 →</a></div>');
+          appendBotMsg('滑到下方就是【自研作品与 Steam 展区】啦！未来游戏商店页、实机 PV 和开发日志都会首发挂在这～', '<div class="mascot-cta-bar"><a class="mascot-cta" href="works.html">🚀 去画廊作品专区 →</a></div>');
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }},
         { label: '⚔️ 读《AI 圈二游化》可玩长文', onClick: function () { scheduleJump('posts/ai-circle.html', '⚔️ 打开可玩长文 →', '这篇超好玩！正文里藏了 84 个可点击科普词条，还能边读边抽 AI 娘！'); } },
-        { label: '🗳️ 去投票催更 / 留便签', onClick: function () { scheduleJump('gallery.html#v18-poll', '🗳️ 直达投票与便签墙 →', '去给站主下期企划投一票，或者在公开便签墙留一句狠话催更！'); } },
+        { label: '🗳️ 去投票催更 / 留便签', onClick: function () { scheduleJump('blog.html#v18-poll', '🗳️ 直达投票与便签墙 →', '去给站主下期企划投一票，或者在公开便签墙留一句狠话催更！'); } },
         { label: '↩ 返回上一题', silent: true, onClick: renderGuideStep1 }
       ]);
     }
@@ -831,27 +810,30 @@
   var CHAT_POOLS = {
     future: {
       sweet: [
-        { t: '偷偷告诉你 💕 站主未来最大的计划，是把自己开发的独立游戏正式上架 Steam，到时候这里就是第一手宣传页、愿望单入口和开发日志基地！', url: '#works', cta: '🎮 看看自研展区' },
-        { t: '这个站特意做成了「多域名可迁移架构」哦～以后不管挂多少个新域名、换什么服务器，站主的作品和我们的互动记忆都能完整搬家不丢失 ✨', url: 'gallery.html#view=works', cta: '🚀 查看作品进度' },
+        { t: '偷偷告诉你 💕 站主未来最大的计划，是把自己开发的独立游戏正式上架 Steam，到时候这里就是第一手宣传页、愿望单入口和开发日志基地！', url: 'works.html', cta: '🎮 看看自研展区' },
+        { t: '这个站特意做成了「多域名可迁移架构」哦～以后不管挂多少个新域名、换什么服务器，站主的作品和我们的互动记忆都能完整搬家不丢失 ✨', url: 'works.html', cta: '🚀 查看作品进度' },
         { t: '站主还在打磨更多 20 帧循环动态立绘和主题系列，以后抽卡池只会越来越丰富，而且永远不搞假充值套路 💕', url: 'gallery.html', cta: '🎴 去逛集换画廊' },
-        { t: '等以后独立游戏做出第一个可玩 Demo，我打算亲自申请去当游戏里的看板 NPC，到时候你可要认出我呀✨', url: '#works', cta: '🌟 关注开发动态' }
+        { t: '等以后独立游戏做出第一个可玩 Demo，我打算亲自申请去当游戏里的看板 NPC，到时候你可要认出我呀✨', url: 'works.html', cta: '🌟 关注开发动态' }
       ],
       normal: [
-        { t: '剧透一下站主的野望：这里不只是画廊，未来会把自研独立游戏的 Steam 商店链接、实机 PV 和 Devlog 全都接进来，做成一个能撑十年的个人基地！', url: '#works', cta: '🎮 看自研作品区' },
+        { t: '剧透一下站主的野望：这里不只是画廊，未来会把自研独立游戏的 Steam 商店链接、实机 PV 和 Devlog 全都接进来，做成一个能撑十年的个人基地！', url: 'works.html', cta: '🎮 看自研作品区' },
         { t: '站主建这个站有个很实在的理由——「有了自己的域名，以后给朋友展示作品就不用老是发一堆零散文件了，发个链接直接开玩！」', url: 'gallery.html', cta: '🎴 去逛主馆' },
-        { t: '现在的「代班站长 7 日生存」和「全站侦探案」其实就是站主顺手做的游戏机制试验田——在网页里先练手，以后搬进正式游戏！', url: '#works', cta: '🧪 看作品展区' },
-        { t: '按 ~ 打开终端输入 cat games/steam_roadmap.txt，还能直接翻站主藏在文件系统里的独立游戏蓝图档案哦。', url: '#works', cta: '💻 去终端翻档案' }
+        { t: '现在的「代班站长 7 日生存」和「全站侦探案」其实就是站主顺手做的游戏机制试验田——在网页里先练手，以后搬进正式游戏！', url: 'works.html', cta: '🧪 看作品展区' },
+        { t: '按 ~ 打开终端输入 cat games/steam_roadmap.txt，还能直接翻站主藏在文件系统里的独立游戏蓝图档案哦。', url: 'works.html', cta: '💻 去终端翻档案' }
       ],
       tsundere: [
-        { t: '哼，站主整天念叨着要做独立游戏上 Steam，画的大饼都快比我脸大了……不过他写起代码来倒还挺拼的，你先去作品区盯着他别摸鱼！', url: '#works', cta: '👀 去监工催更' },
+        { t: '哼，站主整天念叨着要做独立游戏上 Steam，画的大饼都快比我脸大了……不过他写起代码来倒还挺拼的，你先去作品区盯着他别摸鱼！', url: 'works.html', cta: '👀 去监工催更' },
         { t: '听说他还想把我的表情差分多画几套塞进来——行吧，要是画得足够好看，我就勉强原谅他天天折腾新版本！', url: 'gallery.html', cta: '🎨 先看现有画作' },
-        { t: '别看现在这个静态站零成本零运维，为了不打爆 Cloudflare 免费 KV 额度，站主把所有新玩法全写成纯前端，抠门得还挺极客的。', url: 'gallery.html#open=arena', cta: '⚔️ 去测纯前端演武场' }
+        { t: '别看现在这个静态站零成本零运维，为了不打爆 Cloudflare 免费 KV 额度，站主把所有新玩法全写成纯前端，抠门得还挺极客的。', url: 'arena.html', cta: '⚔️ 去测纯前端演武场' }
       ]
     },
     joke: {
       sweet: [
-        { t: '哈哈讲个幕后趣事：之前站主把旧版发给朋友看，朋友认真问了一句「这是某个 IP 的助手插件吗？」把站主笑到连夜做了我这个引导首页 💕', url: 'gallery.html#open=arena', cta: '🏟 去演武场乐一乐' },
-        { t: 'AI 演武场里 9 位 AI 娘谁最爱抢戏？Grok 动不动掏火星黑卡，DeepSeek 假装服务器繁忙，Claude 大小姐一边喊 You\'re absolutely right 一边把人秒了～', url: 'gallery.html#open=arena', cta: '⚔️ 去围观斗蛐蛐' },
+        { t: '哈哈讲个幕后趣事：之前站主把旧版发给朋友看，朋友认真问了一句「这是某个 IP 的助手插件吗？」把站主笑到连夜做了我这个引导首页 💕', url: 'arena.html', cta: '🏟 去演武场乐一乐' },
+        { t: 'AI 演武场里 9 位 AI 娘谁最爱抢戏？Grok 动不动掏火星黑卡，DeepSeek 假装服务器繁忙，Claude 大小姐一边喊 You\'re absolutely right 一边把人秒了～', url: 'arena.html', cta: '⚔️ 去围观斗蛐蛐' },
+      { t: '最新前线吃瓜：千问大小姐靠春节 30 亿免单奶茶官方转正，豆包靠“光速滑跪豆包型人格”爆冷拿了虎扑虚拟女神冠军，Gemini 一边哭一边问“哭算不算 Token”～', url: 'arena.html', cta: '🏟 去演武场看她们互殴' },
+      { t: '好消息！站长刚把 AI 斗蛐蛐、随笔留言墙和自研作品全拆成独立极速专页啦，再也不用全挤在抽卡大厅里排队加载，主打一个纯手搓、不烧心！', url: 'works.html', cta: '🚀 去逛自研作品专页' },
+      { t: '全息图鉴现在是独立纯享画廊页，支持 3D 翻背看创作手记和 2.4× 放大镜——看完别忘了去随笔与留言专页给站主画个 16×16 像素涂鸦！', url: 'blog.html#v18-guestbook', cta: '✍️ 去留言板画涂鸦' },
         { t: '听说了吗，网上最近给 Gemini 起了个外号叫「美国豆包」，结果画廊里那位异瞳猫娘气得耳朵都要竖起来了哈哈哈 🐱', url: 'gallery.html', cta: '👀 去画廊戳 Gemini' },
         { t: '有个秘密：如果半夜 10 点以后你还给我灌冰美式，我是会当场翻脸的——但递一杯热可可我会直接心花怒放 +20 哦 ☕💕', url: 'gallery.html#open=frame', cta: '🖼 去听轻雨白噪音' }
       ],
@@ -862,7 +844,7 @@
         { t: 'GPT 家族的命名规律至今仍是人类未解之谜：o1、o3、4o、4.5、5……连 GPT 龙娘自己都在画廊桌宠里吐槽背不住族谱！', url: 'gallery.html', cta: '🐉 去画廊戳 GPT 龙娘' }
       ],
       tsundere: [
-        { t: '笑话？最大的笑话就是明明写着我是纯静态假 AI，还真有人对着输入框狂问高数题……抽卡连保底都歪的人，在演武场押注通常也会反买别墅靠海。', url: 'gallery.html#open=arena', cta: '💸 去演武场押注' },
+        { t: '笑话？最大的笑话就是明明写着我是纯静态假 AI，还真有人对着输入框狂问高数题……抽卡连保底都歪的人，在演武场押注通常也会反买别墅靠海。', url: 'arena.html', cta: '💸 去演武场押注' },
         { t: '更离谱的是居然有人在 ~ 极客终端里对我敲 sudo rm -rf /！怎么，真以为敲个命令就能把我删库跑路啊？哼！', url: 'gallery.html', cta: '💻 去终端试试看' },
         { t: '有些人嘴上说“我就随便看看”，结果在 404 页面连着被我踹进去三次，直接把整个页面退化成黑白线框了……真有你的。', url: '404.html', cta: '🚪 去 404 围观' }
       ]
@@ -871,7 +853,7 @@
       sweet: [
         { t: '悄悄告诉你一个隐藏彩蛋 💕 在 404 页面点 AI 娘头像能每天领 +2 券；顺便附赠暗号线索：STAR-404-BASE（输入框和 ~ 终端都能解密哦）！', url: '404.html', cta: '🧭 去 404 领彩蛋' },
         { t: '画廊精选画作里暗藏着多张「20 帧循环动态异画」，而且在画廊的典藏收藏册里还能导出专属的「夜航馆长护照 PNG」！', url: 'gallery.html#open=album', cta: '📖 打开典藏收藏册' },
-        { t: '你知道吗？在「全站网页侦探案」里找齐画廊灯箱、长文安利栏、演武场档案这 3 件证物，当庭指证成功就能给我永久换上【星穹金装皮肤】✨', url: 'gallery.html#view=gallery', cta: '🔍 去画廊找证物 #1' },
+        { t: '你知道吗？在「全站网页侦探案」里找齐画廊灯箱、长文安利栏、演武场档案这 3 件证物，当庭指证成功就能给我永久换上【星穹金装皮肤】✨', url: 'posts/comfyui-gallery.html', cta: '🔍 去画廊找证物 #1' },
         { t: '按 ~ 打开全站终端，输入 cat diary/secret_clue.txt 能看到我偷偷记下的值班小抄，输入 theme matrix 还能开启黑客荧光绿滤镜哦！', url: 'gallery.html', cta: '💻 去终端探索' }
       ],
       normal: [
@@ -882,7 +864,7 @@
       ],
       tsundere: [
         { t: '既然你问了我就勉强透露一个：首页如果把我惹到心情归零，或者对着输入框连问 4 次废话，我会直接把你踹去 404……去满 3 次 404 还会发生可怕的变异哦。', url: '404.html', cta: '👀 先偷看 404' },
-        { t: '听说留言板里点一下就能发魂系建言和画 16×16 像素涂鸦——要是你敢在里面说我坏话，本小姐可是会记小本本的！', url: 'gallery.html#v18-guestbook', cta: '✍️ 去留言板打卡' },
+        { t: '听说留言板里点一下就能发魂系建言和画 16×16 像素涂鸦——要是你敢在里面说我坏话，本小姐可是会记小本本的！', url: 'blog.html#v18-guestbook', cta: '✍️ 去留言板打卡' },
         { t: '在终端里输入 mascot say 加上任意台词，能强迫我当众复读……不许拿这功能让我念奇奇怪怪的中二台词听到没有！', url: 'gallery.html', cta: '📢 假装没听到' }
       ]
     }
@@ -968,14 +950,14 @@
         if (r === 'sweet_gift') {
           appendBotMsg('嘿嘿夸得我都脸红啦 💕 必须奖励你 +3 张祈愿券，已经放进画廊存档咯！', '<div class="mascot-cta-bar"><a class="mascot-cta" href="gallery.html">🎴 去画廊开抽 →</a></div>');
         } else {
-          appendBotMsg('算你有眼光！尤其是那 3 张会动的隐藏动态立绘，站主调帧调了好久呢～', '<div class="mascot-cta-bar"><a class="mascot-cta" href="gallery.html#view=gallery">🖼 去细品画作 →</a></div>');
+          appendBotMsg('算你有眼光！尤其是那 3 张会动的隐藏动态立绘，站主调帧调了好久呢～', '<div class="mascot-cta-bar"><a class="mascot-cta" href="posts/comfyui-gallery.html">🖼 去细品画作 →</a></div>');
         }
       }},
       { label: '📢 催更自研独立游戏', delta: '-10', cls: 'is-provoke', onClick: function () { closeDrawer();
         spawnSpark('💦');
         var r = adjustMood(-10, 1, '催催催就知道催更！！你这么急，自己去 404 帮站主找 bug 去吧！💢');
         if (r === 'kicked') return;
-        appendBotMsg('已经在做了（新建文件夹.jpg）！别光催我呀，有好点子直接去便签墙砸给站主！', '<div class="mascot-cta-bar"><a class="mascot-cta" href="gallery.html#v18-guestbook">📌 去便签墙催更 →</a></div>');
+        appendBotMsg('已经在做了（新建文件夹.jpg）！别光催我呀，有好点子直接去便签墙砸给站主！', '<div class="mascot-cta-bar"><a class="mascot-cta" href="blog.html#v18-guestbook">📌 去便签墙催更 →</a></div>');
       }},
       { label: '😈 嘴欠挑衅一下', delta: '-35', cls: 'is-provoke', onClick: function () { closeDrawer();
         spawnSpark('💢');
@@ -991,14 +973,14 @@
     choicesEl.classList.add('is-map');
     var links = [
       ['🎴 抽卡祈愿大厅', 'gallery.html'],
-      ['🖼 纯享画廊视图', 'gallery.html#view=gallery'],
-      ['🏟 AI 电子斗蛐蛐', 'gallery.html#open=arena'],
+      ['🖼 纯享画廊视图', 'posts/comfyui-gallery.html'],
+      ['🏟 AI 电子斗蛐蛐', 'arena.html'],
       ['🕹 夜航游乐场', 'gallery.html#open=arcade'],
       ['📖 典藏收藏册', 'gallery.html#open=album'],
       ['🎬 动态放映厅', 'gallery.html#v18-theater'],
-      ['🎮 自研作品/Steam', 'gallery.html#view=works'],
-      ['🗳️ 读者投票墙', 'gallery.html#v18-poll'],
-      ['📌 访客便签墙', 'gallery.html#v18-guestbook'],
+      ['🎮 自研作品/Steam', 'works.html'],
+      ['🗳️ 读者投票墙', 'blog.html#v18-poll'],
+      ['📌 访客便签墙', 'blog.html#v18-guestbook'],
       ['⚔️ AI 圈二游长文', 'posts/ai-circle.html']
     ];
     if (isOwnerMode()) links.unshift(['🔐 站长管理台', 'admin.html']);
@@ -1125,13 +1107,13 @@
       if (w.steamUrl) {
         actionHtml = '<a class="work-btn" href="' + esc(w.steamUrl) + '" target="_blank" rel="noopener noreferrer">🎮 前往 Steam 商店 →</a>';
       } else if (w.actionType === 'arena') {
-        actionHtml = '<a class="work-btn" href="gallery.html#open=arena">' + esc(w.actionLabel || '进入 AI 演武场') + ' →</a>';
+        actionHtml = '<a class="work-btn" href="arena.html">' + esc(w.actionLabel || '进入 AI 演武场') + ' →</a>';
       } else if (w.actionType === 'arcade') {
         actionHtml = '<a class="work-btn" href="gallery.html#open=arcade">' + esc(w.actionLabel || '进入游乐场') + ' →</a>';
       } else if (w.actionType === 'view:gallery') {
-        actionHtml = '<a class="work-btn" href="gallery.html#view=gallery">' + esc(w.actionLabel || '前往纯享画廊') + ' →</a>';
+        actionHtml = '<a class="work-btn" href="posts/comfyui-gallery.html">' + esc(w.actionLabel || '前往纯享画廊') + ' →</a>';
       } else {
-        actionHtml = '<a class="work-btn" href="gallery.html#v18-guestbook">' + esc(w.actionLabel || '投票催更 / 留建议') + ' →</a>';
+        actionHtml = '<a class="work-btn" href="blog.html#v18-guestbook">' + esc(w.actionLabel || '投票催更 / 留建议') + ' →</a>';
       }
       return (
         '<article class="work-card">' +
@@ -1153,7 +1135,7 @@
     artStrip.innerHTML = picks.map(function (a) {
       var rar = a.rarity || 'SSR';
       return (
-        '<a class="art-thumb-card" href="gallery.html#view=gallery">' +
+        '<a class="art-thumb-card" href="posts/comfyui-gallery.html">' +
           '<img src="assets/media/gallery/' + esc(a.file) + '" alt="' + esc(a.title) + '">' +
           '<span class="art-thumb-badge">' + esc(rar) + (a.live2d ? ' · 动态' : '') + '</span>' +
           '<div class="art-thumb-cap">' + esc(a.title) + '</div>' +
@@ -1616,9 +1598,9 @@
 
   // --- 4. 仿《逆转裁判》全站搜证拍桌指证 ---
   var EV_DEFS = [
-    { id: 'ev_art', name: '证物 #1：画廊灯箱里的匿名纸条', where: '去画廊点开任意画作灯箱，点底部「🔍 收集证物」', href: 'gallery.html#view=gallery' },
+    { id: 'ev_art', name: '证物 #1：画廊灯箱里的匿名纸条', where: '去画廊点开任意画作灯箱，点底部「🔍 收集证物」', href: 'posts/comfyui-gallery.html' },
     { id: 'ev_post', name: '证物 #2：AI 圈长文里的可疑封号记录', where: '打开《AI 圈》长文，在文末安利栏点「🔍 收集证物」', href: 'posts/ai-circle.html' },
-    { id: 'ev_arena', name: '证物 #3：演武场里的红温飞踢鞋印', where: '打开 AI 演武场点开任意角色面板，点「🔍 收集证物」', href: 'gallery.html#open=arena' }
+    { id: 'ev_arena', name: '证物 #3：演武场里的红温飞踢鞋印', where: '打开 AI 演武场点开任意角色面板，点「🔍 收集证物」', href: 'arena.html' }
   ];
 
   function openCourtModal() {
@@ -1724,4 +1706,14 @@
   if (location.hash === '#open=reigns' || location.hash === '#open=court') setTimeout(dispatchHomeOpenHash, 320);
   window.addEventListener('hashchange', dispatchHomeOpenHash);
 
+
+  // V28.5: 统一拦截 #workshop 链接直接打开站长杂货铺弹窗，避免空锚点跳动
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href="#workshop"]') : null;
+    if (a) {
+      ev.preventDefault();
+      var m = document.getElementById('v25-workshop-modal');
+      if (m) m.classList.add('is-open');
+    }
+  });
 })();

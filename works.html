@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自研作品 &amp; Devlog · zezeze 个人创作基地</title>
+  <meta name="description" content="zezeze 自研作品、动画短片与独立游戏 Devlog 独立展厅，后续 Steam 商店页、实机 PV 与开发进度均首发于此。">
+  <meta name="theme-color" content="#070b18">
+  <link rel="icon" href="assets/brand/favicon.ico?v=30.3" sizes="any">
+  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.3" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.3">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.3">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.3">
+  <style>
+    .works-page-hero { padding: 2rem 0 0.8rem; }
+    .works-page-hero h1 { margin: 0.35rem 0 0.45rem; font-size: clamp(1.55rem, 3.2vw, 2.2rem); line-height: 1.2; }
+    .works-page-hero p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 66ch; }
+    .home-sec { padding-top: 1.2rem; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header ze-unified-header">
+    <div class="wrap header-inner ze-unified-header-inner">
+      <a class="home-brand brand" href="index.html">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.3" alt="zezeze" width="30" height="30" decoding="async">
+        <span>zezeze</span>
+      </a>
+      <nav class="site-nav ze-unified-nav" aria-label="主导航">
+        <a href="index.html" data-nav-key="home">🏠 首页</a>
+        <a href="gallery.html" data-nav-key="gacha">🎴 抽卡大厅</a>
+        <a href="posts/comfyui-gallery.html" data-nav-key="atlas">🖼 全息图鉴</a>
+        <a href="arena.html" data-nav-key="arena">🏟 AI 斗蛐蛐</a>
+        <a href="blog.html" data-nav-key="blog">📝 随笔与留言</a>
+        <a href="works.html" data-nav-key="works" aria-current="page">🚀 自研作品</a>
+      </nav>
+      <div class="ze-nav-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色 / 浅色模式" title="切换深色 / 浅色模式"><svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap works-page-hero">
+      <span class="sec-eyebrow">CREATOR WORKS · 独立极速专页 · 自研项目与开发日志</span>
+      <h1>🚀 自研作品 &amp; 独立游戏 / 动画展厅</h1>
+      <p>独立轻量加载，专注展示我的个人制作——动画短片企划、自研独立游戏 Devlog、Steam 商店页与网页互动试验田都会集中更新在这里。</p>
+    </section>
+
+    <section class="home-sec" id="works-sec">
+      <div class="wrap">
+        <div class="works-grid" id="home-works-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <div class="wrap">
+      <p>zezeze · 个人创作基地 · 自研作品独立展厅</p>
+      <p><a href="index.html">🏠 首页</a> · <a href="gallery.html">🎴 抽卡大厅</a> · <a href="posts/comfyui-gallery.html">🖼 全息图鉴</a> · <a href="arena.html">🏟 AI 斗蛐蛐</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/site-data.js?v=30.3"></script>
+  <script>
+    (function () {
+      var tb = document.getElementById('theme-toggle');
+      if (tb) {
+        tb.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', cur);
+          try { localStorage.setItem('theme', cur); } catch (e) {}
+        });
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      var grid = document.getElementById('home-works-grid');
+      var data = window.ZEZEZE_DATA || {};
+      var list = Array.isArray(data.works) ? data.works : [];
+      if (!grid || !list.length) return;
+      grid.innerHTML = list.map(function (w) {
+        var badge = w.status === 'live' ? '🟢 已上线' : (w.status === 'steam' ? '🎮 Steam 筹备' : '🛠️ 开发中');
+        var actHtml = '';
+        if (w.steamUrl) {
+          actHtml = '<a class="work-btn" href="' + esc(w.steamUrl) + '" target="_blank" rel="noopener noreferrer">🎮 前往 Steam 商店 →</a>';
+        } else if (w.action === 'arena') {
+          actHtml = '<a class="work-btn" href="arena.html">' + esc(w.actionLabel || '进入 AI 演武场') + ' →</a>';
+        } else if (w.action === 'arcade') {
+          actHtml = '<a class="work-btn" href="gallery.html#open=arcade">' + esc(w.actionLabel || '进入夜航游乐场') + ' →</a>';
+        } else if (w.action === 'gallery') {
+          actHtml = '<a class="work-btn" href="posts/comfyui-gallery.html">' + esc(w.actionLabel || '进入全息图鉴') + ' →</a>';
+        } else {
+          actHtml = '<a class="work-btn" href="blog.html#v18-guestbook">' + esc(w.actionLabel || '投票催更 / 留建议') + ' →</a>';
+        }
+        var cover = w.cover ? '<div class="work-cover"><img src="' + esc(w.cover) + '" alt="' + esc(w.title) + '" loading="lazy" decoding="async"></div>' : '';
+        return (
+          '<article class="work-card">' +
+            cover +
+            '<div class="work-body">' +
+              '<div class="work-meta"><span class="work-badge">' + badge + '</span><span class="work-cat">' + esc(w.type || '个人企划') + '</span></div>' +
+              '<h3>' + esc(w.title) + '</h3>' +
+              '<p>' + esc(w.desc) + '</p>' +
+              '<div class="work-foot">' + actHtml + '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    })();
+  </script>
+  <script src="assets/js/v28-studio.js?v=30.3" defer></script>
+</body>
+</html>

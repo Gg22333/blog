@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>站长可视化工作台 · zezeze 个人创作基地</title>
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=28.3">
-  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=28.3">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=28.3">
-  <link rel="stylesheet" href="assets/css/core.css?v=28.3">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.3">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/brand/favicon-256.png?v=30.3">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.3">
+  <link rel="stylesheet" href="assets/css/core.css?v=30.3">
   <script>
     (function () {
       try {
@@ -139,7 +139,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
   <main class="adm-wrap">
     <div class="adm-head">
       <div>
-        <span class="sec-eyebrow">Visual Site CMS · v28.3</span>
+        <span class="sec-eyebrow">Visual Site CMS · v30.3</span>
         <h1 style="margin:.2rem 0">站长可视化工作台 (admin.html)</h1>
         <p style="margin:0;color:var(--muted);font-size:0.88rem">拖图自动转 WebP、行内改稀有度/主推、更新 AI 旗舰与编外强者、开启 Giscus 留言墙，一键导出 <code>site-data.js</code> 与破缓存 <code>sw.js</code>。</p>
       </div>
@@ -263,7 +263,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         <div class="adm-panel" id="tab-works">
       <div class="adm-card">
         <h2 style="margin-top:0;font-size:1.02rem">🎮 新增自研作品 / Steam 商店页 / 宣传企划</h2>
-        <p style="margin:0 0 .85rem;color:var(--muted);font-size:.84rem">这里登记的作品会<strong>同时自动显示在全新引导首页（index.html）与画廊主馆（gallery.html#view=works）</strong>。填写 Steam 商店链接后，卡片会自动渲染「前往 Steam / 查看详情」直达按钮。</p>
+        <p style="margin:0 0 .85rem;color:var(--muted);font-size:.84rem">这里登记的作品会<strong>同时自动显示在全新引导首页（index.html）与画廊主馆（index.html#works-sec）</strong>。填写 Steam 商店链接后，卡片会自动渲染「前往 Steam / 查看详情」直达按钮。</p>
         <div class="adm-grid">
           <div><label>作品标题<input id="wk-title" placeholder="例如：星轨夜航（独立游戏 Demo）"></label></div>
           <div><label>状态徽章<input id="wk-badge" placeholder="例如：🎮 独立游戏 · Steam 商店已开"></label></div>
@@ -476,7 +476,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
 
   </main>
 
-  <script src="assets/js/site-data.js?v=28.3"></script>
+  <script src="assets/js/site-data.js?v=30.3"></script>
   <script>
     (function () {
       var data = JSON.parse(JSON.stringify(window.ZEZEZE_DATA));
@@ -841,106 +841,13 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
       });
 
       document.getElementById('adm-export-sw').addEventListener('click', function () {
-        var ver = 'zezeze-night-gallery-v28.3-' + Date.now().toString(36);
+        var ver = 'zezeze-night-gallery-v30.3-' + Date.now().toString(36);
         var swCode =
           "const CACHE_NAME = '" + ver + "';\n" +
-          "const CORE_ASSETS = [\n" +
-          "  './',\n" +
-          "  './index.html',\n" +
-          "  './gallery.html',\n" +
-          "  './404.html',\n" +
-          "  './posts/comfyui-gallery.html',\n" +
-          "  './posts/ai-circle.html',\n" +
-          "  './assets/css/home.css?v=28.3',\n" +
-          "  './assets/css/core.css?v=28.3',\n" +
-          "  './assets/css/universe.css?v=28.3',\n" +
-          "  './assets/js/site-data.js?v=28.3',\n" +
-          "  './assets/js/home.js?v=28.3',\n" +
-          "  './assets/js/core-engine.js?v=28.3',\n" +
-          "  './assets/js/gallery-arcade.js?v=28.3',\n" +
-          "  './assets/js/experience-suite.js?v=28.3',\n" +
-          "  './assets/js/universe.js?v=28.3',\n" +
-          "  './assets/js/v18-voyage.js?v=28.3',\n" +
-          "  './assets/js/mascot-copilot.js?v=28.3',\n" +
-          "  './assets/js/terminal-os.js?v=28.3',\n" +
-          "  './assets/css/v28-studio.css?v=28.3',\n" +
-          "  './assets/js/v28-studio.js?v=28.3',\n" +
-          "  './assets/brand/og-cover.jpg',\n" +
-          "  './assets/brand/brand-icon.webp',\n" +
-          "  './assets/brand/favicon-256.png',\n" +
-          "  './assets/brand/mascot-live.webp',\n" +
-          "  './assets/brand/favicon.ico',\n" +
-          "  './assets/brand/apple-touch-icon.png',\n" +
-          "  './assets/brand/site-qr.png',\n" +
-          "  './manifest.json'\n" +
-          "];\n" +
-          "\n" +
-          "self.addEventListener('install', (event) => {\n" +
-          "  event.waitUntil(\n" +
-          "    caches.open(CACHE_NAME).then((cache) =>\n" +
-          "      Promise.all(\n" +
-          "        CORE_ASSETS.map((url) =>\n" +
-          "          fetch(new Request(url, { cache: 'reload' }))\n" +
-          "            .then((res) => (res && res.ok ? cache.put(url, res) : null))\n" +
-          "            .catch(() => null)\n" +
-          "        )\n" +
-          "      )\n" +
-          "    )\n" +
-          "  );\n" +
-          "  self.skipWaiting();\n" +
-          "});\n" +
-          "\n" +
-          "self.addEventListener('activate', (event) => {\n" +
-          "  event.waitUntil((async () => {\n" +
-          "    const keys = await caches.keys();\n" +
-          "    const oldKeys = keys.filter((k) => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME);\n" +
-          "    await Promise.all(oldKeys.map((k) => caches.delete(k)));\n" +
-          "    await self.clients.claim();\n" +
-          "    if (oldKeys.length) {\n" +
-          "      const clients = await self.clients.matchAll({ type: 'window' });\n" +
-          "      clients.forEach((client) => {\n" +
-          "        if (client.navigate) client.navigate(client.url).catch(() => {});\n" +
-          "      });\n" +
-          "    }\n" +
-          "  })());\n" +
-          "});\n" +
-          "\n" +
-          "self.addEventListener('fetch', (event) => {\n" +
-          "  const req = event.request;\n" +
-          "  if (req.method !== 'GET') return;\n" +
-          "  const url = new URL(req.url);\n" +
-          "  if (url.origin !== self.location.origin) return;\n" +
-          "  if (url.pathname.startsWith('/api/')) return;\n" +
-          "\n" +
-          "  const isCodeOrDoc = req.mode === 'navigate' || /\\.(?:html|css|js|json)$/i.test(url.pathname);\n" +
-          "  if (isCodeOrDoc) {\n" +
-          "    event.respondWith(\n" +
-          "      fetch(req)\n" +
-          "        .then((res) => {\n" +
-          "          if (res && res.ok && url.origin === self.location.origin) {\n" +
-          "            const copy = res.clone();\n" +
-          "            caches.open(CACHE_NAME).then((c) => c.put(req, copy));\n" +
-          "          }\n" +
-          "          return res;\n" +
-          "        })\n" +
-          "        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))\n" +
-          "    );\n" +
-          "    return;\n" +
-          "  }\n" +
-          "\n" +
-          "  event.respondWith(\n" +
-          "    caches.match(req).then((cached) => {\n" +
-          "      if (cached) return cached;\n" +
-          "      return fetch(req).then((res) => {\n" +
-          "        if (res && res.ok && url.origin === self.location.origin) {\n" +
-          "          const copy = res.clone();\n" +
-          "          caches.open(CACHE_NAME).then((c) => c.put(req, copy));\n" +
-          "        }\n" +
-          "        return res;\n" +
-          "      });\n" +
-          "    })\n" +
-          "  );\n" +
-          "});\n";
+          "const CORE_ASSETS = ['./','./index.html','./gallery.html','./arena.html','./works.html','./blog.html','./404.html','./posts/comfyui-gallery.html','./posts/ai-circle.html','./assets/css/home.css','./assets/css/core.css','./assets/css/universe.css','./assets/js/site-data.js','./assets/js/home.js','./assets/js/core-engine.js','./assets/js/gallery-arcade.js','./assets/js/experience-suite.js','./assets/js/universe.js','./assets/js/v18-voyage.js','./assets/js/mascot-copilot.js','./assets/css/v28-studio.css','./assets/js/terminal-os.js','./assets/js/v28-studio.js','./assets/brand/og-cover.jpg','./assets/brand/brand-icon.webp','./assets/brand/favicon-256.png','./assets/brand/mascot-live.webp','./assets/brand/favicon.ico','./assets/brand/apple-touch-icon.png','./assets/brand/site-qr.png','./manifest.json'];\n" +
+          "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE_ASSETS)).catch(() => {})); self.skipWaiting(); });\n" +
+          "self.addEventListener('activate', e => { e.waitUntil((async () => { const ks = await caches.keys(); const olds = ks.filter(k => k.indexOf('zezeze-') === 0 && k !== CACHE_NAME); await Promise.all(olds.map(k => caches.delete(k))); await self.clients.claim(); if (olds.length) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => { if (c.navigate) c.navigate(c.url).catch(() => {}); }); } })()); });\n" +
+          "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); if (u.origin !== self.location.origin) return; if (u.pathname.startsWith('/api/')) return; const isNav = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').includes('text/html'); const isCode = /\\.(?:html|css|js|json)$/i.test(u.pathname); if (isNav || isCode) { e.respondWith(fetch(e.request).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(c => c || (isNav ? caches.match('./index.html') : undefined)))); return; } e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(c => { const f = fetch(e.request).then(r => { if (r && r.status === 200 && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE_NAME).then(ca => ca.put(e.request, cp)); } return r; }).catch(() => c); return c || f; })); });\n";
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript;charset=utf-8' }));
         a.download = 'sw.js';
@@ -1060,8 +967,7 @@ html[data-theme="light"] .adm-lock-card input[type="password"] { background: #ff
         if (!slug || !title) { toast('请填写英文文件名和文章标题'); return; }
         var fileName = slug + '.html';
         var catLabel = CAT_MAP[cat] || '创作随笔';
-        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 个人创作基地</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=28.3">\n  <link rel="stylesheet" href="../assets/css/core.css?v=28.3">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=28.3">\n  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=28.3">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html"><img class="brand-logo" src="../assets/brand/brand-icon.webp" alt="zezeze" width="28" height="28"><span>zezeze</span></a><nav class="site-nav"><a href="../index.html">首页</a>' +
-          '      <a href="../gallery.html">抽卡画廊</a><a href="comfyui-gallery.html">全图鉴</a><a href="../gallery.html#posts" aria-current="page">专栏随笔</a><span class="nav-dex-pill">✦ 图鉴 <span data-dex-count>0 / --</span></span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></nav></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../gallery.html#posts">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=28.3" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=28.3" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=28.3" defer><\/script>\n  <script src="../assets/js/terminal-os.js?v=28.3" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=28.3" defer><\/script>\n  <script src="../assets/js/universe.js?v=28.3" defer><\/script>\n  <script src="../assets/js/v18-voyage.js?v=28.3" defer><\/script>\n  <script src="../assets/js/mascot-copilot.js?v=28.3" defer><\/script>\n  <script src="../assets/js/v28-studio.js?v=28.3" defer><\/script>\n</body>\n</html>\n';
+        var htmlDoc = '<!doctype html>\n<html lang="zh-CN" data-theme="dark">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' + escHTML(title) + ' · zezeze 个人创作基地</title>\n  <meta name="description" content="' + escHTML(summary) + '">\n  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.3">\n  <link rel="stylesheet" href="../assets/css/core.css?v=30.3">\n  <link rel="stylesheet" href="../assets/css/universe.css?v=30.3">\n  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.3">\n  <script>(function(){try{var t=localStorage.getItem(\'theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t);}catch(e){}})();<\/script>\n</head>\n<body data-root="../">\n  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>\n  <header class="site-header ze-unified-header"><div class="wrap header-inner ze-unified-header-inner"><a class="home-brand brand" href="../index.html"><img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.3" alt="zezeze" width="30" height="30"><span>zezeze</span></a><nav class="site-nav ze-unified-nav" aria-label="主导航"><a href="../index.html" data-nav-key="home">🏠 首页</a><a href="../gallery.html" data-nav-key="gacha">🎴 抽卡画廊</a><a href="comfyui-gallery.html" data-nav-key="atlas">🖼 全息图鉴</a><a href="../arena.html" data-nav-key="arena">🏟 AI 斗蛐蛐</a><a href="../blog.html" data-nav-key="blog" aria-current="page">📝 随笔与留言</a><a href="../works.html" data-nav-key="works">🚀 自研作品</a></nav><div class="ze-nav-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换明暗主题">☀️</button></div></div></header>\n  <main class="wrap article-shell"><aside class="toc"><div class="toc-title">目录导航</div><nav id="toc-nav"></nav></aside><article class="prose"><header class="article-head"><div class="post-card-meta"><time datetime="' + escHTML(date) + '">' + escHTML(date) + '</time><span class="tag">' + escHTML(catLabel) + '</span></div><h1>' + escHTML(title) + '</h1><p class="article-lead">' + escHTML(summary) + '</p></header><h2>一、正文开篇</h2><p>在这里开始书写你的内容……</p><h2>二、小结</h2><p>写完后把本文件放进 posts/ 目录，并覆盖导出的 assets/js/site-data.js 即可。</p><div style="margin-top:2.2rem"><a class="pill-btn primary" href="../gallery.html#view=blog">← 返回专栏列表</a></div></article></main>\n  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>\n  <footer class="site-footer"><div class="wrap footer-inner"><p>© 2026 zezeze · 夜航祈愿画廊</p><p>zezeze.bbroot.com</p></div></footer>\n  <script src="../assets/js/site-data.js?v=30.3" defer><\/script>\n  <script src="../assets/js/core-engine.js?v=30.3" defer><\/script>\n  <script src="../assets/js/gallery-arcade.js?v=30.3" defer><\/script>\n  <script src="../assets/js/terminal-os.js?v=30.3" defer><\/script>\n  <script src="../assets/js/experience-suite.js?v=30.3" defer><\/script>\n  <script src="../assets/js/universe.js?v=30.3" defer><\/script>\n  <script src="../assets/js/v18-voyage.js?v=30.3" defer><\/script>\n  <script src="../assets/js/mascot-copilot.js?v=30.3" defer><\/script>\n  <script src="../assets/js/v28-studio.js?v=30.3" defer><\/script>\n</body>\n</html>\n';
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }));
         a.download = fileName;

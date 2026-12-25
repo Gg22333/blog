@@ -726,3 +726,145 @@ html[data-theme="light"] .v28-dev-timeline { border-top-color: rgba(120, 96, 62,
   }
   .v28-cmd-trigger kbd { display: none; }
 }
+
+/* ==========================================================================
+   V28.4 全站统一顶栏 (.ze-unified-header) — 首页 / 画廊 / 随笔像素级对齐
+   ========================================================================== */
+.ze-unified-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: rgba(8, 12, 24, 0.84) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+html[data-theme="light"] .ze-unified-header,
+:root[data-theme="light"] .ze-unified-header {
+  background: rgba(250, 246, 238, 0.90) !important;
+  border-bottom-color: rgba(120, 96, 68, 0.16) !important;
+}
+.ze-unified-header-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+  min-height: 62px !important;
+  height: auto !important;
+  padding: 0.42rem 0 !important;
+}
+.ze-unified-header .home-brand,
+.ze-unified-header .brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.52rem !important;
+  font-weight: 800 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: 0.02em;
+  color: var(--fg) !important;
+  flex-shrink: 0;
+  text-decoration: none !important;
+}
+.ze-unified-header .home-brand img,
+.ze-unified-header .brand img,
+.ze-unified-header .brand-mark {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.35) !important;
+  box-shadow: 0 4px 14px -4px rgba(125, 211, 252, 0.45);
+}
+.ze-unified-nav {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.28rem !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+.ze-unified-nav::-webkit-scrollbar { display: none; }
+.ze-unified-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.38rem 0.76rem !important;
+  border-radius: 999px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--muted) !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  border: 1px solid transparent;
+}
+.ze-unified-nav a:hover {
+  color: var(--fg) !important;
+  background: rgba(125, 211, 252, 0.12) !important;
+}
+.ze-unified-nav a[aria-current="page"] {
+  color: var(--fg) !important;
+  background: rgba(125, 211, 252, 0.16) !important;
+  border-color: rgba(125, 211, 252, 0.34) !important;
+  font-weight: 700 !important;
+}
+html[data-theme="light"] .ze-unified-nav a:hover,
+:root[data-theme="light"] .ze-unified-nav a:hover {
+  background: rgba(180, 120, 40, 0.10) !important;
+}
+html[data-theme="light"] .ze-unified-nav a[aria-current="page"],
+:root[data-theme="light"] .ze-unified-nav a[aria-current="page"] {
+  background: rgba(180, 120, 40, 0.15) !important;
+  border-color: rgba(180, 120, 40, 0.34) !important;
+  color: #1c1917 !important;
+}
+.ze-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+}
+.ze-nav-actions .theme-toggle,
+.ze-nav-actions .sound-toggle,
+.ze-nav-actions .home-theme-btn {
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  color: var(--fg) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+html[data-theme="light"] .ze-nav-actions .theme-toggle,
+html[data-theme="light"] .ze-nav-actions .sound-toggle,
+html[data-theme="light"] .ze-nav-actions .home-theme-btn,
+:root[data-theme="light"] .ze-nav-actions .theme-toggle,
+:root[data-theme="light"] .ze-nav-actions .sound-toggle,
+:root[data-theme="light"] .ze-nav-actions .home-theme-btn {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(120, 96, 68, 0.22) !important;
+  color: #292524 !important;
+}
+.ze-nav-actions .theme-toggle:hover,
+.ze-nav-actions .sound-toggle:hover,
+.ze-nav-actions .home-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(125, 211, 252, 0.5) !important;
+}
+@media (max-width: 900px) {
+  .ze-unified-header-inner { gap: 0.45rem !important; }
+  .ze-unified-nav { justify-content: flex-start; }
+  .ze-unified-nav a { padding: 0.34rem 0.62rem !important; font-size: 0.8rem !important; }
+  .ze-nav-actions .v28-cmd-trigger kbd { display: none; }
+}
+@media (max-width: 600px) {
+  .ze-unified-header-inner { flex-wrap: wrap; padding: 0.4rem 0 !important; }
+  .ze-unified-nav { order: 3; flex: 1 0 100%; padding-top: 0.2rem; }
+}
