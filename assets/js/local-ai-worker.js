@@ -1,6 +1,7 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.29）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.30）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
+try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
 let AutoTokenizer = null;
 let AutoModelForCausalLM = null;
 let TextStreamer = null;
@@ -9,9 +10,10 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.29: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.30: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
+  try {
   const THRESHOLD = 256 * 1024 * 1024; // 256 MB
   const CHUNK_SIZE = 16 * 1024 * 1024; // 16 MB 分片流式写入，零额外峰值拷贝
   if (typeof self !== 'undefined' && typeof self.Response === 'function' && !self.Response.__zeSafePatched) {
@@ -64,6 +66,7 @@ let stoppingCriteria = null;
     };
     self.Cache.prototype.__zeSafePut = true;
   }
+  } catch (_) {}
 })();
 
 const TRANSFORMERS_CDNS = [
@@ -78,7 +81,10 @@ async function ensureTransformersLoaded() {
   for (const cdn of TRANSFORMERS_CDNS) {
     try {
       self.postMessage({ type: 'status', text: `推理线程已启动，正在从 ${cdn.name} 拉取 Transformers.js 引擎…` });
-      const mod = await import(cdn.url);
+      const mod = await Promise.race([
+        import(cdn.url),
+        new Promise((_, reject) => setTimeout(() => reject(new Error(cdn.name + ' 连接超时 (10s)')), 10000))
+      ]);
       AutoTokenizer = mod.AutoTokenizer;
       AutoModelForCausalLM = mod.AutoModelForCausalLM;
       TextStreamer = mod.TextStreamer;

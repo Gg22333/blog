@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.29: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.30: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -2720,7 +2720,7 @@
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.29', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.30', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
@@ -2749,8 +2749,24 @@
         }, 25000);
 
         worker.addEventListener('message', function (ev) {
-          if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
           var d = ev.data || {};
+          if (d.type === 'worker_booted') {
+            if (progFill) progFill.style.width = '8%';
+            if (pctText) pctText.textContent = '8%';
+            if (statusText) statusText.textContent = '推理线程已启动，正在连接引擎 CDN…';
+            if (loadWatchdog) clearTimeout(loadWatchdog);
+            loadWatchdog = setTimeout(function () {
+              if (state === 'loading') {
+                stopAndUnload();
+                setBadge('引擎拉取超时', false);
+                showEnvAlert('⏱️ 拉取 Transformers.js 引擎超过 35 秒无响应（3 个 CDN 均被拦截或网络超时）。请检查代理/网络，或直接切到「🦀 本机引擎 (Rust/Ollama)」。', true);
+              }
+            }, 35000);
+            return;
+          }
+          if (d.type === 'progress' || d.type === 'ready' || d.type === 'error') {
+            if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
+          }
           if (d.type === 'status') {
             if (statusText) statusText.textContent = d.text || '';
           } else if (d.type === 'progress') {
@@ -3276,7 +3292,7 @@
 
 
 
-  // ── V30.29: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.30: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');
