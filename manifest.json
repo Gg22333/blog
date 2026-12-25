@@ -1,7 +1,7 @@
 {
-  "name": "zezeze · 夜航祈愿画廊",
-  "short_name": "夜航画廊",
-  "description": "个人二次元插画祈愿图鉴、隐藏动态卡面与 AI 圈随笔小站",
+  "name": "zezeze · 个人创作基地",
+  "short_name": "zezeze",
+  "description": "个人创作基地与星穹画廊：全息集换图鉴、AI 电子斗蛐蛐演武场、自研作品 Devlog 与随笔小站",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#060918",

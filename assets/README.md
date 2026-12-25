@@ -1,31 +1,39 @@
-# `assets/` · 静态资源目录说明（V25.0）
+# `assets/` · 静态资源目录说明（V30.5）
 
-本目录集中存放全站样式、交互脚本、品牌图标与媒体素材，全部采用相对路径引用，保证多域名与跨服务器无缝迁移：
+本目录集中存放全站样式、交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.5` 版本查询串，保证多域名与跨服务器无缝迁移。
 
 ```text
 assets/
 ├── css/
-│   ├── home.css               # V25.0 全新引导首页样式（双主题、吉祥物光环与摸头动效、五大板块传送门、响应式布局）
-│   ├── core.css               # 画廊主馆与专栏核心样式（双主题、抽卡、图鉴四象限角标、移动端轮播与放大镜适配）
-│   └── universe.css           # AI 电子斗蛐蛐演武场、典藏收藏册、卡背皮肤与宇宙动效样式
+│   ├── home.css               # 首页样式（双主题、向导娘舞台、杂货铺、ARG 地下室与响应式布局）
+│   ├── core.css               # 抽卡大厅与图鉴核心样式（4 套 SVG 雕花卡背、十连弹窗深浅双主题适配、放大镜与全息卡片）
+│   ├── universe.css           # AI 电子斗蛐蛐演武场（ATB 行动条、实时回合顺序条、受击/突进动画）与收藏册样式
+│   └── v28-studio.css         # 全站共享样式：统一 6 项顶栏、🎨 外观工坊浮层、跨页氛围滤镜、自定义细滚动条、⌘K 面板与 GPU 对比滑块
 ├── js/
-│   ├── site-data.js           # 全站唯一数据源（artworks / works / posts / series / journal / eventBanner / theater / poll）与多域名助手 ZEZEZE_GET_HOST/ORIGIN/API
-│   ├── home.js                # V25.0 引导首页脚本（吉祥物摸头互动、4 组快捷引导问答、自研作品与精选画作渲染、主题同步）
-│   ├── core-engine.js         # 祈愿抽卡引擎、双主题 Web Audio 音效、保底逻辑、灯箱放大镜（含移动端防误触锁定）与全图鉴渲染
-│   ├── gallery-arcade.js      # 3 张动态隐藏卡鉴赏台、静图优先渐进加载与夜航游乐场小游戏
-│   ├── experience-suite.js    # 9 位 AI 娘彩蛋、命座系统、AI 圈随笔 84 术语高亮弹窗与可搜索严谨模式
-│   ├── universe.js            # AI 电子斗蛐蛐完整回合制演武场（9 角色 6 维面板、4 技能 + 大招、押注赢券）、火漆赠卡与收藏册
-│   └── v18-voyage.js          # 5 区视图切换（#view=）、深度弹窗直达（#open=）、星轨引继码、馆长护照 PNG、放映厅、投票与便签墙
-├── brand/                     # favicon-256.png（首页互动吉祥物）、brand-icon.webp、favicon.ico、apple-touch-icon.png、OG 封面
+│   ├── site-data.js           # 全站唯一数据源（artworks / works / posts / series / journal / eventBanner / theater / poll）与多域名助手
+│   ├── home.js                # 首页交互脚本（向导娘自知台词、推荐抽屉、杂货铺灵感机 & 5 色提取器、小游戏）
+│   ├── core-engine.js         # 祈愿抽卡引擎、Web Audio 音效、保底机制、弹窗内卡背实时切换与全图鉴灯箱
+│   ├── gallery-arcade.js      # 隐藏动态异画鉴赏台、静图优先渐进加载与游乐场小游戏
+│   ├── experience-suite.js    # 9 位 AI 娘彩蛋、命座系统、卡背同步与 AI 圈随笔 84 术语弹窗
+│   ├── universe.js            # AI 电子斗蛐蛐 ATB 战斗引擎（10 角色数值标定、40 条实况嘴炮、6 种开局局势）、火漆赠卡与收藏册
+│   ├── v18-voyage.js          # 随笔/投票/便签墙交互、星轨引继码、馆长护照 PNG 与动态放映厅
+│   ├── v28-studio.js          # 全站外观工坊、⌘K 快捷命令面板、线上迷你个展、GPU 120fps 对比滑块、10 角色档案册、纪念票根与 Devlog
+│   ├── mascot-copilot.js      # 跨页自由拖拽向导娘与工具坞（Pointer Events + 视口防溢出 + 位置记忆）
+│   └── terminal-os.js         # 彩蛋全站终端 zezeze-os（快捷键 ~ / Ctrl+`）
+├── brand/                     # favicon-256.png（向导娘头像）、brand-icon.webp、favicon.ico、apple-touch-icon.png、OG 封面
 └── media/
-    ├── gallery/               # 35 幅画廊静态高清 WebP（推荐单张 <= 300KB）
-    ├── live2d/                # 3 张动态隐藏卡 WebP（2 竖屏 9:16 + 1 横屏 16:9）
+    ├── gallery/               # 馆藏画作静态高清 WebP（推荐单张 <= 300KB）
+    ├── live2d/                # 动态隐藏异画 WebP
     ├── ai/                    # 9 位 AI 娘 Q 版蜡笔立绘 WebP
     └── theater/               # 动态放映厅 MP4 / WebM 短片目录
 ```
 
-## 脚本加载顺序约定
+## 按页轻量化加载约定
 
-- **引导首页（`index.html`）**：轻量加载 `site-data.js` → `home.js`，首屏秒开。
-- **画廊主馆与专栏页（`gallery.html`、`posts/*.html`）**：按 `defer` 顺序加载 `site-data.js` → `core-engine.js` → `gallery-arcade.js` → `experience-suite.js` → `universe.js` → `v18-voyage.js`。
-- 子目录页面（`posts/` 内）务必保留 `<body data-root="../">`，以便自动解析相对媒体路径。
+- **`index.html`（4 JS）**：`site-data.js` → `home.js` → `v28-studio.js` → `mascot-copilot.js`
+- **`works.html`（2 JS）**：`site-data.js` → `v28-studio.js`
+- **`arena.html`（3 JS）**：`site-data.js` → `universe.js` → `v28-studio.js`
+- **`blog.html`（3 JS）**：`site-data.js` → `v18-voyage.js` → `v28-studio.js`
+- **`posts/comfyui-gallery.html` & `posts/ai-circle.html`（7 JS）**：加载图鉴与术语交互脚本，已剥离无关演武场与终端脚本。
+- **`gallery.html`（9 JS）**：完整抽卡大厅、放映厅、火漆赠卡与全站工具集。
+- 子目录页面（`posts/` 内）务必保留 `<body data-root="../">`，以正确解析相对资源路径。
