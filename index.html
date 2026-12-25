@@ -9,24 +9,24 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.13">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.18">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.13">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.13">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.13">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.13">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.18">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.18">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.18">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.18">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.13">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.18">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.13" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.18" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -133,9 +133,18 @@
               <strong>🧠 浏览器本地真 AI 模式（实验测试）</strong>
               <span class="local-ai-badge" id="local-ai-badge">未加载 · 0 流量</span>
             </div>
-            <p class="local-ai-desc" id="local-ai-desc">
-              使用 <strong>Qwen2.5-0.5B-abliterated-v3 (ONNX q4f16)</strong> 直接跑在你的电脑显卡（WebGPU）上，<strong>0 服务器算力与流量消耗</strong>。仅在首页对话舞台运行（切去抽卡/斗蛐蛐页自动释放显存防卡顿），首次下载约 <strong>452 MB</strong> 后缓存在本机浏览器，回首页可秒唤醒，也可随时一键删干净；手机/低配机建议保持默认静态秒开模式。
-            </p>
+            <div class="local-ai-env-alert" id="local-ai-env-alert" hidden></div>
+            <div class="local-ai-notice-box" id="local-ai-notice-box">
+              <div class="local-ai-notice-title">⚠️ 唤醒前必读 · 硬件与流量说明</div>
+              <ul class="local-ai-notice-list">
+                <li><strong>💻 仅建议电脑端 WebGPU：</strong>需新版桌面端 Chrome / Edge 并开启硬件加速；<strong>手机、平板或老旧集显容易卡顿/发热/闪退</strong>，建议保持默认静态秒开。</li>
+                <li><strong>📦 首次需下载约 452 MB：</strong>点击下方确认后才会下载 <code>Qwen2.5-0.5B (q4f16)</code> 至你本机浏览器缓存（0 站长服务器消耗）；如遇下载失败请切换下方国内镜像源重试。</li>
+                <li><strong>⚡ 显存占用与自动释放：</strong>运行需约 600–900 MB 显存/内存，生成速度取决于你的显卡；切离首页会自动释放显存。</li>
+                <li><strong>🗑 跨版本免重下 · 随时删干净：</strong>缓存与网站更新彻底隔离，随时可点「🗑 删缓存」一键释放全部本机空间。</li>
+                <li class="local-ai-notice-legal"><strong>⚖️ 本地生成免责声明：</strong>该模型完全运行于你的本机设备，<strong>无论其生成任何文字、观点或回复，均由本机本地模型自主运算产生，不代表本站及站长立场，与本网站完全无关</strong>；本站不上传、不记录、不干预本地对话，请自行甄别并承担使用责任。</li>
+              </ul>
+            </div>
+            <p class="local-ai-desc" id="local-ai-desc" hidden></p>
             <div class="local-ai-controls" id="local-ai-controls">
               <label class="local-ai-mirror-label">
                 <input type="checkbox" id="local-ai-mirror" checked>
@@ -168,6 +177,7 @@
                 </div>
                 <div class="local-ai-ctx-track"><div class="local-ai-ctx-fill" id="local-ai-ctx-fill" style="width:0%"></div></div>
               </div>
+              <div class="local-ai-disclaimer-bar">⚖️ 免责声明：所有本地真 AI 回复均由你的本机设备离线生成，无论输出何种内容均与本网站及站长无关。</div>
             </div>
             <details class="local-ai-params" id="local-ai-params">
               <summary class="local-ai-params-sum">
@@ -254,9 +264,16 @@
                 <span class="wing-ai-badge" id="wing-ai-badge">静态秒开</span>
               </div>
               <div class="wing-stat-list">
-                <div class="wing-stat-row"><span>当前心情</span><strong id="wing-mood-val">68 · 元气向导</strong></div>
-                <div class="wing-stat-row"><span>羁绊等级</span><strong id="wing-aff-val">Lv.1 初识</strong></div>
-                <div class="wing-stat-row"><span>攻略成就</span><strong id="wing-ach-val">0 / 7</strong></div>
+                <div class="wing-stat-row"><span>推理引擎</span><strong id="wing-engine-val">纯静态零算力</strong></div>
+                <div class="wing-stat-row"><span>WebGPU 硬件</span><strong id="wing-gpu-val">检测中…</strong></div>
+                <div class="wing-stat-row"><span>本机模型缓存</span><strong id="wing-cache-val">未下载 · 0 流量</strong></div>
+              </div>
+              <div class="wing-tag-list" id="wing-tag-list">
+                <span class="wing-tag">⚡ 0 服务器消耗</span>
+                <span class="wing-tag">🔒 对话不出本机</span>
+                <span class="wing-tag">🛡️ 更新不掉缓存</span>
+                <span class="wing-tag">💞 心情实时联动</span>
+                <span class="wing-tag is-live" id="wing-tps-tag" hidden>🚀 -- tok/s</span>
               </div>
               <div class="wing-ai-live" id="wing-ai-live" hidden>
                 <div class="wing-ctx-row">
@@ -270,6 +287,7 @@
                 </div>
               </div>
               <button type="button" class="wing-wake-btn" id="wing-wake-btn">🧠 唤醒电脑本地真 AI</button>
+              <span class="wing-wake-hint" id="wing-wake-hint">需桌面端 WebGPU · 首次约 452 MB · 随时可删</span>
             </div>
 
             <div class="wing-card wing-portal-card">
@@ -497,9 +515,9 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.13"></script>
-  <script src="assets/js/home.js?v=30.13"></script>
-  <script src="assets/js/terminal-os.js?v=30.13" defer></script>
+  <script src="assets/js/site-data.js?v=30.18"></script>
+  <script src="assets/js/home.js?v=30.18"></script>
+  <script src="assets/js/terminal-os.js?v=30.18" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -521,6 +539,6 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.13" defer></script>
+  <script src="assets/js/v28-studio.js?v=30.18" defer></script>
 </body>
 </html>

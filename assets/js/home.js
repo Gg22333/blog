@@ -311,12 +311,7 @@
     if (moodPillEl) moodPillEl.textContent = pillMap[tier][0];
     if (moodBadgeEl) moodBadgeEl.textContent = pillMap[tier][1];
     updateAchBadge();
-    var wMood = document.getElementById('wing-mood-val');
-    var wAff = document.getElementById('wing-aff-val');
-    var wAch = document.getElementById('wing-ach-val');
-    if (wMood) wMood.textContent = state.mood + ' · ' + pillMap[tier][0].replace(/^\S+\s*/, '');
-    if (wAff) wAff.textContent = getAffinityLabel();
-    if (wAch) wAch.textContent = state.achievements.length + ' / ' + MASCOT_ACHS.length;
+
   }
 
   /* ---------- 向导攻略成就系统（6 枚可收集成就） ---------- */
@@ -1745,6 +1740,8 @@
     var panel = document.getElementById('local-ai-panel');
     var badge = document.getElementById('local-ai-badge');
     var descEl = document.getElementById('local-ai-desc');
+    var envAlertEl = document.getElementById('local-ai-env-alert');
+    var noticeBoxEl = document.getElementById('local-ai-notice-box');
     var controls = document.getElementById('local-ai-controls');
     var mirrorChk = document.getElementById('local-ai-mirror');
     var startBtn = document.getElementById('local-ai-start-btn');
@@ -1926,24 +1923,68 @@
       badge.textContent = txt;
       badge.classList.toggle('is-ready', !!ready);
     }
+    function showEnvAlert(htmlMsg, isErr) {
+      if (!envAlertEl) return;
+      if (!htmlMsg) {
+        envAlertEl.hidden = true;
+        envAlertEl.innerHTML = '';
+        envAlertEl.classList.remove('is-err');
+        return;
+      }
+      envAlertEl.innerHTML = htmlMsg;
+      envAlertEl.classList.toggle('is-err', !!isErr);
+      envAlertEl.hidden = false;
+    }
+    function runEnvCheck() {
+      if (location.protocol === 'file:') {
+        setBadge('需 HTTP/上线运行', false);
+        showEnvAlert('⚠️ 检测到你是直接双击本地 HTML 文件打开（file://），浏览器安全策略会拦截本地 AI 线程。请部署上线，或在本地运行 <code>python -m http.server 8080</code> 后访问测试。', true);
+        if (startBtn) startBtn.disabled = true;
+        return;
+      }
+      if (startBtn) startBtn.disabled = false;
+      if (isMobile) {
+        setBadge('移动端不建议', false);
+        showEnvAlert('⚠️ 检测到当前为手机/平板设备：加载 ~452 MB 本地模型极易导致发热、卡顿或内存不足闪退，强烈建议仅在电脑端体验。', false);
+        return;
+      }
+      if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
+        setBadge('CPU 兼容模式', false);
+        showEnvAlert('⚠️ 当前浏览器未开放 WebGPU 接口：点确认后将自动以 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB，速度稍慢但无需显卡）；如需显卡加速请改用新版 Chrome / Edge 并开启硬件加速。', false);
+        return;
+      }
+      navigator.gpu.requestAdapter().then(function (adapter) {
+        if (!adapter) {
+          setBadge('无 GPU · 可用 CPU', false);
+          showEnvAlert('⚠️ 浏览器虽有 WebGPU 接口但未获取到显卡适配器（通常是浏览器设置关闭了「使用图形加速」或驱动被拦截）。点下方按钮将自动切换为 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB，不会再下完报错）；想用显卡加速请在 Chrome/Edge 设置中开启图形加速后刷新。', false);
+        } else {
+          showEnvAlert('', false);
+        }
+      }).catch(function () {
+        setBadge('无 GPU · 可用 CPU', false);
+        showEnvAlert('⚠️ WebGPU 显卡检测受限，点下方按钮将自动切换为 <strong>CPU (WASM) 兼容模式</strong>运行（约 472 MB）。', false);
+      });
+    }
 
     function refreshCacheStatus() {
       if (!window.caches || typeof window.caches.open !== 'function') return;
       window.caches.has('transformers-cache').then(function (exists) {
         if (!exists) {
           if (clearCacheBtn) clearCacheBtn.hidden = true;
-          if (state === 'idle' && startBtn && navigator.gpu) {
+          if (state === 'idle' && startBtn && location.protocol !== 'file:') {
             startBtn.textContent = '🚀 确认下载并唤醒真 AI';
             if (!isMobile) setBadge('未下载 · 0 流量', false);
+            if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
           }
           return;
         }
         return window.caches.open('transformers-cache').then(function (c) { return c.keys(); }).then(function (keys) {
           var hasFiles = keys && keys.length > 0;
           if (clearCacheBtn) clearCacheBtn.hidden = !hasFiles;
-          if (hasFiles && state === 'idle' && startBtn && navigator.gpu) {
+          if (hasFiles && state === 'idle' && startBtn && location.protocol !== 'file:') {
             startBtn.textContent = '⚡ 从本地缓存秒唤醒真 AI';
             setBadge('已本地缓存 · 免重下', true);
+            if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(true);
           }
         });
       }).catch(function () {});
@@ -1954,6 +1995,7 @@
       if (window.caches && typeof window.caches.delete === 'function') {
         window.caches.delete('transformers-cache').then(function () {
           setBadge('缓存已清空 · 0 流量', false);
+          if (window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(false);
           if (clearCacheBtn) clearCacheBtn.hidden = true;
           if (startBtn) startBtn.textContent = '🚀 确认下载并唤醒真 AI';
           var b = createStreamingBotBubble(true);
@@ -1999,6 +2041,7 @@
       toggleBtn.textContent = '🧠 本地 AI';
       setBadge('未加载 · 0 流量', false);
       if (controls) controls.hidden = false;
+      if (noticeBoxEl) noticeBoxEl.hidden = false;
       if (progWrap) progWrap.hidden = true;
       if (activeRow) activeRow.hidden = true;
       if (quickBar) quickBar.hidden = true;
@@ -2009,20 +2052,11 @@
 
     toggleBtn.addEventListener('click', function () {
       panel.hidden = !panel.hidden;
+      if (chatLogEl) requestAnimationFrame(function () { chatLogEl.scrollTop = chatLogEl.scrollHeight; });
       if (!panel.hidden) refreshCacheStatus();
       if (!panel.hidden && state === 'idle') {
-        if (!navigator.gpu) {
-          setBadge('不支持 WebGPU', false);
-          if (descEl) {
-            descEl.innerHTML = '当前浏览器未检测到 <strong>WebGPU</strong> 硬件加速（建议使用新版桌面端 Chrome / Edge），已为你保持 <strong>0 流量秒开静态向导娘模式</strong>。';
-          }
-          if (startBtn) startBtn.disabled = true;
-        } else if (isMobile) {
-          setBadge('检测到移动端', false);
-          if (descEl) {
-            descEl.innerHTML = '检测到当前为手机端，加载 <strong>452 MB</strong> 本地模型可能导致发热或内存不足，强烈建议仅在<strong>电脑端</strong>开启测试（如仍想尝鲜也可点击下方手动加载）。';
-          }
-        }
+        if (noticeBoxEl) noticeBoxEl.hidden = false;
+        runEnvCheck();
       }
     });
 
@@ -2042,22 +2076,25 @@
     if (startBtn) {
       startBtn.addEventListener('click', function () {
         if (state === 'loading' || state === 'ready') return;
-        if (!navigator.gpu) return;
+        if (location.protocol === 'file:') return;
         state = 'loading';
         if (controls) controls.hidden = true;
         if (progWrap) progWrap.hidden = false;
         if (activeRow) activeRow.hidden = true;
         setBadge('下载 / 编译中…', false);
+        showEnvAlert('', false);
+        if (noticeBoxEl) noticeBoxEl.hidden = true;
+        if (descEl) descEl.hidden = true;
         if (statusText) statusText.textContent = '正在启动独立 Web Worker 推理线程…';
         if (progFill) progFill.style.width = '4%';
         if (pctText) pctText.textContent = '4%';
 
         try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.13', { type: 'module' });
+          worker = new Worker('assets/js/local-ai-worker.js?v=30.18', { type: 'module' });
         } catch (err) {
           stopAndUnload();
           setBadge('启动失败', false);
-          if (descEl) descEl.textContent = '无法启动 ES Module Worker：' + (err && err.message ? err.message : String(err));
+          showEnvAlert('❌ 无法启动本地 AI 线程：' + (err && err.message ? err.message : String(err)) + '（请确保通过 HTTPS 或 localhost 打开，勿直接双击 file://）', true);
           return;
         }
 
@@ -2077,10 +2114,12 @@
             if (progWrap) progWrap.hidden = true;
             if (activeRow) activeRow.hidden = false;
             if (quickBar) quickBar.hidden = false;
-            setBadge('WebGPU 在线', true);
+            var bLabel = d.backendLabel || (d.backend === 'wasm' ? 'CPU (WASM)' : 'WebGPU');
+            setBadge(bLabel + ' 在线', true);
             toggleBtn.classList.add('is-ready');
             toggleBtn.textContent = '🧠 真 AI 在线';
-            if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
+            if (liveTip) liveTip.textContent = '✅ ' + bLabel + ' 本地大脑已就绪，现在可以直接自由聊天';
+            if (window._ZEZEZE_SYNC_WING_AI) window._ZEZEZE_SYNC_WING_AI({ ready: true, backendLabel: bLabel, dtype: d.dtype, tempLabel: cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2) });
             if (chatLogEl && worker) {
               var seeded = [];
               chatLogEl.querySelectorAll('.chat-row').forEach(function (r) {
@@ -2113,6 +2152,7 @@
             if (liveTip && d.tps) {
               liveTip.textContent = '✅ WebGPU 生成完成（' + d.tps + ' tok/s · T=' + (d.effTemp || cfg.temperature) + '）';
             }
+            if (window._ZEZEZE_SYNC_WING_AI && d.tps) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: d.tps, tempLabel: d.effTemp || (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) });
             delete activeBubbles[d.reqId];
           } else if (d.type === 'gen_error') {
             var bubErr = activeBubbles[d.reqId];
@@ -2126,7 +2166,7 @@
           } else if (d.type === 'error') {
             stopAndUnload();
             setBadge('加载失败', false);
-            if (descEl) descEl.textContent = (d.message || '加载失败') + '（可尝试勾选或取消“国内镜像源”后重试）。';
+            showEnvAlert('❌ ' + (d.message || '加载失败') + '（网络波动或镜像超时所致，请勾选/取消「国内镜像源」后重试）。', true);
           }
         });
 
@@ -2249,16 +2289,63 @@
     var wCtxText = document.getElementById('wing-ctx-text');
     var wTempText = document.getElementById('wing-temp-text');
     var wCtxFill = document.getElementById('wing-ctx-fill');
+    var wEngine = document.getElementById('wing-engine-val');
+    var wGpu = document.getElementById('wing-gpu-val');
+    var wCache = document.getElementById('wing-cache-val');
+    var wTpsTag = document.getElementById('wing-tps-tag');
+
+    if (wGpu) {
+      if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
+        wGpu.textContent = '⚠️ 无 GPU (可用 CPU)';
+      } else {
+        wGpu.textContent = '检测适配器…';
+        navigator.gpu.requestAdapter().then(function (adp) {
+          if (!adp) {
+            wGpu.textContent = '⚠️ 未启用 (自动 CPU)';
+          } else {
+            var f16 = adp.features && adp.features.has && adp.features.has('shader-f16');
+            wGpu.textContent = f16 ? '✅ WebGPU (FP16)' : '✅ WebGPU (标准)';
+          }
+        }).catch(function () { wGpu.textContent = '⚠️ 受限 (自动 CPU)'; });
+      }
+    }
+
+    window._ZEZEZE_SYNC_WING_CACHE = function (cached) {
+      if (wCache) wCache.textContent = cached ? '⚡ 已缓存 (~452 MB)' : '未下载 · 0 流量';
+      if (wakeBtn && (!aiLive || aiLive.hidden)) {
+        wakeBtn.textContent = cached ? '⚡ 从缓存秒唤醒真 AI' : '🧠 唤醒电脑本地真 AI';
+      }
+    };
+
+    if (window.caches && typeof window.caches.has === 'function') {
+      window.caches.has('transformers-cache').then(function (exists) {
+        if (!exists) { window._ZEZEZE_SYNC_WING_CACHE(false); return; }
+        return window.caches.open('transformers-cache').then(function (c) { return c.keys(); }).then(function (keys) {
+          window._ZEZEZE_SYNC_WING_CACHE(!!(keys && keys.length > 0));
+        });
+      }).catch(function () {});
+    }
 
     window._ZEZEZE_SYNC_WING_AI = function (info) {
       if (!aiCard) return;
       var ready = !!(info && info.ready);
       if (aiBadge) {
-        aiBadge.textContent = ready ? 'WebGPU 在线' : '静态秒开';
+        aiBadge.textContent = ready ? ((info && info.backendLabel) ? info.backendLabel : '本地 AI 在线') : '静态秒开';
         aiBadge.classList.toggle('is-ready', ready);
       }
+      if (wEngine) wEngine.textContent = ready ? ('Qwen2.5-0.5B · ' + ((info && info.dtype) || 'q4f16')) : '纯静态零算力';
       if (aiLive) aiLive.hidden = !ready;
       if (wakeBtn) wakeBtn.hidden = ready;
+      var wakeHint = document.getElementById('wing-wake-hint');
+      if (wakeHint) wakeHint.hidden = ready;
+      if (wTpsTag) {
+        if (!ready) wTpsTag.hidden = true;
+        else if (info && info.tps) {
+          wTpsTag.textContent = '🚀 ' + info.tps + ' tok/s';
+          wTpsTag.hidden = false;
+        }
+      }
+      if (ready && window._ZEZEZE_SYNC_WING_CACHE) window._ZEZEZE_SYNC_WING_CACHE(true);
       if (info && info.ctx) {
         var s = info.ctx;
         var pct = Math.max(0, Math.min(100, s.pct || 0));

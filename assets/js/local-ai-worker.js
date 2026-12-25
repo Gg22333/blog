@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU 真 AI 推理独立线程（V30.12）
+/* zezeze · 本地 WebGPU 真 AI 推理独立线程（V30.18）
    仅在用户主动点击确认后按需加载，0 服务器算力消耗，支持国内镜像 / 官方源切换、参数实时调节、上下文统计与流式输出 */
 import { AutoTokenizer, AutoModelForCausalLM, TextStreamer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
@@ -97,15 +97,48 @@ self.addEventListener('message', async (ev) => {
   if (msg.type === 'load') {
     try {
       if (msg.config) applyConfig(msg.config);
-      if (!navigator.gpu) {
-        self.postMessage({ type: 'error', message: '当前浏览器未检测到可用的 WebGPU 硬件加速接口。' });
-        return;
+      // 下载前先实测真正的 GPU Adapter，避免下完 452MB 才报 Failed to get GPU adapter
+      let adapter = null;
+      let hasF16 = false;
+      if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+        try {
+          adapter = await navigator.gpu.requestAdapter();
+          if (adapter && adapter.features && typeof adapter.features.has === 'function') {
+            hasF16 = adapter.features.has('shader-f16');
+          }
+        } catch (_) {
+          adapter = null;
+        }
       }
+
+      let chosenDevice = 'wasm';
+      let chosenDtype = 'q8';
+      let backendLabel = 'CPU (WASM 兼容)';
+      let estSizeText = '约 472 MB';
+      if (adapter) {
+        chosenDevice = 'webgpu';
+        if (hasF16) {
+          chosenDtype = 'q4f16';
+          backendLabel = 'WebGPU (FP16)';
+          estSizeText = '约 452 MB';
+        } else {
+          chosenDtype = 'q8';
+          backendLabel = 'WebGPU (标准)';
+          estSizeText = '约 472 MB';
+        }
+      }
+
       env.allowLocalModels = false;
       env.useBrowserCache = true;
       env.remoteHost = msg.mirror ? 'https://hf-mirror.com/' : 'https://huggingface.co/';
 
-      self.postMessage({ type: 'status', text: '正在连接模型仓库并读取分词器…' });
+      self.postMessage({
+        type: 'status',
+        text: adapter
+          ? `已检测 ${backendLabel}，正在连接模型仓库读取分词器…`
+          : '未获取到 WebGPU 显卡适配器，已自动切换为 CPU (WASM) 兼容模式…'
+      });
+
       const fileProgress = new Map();
       const onProgress = (info) => {
         if (!info || !info.file) return;
@@ -131,15 +164,31 @@ self.addEventListener('message', async (ev) => {
       };
 
       tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, { progress_callback: onProgress });
-      self.postMessage({ type: 'status', text: '正在加载并编译 WebGPU 模型权重（首次约 452 MB）…' });
-      model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
-        dtype: 'q4f16',
-        device: 'webgpu',
-        progress_callback: onProgress
-      });
+      self.postMessage({ type: 'status', text: `正在加载 ${backendLabel} 模型权重（首次${estSizeText}）…` });
+      try {
+        model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+          dtype: chosenDtype,
+          device: chosenDevice,
+          progress_callback: onProgress
+        });
+      } catch (primaryErr) {
+        if (chosenDevice === 'webgpu') {
+          chosenDevice = 'wasm';
+          chosenDtype = 'q8';
+          backendLabel = 'CPU (WASM 兜底)';
+          self.postMessage({ type: 'status', text: 'WebGPU 初始化受限，正自动切换 CPU (WASM) 兼容模式…' });
+          model = await AutoModelForCausalLM.from_pretrained(MODEL_ID, {
+            dtype: 'q8',
+            device: 'wasm',
+            progress_callback: onProgress
+          });
+        } else {
+          throw primaryErr;
+        }
+      }
 
       history = [];
-      self.postMessage({ type: 'ready', model: MODEL_ID });
+      self.postMessage({ type: 'ready', model: MODEL_ID, backend: chosenDevice, dtype: chosenDtype, backendLabel });
       postContextStats(false);
     } catch (err) {
       self.postMessage({

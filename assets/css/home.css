@@ -2909,3 +2909,184 @@ html[data-theme="light"] .wing-portal-btn {
   background: rgba(245, 240, 230, 0.65);
   border-color: rgba(120, 96, 68, 0.16);
 }
+
+/* V30.14 右翼专属特色标签与实时速度标签 */
+.wing-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+}
+.wing-tag {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(192, 132, 252, 0.24);
+  color: #e9d5ff;
+  white-space: nowrap;
+}
+.wing-tag.is-live {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+.wing-tag[hidden] { display: none !important; }
+html[data-theme="light"] .wing-tag {
+  background: rgba(168, 85, 247, 0.08);
+  border-color: rgba(147, 51, 234, 0.22);
+  color: #6b21a8;
+}
+html[data-theme="light"] .wing-tag.is-live {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #047857;
+}
+
+/* ========================================================================
+   V30.15 主舞台固定高度对齐双翼 + 对话区自适应弹性滚动（展开面板不撑高外框）
+   ======================================================================== */
+@media (min-width: 769px) {
+  .home-hero-grid .mascot-stage.mascot-llm {
+    height: clamp(540px, 66vh, 610px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .home-hero-grid .mascot-stage.mascot-llm .mascot-llm-head,
+  .home-hero-grid .mascot-stage.mascot-llm .local-ai-quickbar,
+  .home-hero-grid .mascot-stage.mascot-llm .mascot-input-bar {
+    flex-shrink: 0;
+  }
+  .home-hero-grid .mascot-stage.mascot-llm .local-ai-panel {
+    flex-shrink: 0;
+    padding: 0.65rem 0.82rem;
+    gap: 0.42rem;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .home-hero-grid .mascot-stage.mascot-llm .mascot-suggest-drawer.is-open {
+    flex-shrink: 0;
+    max-height: 210px;
+    overflow-y: auto;
+  }
+  .home-hero-grid .mascot-stage.mascot-llm .mascot-chat-log {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 130px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (min-width: 1260px) {
+  .hero-stage-shell {
+    align-items: start;
+  }
+  .hero-wing {
+    gap: 0.78rem;
+  }
+  .wing-art-frame {
+    aspect-ratio: 4 / 4.2;
+  }
+}
+
+/* ========================================================================
+   V30.16 本地真 AI 唤醒前必读说明卡片与环境自检强提醒样式
+   ======================================================================== */
+.local-ai-env-alert {
+  padding: 0.48rem 0.68rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.48;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fde68a;
+}
+.local-ai-env-alert.is-err {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fecdd3;
+}
+.local-ai-env-alert[hidden],
+.local-ai-notice-box[hidden],
+.local-ai-desc[hidden] { display: none !important; }
+html[data-theme="light"] .local-ai-env-alert {
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+}
+html[data-theme="light"] .local-ai-env-alert.is-err {
+  background: rgba(244, 63, 94, 0.12);
+  color: #9f1239;
+}
+.local-ai-notice-box {
+  padding: 0.55rem 0.72rem;
+  border-radius: 12px;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(192, 132, 252, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+html[data-theme="light"] .local-ai-notice-box {
+  background: rgba(168, 85, 247, 0.06);
+  border-color: rgba(147, 51, 234, 0.25);
+}
+.local-ai-notice-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #e9d5ff;
+}
+html[data-theme="light"] .local-ai-notice-title { color: #6b21a8; }
+.local-ai-notice-list {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.73rem;
+  line-height: 1.46;
+  color: var(--fg);
+}
+.local-ai-notice-list li strong { color: #fde68a; }
+html[data-theme="light"] .local-ai-notice-list li strong { color: #92400e; }
+.local-ai-notice-list code {
+  font-size: 0.69rem;
+  padding: 0.04rem 0.28rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="light"] .local-ai-notice-list code { background: rgba(15, 23, 42, 0.08); }
+.wing-wake-hint {
+  display: block;
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
+}
+.wing-wake-hint[hidden] { display: none !important; }
+@media (min-width: 769px) {
+  .home-hero-grid .mascot-stage.mascot-llm .local-ai-panel {
+    max-height: 280px;
+  }
+}
+
+/* V30.17 本地 AI 免责声明高亮样式 */
+.local-ai-notice-legal {
+  margin-top: 0.14rem;
+  padding-top: 0.24rem;
+  border-top: 1px dashed rgba(192, 132, 252, 0.28);
+}
+.local-ai-disclaimer-bar {
+  font-size: 0.7rem;
+  line-height: 1.42;
+  color: var(--muted);
+  padding: 0.34rem 0.56rem;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+html[data-theme="light"] .local-ai-disclaimer-bar {
+  background: rgba(120, 96, 68, 0.07);
+  border-color: rgba(120, 96, 68, 0.18);
+}
