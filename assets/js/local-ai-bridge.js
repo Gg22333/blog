@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.40）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.43）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '30.40';
+  var VERSION = '30.43';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -224,7 +224,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.40 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.43 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -251,7 +251,7 @@
     var chosenModel = 'onnx-community/Qwen3-0.6B-ONNX';
     try {
       var savedM = localStorage.getItem('zezeze_last_browser_model');
-      if (savedM) chosenModel = savedM;
+      if (savedM && savedM !== '__custom__') chosenModel = savedM;
     } catch (_) {}
 
     if (onStatus) onStatus('正在唤醒浏览器缓存模型（' + chosenModel.split('/').pop() + '）…');
@@ -1069,7 +1069,7 @@
 
 
   // =========================================================================
-  // V30.40：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.43：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';

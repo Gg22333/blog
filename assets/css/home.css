@@ -3119,6 +3119,30 @@ html[data-theme="light"] .local-ai-close-btn {
   color: #292524;
   border-color: rgba(120, 96, 68, 0.28);
 }
+.wing-static-btn {
+  appearance: none;
+  width: 100%;
+  margin-top: 0.42rem;
+  padding: 0.36rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.14);
+  color: #bae6fd;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wing-static-btn:hover {
+  background: rgba(14, 165, 233, 0.24);
+  border-color: rgba(56, 189, 248, 0.72);
+}
+html[data-theme="light"] .wing-static-btn {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.1);
+  border-color: rgba(2, 132, 199, 0.36);
+}
 .wing-del-cache-btn {
   appearance: none;
   width: 100%;

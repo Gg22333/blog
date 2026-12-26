@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.40: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.43: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1876,7 +1876,13 @@
     var worker = null;
     var state = 'idle'; // idle | loading | ready
     var engineMode = 'browser'; // browser | endpoint
+    var ACTIVE_TAB_KEY = 'zezeze_local_ai_tab_v1';
+    var LAST_MODEL_KEY = 'zezeze_last_browser_model';
     var activeTab = 'browser';
+    try {
+      var savedTab = localStorage.getItem(ACTIVE_TAB_KEY);
+      if (savedTab === 'endpoint' || savedTab === 'browser') activeTab = savedTab;
+    } catch (e) {}
     var endpointHistory = [];
     var endpointAbortCtrl = null;
     var reqSeq = 0;
@@ -1908,6 +1914,7 @@
 
     function switchModeTab(mode) {
       activeTab = (mode === 'endpoint') ? 'endpoint' : 'browser';
+      try { localStorage.setItem(ACTIVE_TAB_KEY, activeTab); } catch (e) {}
       if (modeTabsWrap) {
         modeTabsWrap.querySelectorAll('.local-ai-mode-tab').forEach(function (btn) {
           var on = btn.getAttribute('data-ai-mode') === activeTab;
@@ -1932,6 +1939,17 @@
           switchModeTab(btn.getAttribute('data-ai-mode'));
         });
       });
+    }
+    if (activeTab === 'endpoint') {
+      if (modeTabsWrap) {
+        modeTabsWrap.querySelectorAll('.local-ai-mode-tab').forEach(function (btn) {
+          var on = btn.getAttribute('data-ai-mode') === 'endpoint';
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      if (browserPane) browserPane.hidden = true;
+      if (endpointPane) endpointPane.hidden = false;
     }
 
     var modelCardEl = document.getElementById('local-ai-model-card');
@@ -2006,21 +2024,61 @@
     }
 
     if (modelSelect) {
-      if (isMobile) {
+      var restoredModel = '';
+      try { restoredModel = (localStorage.getItem(LAST_MODEL_KEY) || '').trim(); } catch (e) {}
+      var hasRestoredOpt = false;
+      if (restoredModel) {
+        for (var oi = 0; oi < modelSelect.options.length; oi++) {
+          if (modelSelect.options[oi].value === restoredModel) { hasRestoredOpt = true; break; }
+        }
+      }
+      if (hasRestoredOpt) {
+        modelSelect.value = restoredModel;
+      } else if (restoredModel && restoredModel !== '__custom__') {
+        modelSelect.value = '__custom__';
+        if (customRepoInput) customRepoInput.value = restoredModel;
+      } else if (isMobile) {
         modelSelect.value = 'onnx-community/Qwen3-0.6B-ONNX';
       } else if (siteAiCfg.defaultModel && modelSelect.querySelector('option[value="' + siteAiCfg.defaultModel + '"]')) {
         modelSelect.value = siteAiCfg.defaultModel;
       }
+      var persistModelChoice = function () {
+        var v = modelSelect.value;
+        try {
+          if (v === '__custom__') {
+            var cid = customRepoInput ? customRepoInput.value.trim() : '';
+            if (cid) {
+              localStorage.setItem(CUSTOM_REPO_KEY, cid);
+              localStorage.setItem(LAST_MODEL_KEY, cid);
+            } else {
+              localStorage.setItem(LAST_MODEL_KEY, '__custom__');
+            }
+          } else if (v) {
+            localStorage.setItem(LAST_MODEL_KEY, v);
+          }
+        } catch (e) {}
+      };
       var syncCustomRepoVis = function () {
         if (customRepoRow) customRepoRow.hidden = (modelSelect.value !== '__custom__');
         renderModelGuide();
       };
-      modelSelect.addEventListener('change', syncCustomRepoVis);
+      modelSelect.addEventListener('change', function () {
+        persistModelChoice();
+        syncCustomRepoVis();
+      });
+      if (customRepoInput) {
+        customRepoInput.addEventListener('change', persistModelChoice);
+        customRepoInput.addEventListener('blur', persistModelChoice);
+      }
       syncCustomRepoVis();
     }
 
     if (endpointPane) {
       endpointPane.querySelectorAll('.local-api-preset-btn').forEach(function (btn) {
+        if (apiCfg.preset && btn.getAttribute('data-preset') === apiCfg.preset) {
+          endpointPane.querySelectorAll('.local-api-preset-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+        }
         btn.addEventListener('click', function () {
           endpointPane.querySelectorAll('.local-api-preset-btn').forEach(function (b) { b.classList.remove('is-active'); });
           btn.classList.add('is-active');
@@ -2032,6 +2090,14 @@
           saveApiCfg();
         });
       });
+    }
+    if (apiBaseInput) {
+      apiBaseInput.addEventListener('change', saveApiCfg);
+      apiBaseInput.addEventListener('blur', saveApiCfg);
+    }
+    if (apiModelInput) {
+      apiModelInput.addEventListener('change', saveApiCfg);
+      apiModelInput.addEventListener('blur', saveApiCfg);
     }
 
     function normalizeEndpointBase(raw) {
@@ -3122,8 +3188,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.40';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.40';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.43';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.43';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -3290,7 +3356,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.40', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.43', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -3301,7 +3367,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.40', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.43', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -3340,7 +3406,7 @@
             var list = (data && Array.isArray(data.data)) ? data.data : (Array.isArray(data && data.models) ? data.models : []);
             var ids = list.map(function (it) { return it && (it.id || it.name || it.model); }).filter(Boolean);
             if (ids.length) {
-              if (apiModelInput) apiModelInput.value = ids[0];
+              if (apiModelInput && (!apiModelInput.value.trim() || apiModelInput.value.trim() === 'local-model' || ids.indexOf(apiModelInput.value.trim()) === -1)) apiModelInput.value = ids[0];
               saveApiCfg();
               if (apiHintEl) apiHintEl.textContent = '✅ 已探测到 ' + ids.length + ' 个可用模型：' + ids.slice(0, 4).join('、') + (ids.length > 4 ? '…' : '');
             } else if (apiHintEl) {
@@ -3478,6 +3544,8 @@
           messages: messages,
           temperature: Number(effTemp.toFixed(2)),
           top_p: cfg.topP,
+          frequency_penalty: 0.45,
+          presence_penalty: 0.35,
           max_tokens: cfg.maxNewTokens,
           stream: true
         })
@@ -3586,9 +3654,17 @@
     if (clearCacheBtn) clearCacheBtn.addEventListener('click', clearLocalModelCache);
     if (clearCacheBtn2) clearCacheBtn2.addEventListener('click', clearLocalModelCache);
 
+    function sleepToStaticMode() {
+      stopAndUnload();
+      refreshCacheStatus();
+      if (panel) panel.hidden = true;
+      var b = createStreamingBotBubble(true);
+      if (b) b.textContent = SLEEP_LINES[Math.floor(Math.random() * SLEEP_LINES.length)];
+    }
     window.ZEZEZE_LOCAL_AI = {
       isReady: function () { return state === 'ready' && (engineMode === 'endpoint' || !!worker); },
       isLoading: function () { return state === 'loading'; },
+      sleep: sleepToStaticMode,
       clearCache: clearLocalModelCache,
       ask: function (text) {
         if (state !== 'ready') return false;
@@ -3674,6 +3750,7 @@
     var wakeBtn = document.getElementById('wing-wake-btn');
     var wingNewChat = document.getElementById('wing-newchat-btn');
     var wingParams = document.getElementById('wing-params-btn');
+    var wingStaticBtn = document.getElementById('wing-static-btn');
     var mainToggle = document.getElementById('mascot-local-ai-btn');
     var mainPanel = document.getElementById('local-ai-panel');
     var mainParams = document.getElementById('local-ai-params');
@@ -3687,6 +3764,11 @@
     if (wingNewChat) {
       wingNewChat.addEventListener('click', function () {
         if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.newChat) window.ZEZEZE_LOCAL_AI.newChat();
+      });
+    }
+    if (wingStaticBtn) {
+      wingStaticBtn.addEventListener('click', function () {
+        if (window.ZEZEZE_LOCAL_AI && window.ZEZEZE_LOCAL_AI.sleep) window.ZEZEZE_LOCAL_AI.sleep();
       });
     }
     if (wingParams && mainPanel) {
@@ -3786,7 +3868,7 @@
 
 
 
-  // ── V30.40: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
+  // ── V30.43: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
     function runTourInit() {
       var TOUR_KEY = 'zezeze_first_tour_v1';

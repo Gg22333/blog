@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.40）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.43）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.40: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.43: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -503,19 +503,19 @@ self.addEventListener('message', async (ev) => {
 
       const MOOD_STYLE = {
         sweet: {
-          temp: 0.54,
+          temp: 0.72,
           prompt: `当前心情 ${moodVal}/100（甜妹贴贴，好感 ${affLabel}）：语气亲切温柔、开心自然，适度用“呀/～”，但回答网站与常识问题必须清晰准确。`
         },
         normal: {
-          temp: 0.48,
+          temp: 0.70,
           prompt: `当前心情 ${moodVal}/100（元气向导，好感 ${affLabel}）：语气活泼大方、像朋友聊天，回答简洁准确。`
         },
         tsundere: {
-          temp: 0.54,
+          temp: 0.74,
           prompt: `当前心情 ${moodVal}/100（傲娇，好感 ${affLabel}）：嘴上略带一点小傲娇吐槽，但必须认真把正事和常识答准确，不能拒绝回答或攻击对方。`
         },
         angry: {
-          temp: 0.58,
+          temp: 0.76,
           prompt: `当前心情 ${moodVal}/100（气鼓鼓，好感 ${affLabel}）：语气带点委屈或炸毛，可提醒对方点头像摸摸头哄你，但仍要把问题简短答清楚，不骂人。`
         }
       };
@@ -539,8 +539,14 @@ self.addEventListener('message', async (ev) => {
             ? ('\n【站内近况】' + rawSiteCtx.slice(0, 75))
             : ('\n【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】\n' + rawSiteCtx))
         : '';
+      const COMPACT_MOOD_STYLE = {
+        sweet: '甜妹贴贴（温柔黏人开心，带“呀/～”）',
+        normal: '元气向导（活泼大方、像朋友聊天）',
+        tsundere: '傲娇（嘴硬心软带点“哼/才不是”小吐槽，仍认真答正事）',
+        angry: '气鼓鼓（委屈炸毛语气，可让对方点头像摸头哄你，但不骂人）'
+      };
       const moodLine = pTier === 'compact'
-        ? (`\n${ownerTag}心情${moodVal}/100(${moodTier})，好感${affLabel}。`)
+        ? (`\n${ownerTag}当前心情${moodVal}/100，必须严格按【${COMPACT_MOOD_STYLE[moodTier] || COMPACT_MOOD_STYLE.normal}】风格说话，好感${affLabel}。`)
         : ('\n' + ownerTag + moodCfg.prompt);
       const tagRule = siteSyncOn
         ? (pTier === 'compact'
@@ -548,9 +554,23 @@ self.addEventListener('message', async (ev) => {
             : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|arena|works|blog]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
         : '';
       const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + moodLine + tagRule;
-      const effTemp = config.autoTemp ? moodCfg.temp : config.temperature;
+      const baseEffTemp = config.autoTemp ? moodCfg.temp : config.temperature;
+      const effTemp = pTier === 'compact' ? Math.max(0.72, baseEffTemp) : Math.max(0.55, baseEffTemp);
 
-      const prior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
+      const rawPrior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
+      const prior = [];
+      let lastAsstNorm = '';
+      for (const turn of rawPrior) {
+        if (turn.role === 'assistant') {
+          const norm = String(turn.content || '').replace(/[\s\p{P}]+/gu, '');
+          if (norm && norm === lastAsstNorm) {
+            if (prior.length && prior[prior.length - 1].role === 'user') prior.pop();
+            continue;
+          }
+          lastAsstNorm = norm;
+        }
+        prior.push(turn);
+      }
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
@@ -604,11 +624,12 @@ self.addEventListener('message', async (ev) => {
       const genOpts = {
         ...inputs,
         max_new_tokens: config.maxNewTokens,
-        do_sample: effTemp > 0.08,
-        temperature: Math.max(0.08, effTemp),
-        top_k: 20,
-        top_p: config.topP,
-        repetition_penalty: 1.12,
+        do_sample: true,
+        temperature: Math.max(0.55, effTemp),
+        top_k: pTier === 'compact' ? 45 : 32,
+        top_p: Math.max(0.85, config.topP),
+        repetition_penalty: pTier === 'compact' ? 1.26 : 1.18,
+        no_repeat_ngram_size: 4,
         stopping_criteria: stoppingCriteria,
         streamer
       };
@@ -618,10 +639,77 @@ self.addEventListener('message', async (ev) => {
 
       await model.generate(genOpts);
 
+      let cleanReply = stripThinkTags(rawReply);
+      const normText = (s) => String(s || '').replace(/[\s\p{P}]+/gu, '');
+      const normClean = normText(cleanReply);
+      const recentAssts = history.filter((t) => t.role === 'assistant').slice(-3).map((t) => normText(t.content)).filter(Boolean);
+      const isTooSimilar = (a, b) => {
+        if (!a || !b) return false;
+        if (a === b) return true;
+        if (a.length >= 6 && (b.includes(a) || a.includes(b))) return true;
+        let shared = 0;
+        const setB = new Set(b.split(''));
+        for (const ch of a) if (setB.has(ch)) shared += 1;
+        return a.length >= 6 && (shared / Math.max(a.length, b.length)) >= 0.78;
+      };
+      const normPrev = recentAssts.length ? recentAssts[recentAssts.length - 1] : '';
+      const isParrotRepeat = !!(normClean && !stoppingCriteria.interrupted && recentAssts.some((prev) => isTooSimilar(normClean, prev)));
+
+      if (isParrotRepeat) {
+        // 防 0.5B/小模型复读机锁死：剔除复读上下文并提高采样多样性静默重试一次
+        let retryRaw = '';
+        const retryMessages = [
+          { role: 'system', content: dynamicSystem + '\n【防复读】严禁重复上一轮的话，请换一种说法直接回应用户的最新消息。' },
+          { role: 'user', content: userText }
+        ];
+        let retryInputs;
+        try {
+          retryInputs = tokenizer.apply_chat_template(
+            retryMessages,
+            isQwen3
+              ? { add_generation_prompt: true, return_dict: true, enable_thinking: false }
+              : { add_generation_prompt: true, return_dict: true }
+          );
+        } catch (_) {
+          retryInputs = tokenizer.apply_chat_template(retryMessages, { add_generation_prompt: true, return_dict: true });
+        }
+        const retryStreamer = new TextStreamer(tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: true,
+          callback_function: (chunk) => {
+            if (!chunk) return;
+            tokenCount += 1;
+            retryRaw += chunk;
+          }
+        });
+        const retryOpts = {
+          ...retryInputs,
+          max_new_tokens: config.maxNewTokens,
+          do_sample: true,
+          temperature: 0.95,
+          top_k: 50,
+          top_p: 0.94,
+          repetition_penalty: 1.38,
+          no_repeat_ngram_size: 3,
+          stopping_criteria: stoppingCriteria,
+          streamer: retryStreamer
+        };
+        if (genOpts.eos_token_id) retryOpts.eos_token_id = genOpts.eos_token_id;
+        await model.generate(retryOpts);
+        const retryClean = stripThinkTags(retryRaw);
+        const retryNorm = normText(retryClean);
+        if (retryClean && !recentAssts.some((prev) => isTooSimilar(retryNorm, prev))) {
+          rawReply = retryRaw;
+          cleanReply = retryClean;
+        } else {
+          // 若极小模型依旧复读，清空被污染的历史防止下一轮继续锁死
+          history = [];
+        }
+      }
+
       const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
       const actionTag = (msg.siteSync !== false) ? extractActionTag(rawReply) : '';
       const memoryNote = (msg.siteSync !== false) ? extractMemoryNote(rawReply) : '';
-      let cleanReply = stripThinkTags(rawReply);
       if (!cleanReply) cleanReply = '（已停止生成）';
       history.push({ role: 'user', content: userText });
       history.push({ role: 'assistant', content: cleanReply });
