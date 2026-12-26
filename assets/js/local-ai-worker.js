@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.43）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.44）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.43: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.44: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -384,14 +384,15 @@ self.addEventListener('message', async (ev) => {
 
       env.allowLocalModels = false;
       env.useBrowserCache = true;
-      env.remoteHost = msg.mirror ? 'https://hf-mirror.com/' : 'https://huggingface.co/';
-
-      self.postMessage({
-        type: 'status',
-        text: adapter
-          ? `已检测 WebGPU，正在读取分词器：${activeModelId}…`
-          : `未获取到 WebGPU 显卡适配器，正以 CPU (WASM) 模式读取分词器：${activeModelId}…`
-      });
+      const hostList = msg.mirror
+        ? [
+            { name: '国内镜像 (hf-mirror.com)', url: 'https://hf-mirror.com/' },
+            { name: 'HuggingFace 官方源', url: 'https://huggingface.co/' }
+          ]
+        : [
+            { name: 'HuggingFace 官方源', url: 'https://huggingface.co/' },
+            { name: '国内镜像 (hf-mirror.com)', url: 'https://hf-mirror.com/' }
+          ];
 
       const fileProgress = new Map();
       const onProgress = (info) => {
@@ -417,8 +418,31 @@ self.addEventListener('message', async (ev) => {
         }
       };
 
-      tokenizer = await AutoTokenizer.from_pretrained(activeModelId, { progress_callback: onProgress });
-      const loaded = await loadModelWithFallback(activeModelId, candidates, onProgress, () => fileProgress.clear());
+      let loaded = null;
+      let hostErr = null;
+      for (let hi = 0; hi < hostList.length; hi++) {
+        const h = hostList[hi];
+        env.remoteHost = h.url;
+        fileProgress.clear();
+        self.postMessage({
+          type: 'status',
+          text: (hi === 0
+            ? (adapter ? `已检测 WebGPU，正在通过 ${h.name} 读取模型：${activeModelId}…` : `CPU (WASM) 模式，正在通过 ${h.name} 读取模型：${activeModelId}…`)
+            : `主源拉取受阻，已自动切换至 ${h.name} 重试：${activeModelId}…`)
+        });
+        try {
+          tokenizer = await AutoTokenizer.from_pretrained(activeModelId, { progress_callback: onProgress });
+          loaded = await loadModelWithFallback(activeModelId, candidates, onProgress, () => fileProgress.clear());
+          break;
+        } catch (err) {
+          hostErr = err;
+          if (isFatalNoRetryError(err)) throw err;
+        }
+      }
+      if (!loaded) {
+        const rawMsg = hostErr && hostErr.message ? hostErr.message : String(hostErr || 'Failed to fetch');
+        throw new Error(rawMsg + '（说明：浏览器内置模型首次需从 HuggingFace / 国内镜像下载权重到浏览器缓存；如当前网络无法直连，建议切到「🦀 本机引擎 (Ollama / LM Studio)」实现 100% 离线零外网运行）');
+      }
       model = loaded.model;
 
       history = [];

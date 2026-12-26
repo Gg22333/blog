@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.43）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.44）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '30.43';
+  var VERSION = '30.44';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -224,7 +224,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.43 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.44 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -318,11 +318,16 @@
           clearTimeout(timer);
           reject(new Error((ev && ev.message) || '推理线程异常'));
         });
+        var useMirror = true;
+        try {
+          var sm = localStorage.getItem('zezeze_local_ai_mirror_v1');
+          if (sm === '0') useMirror = false;
+        } catch (_) {}
         w.postMessage({
           type: 'load',
           modelId: chosenModel,
-          mirror: true,
-          config: Object.assign({ maxNewTokens: 220, temperature: 0.72 }, getAiCfg())
+          mirror: useMirror,
+          config: Object.assign({ maxNewTokens: 360, temperature: 0.78 }, getAiCfg())
         });
       });
     });
@@ -619,54 +624,100 @@
   }
 
   // =========================================================================
-  // 玩法 2：无限 AI 王权 · 创作基地实验室（works.html）
+  // 玩法 2：AI 自由剧情工坊 · 自定义互动文字冒险（works.html）
+  // 支持自由定义世界观/主角/开局/文风、连续多幕剧情卷轴、分支选项 + 自由行动输入、TTS 朗读与故事导出
   // =========================================================================
-  var CLASSIC_REIGNS_DECK = [
-    { speaker: '🎀 向导娘', title: '深夜算力告警', desc: '本地 4090 风扇发出直升机起飞声，群友都在催你把 1.7B 模型换成更大的版本。', leftText: '强行超频硬扛', rightText: '降档保显卡命', leftDelta: [-14, -6, 12, 10], rightDelta: [14, 6, -6, -4] },
-    { speaker: '🐋 DeepSeek 娘', title: '凌晨三点重构冲动', desc: '你突然觉得首页排版和 Worker 架构还能再优雅 20%，虽然明天还要早起。', leftText: '通宵重构一波', rightText: '写进 TODO 先睡', leftDelta: [-10, 0, 10, 14], rightDelta: [10, 4, -4, -6] },
-    { speaker: '📜 Claude 娘', title: '画廊特展企划', desc: '精选画作已经攒了一批，要不要办一场主题全息图鉴特展？', leftText: '精雕细琢策展', rightText: '先发预告吊胃口', leftDelta: [-8, -10, 16, 8], rightDelta: [4, 4, 6, -4] },
-    { speaker: '✦ Gemini 娘', title: '跨界脑洞提案', desc: '提议把抽卡、演武场和王权小游戏全都接上本地 AI 互相吐槽！', leftText: '全都要直接开工', rightText: '先做最小原型', leftDelta: [-12, -8, 14, 16], rightDelta: [6, 4, 4, 4] },
-    { speaker: '⚡ 运维日志', title: 'CDN 线路突发抽风', desc: '某条静态线路在晚高峰丢包严重，访客反馈打开有点慢。', leftText: '加双源镜像容灾', rightText: '劝大家多刷两次', leftDelta: [-6, -10, 14, 4], rightDelta: [6, 8, -14, 0] },
-    { speaker: '☕ 深夜咖啡机', title: '补给站告急', desc: '咖啡豆见底了，但脑子里正好冒出一段绝佳的动画分镜。', leftText: '先画分镜再说', rightText: '出门买豆补给', leftDelta: [-8, 4, 4, 15], rightDelta: [10, -10, 0, -4] },
-    { speaker: '🎮 试玩访客', title: '神秘热心提意见', desc: '留言墙有人发了 800 字长评，夸了画廊也顺手挑了三个细节毛病。', leftText: '连夜修完致谢', rightText: '点赞收藏排期', leftDelta: [-10, -4, 16, 6], rightDelta: [6, 2, 6, 2] },
-    { speaker: '🎬 短片企划组', title: '480p 样片出炉', desc: 'AI 动画草稿节奏很炸裂，但升 1080p 终版要烧掉不少时长和耐心。', leftText: '直接冲 1080p 终版', rightText: '先打磨分镜细节', leftDelta: [-14, -12, 14, 8], rightDelta: [4, 6, 4, 12] }
-  ];
+  var STORY_PRESETS = {
+    cyber: {
+      label: '🌃 赛博夜城侦探',
+      world: '2099 年霓虹雨夜都市「新星港」，人类记忆可以像光盘一样被提取、贩卖与篡改，巨型财团掌控着云端义体网络。',
+      hero: '私家义体侦探阿泽，嘴硬心软，左眼装着一台老旧的红外扫描仪，随身带着一只爱吐槽的电子猫。',
+      opening: '凌晨两点的酸雨里，一名素未谋面的银发少女冲进你的事务所，把一枚还在发烫的加密记忆芯片塞进你手里，只留下一句「千万别交给治安局」便消失在霓虹巷口。',
+      style: '电影感赛博悬疑、节奏紧凑、多人物对话与伏笔'
+    },
+    fantasy: {
+      label: '⚔️ 异世界冒险公会',
+      world: '浮空大陆「星辉群岛」，魔法与古代机械遗迹并存，冒险者公会悬赏探索每百年才开启一次的「无名高塔」。',
+      hero: '刚升上白银级的独立绘魔师，能把画在卷轴上的器物临时具现化，性格机警又爱贪点小便宜。',
+      opening: '你在公会酒馆接下一张报酬高得离谱的匿名委托，刚拆开火漆信封，一张会自己改写字迹的羊皮地图就浮现在半空，指向今晚午夜开启的旧城密道。',
+      style: '轻小说异世界冒险、画面感强、有伙伴互动与反转'
+    },
+    campus: {
+      label: '🏫 深夜校园怪谈社',
+      world: '临海中学「旧校舍」流传着七大不可思议，每到梅雨季午夜，钟楼指针倒转时就会出现只存在于传闻里的第 13 级台阶。',
+      hero: '怪谈研究社社长，理性派推理控但偏偏体质招奇遇，随身携带一本记录校园传闻的手账和手电筒。',
+      opening: '晚自习后的暴雨夜，你收到一张没有署名的纸条：「美术室石膏像今晚转过头来了，社长快来」。当你推开三楼美术室的门，发现里面只有一盏亮着的台灯和一张刚画了一半的素描。',
+      style: '日式校园悬疑推理、氛围感细腻、悬念层层推进'
+    },
+    studio: {
+      label: '🚀 星穹创作基地',
+      world: '隐藏在云端与现实交界处的「zezeze 个人创作基地」，四位性格迥异的 AI 娘伙伴（向导娘、DeepSeek 娘、Claude 娘、Gemini 娘）在这里协力筹备一场全网轰动的神秘企划。',
+      hero: '创作基地站长 zezeze，左手代码右手画笔，既要管住暴走的 AI 伙伴，又要赶在截止日前完成传说中的终极作品。',
+      opening: '深夜十一点，基地主控台突然弹出一条来自未知访客的加密挑战书：如果在天亮前拿不出能惊艳所有人的新作，全息图鉴里的画作就会全部陷入休眠。',
+      style: '轻松吐槽向日常冒险、角色互动鲜活、脑洞大开'
+    }
+  };
+  var STORY_CFG_KEY = 'zezeze_custom_story_cfg_v1';
 
   function mountInfiniteReigns() {
     var worksSec = document.getElementById('works-sec');
     if (!worksSec || document.getElementById('ze-reigns-sec')) return;
 
     var st = getEngineStatus();
+    var savedStory = safeJsonParse(localStorage.getItem(STORY_CFG_KEY), null) || STORY_PRESETS.cyber;
     var sec = document.createElement('section');
     sec.id = 'ze-reigns-sec';
     sec.className = 'home-sec';
     sec.innerHTML =
       '<div class="wrap">' +
-        '<div class="ze-ai-card">' +
+        '<div class="ze-ai-card ze-story-card">' +
           '<div class="ze-ai-head">' +
             '<div class="ze-ai-title-wrap">' +
-              '<h3 class="ze-ai-title">👑 无限 AI 王权 · 创作基地模拟器</h3>' +
+              '<h3 class="ze-ai-title">📖 AI 自由剧情工坊 · 自定义互动冒险</h3>' +
               '<span class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '">' + escHtml(st.label) + '</span>' +
-              '<span class="ze-ai-badge" id="ze-reigns-turn">第 1 回合</span>' +
+              '<span class="ze-ai-badge" id="ze-reigns-turn">第 1 幕</span>' +
             '</div>' +
             '<div class="ze-ai-personas">' + renderPersonaButtonsHtml() + '</div>' +
           '</div>' +
-          '<div class="ze-ai-actions">' +
-            '<label class="ze-ai-chk"><input type="checkbox" id="ze-reigns-ai-mode"> 🧠 开启 AI 无限事件模式（由本地模型实时续写剧情）</label>' +
-            '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-reigns-ai-once">✨ AI 立即出题</button>' +
-            '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-reigns-reset">🔄 重新执政</button>' +
-          '</div>' +
+
+          '<details class="ze-story-setup" id="ze-story-setup" open>' +
+            '<summary class="ze-story-setup-sum">✍️ 自定义世界观 / 主角 / 开局剧情（点预设可一键填入，也可完全自己写）</summary>' +
+            '<div class="ze-story-presets" id="ze-story-presets">' +
+              Object.keys(STORY_PRESETS).map(function (k) {
+                return '<button type="button" class="ze-story-preset-btn" data-preset="' + k + '">' + STORY_PRESETS[k].label + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="ze-story-grid">' +
+              '<label class="ze-story-field"><span>🌍 世界观 / 故事背景</span><textarea id="ze-st-world" rows="2" placeholder="例如：赛博雨夜都市、魔法学院、古代江湖、末日列车…">' + escHtml(savedStory.world || '') + '</textarea></label>' +
+              '<label class="ze-story-field"><span>🧑 主角身份与性格</span><input type="text" id="ze-st-hero" placeholder="例如：落魄侦探 / 失忆剑士 / 熬夜站长" value="' + escHtml(savedStory.hero || '') + '"></label>' +
+              '<label class="ze-story-field"><span>🎬 开局事件 / 主线目标</span><textarea id="ze-st-opening" rows="2" placeholder="例如：深夜收到一封神秘委托信，推开门发现…">' + escHtml(savedStory.opening || '') + '</textarea></label>' +
+              '<label class="ze-story-field"><span>✒️ 叙事文风与偏好</span><input type="text" id="ze-st-style" placeholder="例如：悬疑电影感 / 热血轻小说 / 幽默吐槽" value="' + escHtml(savedStory.style || '') + '"></label>' +
+            '</div>' +
+            '<div class="ze-ai-actions" style="margin-top:.55rem">' +
+              '<button type="button" class="ze-ai-btn" id="ze-st-start">🎬 按此设定开启新剧情</button>' +
+              '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-ending">🏁 书写大结局</button>' +
+              '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-undo">↩️ 回溯上一幕</button>' +
+              '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-export">📥 导出故事 (.txt)</button>' +
+            '</div>' +
+          '</details>' +
+
           '<div class="ze-reigns-stats" id="ze-reigns-stats"></div>' +
-          '<div class="ze-reigns-stage" id="ze-reigns-stage">' +
-            '<div class="ze-reigns-speaker" id="ze-r-speaker">🎀 向导娘</div>' +
-            '<h4 class="ze-reigns-card-title" id="ze-r-title"></h4>' +
-            '<p class="ze-reigns-card-desc" id="ze-r-desc"></p>' +
-            '<div class="ze-reigns-choices">' +
-              '<button type="button" class="ze-reigns-choice" id="ze-r-left"></button>' +
-              '<button type="button" class="ze-reigns-choice" id="ze-r-right"></button>' +
+
+          '<div class="ze-story-chronicle" id="ze-story-chronicle" aria-live="polite"></div>' +
+
+          '<div class="ze-story-control-box" id="ze-story-controls">' +
+            '<div class="ze-story-choices-label">🎭 选择推进方向，或在下方直接输入任何自定义行动：</div>' +
+            '<div class="ze-story-choices" id="ze-story-choices"></div>' +
+            '<div class="ze-story-custom-row">' +
+              '<input type="text" id="ze-st-action-input" class="ze-story-input" maxlength="160" placeholder="自由输入你的行动、台词或想触发的剧情（如：悄悄绕到后门偷听 / 追问她芯片里藏着什么）…">' +
+              '<button type="button" class="ze-ai-btn" id="ze-st-action-send">✨ 执行行动</button>' +
             '</div>' +
           '</div>' +
-          '<div class="ze-ai-meta"><span id="ze-reigns-log">保持四项指标在 1～99 之间，别让任何一项归零或爆表！</span><span>支持 0.6B 小模型 JSON 校验与无缝兜底</span></div>' +
+
+          '<div class="ze-ai-meta">' +
+            '<span id="ze-reigns-log">💡 提示：如果使用本机 Ollama / LM Studio，可在首页切到「🦀 本机引擎」实现 100% 离线零外网续写长剧情。</span>' +
+            '<span>连续多幕记忆 · 自由输入行动 · 支持本机 TTS 朗读</span>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
@@ -674,188 +725,338 @@
     bindPersonaButtons(sec);
 
     var STAT_META = [
-      { key: 'compute', label: '⚡ 算力' },
-      { key: 'budget', label: '💰 经费' },
-      { key: 'rep', label: '💖 口碑' },
-      { key: 'muse', label: '✨ 灵感' }
+      { key: 'hp', label: '❤️ 状态' },
+      { key: 'san', label: '🧠 理智' },
+      { key: 'bond', label: '🤝 羁绊' },
+      { key: 'prog', label: '🎯 主线进度' }
     ];
-    var stats = [50, 50, 50, 50];
-    var turn = 1;
-    var deckIdx = 0;
-    var lastDecision = '刚接手创作基地';
-    var currentCard = null;
-    var gameOver = false;
+    var stats = [80, 80, 45, 10];
+    var chapters = [];
+    var busy = false;
 
+    var setupEl = sec.querySelector('#ze-story-setup');
+    var worldInput = sec.querySelector('#ze-st-world');
+    var heroInput = sec.querySelector('#ze-st-hero');
+    var openingInput = sec.querySelector('#ze-st-opening');
+    var styleInput = sec.querySelector('#ze-st-style');
+    var startBtn = sec.querySelector('#ze-st-start');
+    var endingBtn = sec.querySelector('#ze-st-ending');
+    var undoBtn = sec.querySelector('#ze-st-undo');
+    var exportBtn = sec.querySelector('#ze-st-export');
     var statsEl = sec.querySelector('#ze-reigns-stats');
     var turnEl = sec.querySelector('#ze-reigns-turn');
-    var speakerEl = sec.querySelector('#ze-r-speaker');
-    var titleEl = sec.querySelector('#ze-r-title');
-    var descEl = sec.querySelector('#ze-r-desc');
-    var leftBtn = sec.querySelector('#ze-r-left');
-    var rightBtn = sec.querySelector('#ze-r-right');
+    var chronicleEl = sec.querySelector('#ze-story-chronicle');
+    var choicesEl = sec.querySelector('#ze-story-choices');
+    var actionInput = sec.querySelector('#ze-st-action-input');
+    var actionSendBtn = sec.querySelector('#ze-st-action-send');
     var logEl = sec.querySelector('#ze-reigns-log');
-    var aiModeChk = sec.querySelector('#ze-reigns-ai-mode');
-    var aiOnceBtn = sec.querySelector('#ze-reigns-ai-once');
-    var resetBtn = sec.querySelector('#ze-reigns-reset');
+
+    function getStoryCfg() {
+      return {
+        world: (worldInput.value || '').trim() || STORY_PRESETS.cyber.world,
+        hero: (heroInput.value || '').trim() || STORY_PRESETS.cyber.hero,
+        opening: (openingInput.value || '').trim() || STORY_PRESETS.cyber.opening,
+        style: (styleInput.value || '').trim() || STORY_PRESETS.cyber.style
+      };
+    }
+
+    function saveStoryCfg() {
+      try { localStorage.setItem(STORY_CFG_KEY, JSON.stringify(getStoryCfg())); } catch (_) {}
+    }
 
     function renderStats() {
       statsEl.innerHTML = STAT_META.map(function (m, idx) {
         var v = Math.max(0, Math.min(100, stats[idx]));
-        var danger = v <= 18 || v >= 84;
+        var danger = idx < 2 && v <= 20;
         return '<div class="ze-rstat">' +
           '<div class="ze-rstat-top"><span>' + m.label + '</span><span>' + v + '</span></div>' +
           '<div class="ze-rstat-bar"><div class="ze-rstat-fill' + (danger ? ' is-danger' : '') + '" style="width:' + v + '%"></div></div>' +
         '</div>';
       }).join('');
-      turnEl.textContent = '第 ' + turn + ' 回合';
+      turnEl.textContent = '第 ' + Math.max(1, chapters.length) + ' 幕';
     }
 
-    function showCard(card, tag) {
-      currentCard = card;
-      speakerEl.textContent = card.speaker + (tag ? ' · ' + tag : '');
-      titleEl.textContent = card.title;
-      descEl.textContent = card.desc;
-      leftBtn.textContent = '👈 ' + card.leftText;
-      rightBtn.textContent = '👉 ' + card.rightText;
-      leftBtn.disabled = false;
-      rightBtn.disabled = false;
+    function setBusy(on) {
+      busy = !!on;
+      startBtn.disabled = busy;
+      endingBtn.disabled = busy || chapters.length === 0;
+      undoBtn.disabled = busy || chapters.length <= 1;
+      actionSendBtn.disabled = busy;
+      actionInput.disabled = busy;
+      choicesEl.querySelectorAll('button').forEach(function (b) { b.disabled = busy; });
     }
 
-    function nextClassicCard() {
-      var c = CLASSIC_REIGNS_DECK[deckIdx % CLASSIC_REIGNS_DECK.length];
-      deckIdx += 1;
-      showCard(c, '经典事件库');
-    }
-
-    function parseAiReignsJson(raw) {
-      var m = String(raw || '').match(/\{[\s\S]*\}/);
-      if (!m) return null;
-      var obj = safeJsonParse(m[0], null);
-      if (!obj || !obj.title || !obj.desc || !obj.leftText || !obj.rightText) return null;
-      function normDelta(arr, fallback) {
-        if (!Array.isArray(arr) || arr.length !== 4) return fallback;
-        return arr.map(function (n) {
-          var v = parseInt(n, 10);
-          if (isNaN(v)) v = 0;
-          return Math.max(-22, Math.min(22, v));
-        });
+    function renderChronicle() {
+      if (!chapters.length) {
+        chronicleEl.innerHTML = '<div class="ze-story-empty">在上方选一个预设或自由写下你的世界观与开局，然后点击 <strong>「🎬 按此设定开启新剧情」</strong>，本地 AI 将为你实时展开连续互动剧情！</div>';
+        choicesEl.innerHTML = '';
+        return;
       }
-      var p = getPersona();
-      return {
-        speaker: String(obj.speaker || (p.icon + ' ' + p.name)).slice(0, 18),
-        title: String(obj.title).slice(0, 22),
-        desc: String(obj.desc).slice(0, 110),
-        leftText: String(obj.leftText).slice(0, 22),
-        rightText: String(obj.rightText).slice(0, 22),
-        leftDelta: normDelta(obj.leftDelta, [-8, -6, 10, 8]),
-        rightDelta: normDelta(obj.rightDelta, [8, 6, -8, -4])
-      };
-    }
+      chronicleEl.innerHTML = chapters.map(function (ch, idx) {
+        var actHtml = ch.action
+          ? '<div class="ze-story-player-act"><span>▶ 你的行动：</span>' + escHtml(ch.action) + '</div>'
+          : '';
+        return '<article class="ze-story-chapter">' +
+          actHtml +
+          '<div class="ze-story-ch-head">' +
+            '<strong>第 ' + ch.num + ' 幕 · ' + escHtml(ch.title || '剧情推进') + '</strong>' +
+            '<div class="ze-story-ch-tools">' +
+              '<span class="ze-story-src">' + escHtml(ch.source || 'AI 导演') + '</span>' +
+              '<button type="button" class="ze-story-tts-btn" data-ch-idx="' + idx + '" title="朗读本幕剧情">🔊 朗读</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ze-story-ch-body">' + escHtml(ch.text).replace(/\n+/g, '<br><br>') + '</div>' +
+        '</article>';
+      }).join('');
 
-    function generateAiCard() {
-      if (gameOver) return;
-      leftBtn.disabled = true;
-      rightBtn.disabled = true;
-      aiOnceBtn.disabled = true;
-      var p = getPersona();
-      logEl.textContent = '🧠 正在让 ' + p.fullName + ' 根据当前四维数值编写新剧情…';
+      chronicleEl.querySelectorAll('.ze-story-tts-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var ci = parseInt(btn.getAttribute('data-ch-idx'), 10);
+          if (chapters[ci]) speak(chapters[ci].text);
+        });
+      });
+      chronicleEl.scrollTop = chronicleEl.scrollHeight;
 
-      var prompt =
-        '你是一个王权风格(Reigns)个人创作基地模拟游戏的剧情生成器。只输出一个严格合法的 JSON 对象，不要输出任何解释或 Markdown 代码块。\n' +
-        '当前第 ' + turn + ' 回合，四维(0-100)：算力=' + stats[0] + '，经费=' + stats[1] + '，口碑=' + stats[2] + '，灵感=' + stats[3] + '。\n' +
-        '上一回合抉择：' + lastDecision + '。\n' +
-        '请按以下 JSON 字段输出一个有趣的新突发事件（中文，每项 delta 在 -18 到 18 之间，有取舍感）：\n' +
-        '{"speaker":"角色名","title":"8字以内标题","desc":"30-60字剧情描述","leftText":"左选项10字内","rightText":"右选项10字内","leftDelta":[算力,经费,口碑,灵感],"rightDelta":[算力,经费,口碑,灵感]}';
-
-      ask({
-        system: p.prompt + ' 必须严格输出纯 JSON 对象。',
-        prompt: prompt,
-        maxTokens: 240,
-        temperature: 0.85,
-        allowBrowserFallback: true,
-        onStatus: function (s) { logEl.textContent = '🧠 ' + s; }
-      }).then(function (res) {
-        aiOnceBtn.disabled = false;
-        if (res.ok) {
-          var parsed = parseAiReignsJson(res.text);
-          if (parsed) {
-            showCard(parsed, 'AI 实时生成');
-            logEl.textContent = '✨ 新事件已由 ' + res.source + ' 实时生成！';
-            return;
-          }
-          logEl.textContent = '⚠️ 模型返回的 JSON 格式略有跑偏，已自动无缝回退到经典事件库（不中断游戏）。';
-        } else {
-          logEl.textContent = '💡 ' + res.error + '，已自动切回经典事件库。';
-        }
-        nextClassicCard();
+      var latest = chapters[chapters.length - 1];
+      var opts = (latest && Array.isArray(latest.choices) && latest.choices.length)
+        ? latest.choices
+        : ['深入调查眼前的线索', '与身边的人物交谈试探', '换一条出人意料的路线'];
+      choicesEl.innerHTML = opts.map(function (c, i) {
+        return '<button type="button" class="ze-reigns-choice ze-story-choice-btn" data-opt="' + escHtml(c) + '">' + (i + 1) + '. ' + escHtml(c) + '</button>';
+      }).join('');
+      choicesEl.querySelectorAll('.ze-story-choice-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          advanceStory(btn.getAttribute('data-opt') || '', false);
+        });
       });
     }
 
-    function checkEnding() {
-      var endings = [
-        ['算力归零：显卡彻底罢工，基地被迫进入纯手绘时代！', '算力爆表：机房功率直冲云霄，整栋楼跳闸了！'],
-        ['经费见底：咖啡豆都买不起，全员被迫喝白开水发电！', '经费爆表：预算多到花不完，你干脆退休环球旅行了！'],
-        ['口碑崩盘：访客全跑去隔壁看猫片，基地门可罗雀！', '口碑封神：全网慕名围观，流量直接把静态页挤爆了！'],
-        ['灵感枯竭：对着空白画布发呆三天，彻底躺平！', '灵感溢出：脑洞开到 100 个新坑，一个都填不完了！']
-      ];
-      for (var i = 0; i < 4; i++) {
-        if (stats[i] <= 0 || stats[i] >= 100) {
-          gameOver = true;
-          var msg = stats[i] <= 0 ? endings[i][0] : endings[i][1];
-          speakerEl.textContent = '🏁 执政结局 · 共坚持 ' + turn + ' 回合';
-          titleEl.textContent = msg;
-          descEl.textContent = '本局最终四维：算力 ' + stats[0] + ' / 经费 ' + stats[1] + ' / 口碑 ' + stats[2] + ' / 灵感 ' + stats[3] + '。点击下方「重新执政」开启新周目！';
-          leftBtn.disabled = true;
-          rightBtn.disabled = true;
-          logEl.textContent = '📜 已将该局传奇结局写入本地访客记忆本，回首页可被向导娘调侃！';
-          appendMemory('王权模拟器坚持了 ' + turn + ' 回合：' + msg.slice(0, 26));
-          return true;
+    function parseStoryResponse(raw, fallbackAction, cfg, isEnding) {
+      var txt = String(raw || '').trim();
+      var m = txt.match(/\{[\s\S]*\}/);
+      var obj = m ? safeJsonParse(m[0], null) : null;
+      if (obj && obj.story && String(obj.story).trim().length >= 20) {
+        var chs = Array.isArray(obj.choices)
+          ? obj.choices.map(function (x) { return String(x || '').trim().slice(0, 34); }).filter(Boolean).slice(0, 3)
+          : [];
+        var delta = [0, 0, 4, isEnding ? 30 : 12];
+        if (Array.isArray(obj.delta) && obj.delta.length === 4) {
+          delta = obj.delta.map(function (n, idx) {
+            var v = parseInt(n, 10);
+            if (isNaN(v)) v = idx === 3 ? 10 : 0;
+            return Math.max(-20, Math.min(25, v));
+          });
         }
+        return {
+          title: String(obj.title || (isEnding ? '终幕结局' : '命运分岔')).trim().slice(0, 20),
+          text: String(obj.story).trim().slice(0, 680),
+          choices: isEnding ? [] : (chs.length >= 2 ? chs : ['顺着新发现继续追查', '先稳住局势暗中观察', '采取大胆的正面行动']),
+          delta: delta
+        };
       }
-      return false;
+      var plain = txt.replace(/^```[\w]*\s*/g, '').replace(/```$/g, '').trim();
+      if (plain.length >= 24) {
+        return {
+          title: isEnding ? '终幕回响' : ('第 ' + (chapters.length + 1) + ' 幕进展'),
+          text: plain.slice(0, 680),
+          choices: isEnding ? [] : ['紧追刚才出现的线索', '与关键人物正面交涉', '另辟蹊径尝试隐藏路线'],
+          delta: [0, 0, 5, isEnding ? 30 : 12]
+        };
+      }
+      return null;
     }
 
-    function applyChoice(side) {
-      if (gameOver || !currentCard) return;
-      var delta = side === 'left' ? currentCard.leftDelta : currentCard.rightDelta;
-      var txt = side === 'left' ? currentCard.leftText : currentCard.rightText;
-      lastDecision = currentCard.title + ' → ' + txt;
-      for (var i = 0; i < 4; i++) {
-        stats[i] = Math.max(0, Math.min(100, stats[i] + (delta[i] || 0)));
+    function buildOfflineFallbackChapter(cfg, playerAction, isEnding) {
+      if (!chapters.length) {
+        return {
+          title: '序幕降临',
+          text: cfg.world + '\n你作为「' + cfg.hero + '」正身处风暴中心。' + cfg.opening + ' 空气中弥漫着山雨欲来的气息，眼前的每一个细节都在催促你做出第一步抉择。',
+          choices: ['立刻近距离检查关键线索', '先暗中观察四周动静再行动', '主动寻找知情人打听内幕'],
+          delta: [0, 0, 5, 10],
+          source: '设定推演（待接入本地 AI）'
+        };
       }
-      turn += 1;
-      renderStats();
-      logEl.textContent = '上回抉择「' + txt + '」：' +
-        STAT_META.map(function (m, idx) {
-          var d = delta[idx] || 0;
-          return d === 0 ? '' : (m.label + (d > 0 ? '+' + d : d));
-        }).filter(Boolean).join(' · ');
+      if (isEnding) {
+        return {
+          title: '自定义终章',
+          text: '顺着你最后的抉择「' + (playerAction || '直面真相') + '」，历经 ' + chapters.length + ' 幕波折后，隐藏在「' + cfg.world.slice(0, 24) + '…」背后的谜团终于尘埃落定。作为「' + cfg.hero.slice(0, 18) + '」，你亲手写下了属于自己的结局。',
+          choices: [],
+          delta: [10, 10, 15, 100],
+          source: '终章归档'
+        };
+      }
+      return {
+        title: '新的转折',
+        text: '你决定「' + playerAction + '」。这个举动打破了原本微妙的平衡——远处的局势随之发生变化，一条意料之外的新线索浮出水面，但也引来了未知目光的注视。（连接首页「本机引擎」或成功加载浏览器模型后，此处将由大模型实时续写丰富对白与伏笔）',
+        choices: ['趁热打铁继续深入', '先撤回安全处整理情报', '反将一军试探暗中盯梢者'],
+        delta: [-4, 2, 6, 14],
+        source: '离线推演兜底'
+      };
+    }
 
-      if (checkEnding()) return;
-      if (aiModeChk && aiModeChk.checked) {
-        generateAiCard();
+    function advanceStory(playerAction, isEnding) {
+      if (busy) return;
+      var cfg = getStoryCfg();
+      saveStoryCfg();
+      setBusy(true);
+      var p = getPersona();
+      var nextNum = chapters.length + 1;
+      var recentRecap = chapters.slice(-3).map(function (c) {
+        return '【第' + c.num + '幕·' + c.title + '】' + (c.action ? ('玩家行动：' + c.action + '。') : '') + c.text.slice(0, 160);
+      }).join('\n');
+
+      logEl.textContent = '🧠 正在让 ' + p.fullName + ' 续写第 ' + nextNum + ' 幕剧情…';
+
+      var prompt =
+        '你是一位擅长互动文字冒险(TRPG/AVG)的金牌编剧，请严格根据玩家自定义设定续写连贯、有场景描写、有人物对话、有悬念伏笔的中文剧情。\n' +
+        '【世界观】' + cfg.world + '\n' +
+        '【主角】' + cfg.hero + '\n' +
+        '【开局主线】' + cfg.opening + '\n' +
+        '【文风】' + cfg.style + '\n' +
+        (recentRecap ? ('【前情提要】\n' + recentRecap + '\n') : '【当前是第 1 幕开篇】请直接展开生动开局。\n') +
+        (playerAction ? ('【玩家本幕行动】' + playerAction + '\n') : '') +
+        (isEnding
+          ? '【任务】请为整部故事写一段荡气回肠、呼应前文的完整大结局（150-260字），只输出 JSON：{"title":"结局标题","story":"完整结局正文","choices":[],"delta":[0,0,10,30]}'
+          : '【任务】紧密承接玩家行动续写第 ' + nextNum + ' 幕（120-220字，必须有具体细节或对话，严禁空洞套话），并给出 3 个截然不同的下一步选项。只输出 JSON：{"title":"6字内幕名","story":"120-220字剧情正文","choices":["选项1","选项2","选项3"],"delta":[状态变化,理智变化,羁绊变化,进度变化]}');
+
+      ask({
+        system: p.prompt + ' 你现在担任互动剧情导演，请紧扣玩家的世界观和行动续写真正有画面感与前因后果的连续剧情，优先输出合法 JSON。',
+        prompt: prompt,
+        maxTokens: 380,
+        temperature: 0.82,
+        allowBrowserFallback: true,
+        onStatus: function (s) { logEl.textContent = '🧠 ' + s; }
+      }).then(function (res) {
+        var parsed = res.ok ? parseStoryResponse(res.text, playerAction, cfg, isEnding) : null;
+        var chData = parsed || buildOfflineFallbackChapter(cfg, playerAction, isEnding);
+        var srcLabel = parsed ? (res.source || '本地 AI') : '离线推演兜底';
+        var prevStats = stats.slice();
+        for (var i = 0; i < 4; i++) {
+          stats[i] = Math.max(0, Math.min(100, stats[i] + (chData.delta[i] || 0)));
+        }
+        chapters.push({
+          num: nextNum,
+          action: playerAction || '',
+          title: chData.title,
+          text: chData.text,
+          choices: chData.choices,
+          delta: chData.delta,
+          prevStats: prevStats,
+          source: srcLabel
+        });
+        renderStats();
+        renderChronicle();
+        if (setupEl && chapters.length === 1) setupEl.open = false;
+        if (isEnding) {
+          logEl.textContent = '🏁 大结局已生成！你可以点「📥 导出故事」保存全文，或修改上方设定开启新剧本。';
+          appendMemory('在剧情工坊完成了 ' + chapters.length + ' 幕故事《' + chData.title + '》');
+        } else if (parsed) {
+          logEl.textContent = '✨ 第 ' + nextNum + ' 幕已由 ' + srcLabel + ' 续写完成！继续点选分支或在下方自由输入行动。';
+        } else {
+          logEl.textContent = '⚠️ ' + (res.error || '本地 AI 未就绪') + ' — 已按你的设定自动推演本幕（想体验纯离线长剧情可在首页接入本机 Ollama / LM Studio）。';
+        }
+        setBusy(false);
+      });
+    }
+
+    sec.querySelectorAll('.ze-story-preset-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.getAttribute('data-preset');
+        var pr = STORY_PRESETS[k];
+        if (!pr) return;
+        worldInput.value = pr.world;
+        heroInput.value = pr.hero;
+        openingInput.value = pr.opening;
+        styleInput.value = pr.style;
+        saveStoryCfg();
+        logEl.textContent = '📋 已填入「' + pr.label + '」模板，你可以自由修改任意字句，然后点「🎬 按此设定开启新剧情」！';
+      });
+    });
+
+    [worldInput, heroInput, openingInput, styleInput].forEach(function (el) {
+      el.addEventListener('change', saveStoryCfg);
+    });
+
+    startBtn.addEventListener('click', function () {
+      stats = [80, 80, 45, 10];
+      chapters = [];
+      renderStats();
+      advanceStory('', false);
+    });
+
+    endingBtn.addEventListener('click', function () {
+      if (!chapters.length) return;
+      var act = (actionInput.value || '').trim();
+      actionInput.value = '';
+      advanceStory(act || '走向最终决断，揭开一切真相', true);
+    });
+
+    undoBtn.addEventListener('click', function () {
+      if (chapters.length <= 1 || busy) return;
+      var popped = chapters.pop();
+      if (popped && Array.isArray(popped.prevStats)) stats = popped.prevStats.slice();
+      renderStats();
+      renderChronicle();
+      setBusy(false);
+      logEl.textContent = '↩️ 已回溯到第 ' + chapters.length + ' 幕，你可以重新做出不同的选择或输入新行动。';
+    });
+
+    exportBtn.addEventListener('click', function () {
+      if (!chapters.length) {
+        logEl.textContent = '⚠️ 还没有已生成的剧情幕数，请先开启一段剧情再导出。';
+        return;
+      }
+      var cfg = getStoryCfg();
+      var out = [
+        '《zezeze AI 自由剧情工坊 · 存档》',
+        '世界观：' + cfg.world,
+        '主角：' + cfg.hero,
+        '文风：' + cfg.style,
+        '========================================',
+        ''
+      ];
+      chapters.forEach(function (ch) {
+        out.push('【第 ' + ch.num + ' 幕 · ' + ch.title + '】');
+        if (ch.action) out.push('▶ 你的行动：' + ch.action);
+        out.push(ch.text);
+        out.push('');
+      });
+      var blob = new Blob([out.join('\n')], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'zezeze-story-' + Date.now() + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+      logEl.textContent = '📥 已将全部 ' + chapters.length + ' 幕剧情导出为 .txt 故事文本！';
+    });
+
+    function submitCustomAction() {
+      var act = (actionInput.value || '').trim();
+      if (!act) {
+        actionInput.focus();
+        return;
+      }
+      actionInput.value = '';
+      if (!chapters.length) {
+        openingInput.value = (openingInput.value.trim() ? openingInput.value.trim() + '；' : '') + act;
+        advanceStory('', false);
       } else {
-        nextClassicCard();
+        advanceStory(act, false);
       }
     }
 
-    function resetGame() {
-      stats = [50, 50, 50, 50];
-      turn = 1;
-      gameOver = false;
-      lastDecision = '重新执政创作基地';
-      renderStats();
-      logEl.textContent = '新周目已开启！勾选「AI 无限事件模式」即可让本地模型实时续写无限剧情。';
-      nextClassicCard();
-    }
-
-    leftBtn.addEventListener('click', function () { applyChoice('left'); });
-    rightBtn.addEventListener('click', function () { applyChoice('right'); });
-    aiOnceBtn.addEventListener('click', generateAiCard);
-    resetBtn.addEventListener('click', resetGame);
+    actionSendBtn.addEventListener('click', submitCustomAction);
+    actionInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        submitCustomAction();
+      }
+    });
 
     renderStats();
-    nextClassicCard();
+    renderChronicle();
+    setBusy(false);
   }
 
   // =========================================================================
@@ -1069,7 +1270,7 @@
 
 
   // =========================================================================
-  // V30.43：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.44：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';

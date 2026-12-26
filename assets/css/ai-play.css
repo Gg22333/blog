@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动玩法样式（V30.43）
+/* zezeze · 跨页本地 AI 联动玩法样式（V30.44）
    覆盖演武场毒舌解说、无限 AI 王权实验室、画廊灯箱 AI 策展点评与博客四娘圆桌 */
 
 .ze-ai-card {
@@ -383,7 +383,7 @@ html[data-theme="light"] .ze-lb-ai-wrap {
   }
 }
 
-/* ── V30.43 全站本地 AI 引擎与缓存一键体检弹窗 & 跨页记忆闭环提示 ── */
+/* ── V30.44 全站本地 AI 引擎与缓存一键体检弹窗 & 跨页记忆闭环提示 ── */
 .ze-diag-backdrop {
   position: fixed;
   inset: 0;
@@ -507,4 +507,176 @@ html[data-theme="light"] .ze-ai-mem-toast {
   .ze-diag-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── V30.44 AI 自由剧情工坊样式（暗亮双主题自适应） ── */
+.ze-story-setup {
+  margin: .75rem 0;
+  padding: .75rem .9rem;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, .22);
+  background: rgba(15, 23, 42, .45);
+}
+html[data-theme="light"] .ze-story-setup {
+  background: rgba(248, 250, 252, .85);
+  border-color: rgba(15, 23, 42, .14);
+}
+.ze-story-setup-sum {
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 700;
+  list-style: none;
+  user-select: none;
+}
+.ze-story-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .65rem 0 .6rem;
+}
+.ze-story-preset-btn {
+  padding: .28rem .68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, .38);
+  background: rgba(168, 85, 247, .12);
+  color: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .14s ease, background .15s ease;
+}
+.ze-story-preset-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(168, 85, 247, .24);
+}
+.ze-story-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: .6rem;
+}
+.ze-story-field {
+  display: flex;
+  flex-direction: column;
+  gap: .28rem;
+  font-size: .76rem;
+  font-weight: 600;
+}
+.ze-story-field input,
+.ze-story-field textarea,
+.ze-story-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .5rem .68rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, .28);
+  background: rgba(2, 6, 23, .55);
+  color: inherit;
+  font-family: inherit;
+  font-size: .82rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+html[data-theme="light"] .ze-story-field input,
+html[data-theme="light"] .ze-story-field textarea,
+html[data-theme="light"] .ze-story-input {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, .18);
+}
+.ze-story-chronicle {
+  max-height: 440px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin: .85rem 0;
+  padding: .8rem;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, .18);
+  background: rgba(2, 6, 23, .38);
+}
+html[data-theme="light"] .ze-story-chronicle {
+  background: rgba(241, 245, 249, .8);
+  border-color: rgba(15, 23, 42, .12);
+}
+.ze-story-empty {
+  padding: 1.4rem .9rem;
+  text-align: center;
+  font-size: .86rem;
+  opacity: .86;
+  line-height: 1.65;
+}
+.ze-story-chapter {
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, .16);
+  background: rgba(15, 23, 42, .62);
+}
+html[data-theme="light"] .ze-story-chapter {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, .1);
+}
+.ze-story-player-act {
+  margin-bottom: .5rem;
+  padding: .35rem .65rem;
+  border-radius: 8px;
+  background: rgba(168, 85, 247, .14);
+  border-left: 3px solid #a855f7;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.ze-story-ch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: .45rem;
+  font-size: .86rem;
+}
+.ze-story-ch-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.ze-story-src {
+  font-size: .7rem;
+  opacity: .72;
+}
+.ze-story-tts-btn {
+  padding: .16rem .5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, .35);
+  background: rgba(56, 189, 248, .12);
+  color: inherit;
+  font-size: .72rem;
+  cursor: pointer;
+}
+.ze-story-ch-body {
+  font-size: .88rem;
+  line-height: 1.75;
+  letter-spacing: .01em;
+}
+.ze-story-control-box {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+.ze-story-choices-label {
+  font-size: .78rem;
+  opacity: .82;
+}
+.ze-story-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: .5rem;
+}
+.ze-story-custom-row {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+.ze-story-custom-row .ze-story-input {
+  flex: 1;
+  min-width: 0;
 }

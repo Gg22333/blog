@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.43: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.44: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1878,6 +1878,16 @@
     var engineMode = 'browser'; // browser | endpoint
     var ACTIVE_TAB_KEY = 'zezeze_local_ai_tab_v1';
     var LAST_MODEL_KEY = 'zezeze_last_browser_model';
+    var MIRROR_KEY = 'zezeze_local_ai_mirror_v1';
+    if (mirrorChk) {
+      try {
+        var savedMir = localStorage.getItem(MIRROR_KEY);
+        if (savedMir === '0' || savedMir === '1') mirrorChk.checked = (savedMir === '1');
+      } catch (e) {}
+      mirrorChk.addEventListener('change', function () {
+        try { localStorage.setItem(MIRROR_KEY, mirrorChk.checked ? '1' : '0'); } catch (e) {}
+      });
+    }
     var activeTab = 'browser';
     try {
       var savedTab = localStorage.getItem(ACTIVE_TAB_KEY);
@@ -3188,8 +3198,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.43';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.43';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.44';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.44';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -3356,7 +3366,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.43', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.44', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -3367,7 +3377,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.43', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.44', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -3868,7 +3878,7 @@
 
 
 
-  // ── V30.43: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
+  // ── V30.44: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
     function runTourInit() {
       var TOUR_KEY = 'zezeze_first_tour_v1';
