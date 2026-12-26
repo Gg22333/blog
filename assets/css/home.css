@@ -4347,7 +4347,7 @@ html[data-theme="light"] .home-hero-grid > div:first-child::before {
   color: #5b21b6;
 }
 
-/* V30.35: 自定义毛玻璃角色切换浮层 + 全站原生 select/option 暗亮双主题配色修复 */
+/* V30.38: 自定义毛玻璃角色切换浮层 + 全站原生 select/option 暗亮双主题配色修复 */
 .local-ai-select,
 .local-ai-qb-select {
   color-scheme: dark;

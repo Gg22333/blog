@@ -1190,6 +1190,7 @@
       cf.lastArenaResult = Object.assign({ outcome: outcome, stake: stake, payout: payout, ts: Date.now() }, extra || {});
       cf.lastArenaAck = (outcome === 'watch');
       localStorage.setItem('zezeze_cross_flags', JSON.stringify(cf));
+      try { window.dispatchEvent(new CustomEvent('zezeze:arena-finished', { detail: cf.lastArenaResult })); } catch (e2) {}
     } catch (e) {}
   }
   function collectEvidenceV27(evId, label) {

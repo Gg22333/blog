@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.35: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.38: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1766,6 +1766,7 @@
     var pctText = document.getElementById('local-ai-pct');
     var abortLoadBtn = document.getElementById('local-ai-abort-load-btn');
     var loadWatchdog = null;
+    var workerBlobUrl = '';
     var activeRow = document.getElementById('local-ai-active-row');
     var liveTip = document.getElementById('local-ai-live-tip');
     var newChatBtn = document.getElementById('local-ai-newchat-btn');
@@ -2987,6 +2988,10 @@
         try { worker.terminate(); } catch (e) {}
         worker = null;
       }
+      if (workerBlobUrl) {
+        try { URL.revokeObjectURL(workerBlobUrl); } catch (e) {}
+        workerBlobUrl = '';
+      }
       if (endpointAbortCtrl) {
         try { endpointAbortCtrl.abort(); } catch (e) {}
         endpointAbortCtrl = null;
@@ -3060,55 +3065,95 @@
         showEnvAlert('', false);
         if (noticeBoxEl) noticeBoxEl.hidden = true;
         if (descEl) descEl.hidden = true;
-        if (statusText) statusText.textContent = '正在启动独立 Web Worker 推理线程…';
+        if (statusText) statusText.textContent = '正在拉取本地推理线程脚本…';
         if (progFill) progFill.style.width = '4%';
         if (pctText) pctText.textContent = '4%';
 
-        try {
-          worker = new Worker('assets/js/local-ai-worker.js?v=30.35', { type: 'module' });
-        } catch (err) {
-          stopAndUnload();
-          setBadge('启动失败', false);
-          showEnvAlert('❌ 无法启动本地 AI 线程：' + (err && err.message ? err.message : String(err)), true);
-          return;
+        function fetchTextWithTimeout(url, ms) {
+          var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+          var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, ms) : null;
+          return fetch(url, ctrl ? { signal: ctrl.signal, cache: 'force-cache' } : { cache: 'force-cache' })
+            .then(function (r) {
+              if (tid) clearTimeout(tid);
+              if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+              return r.text();
+            }, function (err) {
+              if (tid) clearTimeout(tid);
+              throw err;
+            });
         }
 
-        worker.addEventListener('error', function (ev) {
-          var errMsg = (ev && ev.message) ? ev.message : '推理线程脚本加载异常（可能是 CDN 被拦截或缓存损坏）';
-          stopAndUnload();
-          setBadge('线程启动失败', false);
-          showEnvAlert('❌ 本地 AI 线程异常：' + errMsg + '。请点 Ctrl+F5 强制刷新页面，或检查网络是否能访问 jsDelivr/UNPKG。', true);
-        });
-        worker.addEventListener('messageerror', function () {
-          stopAndUnload();
-          setBadge('通信异常', false);
-          showEnvAlert('❌ 本地 AI 线程消息解析失败，请重试。', true);
-        });
-        if (loadWatchdog) clearTimeout(loadWatchdog);
-        loadWatchdog = setTimeout(function () {
-          if (state === 'loading') {
-            stopAndUnload();
-            setBadge('连接超时', false);
-            showEnvAlert('⏱️ 启动推理引擎超过 25 秒无响应（通常是浏览器未能连上推理库 CDN，或被代理/防火墙拦截）。请重试，或切到右侧「🦀 本机引擎」直连本机模型。', true);
-          }
-        }, 25000);
+        function resolveWorkerCode() {
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.38';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.38';
+          var cacheHit = (typeof caches !== 'undefined' && caches.match)
+            ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
+            : Promise.resolve(null);
+          return cacheHit.then(function (code) {
+            if (code && code.indexOf('worker_booted') !== -1) return { code: code, source: '本地缓存' };
+            return fetchTextWithTimeout(relUrl, 6000)
+              .then(function (txt) { return { code: txt, source: '主站' }; })
+              .catch(function () {
+                if (state === 'loading' && statusText) statusText.textContent = '主站线程脚本响应较慢，正自动切换 Cloudflare 镜像…';
+                return fetchTextWithTimeout(mirrorUrl, 8000)
+                  .then(function (txt) { return { code: txt, source: 'Cloudflare 镜像' }; });
+              });
+          });
+        }
 
-        worker.addEventListener('message', function (ev) {
-          var d = ev.data || {};
-          if (d.type === 'worker_booted') {
-            if (progFill) progFill.style.width = '8%';
-            if (pctText) pctText.textContent = '8%';
-            if (statusText) statusText.textContent = '推理线程已启动，正在连接引擎 CDN…';
-            if (loadWatchdog) clearTimeout(loadWatchdog);
-            loadWatchdog = setTimeout(function () {
-              if (state === 'loading') {
-                stopAndUnload();
-                setBadge('引擎拉取超时', false);
-                showEnvAlert('⏱️ 拉取 Transformers.js 引擎超过 35 秒无响应（3 个 CDN 均被拦截或网络超时）。请检查代理/网络，或直接切到「🦀 本机引擎 (Rust/Ollama)」。', true);
-              }
-            }, 35000);
+        function attachAndStartWorker(w, srcLabel) {
+          if (state !== 'loading') {
+            try { w.terminate(); } catch (_) {}
             return;
           }
+          worker = w;
+          var workerBooted = false;
+          if (statusText) statusText.textContent = '线程脚本已就绪（' + srcLabel + '），正在唤醒独立线程…';
+          if (progFill) progFill.style.width = '6%';
+          if (pctText) pctText.textContent = '6%';
+
+          worker.addEventListener('error', function (ev) {
+            var errMsg = (ev && ev.message) ? ev.message : '推理线程脚本加载异常（可能是 CDN 被拦截或缓存损坏）';
+            stopAndUnload();
+            setBadge('线程启动失败', false);
+            showEnvAlert('❌ 本地 AI 线程异常：' + errMsg + '。请点 Ctrl+F5 强制刷新页面，或检查网络是否能访问 jsDelivr/UNPKG。', true);
+          });
+          worker.addEventListener('messageerror', function () {
+            stopAndUnload();
+            setBadge('通信异常', false);
+            showEnvAlert('❌ 本地 AI 线程消息解析失败，请重试。', true);
+          });
+          if (loadWatchdog) clearTimeout(loadWatchdog);
+          loadWatchdog = setTimeout(function () {
+            if (state === 'loading') {
+              stopAndUnload();
+              setBadge('连接超时', false);
+              showEnvAlert('⏱️ 推理线程唤醒超时（来源：' + srcLabel + '）。请按 Ctrl+F5 强刷后重试，或切到右侧「🦀 本机引擎」直连本机模型。', true);
+            }
+          }, 18000);
+
+          worker.addEventListener('message', function (ev) {
+            var d = ev.data || {};
+            if (d.type === 'worker_booted') {
+              if (workerBooted) return;
+              workerBooted = true;
+              if (workerBlobUrl) {
+                try { URL.revokeObjectURL(workerBlobUrl); } catch (_) {}
+                workerBlobUrl = '';
+              }
+              if (progFill) progFill.style.width = '8%';
+              if (pctText) pctText.textContent = '8%';
+              if (statusText) statusText.textContent = '推理线程已启动，正在连接引擎 CDN…';
+              if (loadWatchdog) clearTimeout(loadWatchdog);
+              loadWatchdog = setTimeout(function () {
+                if (state === 'loading') {
+                  stopAndUnload();
+                  setBadge('引擎拉取超时', false);
+                  showEnvAlert('⏱️ 拉取 Transformers.js 引擎超过 45 秒无响应（4 个 CDN 均被拦截或网络超时）。请检查代理/网络，或直接切到「🦀 本机引擎 (Rust/Ollama)」。', true);
+                }
+              }, 45000);
+              return;
+            }
           if (d.type === 'progress' || d.type === 'ready' || d.type === 'error') {
             if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
           }
@@ -3122,6 +3167,7 @@
           } else if (d.type === 'ready') {
             state = 'ready';
             currentLoadedModelId = d.model || chosenModel;
+            try { localStorage.setItem('zezeze_last_browser_model', currentLoadedModelId); } catch (_) {}
             if (progFill) progFill.style.width = '100%';
             if (pctText) pctText.textContent = '100%';
             if (progWrap) progWrap.hidden = true;
@@ -3189,11 +3235,41 @@
           }
         });
 
-        worker.postMessage({
-          type: 'load',
-          modelId: chosenModel,
-          mirror: !!(mirrorChk && mirrorChk.checked),
-          config: Object.assign({}, cfg)
+          worker.postMessage({
+            type: 'load',
+            modelId: chosenModel,
+            mirror: !!(mirrorChk && mirrorChk.checked),
+            config: Object.assign({}, cfg)
+          });
+        }
+
+        resolveWorkerCode().then(function (res) {
+          if (state !== 'loading') return;
+          try {
+            var blob = new Blob([res.code], { type: 'text/javascript' });
+            workerBlobUrl = URL.createObjectURL(blob);
+            var w = new Worker(workerBlobUrl, { type: 'module' });
+            attachAndStartWorker(w, res.source);
+          } catch (blobErr) {
+            try {
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.38', { type: 'module' });
+              attachAndStartWorker(wDirect, '直连回退');
+            } catch (err) {
+              stopAndUnload();
+              setBadge('启动失败', false);
+              showEnvAlert('❌ 无法启动本地 AI 线程：' + (err && err.message ? err.message : String(err)), true);
+            }
+          }
+        }).catch(function (fetchErr) {
+          if (state !== 'loading') return;
+          try {
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.38', { type: 'module' });
+            attachAndStartWorker(wFallback, '直连兜底');
+          } catch (err) {
+            stopAndUnload();
+            setBadge('脚本拉取失败', false);
+            showEnvAlert('❌ 无法获取推理线程脚本（主站与镜像均超时：' + (fetchErr && fetchErr.message ? fetchErr.message : '网络异常') + '）。请检查网络或切到「🦀 本机引擎」。', true);
+          }
         });
       });
     }
@@ -3672,7 +3748,7 @@
 
 
 
-  // ── V30.35: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.38: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
   (function initFirstVisitSpotlightTour() {
     var TOUR_KEY = 'zezeze_first_tour_v1';
     var overlay = document.getElementById('ze-spotlight-overlay');

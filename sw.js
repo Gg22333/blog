@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v30.35';
+const CACHE_NAME = 'zezeze-night-gallery-v30.38';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,21 +9,23 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=30.35',
-  './assets/css/core.css?v=30.35',
-  './assets/css/universe.css?v=30.35',
-  './assets/css/v28-studio.css?v=30.35',
-  './assets/js/site-data.js?v=30.35',
-  './assets/js/home.js?v=30.35',
-  './assets/js/core-engine.js?v=30.35',
-  './assets/js/gallery-arcade.js?v=30.35',
-  './assets/js/experience-suite.js?v=30.35',
-  './assets/js/universe.js?v=30.35',
-  './assets/js/v18-voyage.js?v=30.35',
-  './assets/js/mascot-copilot.js?v=30.35',
-  './assets/js/terminal-os.js?v=30.35',
-  './assets/js/v28-studio.js?v=30.35',
-  './assets/js/local-ai-worker.js?v=30.35',
+  './assets/css/home.css?v=30.38',
+  './assets/css/core.css?v=30.38',
+  './assets/css/universe.css?v=30.38',
+  './assets/css/v28-studio.css?v=30.38',
+  './assets/css/ai-play.css?v=30.38',
+  './assets/js/site-data.js?v=30.38',
+  './assets/js/home.js?v=30.38',
+  './assets/js/core-engine.js?v=30.38',
+  './assets/js/gallery-arcade.js?v=30.38',
+  './assets/js/experience-suite.js?v=30.38',
+  './assets/js/universe.js?v=30.38',
+  './assets/js/v18-voyage.js?v=30.38',
+  './assets/js/mascot-copilot.js?v=30.38',
+  './assets/js/terminal-os.js?v=30.38',
+  './assets/js/v28-studio.js?v=30.38',
+  './assets/js/local-ai-worker.js?v=30.38',
+  './assets/js/local-ai-bridge.js?v=30.38',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -38,11 +40,19 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
-        CORE_ASSETS.map((url) =>
-          fetch(new Request(url, { cache: 'reload' }))
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null)
-        )
+        CORE_ASSETS.map((url) => {
+          const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
+          return fetch(new Request(url, ctrl ? { cache: 'reload', signal: ctrl.signal } : { cache: 'reload' }))
+            .then((res) => {
+              if (tid) clearTimeout(tid);
+              return res && res.ok ? cache.put(url, res) : null;
+            })
+            .catch(() => {
+              if (tid) clearTimeout(tid);
+              return null;
+            });
+        })
       )
     )
   );

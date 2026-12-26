@@ -2490,6 +2490,7 @@
     lb.querySelector('#lightbox-cap').textContent = item.title;
     lb.querySelector('#lightbox-desc').textContent = item.desc || '';
     lb.querySelector('#lightbox-counter').textContent = (lbCur + 1) + ' / ' + lbItems.length;
+    try { window.dispatchEvent(new CustomEvent('zezeze:lightbox-show', { detail: item })); } catch (_) {}
 
     var pinBtn = lb.querySelector('#lb-pin-btn');
     if (pinBtn) {
