@@ -941,7 +941,7 @@
           }
         ],
         logs: [
-          { date: 'V30.55', text: '全站自动热更新机制（免手动强刷）：在 site-data.js 中为全站统一注册 Service Worker（updateViaCache: none），进站及切回标签页自动检测新版，检测到新版本接管后自动无感刷新一次；sw.js 对 HTML 文档启用 cache: no-cache 穿透 GitHub Pages 10 分钟 HTTP 缓存。' },
+          { date: 'V30.56', text: '全站自动热更新机制（免手动强刷）：在 site-data.js 中为全站统一注册 Service Worker（updateViaCache: none），进站及切回标签页自动检测新版，检测到新版本接管后自动无感刷新一次；sw.js 对 HTML 文档启用 cache: no-cache 穿透 GitHub Pages 10 分钟 HTTP 缓存。' },
           { date: 'V30.53', text: '修复站长模式退出不彻底与长期记忆净化：1) 修复曾登录过 admin.html 时按 Ctrl+Shift+O 退出站长模式后 isOwnerMode 仍误判为管理员导致金色站长面板残留的 Bug；2) 停止将演武场单局胜负战报写入长期记忆本并自动过滤历史战报噪音，让长期记忆只保留真正持久的个人偏好与剧情成果。' },
           { date: 'V30.52', text: '四项体验与稳定性集中修复：1) 修复右翼「大脑状态」硬编码显示 Qwen2.5-0.5B 导致与实际加载模型不一致的问题；2) 强制修复管理员专属 AI 对话区被 CSS display:flex 覆盖导致普通访客可见的漏洞；3) 优化本机 TTS 选项文案并内置免费下载/一键启动命令指引；4) Qwen3 在 WebGPU 上优先采用更稳定的 q4 精度、精简小模型首轮预热长度并新增原始 token 级心跳，解决首字卡死与超时。' },
           { date: 'V30.51', text: '修复子页面浏览器本地 AI 答非所问的协议不匹配 Bug：local-ai-bridge.js 改为正确传递 text 与 systemOverride，local-ai-worker.js 新增独立任务模式（演武场赛后毒舌解说、AI 自由剧情工坊、画廊策展锐评、随笔伴读均严格按各自页面任务提示词作答，不再串台到首页向导娘闲聊模板，并正确读取 done.text 与 gen_error）。' },

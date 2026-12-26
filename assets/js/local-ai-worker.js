@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.55）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.56）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.55: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.56: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -69,6 +69,114 @@ let stoppingCriteria = null;
   } catch (_) {}
 })();
 
+// V30.56: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
+// 解决大模型下到 99%/100% 后因 HTTP/2 断流或 ort-wasm 默认直连 cdn.jsdelivr.net 导致的 Failed to fetch
+let lastFailedFetchInfo = '';
+(function installResilientFetch() {
+  try {
+    if (typeof self === 'undefined' || typeof self.fetch !== 'function' || self.fetch.__zeResilient) return;
+    const origFetch = self.fetch.bind(self);
+    const CDN_HOSTS = ['https://fastly.jsdelivr.net', 'https://cdn.jsdelivr.net', 'https://unpkg.com'];
+
+    function getAltUrls(url) {
+      const alts = [url];
+      // 1) jsDelivr / UNPKG 的 ONNX Runtime wasm/mjs 自动多 CDN 互备
+      for (const h of CDN_HOSTS) {
+        if (url.startsWith(h + '/npm/')) {
+          const rest = url.slice(h.length);
+          for (const other of CDN_HOSTS) {
+            if (other !== h) {
+              if (other === 'https://unpkg.com') {
+                alts.push(other + rest.replace(/^\/npm\//, '/'));
+              } else {
+                alts.push(other + rest);
+              }
+            }
+          }
+          break;
+        } else if (h === 'https://unpkg.com' && url.startsWith(h + '/')) {
+          const rest = url.slice(h.length);
+          alts.push('https://fastly.jsdelivr.net/npm' + rest);
+          alts.push('https://cdn.jsdelivr.net/npm' + rest);
+          break;
+        }
+      }
+      // 2) HuggingFace <-> hf-mirror.com 自动互备
+      if (url.startsWith('https://hf-mirror.com/')) {
+        alts.push('https://huggingface.co/' + url.slice('https://hf-mirror.com/'.length));
+      } else if (url.startsWith('https://huggingface.co/')) {
+        alts.push('https://hf-mirror.com/' + url.slice('https://huggingface.co/'.length));
+      }
+      return alts;
+    }
+
+    function shortFileLabel(url) {
+      try {
+        const u = new URL(url);
+        const seg = u.pathname.split('/').filter(Boolean).pop() || u.pathname;
+        return seg + ' @ ' + u.host;
+      } catch (_) {
+        return String(url || '').slice(-48);
+      }
+    }
+
+    async function resilientFetch(input, init) {
+      const reqUrl = (typeof input === 'string') ? input : (input && typeof input.url === 'string' ? input.url : '');
+      const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      // 仅对 GET/HEAD 静态模型与引擎文件启用重试与镜像切换
+      if (!reqUrl || (method !== 'GET' && method !== 'HEAD') || !/^https?:\/\//i.test(reqUrl)) {
+        return origFetch(input, init);
+      }
+      const isModelOrRuntime = /\.(onnx|onnx_data|wasm|mjs|json|bin|txt)(\?|$)/i.test(reqUrl) || /huggingface\.co|hf-mirror\.com|jsdelivr\.net|unpkg\.com/i.test(reqUrl);
+      if (!isModelOrRuntime) {
+        return origFetch(input, init);
+      }
+
+      const urls = getAltUrls(reqUrl);
+      let lastErr = null;
+      for (let ui = 0; ui < urls.length; ui++) {
+        const targetUrl = urls[ui];
+        const maxAttempts = ui === 0 ? 3 : 2;
+        for (let att = 1; att <= maxAttempts; att++) {
+          try {
+            const targetInput = (targetUrl === reqUrl) ? input : targetUrl;
+            const res = await origFetch(targetInput, init);
+            // 404/401/403 直接返回给 Transformers.js 处理（如可选文件探测），仅对 5xx/429 重试
+            if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429 && res.status !== 408)) {
+              return res;
+            }
+            lastErr = new Error('HTTP ' + res.status);
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            lastErr = err;
+          }
+          lastFailedFetchInfo = shortFileLabel(targetUrl);
+          if (att < maxAttempts) {
+            try {
+              self.postMessage({
+                type: 'status',
+                text: `网络波动，正在自动重试 (${att}/${maxAttempts - 1})：${shortFileLabel(targetUrl)}…`
+              });
+            } catch (_) {}
+            await new Promise((r) => setTimeout(r, att === 1 ? 900 : 2200));
+          }
+        }
+        if (ui + 1 < urls.length) {
+          try {
+            self.postMessage({
+              type: 'status',
+              text: `主节点连接中断，已自动切换备用镜像续传：${shortFileLabel(urls[ui + 1])}…`
+            });
+          } catch (_) {}
+        }
+      }
+      throw lastErr || new Error('Failed to fetch (' + lastFailedFetchInfo + ')');
+    }
+    resilientFetch.__zeResilient = true;
+    self.fetch = resilientFetch;
+  } catch (_) {}
+})();
+
 const TRANSFORMERS_CDNS = [
   { name: 'jsDelivr (Fastly)', url: 'https://fastly.jsdelivr.net/npm/@huggingface/transformers@3' },
   { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' },
@@ -91,6 +199,17 @@ async function ensureTransformersLoaded() {
       TextStreamer = mod.TextStreamer;
       InterruptableStoppingCriteria = mod.InterruptableStoppingCriteria;
       env = mod.env;
+      // V30.56: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
+      try {
+        if (env && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+          const curPaths = env.backends.onnx.wasm.wasmPaths;
+          if (typeof curPaths === 'string' && cdn.url.indexOf('fastly.jsdelivr.net') !== -1) {
+            env.backends.onnx.wasm.wasmPaths = curPaths.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/');
+          } else if (typeof curPaths === 'string' && cdn.url.indexOf('unpkg.com') !== -1) {
+            env.backends.onnx.wasm.wasmPaths = curPaths.replace('https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/');
+          }
+        }
+      } catch (_) {}
       if (!stoppingCriteria && InterruptableStoppingCriteria) {
         stoppingCriteria = new InterruptableStoppingCriteria();
       }
@@ -361,6 +480,7 @@ self.addEventListener('message', async (ev) => {
     try {
       await ensureTransformersLoaded();
       if (msg.config) applyConfig(msg.config);
+      lastFailedFetchInfo = '';
       activeModelId = (typeof msg.modelId === 'string' && msg.modelId.trim()) ? msg.modelId.trim() : DEFAULT_ACTIVE_MODEL_ID;
       let adapter = null;
       let hasF16 = false;
@@ -453,7 +573,8 @@ self.addEventListener('message', async (ev) => {
       }
       if (!loaded) {
         const rawMsg = hostErr && hostErr.message ? hostErr.message : String(hostErr || 'Failed to fetch');
-        throw new Error(rawMsg + '（说明：浏览器内置模型首次需从 HuggingFace / 国内镜像下载权重到浏览器缓存；如当前网络无法直连，建议切到「🦀 本机引擎 (Ollama / LM Studio)」实现 100% 离线零外网运行）');
+        const detail = lastFailedFetchInfo ? (' [' + lastFailedFetchInfo + ']') : '';
+        throw new Error(rawMsg + detail + '（已自动重试并切换备用镜像仍被网络/浏览器中断；偏大模型建议勾选国内镜像后重试，或切到「🦀 本机引擎 (Ollama / LM Studio)」100% 离线稳定运行）');
       }
       model = loaded.model;
 

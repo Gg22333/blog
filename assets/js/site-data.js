@@ -6,7 +6,7 @@
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '30.55';
+window.ZEZEZE_VERSION = '30.56';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -217,7 +217,7 @@ window.ZEZEZE_DATA = {
     },
     {
       id: 'xinnian-heka', no: '13', title: '新年贺卡', rarity: 'SR', category: 'stage', styleTag: '节庆贺图',
-      file: 'xinnian-heka.webp?v=30.55', w: 832, h: 1248,
+      file: 'xinnian-heka.webp?v=30.56', w: 832, h: 1248,
       desc: '粉发少女身着精致改良旗袍，周身点缀传统纹样与喜庆灯彩，把红金节庆氛围和轻盈少女感揉得恰到好处。',
       note: '春节期间发家族群都不会被长辈挑刺的体面贺图。纹样繁复但不糊，配色喜庆但不土气，属于每年除夕拿出来拜年都能稳赚一波红包的实用派 SR。'
     },
@@ -650,7 +650,7 @@ window.ZEZEZE_GET_API = function () {
 };
 
 /* ==========================================================================
-   V30.55 全站自动热更新（无需手动强刷）：绕过 HTTP 缓存检查 sw.js，新版接管即自动刷新一次
+   V30.56 全站自动热更新（无需手动强刷）：绕过 HTTP 缓存检查 sw.js，新版接管即自动刷新一次
    ========================================================================== */
 (function initAutoSiteUpdater() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
