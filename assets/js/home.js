@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.39: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.40: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1814,6 +1814,7 @@
     var ttsModelInput = document.getElementById('lai-tts-model');
     var ttsVoiceInput = document.getElementById('lai-tts-voice');
     var ttsTestBtn = document.getElementById('lai-tts-test-btn');
+    var ttsPerPersonaChk = document.getElementById('lai-tts-per-persona');
     var ctxSlider = document.getElementById('lai-ctx');
     var ctxValEl = document.getElementById('lai-ctx-val');
     var maxTokSlider = document.getElementById('lai-maxtok');
@@ -2071,20 +2072,42 @@
 
     var MEM_KEY = 'zezeze_ai_memory_v1';
     var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
-    var ttsCfg = { mode: 'web', webVoice: '', url: 'http://127.0.0.1:8880/v1/audio/speech', model: 'kokoro', voice: 'zf_xiaoxiao' };
+    var ttsCfg = { mode: 'web', webVoice: '', url: 'http://127.0.0.1:5050/v1/audio/speech', model: 'tts-1', voice: 'zh-CN-XiaoyiNeural', perPersona: true };
     var activeAudioEl = null;
     try {
       var savedTts = JSON.parse(localStorage.getItem(TTS_CFG_KEY) || 'null');
       if (savedTts && typeof savedTts === 'object') {
         if (savedTts.mode === 'web' || savedTts.mode === 'local_api') ttsCfg.mode = savedTts.mode;
+        else if (savedTts.mode === 'custom') ttsCfg.mode = 'local_api';
         if (typeof savedTts.webVoice === 'string') ttsCfg.webVoice = savedTts.webVoice;
         if (typeof savedTts.url === 'string' && savedTts.url.trim()) ttsCfg.url = savedTts.url.trim();
         if (typeof savedTts.model === 'string') ttsCfg.model = savedTts.model.trim();
         if (typeof savedTts.voice === 'string') ttsCfg.voice = savedTts.voice.trim();
+        if (typeof savedTts.perPersona === 'boolean') ttsCfg.perPersona = savedTts.perPersona;
       }
     } catch (e) {}
     function saveTtsCfg() {
       try { localStorage.setItem(TTS_CFG_KEY, JSON.stringify(ttsCfg)); } catch (e) {}
+    }
+    function resolvePersonaTtsVoice(baseVoice, modelName, personaKey) {
+      var bv = String(baseVoice || '').trim();
+      var md = String(modelName || '').trim().toLowerCase();
+      var pk = personaKey || cfg.persona || 'mascot';
+      var edgeMap = {
+        mascot: 'zh-CN-XiaoyiNeural',
+        claude: 'zh-CN-XiaoxiaoNeural',
+        deepseek: 'zh-CN-liaoning-XiaobeiNeural',
+        gemini: 'zh-CN-shaanxi-XiaoniNeural'
+      };
+      var kokoroMap = {
+        mascot: 'zf_xiaoyi',
+        claude: 'zf_xiaoxiao',
+        deepseek: 'zf_xiaobei',
+        gemini: 'zf_xiaoni'
+      };
+      if (/Neural$/i.test(bv)) return edgeMap[pk] || bv;
+      if (/^z[fm]_/i.test(bv) || md === 'kokoro') return kokoroMap[pk] || bv || 'zf_xiaoyi';
+      return bv || 'zh-CN-XiaoyiNeural';
     }
     function syncTtsUI() {
       if (ttsModeSel) ttsModeSel.value = ttsCfg.mode;
@@ -2093,6 +2116,11 @@
       if (ttsUrlInput) ttsUrlInput.value = ttsCfg.url;
       if (ttsModelInput) ttsModelInput.value = ttsCfg.model;
       if (ttsVoiceInput) ttsVoiceInput.value = ttsCfg.voice;
+      if (ttsPerPersonaChk) ttsPerPersonaChk.checked = ttsCfg.perPersona !== false;
+      document.querySelectorAll('.lai-tts-preset').forEach(function (btn) {
+        var matched = (btn.getAttribute('data-url') || '') === (ttsCfg.url || '');
+        btn.classList.toggle('is-active', matched);
+      });
     }
     function populateWebVoices() {
       if (!ttsWebVoiceSel || !window.speechSynthesis) return;
@@ -2135,7 +2163,7 @@
           reqP = fetch(u, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: ttsCfg.model || 'kokoro', input: text, voice: ttsCfg.voice || 'zf_xiaoxiao', response_format: 'mp3' })
+            body: JSON.stringify({ model: ttsCfg.model || 'tts-1', input: text, voice: (ttsCfg.perPersona !== false ? resolvePersonaTtsVoice(ttsCfg.voice, ttsCfg.model, cfg.persona) : (ttsCfg.voice || 'zh-CN-XiaoyiNeural')), response_format: 'mp3' })
           });
         }
         reqP.then(function (res) {
@@ -2169,12 +2197,19 @@
     if (ttsUrlInput) ttsUrlInput.addEventListener('change', function () { ttsCfg.url = ttsUrlInput.value.trim(); saveTtsCfg(); });
     if (ttsModelInput) ttsModelInput.addEventListener('change', function () { ttsCfg.model = ttsModelInput.value.trim(); saveTtsCfg(); });
     if (ttsVoiceInput) ttsVoiceInput.addEventListener('change', function () { ttsCfg.voice = ttsVoiceInput.value.trim(); saveTtsCfg(); });
+    if (ttsPerPersonaChk) {
+      ttsPerPersonaChk.addEventListener('change', function () {
+        ttsCfg.perPersona = !!ttsPerPersonaChk.checked;
+        saveTtsCfg();
+      });
+    }
     document.querySelectorAll('.lai-tts-preset').forEach(function (btn) {
       btn.addEventListener('click', function () {
         ttsCfg.mode = 'local_api';
         ttsCfg.url = btn.getAttribute('data-url') || '';
         ttsCfg.model = btn.getAttribute('data-model') || '';
         ttsCfg.voice = btn.getAttribute('data-voice') || '';
+        ttsCfg.perPersona = btn.getAttribute('data-per-persona') !== '0';
         saveTtsCfg();
         syncTtsUI();
       });
@@ -2184,8 +2219,11 @@
         if (ttsUrlInput) ttsCfg.url = ttsUrlInput.value.trim();
         if (ttsModelInput) ttsCfg.model = ttsModelInput.value.trim();
         if (ttsVoiceInput) ttsCfg.voice = ttsVoiceInput.value.trim();
+        if (ttsPerPersonaChk) ttsCfg.perPersona = !!ttsPerPersonaChk.checked;
         saveTtsCfg();
-        speakAiText('你好呀，我是 zezeze 向导娘，本地语音试听正常！');
+        var testNames = { mascot: 'zezeze 向导娘', deepseek: 'DeepSeek 娘', claude: 'Claude 娘', gemini: 'Gemini 娘' };
+        var who = testNames[cfg.persona] || 'zezeze 向导娘';
+        speakAiText('你好呀，我是' + who + '，现在的音色听起来是不是清亮多了？');
       });
     }
     if (ttsAutoChk) {
@@ -3084,8 +3122,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.39';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.39';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.40';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.40';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -3252,7 +3290,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.39', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.40', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -3263,7 +3301,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.39', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.40', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -3748,7 +3786,7 @@
 
 
 
-  // ── V30.39: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
+  // ── V30.40: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
     function runTourInit() {
       var TOUR_KEY = 'zezeze_first_tour_v1';
