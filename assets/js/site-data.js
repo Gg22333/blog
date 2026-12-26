@@ -650,7 +650,7 @@ window.ZEZEZE_GET_API = function () {
 };
 
 /* ==========================================================================
-   V30.59 全站自动热更新（无需手动强刷）：绕过 HTTP 缓存检查 sw.js，新版接管即自动刷新一次
+   V30.60 全站自动热更新（无需手动强刷）：绕过 HTTP 缓存检查 sw.js，新版接管即自动刷新一次
    ========================================================================== */
 (function initAutoSiteUpdater() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;

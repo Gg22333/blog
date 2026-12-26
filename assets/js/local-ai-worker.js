@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.59）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.60）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 const __connectedPorts = new Set();
@@ -41,7 +41,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.59: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.60: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -109,7 +109,7 @@ let stoppingCriteria = null;
   } catch (_) {}
 })();
 
-// V30.59: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
+// V30.60: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
 // 解决大模型下到 99%/100% 后因 HTTP/2 断流或 ort-wasm 默认直连 cdn.jsdelivr.net 导致的 Failed to fetch
 let lastFailedFetchInfo = '';
 (function installResilientFetch() {
@@ -241,7 +241,7 @@ async function ensureTransformersLoaded() {
       TextStreamer = mod.TextStreamer;
       InterruptableStoppingCriteria = mod.InterruptableStoppingCriteria;
       env = mod.env;
-      // V30.59: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
+      // V30.60: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
       try {
         if (env && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
           const curPaths = env.backends.onnx.wasm.wasmPaths;
@@ -589,7 +589,7 @@ async function handleIncomingMessage(msg, port) {
       const isLargeModel = /(?:1\.5B|1\.7B|2B|3B|4B|7B|8B)/i.test(activeModelId);
       const candidates = [];
       if (adapter) {
-        // V30.59: 统一优先使用 q4f16（体积比 q4 小 35%-40%，避开 Chromium 2GB 单文件缓冲上限并原生走 FP16 加速）
+        // V30.60: 统一优先使用 q4f16（体积比 q4 小 35%-40%，避开 Chromium 2GB 单文件缓冲上限并原生走 FP16 加速）
         if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
         // 1.5B+ 模型的 q4 权重高达 1.7–2.05 GB，若 FP16 已可用则不再盲目重下超大 q4 避免二次卡死
         if (!hasF16 || !isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
@@ -852,7 +852,7 @@ async function handleIncomingMessage(msg, port) {
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
-      // V30.59: 精简首轮预热上下文（不再硬塞 4 轮 few-shot 示例，将 WebGPU 首轮 prefill 压到最短防卡顿）
+      // V30.60: 精简首轮预热上下文（不再硬塞 4 轮 few-shot 示例，将 WebGPU 首轮 prefill 压到最短防卡顿）
       const anchorTurns = [];
       const messages = systemOverride
         ? [

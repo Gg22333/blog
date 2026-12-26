@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.59">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.60">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="zezeze 的个人创作空间：精选画作图鉴、动态立绘、AI 演武场小玩法与本地向导娘。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.59">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.59">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.59">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.59">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.60">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.60">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.60">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.60">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.59">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.59">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.60">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.60">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.59" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.60" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -375,7 +375,8 @@
                     <div class="lai-tts-presets">
                       <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:5050/v1/audio/speech" data-model="tts-1" data-voice="zh-CN-XiaoyiNeural" data-per-persona="1">🎙️ Edge-TTS（零显存清亮）</button>
                       <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8880/v1/audio/speech" data-model="kokoro" data-voice="zf_xiaoyi" data-per-persona="1">⚡ Kokoro-82M（纯离线轻快）</button>
-                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="" data-per-persona="0">🎭 GPT-SoVITS / IndexTTS（高配自选）</button>
+                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="" data-per-persona="0">🎭 GPT-SoVITS（GET :9880）</button>
+                      <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/tts" data-model="" data-voice="" data-per-persona="0">🔗 自定义 / IndexTTS（任意本机链接）</button>
                     </div>
                     <input type="url" id="lai-tts-url" class="local-api-input" value="http://127.0.0.1:5050/v1/audio/speech" placeholder="仅限本机 localhost / 127.0.0.1（支持 /v1/audio/speech 或含 {text} 的 GET 接口）" autocomplete="off" spellcheck="false">
                     <div class="lai-tts-meta-row">
@@ -493,7 +494,7 @@
               </div>
               <div class="wing-tts-top-row">
                 <label class="wing-tts-chk"><input type="checkbox" id="wing-tts-auto"> 自动朗读</label>
-                <button type="button" class="wing-act-btn primary wing-tts-test" id="wing-tts-test-btn">🎙️ 试听</button>
+                <button type="button" class="wing-tts-test" id="wing-tts-test-btn">🎙️ 试听</button>
               </div>
               <div class="wing-tts-tabs" role="tablist" aria-label="TTS 引擎切换">
                 <button type="button" class="wing-tts-tab is-active" data-wing-tts-mode="web">🌐 浏览器语音</button>
@@ -510,10 +511,12 @@
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:5050/v1/audio/speech" data-model="tts-1" data-voice="zh-CN-XiaoyiNeural" data-per-persona="1">🎙️ Edge :5050</button>
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8880/v1/audio/speech" data-model="kokoro" data-voice="zf_xiaoyi" data-per-persona="1">⚡ Kokoro :8880</button>
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="" data-per-persona="0">🎭 SoVITS :9880</button>
+                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/tts" data-model="" data-voice="" data-per-persona="0">🔗 自定义/IndexTTS</button>
                 </div>
-                <input type="url" id="wing-tts-url" class="wing-tts-input" value="http://127.0.0.1:5050/v1/audio/speech" placeholder="本机 127.0.0.1 接口地址" autocomplete="off" spellcheck="false">
-                <input type="text" id="wing-tts-voice" class="wing-tts-input" value="zh-CN-XiaoyiNeural" placeholder="音色名（如 zh-CN-XiaoyiNeural）" autocomplete="off" spellcheck="false">
+                <input type="url" id="wing-tts-url" class="wing-tts-input" value="http://127.0.0.1:5050/v1/audio/speech" placeholder="任意本机/局域网 TTS 链接（支持 POST 或含 {text} 的 GET）" autocomplete="off" spellcheck="false">
+                <input type="text" id="wing-tts-voice" class="wing-tts-input" value="zh-CN-XiaoyiNeural" placeholder="音色/参考音频名（可留空）" autocomplete="off" spellcheck="false">
                 <label class="wing-tts-chk"><input type="checkbox" id="wing-tts-per-persona" checked> 🎭 四位 AI 娘自动分音色</label>
+                <span class="wing-tts-hint" id="wing-tts-status">支持 IndexTTS / CosyVoice / Fish-Speech 等任意本机链接</span>
                 <details class="wing-tts-dl">
                   <summary>📥 直接下载本机 TTS / 复制命令</summary>
                   <div class="wing-tts-dl-body">
@@ -808,7 +811,7 @@
     </div>
   </div>
 
-  <!-- V30.59 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.60 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
@@ -826,7 +829,7 @@
     </div>
   </aside>
 
-  <!-- V30.59 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
+  <!-- V30.60 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
   <div class="v25-modal" id="zezeze-savecode-modal" aria-hidden="true">
     <div class="v25-modal-card sc-modal-card">
       <div class="v25-modal-head">
@@ -856,13 +859,13 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.59"></script>
-  <script src="assets/js/home.js?v=30.59"></script>
-  <script src="assets/js/home-kb.js?v=30.59"></script>
-  <script src="assets/js/home-local-ai.js?v=30.59"></script>
-  <script src="assets/js/home-wings.js?v=30.59"></script>
-  <script src="assets/js/home-savecode.js?v=30.59"></script>
-  <script src="assets/js/terminal-os.js?v=30.59" defer></script>
+  <script src="assets/js/site-data.js?v=30.60"></script>
+  <script src="assets/js/home.js?v=30.60"></script>
+  <script src="assets/js/home-kb.js?v=30.60"></script>
+  <script src="assets/js/home-local-ai.js?v=30.60"></script>
+  <script src="assets/js/home-wings.js?v=30.60"></script>
+  <script src="assets/js/home-savecode.js?v=30.60"></script>
+  <script src="assets/js/terminal-os.js?v=30.60" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -884,7 +887,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.59" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.59"></script>
+  <script src="assets/js/v28-studio.js?v=30.60" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.60"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.59)
+   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.60)
    独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 管理员内存级 API Key & 搭档模式 / 清亮 TTS
    依赖：window._zezezeHomeCore (home.js) + window.ZEZEZE_SITE_KB (home-kb.js)
    ========================================================================== */
@@ -17,7 +17,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.59: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.60: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -529,32 +529,63 @@
       stopSpeaking();
       if (ttsCfg.mode === 'local_api') {
         var u = String(ttsCfg.url || '').trim();
-        if (!/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(u)) {
-          showEnvAlert('🔒 本机自定义 TTS 仅允许连接 <code>localhost</code> / <code>127.0.0.1</code> 免密服务。', true);
+        var wingTtsStatus = document.getElementById('wing-tts-status');
+        var isLocalOrLan = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|[a-z0-9-]+\.local)(:\d+)?(\/|$)/i.test(u);
+        if (!isLocalOrLan) {
+          var warnTxt = '🔒 仅允许连接本机（localhost / 127.0.0.1）或局域网（192.168.x.x / 10.x.x.x）TTS 链接。';
+          if (wingTtsStatus) wingTtsStatus.textContent = warnTxt;
+          showEnvAlert(warnTxt, true);
           return;
         }
+        if (wingTtsStatus) wingTtsStatus.textContent = '⏳ 正在请求本机 TTS…';
+        var resolvedVoice = ttsCfg.perPersona !== false
+          ? resolvePersonaTtsVoice(ttsCfg.voice, ttsCfg.model, cfg.persona)
+          : (ttsCfg.voice || '');
         var reqP;
         if (u.indexOf('{text}') !== -1) {
-          reqP = fetch(u.replace(/\{text\}/g, encodeURIComponent(text)), { method: 'GET' });
-        } else {
+          var getUrl = u.replace(/\{text\}/g, encodeURIComponent(text)).replace(/\{voice\}/g, encodeURIComponent(resolvedVoice));
+          reqP = fetch(getUrl, { method: 'GET' });
+        } else if (/\/v1\/audio\/speech(?:\?|$)/i.test(u)) {
           reqP = fetch(u, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: ttsCfg.model || 'tts-1', input: text, voice: (ttsCfg.perPersona !== false ? resolvePersonaTtsVoice(ttsCfg.voice, ttsCfg.model, cfg.persona) : (ttsCfg.voice || 'zh-CN-XiaoyiNeural')), response_format: 'mp3' })
+            body: JSON.stringify({ model: ttsCfg.model || 'tts-1', input: text, voice: resolvedVoice || 'zh-CN-XiaoyiNeural', response_format: 'mp3' })
+          });
+        } else {
+          var bodyObj = { text: text, input: text, text_language: 'zh' };
+          if (resolvedVoice) { bodyObj.voice = resolvedVoice; bodyObj.speaker = resolvedVoice; }
+          if (ttsCfg.model) bodyObj.model = ttsCfg.model;
+          reqP = fetch(u, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
           });
         }
-        reqP.then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.blob();
-        }).then(function (blob) {
-          var objUrl = URL.createObjectURL(blob);
-          var audio = new Audio(objUrl);
+        reqP.then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var ct = (r.headers.get('content-type') || '').toLowerCase();
+          if (ct.indexOf('application/json') !== -1) {
+            return r.json().then(function (j) {
+              var audioUrl = (j && (j.audio_url || j.url || j.audio)) || '';
+              if (!audioUrl) throw new Error('JSON 未返回音频链接');
+              return { directUrl: audioUrl };
+            });
+          }
+          return r.blob().then(function (b) { return { blob: b }; });
+        }).then(function (res) {
+          var playUrl = res.directUrl || URL.createObjectURL(res.blob);
+          var isObjUrl = !res.directUrl;
+          var audio = new Audio(playUrl);
           activeAudioEl = audio;
-          audio.onended = function () { URL.revokeObjectURL(objUrl); if (activeAudioEl === audio) activeAudioEl = null; };
-          audio.onerror = function () { URL.revokeObjectURL(objUrl); };
-          audio.play().catch(function () {});
+          audio.onended = function () { if (isObjUrl) URL.revokeObjectURL(playUrl); if (activeAudioEl === audio) activeAudioEl = null; };
+          audio.onerror = function () { if (isObjUrl) URL.revokeObjectURL(playUrl); };
+          audio.play().then(function () {
+            if (wingTtsStatus) wingTtsStatus.textContent = '✅ 已连接本机 TTS 并播放';
+          }).catch(function () {});
         }).catch(function (err) {
-          if (liveTip) liveTip.textContent = '⚠️ 本机 TTS 连接失败：' + (err && err.message ? err.message : String(err));
+          var errMsg = '⚠️ 本机 TTS 连接失败：' + (err && err.message ? err.message : String(err)) + '（请确认服务已启动且允许跨域 CORS）';
+          if (wingTtsStatus) wingTtsStatus.textContent = errMsg;
+          if (liveTip) liveTip.textContent = errMsg;
         });
         return;
       }
@@ -1762,8 +1793,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.59';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.59';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.60';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.60';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -1970,7 +2001,7 @@
           });
         }
 
-        // V30.59: 优先使用独立于单页的 SharedWorker 跨页共享后台进程（不支持时自动无感回退普通 Worker）
+        // V30.60: 优先使用独立于单页的 SharedWorker 跨页共享后台进程（不支持时自动无感回退普通 Worker）
         function createSharedWorkerAdapter(swUrl) {
           var sw = new SharedWorker(swUrl, { type: 'module', name: 'zezeze-local-ai-engine' });
           var port = sw.port;
@@ -1991,7 +2022,7 @@
 
         if (typeof SharedWorker === 'function' && /^https?:$/i.test(location.protocol)) {
           try {
-            var swAdapter = createSharedWorkerAdapter('assets/js/local-ai-worker.js?v=30.59');
+            var swAdapter = createSharedWorkerAdapter('assets/js/local-ai-worker.js?v=30.60');
             attachAndStartWorker(swAdapter, '独立共享后台线程 (SharedWorker)');
             return;
           } catch (_) {}
@@ -2006,7 +2037,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.59', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.60', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -2017,7 +2048,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.59', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.60', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -2231,7 +2262,7 @@
       });
     }
 
-    // ── V30.59: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
+    // ── V30.60: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
     function retrieveSiteKnowledge(userText, pTier) {
       if (cfg.kbAuto === false) return { text: '', used: [] };
       if (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.retrieve === 'function') {

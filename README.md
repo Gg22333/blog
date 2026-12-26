@@ -1,4 +1,4 @@
-# zezeze · 个人创作基地与互动画廊（V30.59）
+# zezeze · 个人创作基地与互动画廊（V30.60）
 
 零构建、纯静态 + 可选 Cloudflare Pages KV 云函数的个人创作展示站：以**独立 6 页轻量化架构**呈现向导娘主舞台、星穹抽卡大厅、全息集换图鉴、AI 电子斗蛐蛐演武场、随笔与留言专页、自研作品与 AI 自由剧情工坊，并内置**端侧双引擎真 AI、本机清亮 TTS、零服务器跨设备存档码、管理员专属安全隔离区与双平台灾备部署**。
 
@@ -22,16 +22,16 @@
 
 ---
 
-## 核心特性一览（同步至 V30.59）
+## 核心特性一览（同步至 V30.60）
 
-- **首页 5 模块零构建划区（V30.59）**：将原超长单文件 `home.js` 拆分为 `home.js`（核心舞台与养成）、`home-kb.js`（8 主题全站知识库与按需 RAG）、`home-local-ai.js`（双引擎本地 AI + 管理员保险箱/搭档模式 + 本机 TTS）、`home-wings.js`（宽屏双翼与首次引导）、`home-savecode.js`（零服务器存档码），免打包直接静态部署，便于长期维护。
-- **💾 零服务器跨设备存档码（V30.59）**：点击首页顶栏 `💾` 或快捷抽屉即可把访客 `localStorage` 进度打包为带 CRC32 防错校验的 `ZEZ1.` 存档码或 `.zez` 文件，支持粘贴导入与文件还原；**双向严格屏蔽**站长权限、Token、API Key 与私人备忘录，0 服务器流量与存储开销。
+- **首页 5 模块零构建划区（V30.60）**：将原超长单文件 `home.js` 拆分为 `home.js`（核心舞台与养成）、`home-kb.js`（8 主题全站知识库与按需 RAG）、`home-local-ai.js`（双引擎本地 AI + 管理员保险箱/搭档模式 + 本机 TTS）、`home-wings.js`（宽屏双翼与首次引导）、`home-savecode.js`（零服务器存档码），免打包直接静态部署，便于长期维护。
+- **💾 零服务器跨设备存档码（V30.60）**：点击首页顶栏 `💾` 或快捷抽屉即可把访客 `localStorage` 进度打包为带 CRC32 防错校验的 `ZEZ1.` 存档码或 `.zez` 文件，支持粘贴导入与文件还原；**双向严格屏蔽**站长权限、Token、API Key 与私人备忘录，0 服务器流量与存储开销。
 - **双引擎端侧真 AI + 8 主题按需本地知识库（V30.40–V30.45）**：
   - **浏览器内置 WebGPU / WASM 模型**：支持 `Qwen3-1.7B` / `Qwen2.5-1.5B` / `Qwen3-0.6B` / `Qwen2.5-0.5B` 及自定义 HuggingFace ONNX 仓库，内置 `hf-mirror.com` ↔ `huggingface.co` 双源自动容灾、记住上次模型与全心情防复读保护。
   - **本机引擎直连**：支持 Ollama / LM Studio / Rust / llama.cpp，普通访客严格限定 `localhost` / `127.0.0.1` 免密直连，零 API Key 暴露。
   - **按模型档位自适应本地 RAG（`home-kb.js`）**：日常闲聊 0 Token 注入；询问站内内容时按模型档位精准注入（`compact` 1 段 ≤120 字 / `standard` 2 段 ≤280 字 / `rich` 3 段 ≤560 字）。
   - **本机清亮 TTS（零权重打包）**：内置 Edge-TTS（5050）/ Kokoro-82M（8880）/ GPT-SoVITS（9880）三档预设与四位 AI 娘自动分音色，绝不向站点包内塞入任何语音/模型权重文件。
-- **👑 管理员专属隔离区（V30.46–V30.59）**：
+- **👑 管理员专属隔离区（V30.46–V30.60）**：
   - 按 `Ctrl + Shift + O` 或登录 `admin.html` 解锁，普通访客完全不可见。
   - **标签页内存级 API Key 保险箱**：仅存于当前标签页 `sessionStorage`（关页或退出即毁，支持一键抹除），绝不写入源码/Git/`localStorage`/KV；请求由浏览器直接 `fetch()` 发往目标接口，不经过网站托管商或域名商。
   - **站长专属对话风格与本机私人备忘录**：支持切换 `⚡ 毒舌创作搭档` / `📋 高效创作助理` / `🎀 常规看板娘` 与本机私人备忘录上下文，全站本地模型与子页面自动联动。
@@ -55,7 +55,7 @@
 ├── manifest.json              # PWA 清单
 ├── sitemap.xml                # 站点地图
 ├── robots.txt                 # 搜索引擎规则（屏蔽 admin.html）
-├── sw.js                      # Service Worker 缓存（当前版本：zezeze-night-gallery-v30.59）
+├── sw.js                      # Service Worker 缓存（当前版本：zezeze-night-gallery-v30.60）
 └── _headers                   # Cloudflare Pages 静态缓存与安全响应头
 ```
 
@@ -67,7 +67,7 @@
 2. **双平台同步推送**：
    ```bash
    git add -A
-   git commit -m "Release V30.59: zero-server save code & modular home architecture"
+   git commit -m "Release V30.60: zero-server save code & modular home architecture"
    git push
    npx wrangler pages deploy . --project-name=zezeze-blog --branch=main
    ```

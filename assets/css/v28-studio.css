@@ -1245,7 +1245,7 @@ html[data-theme="light"] .wish-results-wrap::-webkit-scrollbar-thumb:hover {
   backface-visibility: hidden;
 }
 
-/* V30.59: Devlog 结构化分组折叠样式 */
+/* V30.60: Devlog 结构化分组折叠样式 */
 .v28-dev-section-lbl { font-size: .78rem; font-weight: 700; opacity: .78; margin: .25rem 0 .4rem; letter-spacing: .02em; }
 .v28-dev-group { margin-top: .55rem; border: 1px solid rgba(148,163,184,.2); border-radius: 10px; background: rgba(15,23,42,.28); overflow: hidden; }
 .v28-dev-group-sum { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem .8rem; font-size: .82rem; font-weight: 700; user-select: none; }

@@ -941,7 +941,8 @@
           }
         ],
         logs: [
-          { date: 'V30.59', text: '右翼独立 TTS 语音控制台与官方直链下载：在首页右侧面板常驻新增「🔊 语音朗读 · TTS」独立卡片，免展开管理抽屉即可直接开关自动朗读、试听、切换浏览器/本机引擎与音色；并为 Edge-TTS / Kokoro-82M / GPT-SoVITS 补齐官方 GitHub/Releases 直链下载入口与一键复制启动命令按钮（与管理面板双向实时同步）。' },
+          { date: 'V30.60', text: '修复右翼 TTS 卡片排版溢出与自定义本机链接调用：1) 修复 .wing-tts-pane[hidden] 被 display:flex 覆盖导致双面板同时展开，以及「试听」按钮继承 100% 宽度撑破右翼、挤压「自动朗读」竖排的布局 Bug；2) 新增「🔗 自定义/IndexTTS」入口，支持自由填入任意本机或局域网（192.168.x.x）TTS 接口，自动兼容 OpenAI /v1/audio/speech、IndexTTS/CosyVoice 通用 JSON POST、GET {text} 占位符及 JSON 返回音频链接，并在右翼实时显示连接状态。' },
+      { date: 'V30.59', text: '右翼独立 TTS 语音控制台与官方直链下载：在首页右侧面板常驻新增「🔊 语音朗读 · TTS」独立卡片，免展开管理抽屉即可直接开关自动朗读、试听、切换浏览器/本机引擎与音色；并为 Edge-TTS / Kokoro-82M / GPT-SoVITS 补齐官方 GitHub/Releases 直链下载入口与一键复制启动命令按钮（与管理面板双向实时同步）。' },
       { date: 'V30.58', text: '对话体验、知识库按需调取与 0.6B 回复质量修复：1) 聊天区顶部新增「📋 复制对话」一键复制完整记录；2) 升级混合智能知识库，“你是谁 / 这里是哪里 / 推荐一个”等自然提问自动精准调取单条对应资料并在气泡显示「📚」徽标，普通闲聊零注入；3) 修复 0.6B 小模型因 repetition_penalty 过高（1.24）与甜妹语气词强制导致吐“呢~呀~”口水词及答非所问的问题，采样参数回归 Qwen3 推荐区间（1.08 / temp~0.54 / top_k 20）并精简小模型提示词与隐藏标签负担。' },
           { date: 'V30.57', text: '本地真 AI 底层升级与全站趣味/排版打磨：1) 升级推理引擎至 Transformers.js v4（失败自动回退 v3）、恢复 q4f16 优先（1.7B 由 2.05 GB 降回 1.36 GB、0.6B 由 876 MB 降回 543 MB）、为大文件写盘加 15 秒超时防 100% 卡死、砍掉首轮 4 轮冗余示例大幅提速；2) 升级 SharedWorker 跨页共享独立后台进程并在断开时调用 model.dispose() 彻底释放显存；3) 演武场新增「押向导娘」4 套跨页反差反应与封口费/应援团彩蛋；4) Devlog 完整保留每条版本号记录并改为按阶段结构化折叠。' },
           { date: 'V30.56', text: '偏大模型下载防断连与 ONNX Runtime 多 CDN 容灾：为 local-ai-worker.js 新增弹性下载包装器（模型权重与 .wasm 自动重试 3 次并在 fastly/cdn.jsdelivr/unpkg 与 hf-mirror/huggingface 间自动切换），同步 wasmPaths 到已连通节点并输出精准失败文件名。' },
@@ -997,7 +998,7 @@
         '<div class="v28-devlog-head">' +
           '<div><h3>🛠 动画短片 & 独立游戏 · Devlog 进度展台</h3><div style="font-size:.8rem;opacity:.72;margin-top:.2rem">记录从视觉概念到动态成片与可玩 Demo 的每一步（完整保留每版改动，按阶段折叠收纳）</div></div>' +
           '<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">' +
-            '<span class="v28-pill gold">V30.59 · 完整档案 (' + devlog.logs.length + ' 条)</span>' +
+            '<span class="v28-pill gold">V30.60 · 完整档案 (' + devlog.logs.length + ' 条)</span>' +
             '<button type="button" class="v28-btn" id="v28-devlog-toggle-all" style="padding:.28rem .65rem;font-size:.74rem">📂 展开全部历史</button>' +
           '</div>' +
         '</div>' +
