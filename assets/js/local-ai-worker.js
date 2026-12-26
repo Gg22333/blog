@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.44）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.49）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.44: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.49: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -563,21 +563,45 @@ self.addEventListener('message', async (ev) => {
             ? ('\n【站内近况】' + rawSiteCtx.slice(0, 75))
             : ('\n【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】\n' + rawSiteCtx))
         : '';
+      const rawKbCtx = (typeof msg.kbContext === 'string' && msg.kbContext.trim()) ? msg.kbContext.trim() : '';
+      const kbBlock = rawKbCtx
+        ? (pTier === 'compact'
+            ? ('\n【按需检索到的站内知识（仅作参考，自然融入回答）】' + rawKbCtx.slice(0, 140))
+            : ('\n【本轮按需调取的全站知识库（仅在相关时自然引用，勿机械背诵）】\n' + rawKbCtx))
+        : (pTier !== 'compact' && msg.kbAuto !== false
+            ? '\n【全站知识库已挂载（按需自动检索）】涵盖：导航/精选画作/抽卡规则/演武场/作品与剧情工坊/随笔动态/本地AI与TTS/站长档案。本轮为日常闲聊未占用上下文。'
+            : '');
       const COMPACT_MOOD_STYLE = {
         sweet: '甜妹贴贴（温柔黏人开心，带“呀/～”）',
         normal: '元气向导（活泼大方、像朋友聊天）',
         tsundere: '傲娇（嘴硬心软带点“哼/才不是”小吐槽，仍认真答正事）',
         angry: '气鼓鼓（委屈炸毛语气，可让对方点头像摸头哄你，但不骂人）'
       };
+      const ownerRole = msg.isOwner ? (msg.ownerRole || 'partner') : '';
+      const ownerRoleBlock = !msg.isOwner ? '' : (
+        ownerRole === 'partner'
+          ? (pTier === 'compact'
+              ? '\n【站长专属·毒舌创作搭档】直接喊老板/站长，少客套，敢直接给干货建议、挑刺文案和一起脑暴。'
+              : '\n【站长专属模式·毒舌创作搭档】对方是你的老板/站长 zezeze：少客套，直接喊老板或站长；像熟络的独立创作搭档一样直给干货、敢对点子/文案/剧情挑刺并给替代方案。')
+          : (ownerRole === 'assistant'
+              ? (pTier === 'compact'
+                  ? '\n【站长专属·高效创作助理】回答清晰有条理，优先帮整理灵感、随笔大纲、文案审校或站点企划。'
+                  : '\n【站长专属模式·高效创作助理】对方是站长 zezeze：优先以清晰、结构化、可直接落地的创作助理风格回复（列要点、写大纲、审文案、拆企划），语气亲近利落。')
+              : '')
+      );
+      const ownerMemoRaw = (msg.isOwner && typeof msg.ownerMemo === 'string') ? msg.ownerMemo.trim() : '';
+      const ownerMemoBlock = ownerMemoRaw
+        ? ('\n【站长私人备忘（仅对站长生效）】' + (pTier === 'compact' ? ownerMemoRaw.slice(0, 80) : ownerMemoRaw.slice(0, 260)))
+        : '';
       const moodLine = pTier === 'compact'
         ? (`\n${ownerTag}当前心情${moodVal}/100，必须严格按【${COMPACT_MOOD_STYLE[moodTier] || COMPACT_MOOD_STYLE.normal}】风格说话，好感${affLabel}。`)
         : ('\n' + ownerTag + moodCfg.prompt);
       const tagRule = siteSyncOn
         ? (pTier === 'compact'
-            ? '\n【末尾隐藏标签（正文严禁提及）】必附 [MOOD:+3/-3/0]；安慰疲惫可加 [ACT:COCOA]，要看画加 [ACT:ART]，要去斗蛐蛐/抽卡加 [ACT:JUMP:arena] 或 [ACT:JUMP:gallery]。'
-            : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|arena|works|blog]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
+            ? '\n【末尾隐藏标签（正文严禁提及）】必附 [MOOD:+3/-3/0]；安慰疲惫可加 [ACT:COCOA]，要看画加 [ACT:ART]，要去逛板块可加 [ACT:JUMP:gallery|atlas|arena|story|works|blog|savecode]。'
+            : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|atlas|arena|works|story|theater|blog|article|savecode]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
         : '';
-      const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + moodLine + tagRule;
+      const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + kbBlock + ownerRoleBlock + ownerMemoBlock + moodLine + tagRule;
       const baseEffTemp = config.autoTemp ? moodCfg.temp : config.temperature;
       const effTemp = pTier === 'compact' ? Math.max(0.72, baseEffTemp) : Math.max(0.55, baseEffTemp);
 

@@ -4811,3 +4811,84 @@ html[data-theme="light"] .portal-chips span {
     grid-template-columns: 1fr;
   }
 }
+
+/* V30.49 站长专属 AI 对话模式与私人备忘录 */
+.lai-owner-copilot-box {
+  border-color: rgba(251, 191, 36, .42) !important;
+  background: linear-gradient(135deg, rgba(251, 191, 36, .08), rgba(168, 85, 247, .07)) !important;
+}
+.lai-owner-memo-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 54px;
+  line-height: 1.5;
+  margin-top: .38rem;
+  font-family: inherit;
+}
+html[data-theme="light"] .lai-owner-copilot-box {
+  background: linear-gradient(135deg, rgba(251, 191, 36, .14), rgba(168, 85, 247, .06)) !important;
+  border-color: rgba(217, 119, 6, .42) !important;
+}
+
+/* V30.49 零服务器跨设备存档码弹窗 */
+.sc-modal-card { max-width: 600px; }
+.sc-note {
+  margin: 0 0 .85rem;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: var(--muted, #94a3b8);
+}
+.sc-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, .28);
+  background: rgba(15, 23, 42, .55);
+  color: inherit;
+  padding: .55rem .7rem;
+  font-size: .78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+  word-break: break-all;
+}
+.sc-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .55rem;
+}
+.sc-btn {
+  padding: .42rem .85rem !important;
+  font-size: .8rem !important;
+  cursor: pointer;
+}
+.sc-file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+.sc-status {
+  margin-top: .7rem;
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  font-size: .8rem;
+  line-height: 1.45;
+  background: rgba(99, 102, 241, .12);
+  border: 1px solid rgba(129, 140, 248, .28);
+}
+.sc-status.is-err {
+  background: rgba(239, 68, 68, .12);
+  border-color: rgba(248, 113, 113, .38);
+  color: #fca5a5;
+}
+.sc-status.is-ok {
+  background: rgba(16, 185, 129, .12);
+  border-color: rgba(52, 211, 153, .35);
+}
+html[data-theme="light"] .sc-textarea {
+  background: rgba(255, 255, 255, .92);
+  border-color: rgba(100, 116, 139, .32);
+}
+html[data-theme="light"] .sc-status.is-err {
+  color: #b91c1c;
+}

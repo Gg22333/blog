@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.44">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.49">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.44">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.44">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.44">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.44">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.49">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.49">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.49">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.49">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.44">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.44">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.49">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.49">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.44" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.49" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -38,7 +38,7 @@
         <a href="blog.html" data-nav-key="blog">📝 随笔与留言</a>
         <a href="works.html" data-nav-key="works">🚀 自研作品</a>
       </nav>
-      <div class="ze-nav-actions"><button type="button" class="home-theme-btn" id="home-workshop-btn" title="站长杂货铺（灵感老虎机 &amp; 配色提取）" aria-label="打开站长杂货铺">🧰</button><button type="button" class="home-theme-btn" id="home-theme-toggle" aria-label="切换明暗主题" title="切换深色 / 浅色模式">☀️</button></div>
+      <div class="ze-nav-actions"><button type="button" class="home-theme-btn" id="home-savecode-btn" title="跨设备零服务器存档码（导出 / 导入进度）" aria-label="打开跨设备存档码">💾</button><button type="button" class="home-theme-btn" id="home-workshop-btn" title="站长杂货铺（灵感老虎机 &amp; 配色提取）" aria-label="打开站长杂货铺">🧰</button><button type="button" class="home-theme-btn" id="home-theme-toggle" aria-label="切换明暗主题" title="切换深色 / 浅色模式">☀️</button></div>
     </div>
   </header>
 
@@ -261,7 +261,7 @@
                   </span>
                   <input type="range" id="lai-temp" min="0.1" max="1.3" step="0.05" value="0.55">
                   <span class="local-ai-param-sub">
-                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label><label class="local-ai-inline-chk" style="margin-left:.65rem"><input type="checkbox" id="lai-site-sync" checked> 🔗 站内事件记忆 &amp; AI 反向调心情</label>
+                    <label class="local-ai-inline-chk"><input type="checkbox" id="lai-auto-temp" checked> 跟随心情值自动调温</label><label class="local-ai-inline-chk" style="margin-left:.65rem"><input type="checkbox" id="lai-site-sync" checked> 🔗 站内事件记忆 &amp; AI 反向调心情</label><label class="local-ai-inline-chk" style="margin-left:.65rem"><input type="checkbox" id="lai-kb-auto" checked> 📚 按需检索全站知识库（按模型档位自动调配，不一次性塞满）</label>
                   </span>
                 </label>
                 <label class="local-ai-param">
@@ -319,6 +319,19 @@
                     <option value="claude">📜 Claude 娘（温柔细腻 · 文艺书卷气）</option>
                     <option value="gemini">✦ Gemini 娘（元气星辰 · 脑洞活跃）</option>
                   </select>
+                </div>
+                <div class="local-ai-param lai-subbox lai-owner-copilot-box" id="lai-owner-copilot-box" style="grid-column:1 / -1" hidden>
+                  <div class="local-ai-param-head">
+                    <span>👑 站长专属 AI 对话模式（仅管理员可见 · 仅存本机浏览器）</span>
+                    <button type="button" class="local-ai-act danger" id="lai-owner-memo-clear" style="padding:.14rem .45rem;font-size:.7rem">🧹 清空备忘</button>
+                  </div>
+                  <select id="lai-owner-role" class="local-ai-select" aria-label="对站长专属对话风格">
+                    <option value="partner" selected>⚡ 毒舌创作搭档（默认 · 喊老板/站长，直来直去陪你脑暴挑刺）</option>
+                    <option value="assistant">📋 高效创作助理（条理清晰 · 帮写随笔大纲、审文案与站点企划）</option>
+                    <option value="mascot">🎀 常规看板娘（保持与访客一致的看板娘口吻，仅知道你是站长）</option>
+                  </select>
+                  <textarea id="lai-owner-memo" class="local-api-input lai-owner-memo-input" rows="2" maxlength="400" placeholder="站长私人备忘录 / 内部上下文（仅存本机浏览器、仅管理员模式生效：如当前正在赶的稿子、偏好风格、内部口令或项目进度）" spellcheck="false"></textarea>
+                  <span class="local-ai-param-sub">🔒 普通访客看不到此面板也不会读取这里的任何内容；在首页本地 AI、自定义接口以及子页面伴读/剧情工坊中仅对你本人自动生效。</span>
                 </div>
                 <div class="local-ai-param lai-subbox" style="grid-column:1 / -1">
                   <div class="local-ai-param-head">
@@ -720,7 +733,7 @@
     </div>
   </div>
 
-  <!-- V30.44 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.49 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
@@ -738,9 +751,43 @@
     </div>
   </aside>
 
-  <script src="assets/js/site-data.js?v=30.44"></script>
-  <script src="assets/js/home.js?v=30.44"></script>
-  <script src="assets/js/terminal-os.js?v=30.44" defer></script>
+  <!-- V30.49 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
+  <div class="v25-modal" id="zezeze-savecode-modal" aria-hidden="true">
+    <div class="v25-modal-card sc-modal-card">
+      <div class="v25-modal-head">
+        <h3>💾 跨设备存档码 · 零服务器纯前端同步</h3>
+        <button type="button" class="v25-close" data-close-modal="zezeze-savecode-modal" aria-label="关闭">×</button>
+      </div>
+      <p class="sc-note">全程在你的本机浏览器内完成编码与 CRC32 校验，<strong>不经过也不占用任何服务器</strong>；自动剔除站长权限、Token、API Key 与私人备忘录，仅打包访客进度（抽卡库存、心情好感、记忆本、剧情进度与界面偏好）。</p>
+      <div class="v25-tool-block">
+        <h4>📤 导出当前设备存档</h4>
+        <textarea id="sc-export-text" class="sc-textarea" rows="3" readonly placeholder="点下方按钮生成 ZEZ1 存档码…"></textarea>
+        <div class="sc-btn-row">
+          <button type="button" class="btn-primary sc-btn" id="sc-copy-btn">📋 复制存档码</button>
+          <button type="button" class="btn-ghost sc-btn" id="sc-download-btn">📥 下载 .zez 存档文件</button>
+          <button type="button" class="btn-ghost sc-btn" id="sc-gen-btn">🔄 重新打包</button>
+        </div>
+      </div>
+      <div class="v25-tool-block">
+        <h4>📥 导入存档码 / 存档文件</h4>
+        <textarea id="sc-import-text" class="sc-textarea" rows="3" placeholder="粘贴 ZEZ1. 开头的存档码，或点击下方选择 .zez / .json 存档文件…"></textarea>
+        <div class="sc-btn-row">
+          <button type="button" class="btn-ghost sc-btn" id="sc-verify-btn">🔎 校验预览</button>
+          <button type="button" class="btn-primary sc-btn" id="sc-apply-btn">✅ 确认恢复并刷新</button>
+          <label class="btn-ghost sc-btn sc-file-label">📂 选择 .zez 文件<input type="file" id="sc-file-input" accept=".zez,.json,.txt" hidden></label>
+        </div>
+      </div>
+      <div class="sc-status" id="sc-status" role="status" aria-live="polite">准备就绪：纯本机离线处理。</div>
+    </div>
+  </div>
+
+  <script src="assets/js/site-data.js?v=30.49"></script>
+  <script src="assets/js/home.js?v=30.49"></script>
+  <script src="assets/js/home-kb.js?v=30.49"></script>
+  <script src="assets/js/home-local-ai.js?v=30.49"></script>
+  <script src="assets/js/home-wings.js?v=30.49"></script>
+  <script src="assets/js/home-savecode.js?v=30.49"></script>
+  <script src="assets/js/terminal-os.js?v=30.49" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -762,7 +809,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.44" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.44"></script>
+  <script src="assets/js/v28-studio.js?v=30.49" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.49"></script>
 </body>
 </html>

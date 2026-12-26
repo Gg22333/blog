@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.44）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.49）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '30.44';
+  var VERSION = '30.49';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -81,11 +81,39 @@
     return PERSONAS[getAiCfg().persona] || PERSONAS.mascot;
   }
 
+  function isOwnerModeBridge() {
+    try {
+      if (localStorage.getItem('zezeze_owner_mode') === '1') return true;
+      if (sessionStorage.getItem('zezeze_admin_token_v18') || localStorage.getItem('zezeze_admin_token_v18')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+
+  function getOwnerCopilotAddonBridge() {
+    if (!isOwnerModeBridge()) return '';
+    try {
+      var role = localStorage.getItem('zezeze_owner_role_v1') || 'partner';
+      var memo = (localStorage.getItem('zezeze_owner_private_memo_v1') || '').trim().slice(0, 180);
+      var parts = ['当前使用者是站长 zezeze 本人。'];
+      if (role === 'partner') parts.push('请以熟络的毒舌创作搭档口吻直接交流、直给干货。');
+      else if (role === 'assistant') parts.push('请以高效创作助理口吻清晰、有条理地配合。');
+      if (memo) parts.push('站长私人备忘：' + memo);
+      return '\n【站长专属上下文】' + parts.join('');
+    } catch (e) { return ''; }
+  }
+  function isAllowedApiUrlBridge(raw) {
+    var u = String(raw || '').trim();
+    if (isLocalHostUrl(u)) return true;
+    if (isOwnerModeBridge() && /^https:\/\/[^\/\s]+/i.test(u)) return true;
+    return false;
+  }
+
   function getApiCfg() {
     var d = safeJsonParse(localStorage.getItem(API_CFG_KEY), {}) || {};
     var baseUrl = normalizeBaseUrl(d.baseUrl || '');
     return {
-      baseUrl: isLocalHostUrl(baseUrl) ? baseUrl : '',
+      baseUrl: isAllowedApiUrlBridge(baseUrl) ? baseUrl : '',
       model: String(d.model || '').trim()
     };
   }
@@ -224,7 +252,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.44 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.49 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -367,7 +395,7 @@
         w.postMessage({
           type: 'generate',
           reqId: reqId,
-          prompt: (opts.system ? opts.system + '\n\n' : '') + opts.prompt,
+          prompt: ((opts.system || '') + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) ? ((opts.system || '') + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) + '\n\n') : '') + opts.prompt,
           mood: 78,
           siteContext: '',
           config: {
@@ -397,14 +425,15 @@
         : opts.prompt;
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 35000) : null;
+      var reqHeaders = { 'Content-Type': 'application/json' };
       return fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reqHeaders,
         signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({
           model: model,
           messages: [
-            { role: 'system', content: opts.system || getPersona().prompt },
+            { role: 'system', content: (opts.system || getPersona().prompt) + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) },
             { role: 'user', content: userContent }
           ],
           temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.75,
@@ -1270,7 +1299,7 @@
 
 
   // =========================================================================
-  // V30.44：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.49：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';
