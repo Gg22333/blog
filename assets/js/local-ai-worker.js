@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.51）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.52）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.51: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.52: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -372,9 +372,16 @@ self.addEventListener('message', async (ev) => {
 
       const isLargeModel = /(?:1\.5B|1\.7B|2B|3B|4B|7B|8B)/i.test(activeModelId);
       const candidates = [];
+      const isQwen3Load = /qwen3/i.test(activeModelId);
       if (adapter) {
-        if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
-        candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
+        if (isQwen3Load) {
+          // Qwen3 在部分 Windows Dawn WebGPU 驱动上 q4f16 易出现 FP16 溢出/首字卡死，优先稳定 q4
+          candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
+          if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
+        } else {
+          if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
+          candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
+        }
         if (!isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q8', label: 'WebGPU (Q8)' });
       }
       if (!isLargeModel) {
@@ -625,7 +632,7 @@ self.addEventListener('message', async (ev) => {
       }
       const moodAnchor = MOOD_ANCHORS[moodTier] || MOOD_ANCHORS.normal;
       const anchorTurns = prior.length === 0
-        ? (pTier === 'compact' ? moodAnchor : [...moodAnchor, ...FEW_SHOT_ANCHORS.slice(2, 4)])
+        ? (pTier === 'compact' ? [] : [...moodAnchor, ...FEW_SHOT_ANCHORS.slice(2, 4)])
         : [];
       const messages = systemOverride
         ? [
@@ -655,11 +662,25 @@ self.addEventListener('message', async (ev) => {
         });
       }
 
+      const inTokLen = (inputs && inputs.input_ids && inputs.input_ids.dims) ? inputs.input_ids.dims[inputs.input_ids.dims.length - 1] : 0;
+      self.postMessage({ type: 'gen_stage', reqId, text: '思考中…（正在预热输入 ' + (inTokLen ? (inTokLen + ' tok') : '') + '）' });
+
       let hiddenThinkTokens = 0;
+      let rawTokCount = 0;
       let thinkTimedOut = false;
       const streamer = new TextStreamer(tokenizer, {
         skip_prompt: true,
         skip_special_tokens: true,
+        token_callback_function: () => {
+          rawTokCount += 1;
+          if (sentVisibleLen === 0 && (rawTokCount === 1 || rawTokCount % 6 === 0)) {
+            self.postMessage({ type: 'thinking', reqId, tokens: rawTokCount });
+          }
+          if (sentVisibleLen === 0 && rawTokCount >= 52) {
+            thinkTimedOut = true;
+            stoppingCriteria.interrupt();
+          }
+        },
         callback_function: (chunk) => {
           if (!chunk) return;
           tokenCount += 1;
@@ -689,7 +710,7 @@ self.addEventListener('message', async (ev) => {
 
       const genOpts = {
         ...inputs,
-        max_new_tokens: config.maxNewTokens,
+        max_new_tokens: pTier === 'compact' ? Math.min(config.maxNewTokens, 320) : config.maxNewTokens,
         do_sample: true,
         temperature: Math.max(0.55, effTemp),
         top_k: pTier === 'compact' ? 45 : 32,

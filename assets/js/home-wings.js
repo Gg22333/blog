@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 宽屏双翼联动与首次访问聚焦引导模块 (home-wings.js · V30.51)
+   zezeze · 个人创作基地 · 宽屏双翼联动与首次访问聚焦引导模块 (home-wings.js · V30.52)
    独立零构建模块：左翼精选画作/作品速览 + 右翼真 AI 常驻面板 + 3 步聚光灯引导
    ========================================================================== */
 (function () {
@@ -119,14 +119,23 @@
       }).catch(function () {});
     }
 
+    var wingLastModel = '';
+    var wingLastDtype = '';
     window._ZEZEZE_SYNC_WING_AI = function (info) {
       if (!aiCard) return;
       var ready = !!(info && info.ready);
+      if (!ready) { wingLastModel = ''; wingLastDtype = ''; }
+      if (info && info.modelName) wingLastModel = info.modelName;
+      if (info && info.dtype) wingLastDtype = info.dtype;
       if (aiBadge) {
-        aiBadge.textContent = ready ? ((info && info.backendLabel) ? info.backendLabel : '本地 AI 在线') : '静态秒开';
+        aiBadge.textContent = ready ? ((info && info.backendLabel) ? info.backendLabel : (aiBadge.textContent || '本地 AI 在线')) : '静态秒开';
         aiBadge.classList.toggle('is-ready', ready);
       }
-      if (wEngine) wEngine.textContent = ready ? ('Qwen2.5-0.5B · ' + ((info && info.dtype) || 'q4f16')) : '纯静态零算力';
+      if (wEngine) {
+        var mDisp = wingLastModel || '本地模型';
+        var dDisp = wingLastDtype ? (' · ' + wingLastDtype) : '';
+        wEngine.textContent = ready ? (mDisp + dDisp) : '纯静态零算力';
+      }
       if (aiLive) aiLive.hidden = !ready;
       if (wakeBtn) wakeBtn.hidden = ready;
       var wakeHint = document.getElementById('wing-wake-hint');
@@ -155,7 +164,7 @@
 
 
 
-  // ── V30.51: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
+  // ── V30.52: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
     function runTourInit() {
       var TOUR_KEY = 'zezeze_first_tour_v1';

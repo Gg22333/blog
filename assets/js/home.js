@@ -1739,7 +1739,7 @@
   });
 
 
-  // ── V30.51 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
+  // ── V30.52 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
   window._zezezeHomeCore = {
     isOwnerMode: isOwnerMode,
     getMoodTier: getMoodTier,

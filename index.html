@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.51">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.52">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="全息集换画作、20 帧隐藏动态异画、10 位 AI 娘押券电子斗蛐蛐与会红温踢人的向导娘，免登录打开即玩。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.51">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.51">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.51">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.51">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.52">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.52">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.52">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.52">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.51">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.51">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.52">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.52">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.51" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.52" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -351,8 +351,8 @@
                   </div>
                   <div class="lai-tts-mode-row">
                     <select id="lai-tts-mode" class="local-ai-select" aria-label="TTS 引擎模式">
-                      <option value="web" selected>🌐 浏览器自带免费语音（Web Speech · 0 配置）</option>
-                      <option value="local_api">🦀 导入本机 TTS 服务（Edge-TTS / Kokoro-82M / GPT-SoVITS 自选）</option>
+                      <option value="web" selected>🌐 浏览器自带免费语音（免下载 · 推荐选 Microsoft Xiaoxiao / Xiaoyi）</option>
+                      <option value="local_api">🦀 连接本机已安装的 TTS 服务（进阶 · 需先在本机下载运行）</option>
                     </select>
                     <button type="button" class="local-ai-act" id="lai-tts-test-btn">🎙️ 试听</button>
                   </div>
@@ -371,7 +371,15 @@
                       <input type="text" id="lai-tts-voice" class="local-api-input" value="zh-CN-XiaoyiNeural" placeholder="音色名（如 zh-CN-XiaoyiNeural / zf_xiaoyi）">
                     </div>
                     <label class="local-ai-inline-chk lai-tts-persona-chk"><input type="checkbox" id="lai-tts-per-persona" checked> 🎭 按四位 AI 娘自动切换对应音色（Edge-TTS / Kokoro 生效）</label>
-                    <span class="local-ai-param-sub">🔒 安全与零体积策略：站内不打包任何语音模型权重，仅按需直连你本机 <code>localhost / 127.0.0.1</code> 免密语音服务（无需 Key，需允许 CORS）；含 <code>{text}</code> 走 GET，否则走 OpenAI 兼容 POST <code>/v1/audio/speech</code>。</span>
+                    <span class="local-ai-param-sub">🔒 说明：上方三个按钮是<strong>快速填入对应本机端口的预设</strong>（网站本身不打包也不托管语音权重，仅直连你本机 <code>localhost / 127.0.0.1</code>）。如果你还没装本机 TTS，直接用上面的「浏览器自带语音（Edge 自带 Xiaoyi/Xiaoxiao 清亮女声）」即可免费免装使用，或展开下方下载安装命令：</span>
+                    <details class="lai-tts-dl-guide">
+                      <summary>📥 还没有本机 TTS？点此查看免费下载与启动方式</summary>
+                      <div style="margin-top:.35rem">
+                        <div><strong>1. Edge-TTS（最轻·零显存，端口 5050）：</strong><br><code>pip install openai-edge-tts &amp;&amp; openai-edge-tts --port 5050</code></div>
+                        <div style="margin-top:.3rem"><strong>2. Kokoro-82M（纯离线轻快，端口 8880）：</strong><br><code>docker run -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest</code></div>
+                        <div style="margin-top:.3rem"><strong>3. GPT-SoVITS（高配克隆音色，端口 9880）：</strong> 前往 GitHub 搜索 <code>RVC-Boss/GPT-SoVITS</code> 下载整合包并开启 API 服务。</div>
+                      </div>
+                    </details>
                   </div>
                 </div>
               </div>
@@ -733,7 +741,7 @@
     </div>
   </div>
 
-  <!-- V30.51 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.52 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
@@ -751,7 +759,7 @@
     </div>
   </aside>
 
-  <!-- V30.51 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
+  <!-- V30.52 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
   <div class="v25-modal" id="zezeze-savecode-modal" aria-hidden="true">
     <div class="v25-modal-card sc-modal-card">
       <div class="v25-modal-head">
@@ -781,13 +789,13 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.51"></script>
-  <script src="assets/js/home.js?v=30.51"></script>
-  <script src="assets/js/home-kb.js?v=30.51"></script>
-  <script src="assets/js/home-local-ai.js?v=30.51"></script>
-  <script src="assets/js/home-wings.js?v=30.51"></script>
-  <script src="assets/js/home-savecode.js?v=30.51"></script>
-  <script src="assets/js/terminal-os.js?v=30.51" defer></script>
+  <script src="assets/js/site-data.js?v=30.52"></script>
+  <script src="assets/js/home.js?v=30.52"></script>
+  <script src="assets/js/home-kb.js?v=30.52"></script>
+  <script src="assets/js/home-local-ai.js?v=30.52"></script>
+  <script src="assets/js/home-wings.js?v=30.52"></script>
+  <script src="assets/js/home-savecode.js?v=30.52"></script>
+  <script src="assets/js/terminal-os.js?v=30.52" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -809,7 +817,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.51" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.51"></script>
+  <script src="assets/js/v28-studio.js?v=30.52" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.52"></script>
 </body>
 </html>
