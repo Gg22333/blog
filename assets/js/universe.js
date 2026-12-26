@@ -1785,6 +1785,25 @@
         var lb = arenaState.lockedBet;
         arenaState.lockedBet = null;
         var betLine = '';
+        var _hasMascotIn = function (arr) {
+          return (arr || []).some(function (u) { return u && (u.id === 'mascot' || /向导娘|zezeze/i.test(String(u.name || ''))); });
+        };
+        var mascotInA = _hasMascotIn(unitsA);
+        var mascotInB = _hasMascotIn(unitsB);
+        var mascotBetRole = 'none';
+        if (lb && (mascotInA || mascotInB)) {
+          var backedMascot = (lb.side === 'a' && mascotInA) || (lb.side === 'b' && mascotInB);
+          mascotBetRole = backedMascot ? 'backed_mascot' : 'against_mascot';
+        }
+        var mascotBetStreak = 0;
+        if (mascotBetRole === 'backed_mascot') {
+          try {
+            var _cfTmp = JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {};
+            mascotBetStreak = (Number(_cfTmp.mascotBetStreak) || 0) + 1;
+            _cfTmp.mascotBetStreak = mascotBetStreak;
+            localStorage.setItem('zezeze_cross_flags', JSON.stringify(_cfTmp));
+          } catch (e) {}
+        }
         if (lb) {
           var betWon = lb.side === winSide;
           if (betWon) {
@@ -1792,11 +1811,17 @@
             var payout = Math.max(lb.stake + 1, Math.round(lb.stake * multOd));
             var netProfit = payout - lb.stake;
             if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(payout, 'AI 演武场押注猜中（' + multOd + '× 派彩）', false);
-            saveArenaCrossFlag('win', lb.stake, payout, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });
-            betLine = ' · 🎉 <strong>押注神预测（' + multOd + '×）！</strong>赢返 <strong>+' + payout + ' 祈愿券</strong>（净赚 +' + netProfit + ' 张）！';
+            saveArenaCrossFlag('win', lb.stake, payout, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '', mascotBetRole: mascotBetRole, mascotBetStreak: mascotBetStreak });
+            betLine = mascotBetRole === 'backed_mascot'
+              ? ' · 🎉 <strong>力挺向导娘大获全胜（' + multOd + '×）！</strong>赢返 <strong>+' + payout + ' 祈愿券</strong>，回首页领她得意夸夸吧！'
+              : (mascotBetRole === 'against_mascot'
+                  ? ' · 💰 <strong>买向导娘对手居然赢了（' + multOd + '×）！</strong>赢返 <strong>+' + payout + ' 祈愿券</strong>，回首页小心被她记小本本！'
+                  : ' · 🎉 <strong>押注神预测（' + multOd + '×）！</strong>赢返 <strong>+' + payout + ' 祈愿券</strong>（净赚 +' + netProfit + ' 张）！');
           } else {
-            saveArenaCrossFlag('lose', lb.stake, 0, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });
-            betLine = ' · 💸 <strong>毒奶翻车！</strong>下注的 <strong>' + lb.stake + ' 张祈愿券</strong> 已血本无归，回首页小心被向导娘嘲讽！';
+            saveArenaCrossFlag('lose', lb.stake, 0, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '', mascotBetRole: mascotBetRole, mascotBetStreak: mascotBetStreak });
+            betLine = mascotBetRole === 'backed_mascot'
+              ? ' · 🫣 <strong>力挺向导娘结果她自己打输了！</strong>下注的 <strong>' + lb.stake + ' 张祈愿券</strong> 没了，回首页看她怎么心虚甩锅赔罪！'
+              : ' · 💸 <strong>毒奶翻车！</strong>下注的 <strong>' + lb.stake + ' 张祈愿券</strong> 已血本无归，回首页小心被向导娘嘲讽！';
           }
         } else {
           saveArenaCrossFlag('watch', 0, 0, { winSide: aWin ? '蓝方' : '红方', mvpName: mvp ? mvp.name : '', modName: matchMod ? matchMod.name : '' });

@@ -1,13 +1,13 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.56）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.59）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
    4) 博客随笔 AI 伴读速览 & 四娘圆桌短评（blog.html）
-   严格无密钥安全：本机引擎与本机 TTS 仅限 localhost / 127.0.0.1 / 0.0.0.0 / [::1]，不发送任何鉴权请求头 */
+   严格无密钥安全：本机引擎与本机 TTS 仅限 localhost / 127.0.0.1 / 0.0.0.0 / [::1]，不发送任何 Authorization 头 */
 (function () {
   'use strict';
 
-  var VERSION = '30.56';
+  var VERSION = '30.59';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -91,6 +91,10 @@
     return false;
   }
 
+  function getOwnerSessionKeyBridge() {
+    if (!isOwnerModeBridge()) return '';
+    try { return String(sessionStorage.getItem('zezeze_owner_api_key_session') || '').trim(); } catch (_) { return ''; }
+  }
 
   function getOwnerCopilotAddonBridge() {
     if (!isOwnerModeBridge()) return '';
@@ -254,7 +258,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.56 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.59 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -438,6 +442,8 @@
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 35000) : null;
       var reqHeaders = { 'Content-Type': 'application/json' };
+      var ownerKey = getOwnerSessionKeyBridge();
+      if (ownerKey) reqHeaders['Authorization'] = 'Bearer ' + ownerKey;
       return fetch(url, {
         method: 'POST',
         headers: reqHeaders,
@@ -1310,7 +1316,7 @@
 
 
   // =========================================================================
-  // V30.56：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.59：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';

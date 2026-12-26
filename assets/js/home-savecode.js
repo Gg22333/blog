@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 零服务器跨设备存档码模块 (home-savecode.js · V30.56)
+   zezeze · 个人创作基地 · 零服务器跨设备存档码模块 (home-savecode.js · V30.59)
    纯前端本机编码：将访客 localStorage 进度打包为带 CRC32 校验的 ZEZ1 存档码或 .zez 文件
    严格隐私边界：导出与导入双向屏蔽所有站长权限、Token、API Key、私人备忘录与敏感字段
    ========================================================================== */
@@ -10,6 +10,7 @@
   var BLOCKLIST_EXACT = {
     'zezeze_owner_mode': true,
     'zezeze_admin_token_v18': true,
+    'zezeze_owner_api_key_session': true,
     'zezeze_owner_private_memo_v1': true,
     'zezeze_owner_role_v1': true
   };

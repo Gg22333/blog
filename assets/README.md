@@ -1,6 +1,6 @@
-# `assets/` · 静态资源与模块化脚本说明（V30.56）
+# `assets/` · 静态资源与模块化脚本说明（V30.59）
 
-本目录集中存放全站样式、模块化交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.56` 版本查询串，支持零构建直推与多域名无缝迁移。
+本目录集中存放全站样式、模块化交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.59` 版本查询串，支持零构建直推与多域名无缝迁移。
 
 ```text
 assets/
@@ -14,7 +14,7 @@ assets/
 │   ├── site-data.js           # 全站唯一数据源（35 张精选画作 / 3 卡池 / 9 AI 娘 / 随笔 / 作品 / 动态 / 投票）
 │   ├── home.js                # 【首页内核】向导娘舞台、4 档心情与成就、快捷抽屉、站长模式、杂货铺（导出 _zezezeHomeCore）
 │   ├── home-kb.js             # 【知识库模块】动态编译 8 主题全站知识库 & 按模型档位自适应按需检索（ZEZEZE_SITE_KB）
-│   ├── home-local-ai.js       # 【本地 AI 模块】双引擎控制、站长搭档/备忘与 3 档本机 TTS
+│   ├── home-local-ai.js       # 【本地 AI 模块】双引擎控制、管理员会话级 API Key 保险箱、站长搭档/备忘与 3 档本机 TTS
 │   ├── home-wings.js          # 【双翼与引导模块】宽屏左/右翼联动与首次访问 3 步聚焦聚光灯引导
 │   ├── home-savecode.js       # 【零服务器存档码模块】ZEZ1 CRC32 校验编码 & .zez 文件导入导出（双向屏蔽敏感键）
 │   ├── local-ai-worker.js     # 独立 Web Worker（ESM）：Transformers.js v3 WebGPU/WASM 推理、双源容灾与全心情防复读
@@ -40,7 +40,7 @@ assets/
 1. `site-data.js` → 提供 `window.ZEZEZE_DATA`
 2. `home.js` → 初始化核心舞台并导出 `window._zezezeHomeCore`
 3. `home-kb.js` → 注册 `window.ZEZEZE_SITE_KB`（按需检索）
-4. `home-local-ai.js` → 挂载双引擎本地 AI、站长搭档模式与 TTS
+4. `home-local-ai.js` → 挂载双引擎本地 AI、管理员保险箱与 TTS
 5. `home-wings.js` → 挂载宽屏双翼与首次引导
 6. `home-savecode.js` → 挂载零服务器存档码（`window.ZEZEZE_SAVECODE`）
 7. `terminal-os.js`（defer）、`v28-studio.js`（defer）、`local-ai-bridge.js`

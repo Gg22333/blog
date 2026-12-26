@@ -1469,7 +1469,27 @@
       cf.lastArenaAck = true;
       saveCrossFlags(cf);
       var ar = cf.lastArenaResult;
-      if (ar.outcome === 'lose') {
+      var role = ar.mascotBetRole || 'none';
+      var streak = Number(ar.mascotBetStreak || cf.mascotBetStreak || 0);
+      if (role === 'backed_mascot' && ar.outcome === 'lose') {
+        var hushMsg = '';
+        if (window.ZEZEZE_ECONOMY && typeof window.ZEZEZE_ECONOMY.addTickets === 'function') {
+          window.ZEZEZE_ECONOMY.addTickets(1, '向导娘打输演武场的私下封口费', false);
+          hushMsg = '（偷偷往你兜里塞了 1 张祈愿券当封口费 🎟️）';
+        }
+        adjustMood(2);
+        appendBotMsg('咳、咳咳……你压了我 ' + ar.stake + ' 张券结果我打输了这事……绝对是今天演武场地板太滑！！🫣 别到处说啊，先给你端杯热可可赔罪' + hushMsg + '，下把一定带你赢回来！');
+      } else if (role === 'backed_mascot' && ar.outcome === 'win') {
+        adjustMood(streak >= 3 ? 6 : 4);
+        if (streak >= 3) {
+          appendBotMsg('✨【头号应援团达成 · 累计力挺 ' + streak + ' 次】哇！又押我赢返 ' + ar.payout + ' 张祈愿券！你简直是我最铁的亲卫队，今天心情直接拉满，贴贴～ 💕');
+        } else {
+          appendBotMsg('哼哼～押我上场果然稳赢吧！赢返 ' + ar.payout + ' 张祈愿券，本小姐的隐藏 Boss 含金量没让你失望吧 ✨（好感度 UP！）');
+        }
+      } else if (role === 'against_mascot' && ar.outcome === 'win') {
+        adjustMood(-4);
+        appendBotMsg('好家伙，在演武场当着我的面买对面赢、还真让你赚走 ' + ar.payout + ' 张祈愿券是吧💢 叛徒我已经记小本本上了，快点我头像摸摸头赔罪！');
+      } else if (ar.outcome === 'lose') {
         appendBotMsg('哟，刚在演武场重仓 ' + ar.stake + ' 张祈愿券惨遭毒奶翻车的大慈善家回来啦？😂 摸摸头，去游乐场攒点本钱再来报仇吧！');
       } else if (ar.outcome === 'win') {
         appendBotMsg('哇！听说你刚在 AI 斗蛐蛐爆冷赢返 ' + ar.payout + ' 张祈愿券？！演武场新晋赌神请客喝热可可不过分吧 ✨');
@@ -1741,7 +1761,7 @@
   });
 
 
-  // ── V30.56 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
+  // ── V30.59 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
   window._zezezeHomeCore = {
     isOwnerMode: isOwnerMode,
     getMoodTier: getMoodTier,

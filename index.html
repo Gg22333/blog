@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.56">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.59">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="zezeze 的个人创作空间：精选画作图鉴、动态立绘、AI 演武场小玩法与本地向导娘。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.56">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.56">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.56">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.56">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.59">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.59">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.59">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.59">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.56">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.56">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.59">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.59">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.56" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.59" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -120,6 +120,7 @@
               <div class="mascot-head-actions" aria-label="向导娘快捷工具">
                 <button type="button" class="mascot-ach-pill mascot-local-ai-btn" id="mascot-local-ai-btn" title="可选开启电脑端 WebGPU 本地真 AI 对话（0 服务器消耗，手动确认后才下载）">🧠 本地 AI</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-clear-chat-btn" title="清空当前对话记录（静态模式与本地 AI 均可用）">🧹 清空</button>
+                <button type="button" class="mascot-ach-pill" id="mascot-copy-chat-btn" title="一键复制当前整段对话文本（免长截图，方便分享或排查）">📋 复制对话</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-theater-btn" title="切换 Galgame 全屏沉浸剧场模式">🎭 剧场</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-term-btn" title="打开全站极客虚拟终端 (~)" onclick="window.ZEZEZE_TERM&&window.ZEZEZE_TERM.toggle()">&gt;_ 终端</button>
                 <button type="button" class="mascot-ach-pill" id="mascot-tour-btn" title="重播首次访问聚焦引导">✨ 重看引导</button>
@@ -204,6 +205,17 @@
                       <button type="button" class="local-ai-act" id="local-api-probe-btn" title="向 /models 接口探测本机已加载模型">🔍 探测</button>
                     </div>
                   </label>
+                </div>
+                <div class="lai-owner-key-box" id="lai-owner-key-box" hidden>
+                  <div class="lai-owner-key-head">
+                    <span>👑 管理员私密 API Key（仅本机当前标签页有效 · 绝不入库/不经服务器）</span>
+                    <button type="button" class="local-ai-act danger" id="lai-owner-key-clear" style="padding:.14rem .45rem;font-size:.7rem">🧹 立即抹除</button>
+                  </div>
+                  <div class="lai-owner-key-row">
+                    <input type="password" id="lai-owner-api-key" class="local-api-input" placeholder="仅管理员可见：填入你自己的 Bearer Key（支持本机鉴权接口或直连 HTTPS 接口）" autocomplete="off" spellcheck="false">
+                    <button type="button" class="local-ai-act" id="lai-owner-key-toggle" title="显示/隐藏密钥">👁</button>
+                  </div>
+                  <span class="local-ai-param-sub">🛡️ 隐私隔离：密钥仅存于你本机浏览器当前标签页内存（<code>sessionStorage</code>，关页自动销毁，不落盘、不写入网页源码/Git/KV）；请求由你的浏览器直连目标接口，域名商与网站托管服务器均无法看到。</span>
                 </div>
                 <div class="local-api-hint" id="local-api-hint">纯本机免密直连：仅连接你电脑本机的 Rust 本地引擎、Ollama、LM Studio 或 llama.cpp（localhost / 127.0.0.1），无需也绝不索要任何 API Key，0 服务器消耗（本机服务需允许 CORS）。</div>
                 <div class="local-ai-btn-row">
@@ -373,11 +385,19 @@
                     <label class="local-ai-inline-chk lai-tts-persona-chk"><input type="checkbox" id="lai-tts-per-persona" checked> 🎭 按四位 AI 娘自动切换对应音色（Edge-TTS / Kokoro 生效）</label>
                     <span class="local-ai-param-sub">🔒 说明：上方三个按钮是<strong>快速填入对应本机端口的预设</strong>（网站本身不打包也不托管语音权重，仅直连你本机 <code>localhost / 127.0.0.1</code>）。如果你还没装本机 TTS，直接用上面的「浏览器自带语音（Edge 自带 Xiaoyi/Xiaoxiao 清亮女声）」即可免费免装使用，或展开下方下载安装命令：</span>
                     <details class="lai-tts-dl-guide">
-                      <summary>📥 还没有本机 TTS？点此查看免费下载与启动方式</summary>
-                      <div style="margin-top:.35rem">
-                        <div><strong>1. Edge-TTS（最轻·零显存，端口 5050）：</strong><br><code>pip install openai-edge-tts &amp;&amp; openai-edge-tts --port 5050</code></div>
-                        <div style="margin-top:.3rem"><strong>2. Kokoro-82M（纯离线轻快，端口 8880）：</strong><br><code>docker run -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest</code></div>
-                        <div style="margin-top:.3rem"><strong>3. GPT-SoVITS（高配克隆音色，端口 9880）：</strong> 前往 GitHub 搜索 <code>RVC-Boss/GPT-SoVITS</code> 下载整合包并开启 API 服务。</div>
+                      <summary>📥 本机 TTS 官方下载链接与一键启动命令</summary>
+                      <div class="lai-tts-dl-list">
+                        <div class="lai-tts-dl-item">
+                          <div class="lai-tts-dl-top"><strong>1. Edge-TTS（最轻·零显存，端口 5050）</strong><a href="https://github.com/travisvn/openai-edge-tts" target="_blank" rel="noopener">GitHub 下载 ↗</a></div>
+                          <div class="lai-tts-dl-cmd"><code>docker run -d -p 5050:5050 -e REQUIRE_API_KEY=False travisvn/openai-edge-tts:latest</code><button type="button" class="lai-copy-cmd-btn" data-cmd="docker run -d -p 5050:5050 -e REQUIRE_API_KEY=False travisvn/openai-edge-tts:latest">📋 复制</button></div>
+                        </div>
+                        <div class="lai-tts-dl-item">
+                          <div class="lai-tts-dl-top"><strong>2. Kokoro-82M（纯离线轻快，端口 8880）</strong><a href="https://github.com/remsky/Kokoro-FastAPI/releases" target="_blank" rel="noopener">Releases 下载 ↗</a></div>
+                          <div class="lai-tts-dl-cmd"><code>docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest</code><button type="button" class="lai-copy-cmd-btn" data-cmd="docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest">📋 复制</button></div>
+                        </div>
+                        <div class="lai-tts-dl-item">
+                          <div class="lai-tts-dl-top"><strong>3. GPT-SoVITS（高配克隆音色，端口 9880）</strong><a href="https://github.com/RVC-Boss/GPT-SoVITS/releases" target="_blank" rel="noopener">Windows 整合包 Releases ↗</a></div>
+                        </div>
                       </div>
                     </details>
                   </div>
@@ -464,6 +484,53 @@
               <button type="button" class="wing-wake-btn" id="wing-wake-btn">🧠 唤醒电脑本地真 AI</button>
               <button type="button" class="wing-del-cache-btn" id="wing-del-cache-btn" hidden>🗑 删除本机模型缓存</button>
               <span class="wing-wake-hint" id="wing-wake-hint">需桌面端 WebGPU · 首次约 452 MB · 随时可删</span>
+            </div>
+
+            <div class="wing-card wing-tts-card" id="wing-tts-card">
+              <div class="wing-head">
+                <span class="wing-eyebrow">🔊 语音朗读 · TTS</span>
+                <span class="wing-ai-badge" id="wing-tts-badge">浏览器语音</span>
+              </div>
+              <div class="wing-tts-top-row">
+                <label class="wing-tts-chk"><input type="checkbox" id="wing-tts-auto"> 自动朗读</label>
+                <button type="button" class="wing-act-btn primary wing-tts-test" id="wing-tts-test-btn">🎙️ 试听</button>
+              </div>
+              <div class="wing-tts-tabs" role="tablist" aria-label="TTS 引擎切换">
+                <button type="button" class="wing-tts-tab is-active" data-wing-tts-mode="web">🌐 浏览器语音</button>
+                <button type="button" class="wing-tts-tab" data-wing-tts-mode="local_api">🦀 本机 TTS</button>
+              </div>
+              <div class="wing-tts-pane" id="wing-tts-web-box">
+                <select id="wing-tts-web-voice" class="wing-tts-select" aria-label="浏览器中文音色">
+                  <option value="">自动选择系统中文音色</option>
+                </select>
+                <span class="wing-tts-hint">用 Edge 打开可选免费 Xiaoyi / Xiaoxiao 清亮女声</span>
+              </div>
+              <div class="wing-tts-pane" id="wing-tts-local-box" hidden>
+                <div class="wing-tts-presets">
+                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:5050/v1/audio/speech" data-model="tts-1" data-voice="zh-CN-XiaoyiNeural" data-per-persona="1">🎙️ Edge :5050</button>
+                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8880/v1/audio/speech" data-model="kokoro" data-voice="zf_xiaoyi" data-per-persona="1">⚡ Kokoro :8880</button>
+                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="" data-per-persona="0">🎭 SoVITS :9880</button>
+                </div>
+                <input type="url" id="wing-tts-url" class="wing-tts-input" value="http://127.0.0.1:5050/v1/audio/speech" placeholder="本机 127.0.0.1 接口地址" autocomplete="off" spellcheck="false">
+                <input type="text" id="wing-tts-voice" class="wing-tts-input" value="zh-CN-XiaoyiNeural" placeholder="音色名（如 zh-CN-XiaoyiNeural）" autocomplete="off" spellcheck="false">
+                <label class="wing-tts-chk"><input type="checkbox" id="wing-tts-per-persona" checked> 🎭 四位 AI 娘自动分音色</label>
+                <details class="wing-tts-dl">
+                  <summary>📥 直接下载本机 TTS / 复制命令</summary>
+                  <div class="wing-tts-dl-body">
+                    <div class="wing-tts-dl-row">
+                      <a href="https://github.com/travisvn/openai-edge-tts" target="_blank" rel="noopener">🎙️ Edge-TTS (GitHub ↗)</a>
+                      <button type="button" class="lai-copy-cmd-btn" data-cmd="docker run -d -p 5050:5050 -e REQUIRE_API_KEY=False travisvn/openai-edge-tts:latest">📋 命令</button>
+                    </div>
+                    <div class="wing-tts-dl-row">
+                      <a href="https://github.com/remsky/Kokoro-FastAPI/releases" target="_blank" rel="noopener">⚡ Kokoro-82M (Releases ↗)</a>
+                      <button type="button" class="lai-copy-cmd-btn" data-cmd="docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:latest">📋 命令</button>
+                    </div>
+                    <div class="wing-tts-dl-row">
+                      <a href="https://github.com/RVC-Boss/GPT-SoVITS/releases" target="_blank" rel="noopener">🎭 GPT-SoVITS (整合包 ↗)</a>
+                    </div>
+                  </div>
+                </details>
+              </div>
             </div>
 
             <div class="wing-card wing-portal-card">
@@ -741,7 +808,7 @@
     </div>
   </div>
 
-  <!-- V30.56 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.59 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
@@ -759,7 +826,7 @@
     </div>
   </aside>
 
-  <!-- V30.56 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
+  <!-- V30.59 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
   <div class="v25-modal" id="zezeze-savecode-modal" aria-hidden="true">
     <div class="v25-modal-card sc-modal-card">
       <div class="v25-modal-head">
@@ -789,13 +856,13 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.56"></script>
-  <script src="assets/js/home.js?v=30.56"></script>
-  <script src="assets/js/home-kb.js?v=30.56"></script>
-  <script src="assets/js/home-local-ai.js?v=30.56"></script>
-  <script src="assets/js/home-wings.js?v=30.56"></script>
-  <script src="assets/js/home-savecode.js?v=30.56"></script>
-  <script src="assets/js/terminal-os.js?v=30.56" defer></script>
+  <script src="assets/js/site-data.js?v=30.59"></script>
+  <script src="assets/js/home.js?v=30.59"></script>
+  <script src="assets/js/home-kb.js?v=30.59"></script>
+  <script src="assets/js/home-local-ai.js?v=30.59"></script>
+  <script src="assets/js/home-wings.js?v=30.59"></script>
+  <script src="assets/js/home-savecode.js?v=30.59"></script>
+  <script src="assets/js/terminal-os.js?v=30.59" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -817,7 +884,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.56" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.56"></script>
+  <script src="assets/js/v28-studio.js?v=30.59" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.59"></script>
 </body>
 </html>

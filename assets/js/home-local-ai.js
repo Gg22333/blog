@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.56)
+   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.59)
    独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 管理员内存级 API Key & 搭档模式 / 清亮 TTS
    依赖：window._zezezeHomeCore (home.js) + window.ZEZEZE_SITE_KB (home-kb.js)
    ========================================================================== */
@@ -17,7 +17,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.56: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.59: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -93,6 +93,15 @@
     var ttsVoiceInput = document.getElementById('lai-tts-voice');
     var ttsTestBtn = document.getElementById('lai-tts-test-btn');
     var ttsPerPersonaChk = document.getElementById('lai-tts-per-persona');
+    var wingTtsBadge = document.getElementById('wing-tts-badge');
+    var wingTtsAutoChk = document.getElementById('wing-tts-auto');
+    var wingTtsTestBtn = document.getElementById('wing-tts-test-btn');
+    var wingTtsWebBox = document.getElementById('wing-tts-web-box');
+    var wingTtsWebVoiceSel = document.getElementById('wing-tts-web-voice');
+    var wingTtsLocalBox = document.getElementById('wing-tts-local-box');
+    var wingTtsUrlInput = document.getElementById('wing-tts-url');
+    var wingTtsVoiceInput = document.getElementById('wing-tts-voice');
+    var wingTtsPerPersonaChk = document.getElementById('wing-tts-per-persona');
     var ctxSlider = document.getElementById('lai-ctx');
     var ctxValEl = document.getElementById('lai-ctx-val');
     var maxTokSlider = document.getElementById('lai-maxtok');
@@ -472,20 +481,33 @@
       if (ttsModelInput) ttsModelInput.value = ttsCfg.model;
       if (ttsVoiceInput) ttsVoiceInput.value = ttsCfg.voice;
       if (ttsPerPersonaChk) ttsPerPersonaChk.checked = ttsCfg.perPersona !== false;
+      if (wingTtsBadge) wingTtsBadge.textContent = ttsCfg.mode === 'local_api' ? '本机 TTS' : '浏览器语音';
+      if (wingTtsWebBox) wingTtsWebBox.hidden = ttsCfg.mode !== 'web';
+      if (wingTtsLocalBox) wingTtsLocalBox.hidden = ttsCfg.mode !== 'local_api';
+      if (wingTtsUrlInput) wingTtsUrlInput.value = ttsCfg.url;
+      if (wingTtsVoiceInput) wingTtsVoiceInput.value = ttsCfg.voice;
+      if (wingTtsPerPersonaChk) wingTtsPerPersonaChk.checked = ttsCfg.perPersona !== false;
+      if (wingTtsAutoChk) wingTtsAutoChk.checked = !!cfg.ttsAuto;
+      if (wingTtsWebVoiceSel && ttsCfg.webVoice != null) wingTtsWebVoiceSel.value = ttsCfg.webVoice;
+      document.querySelectorAll('[data-wing-tts-mode]').forEach(function (tab) {
+        tab.classList.toggle('is-active', tab.getAttribute('data-wing-tts-mode') === ttsCfg.mode);
+      });
       document.querySelectorAll('.lai-tts-preset').forEach(function (btn) {
         var matched = (btn.getAttribute('data-url') || '') === (ttsCfg.url || '');
         btn.classList.toggle('is-active', matched);
       });
     }
     function populateWebVoices() {
-      if (!ttsWebVoiceSel || !window.speechSynthesis) return;
+      if ((!ttsWebVoiceSel && !wingTtsWebVoiceSel) || !window.speechSynthesis) return;
       var voices = window.speechSynthesis.getVoices() || [];
       var zh = voices.filter(function (v) { return /^zh/i.test(v.lang || ''); });
       var list = zh.length ? zh : voices.slice(0, 12);
       var cur = ttsCfg.webVoice || '';
-      ttsWebVoiceSel.innerHTML = '<option value="">自动选择系统中文音色</option>' + list.map(function (v) {
+      var optsHtml = '<option value="">自动选择系统中文音色</option>' + list.map(function (v) {
         return '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
       }).join('');
+      if (ttsWebVoiceSel) ttsWebVoiceSel.innerHTML = optsHtml;
+      if (wingTtsWebVoiceSel) wingTtsWebVoiceSel.innerHTML = optsHtml;
     }
     syncTtsUI();
     if (window.speechSynthesis) {
@@ -569,18 +591,93 @@
         syncTtsUI();
       });
     });
-    if (ttsTestBtn) {
-      ttsTestBtn.addEventListener('click', function () {
-        if (ttsUrlInput) ttsCfg.url = ttsUrlInput.value.trim();
-        if (ttsModelInput) ttsCfg.model = ttsModelInput.value.trim();
-        if (ttsVoiceInput) ttsCfg.voice = ttsVoiceInput.value.trim();
-        if (ttsPerPersonaChk) ttsCfg.perPersona = !!ttsPerPersonaChk.checked;
+    function triggerTtsTest() {
+      if (ttsUrlInput && ttsUrlInput.value.trim()) ttsCfg.url = ttsUrlInput.value.trim();
+      if (wingTtsUrlInput && document.activeElement === wingTtsUrlInput) ttsCfg.url = wingTtsUrlInput.value.trim();
+      if (ttsModelInput) ttsCfg.model = ttsModelInput.value.trim();
+      if (ttsVoiceInput) ttsCfg.voice = ttsVoiceInput.value.trim();
+      if (wingTtsVoiceInput && document.activeElement === wingTtsVoiceInput) ttsCfg.voice = wingTtsVoiceInput.value.trim();
+      saveTtsCfg();
+      syncTtsUI();
+      var testNames = { mascot: 'zezeze 向导娘', deepseek: 'DeepSeek 娘', claude: 'Claude 娘', gemini: 'Gemini 娘' };
+      var who = testNames[cfg.persona] || 'zezeze 向导娘';
+      speakAiText('你好呀，我是' + who + '，现在的音色听起来是不是清亮多了？');
+    }
+    if (ttsTestBtn) ttsTestBtn.addEventListener('click', triggerTtsTest);
+    if (wingTtsTestBtn) wingTtsTestBtn.addEventListener('click', triggerTtsTest);
+    document.querySelectorAll('[data-wing-tts-mode]').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        ttsCfg.mode = tab.getAttribute('data-wing-tts-mode') === 'local_api' ? 'local_api' : 'web';
         saveTtsCfg();
-        var testNames = { mascot: 'zezeze 向导娘', deepseek: 'DeepSeek 娘', claude: 'Claude 娘', gemini: 'Gemini 娘' };
-        var who = testNames[cfg.persona] || 'zezeze 向导娘';
-        speakAiText('你好呀，我是' + who + '，现在的音色听起来是不是清亮多了？');
+        syncTtsUI();
+      });
+    });
+    if (wingTtsWebVoiceSel) {
+      wingTtsWebVoiceSel.addEventListener('change', function () {
+        ttsCfg.webVoice = wingTtsWebVoiceSel.value || '';
+        if (ttsWebVoiceSel) ttsWebVoiceSel.value = ttsCfg.webVoice;
+        saveTtsCfg();
       });
     }
+    if (wingTtsUrlInput) {
+      wingTtsUrlInput.addEventListener('change', function () {
+        ttsCfg.url = wingTtsUrlInput.value.trim();
+        saveTtsCfg();
+        syncTtsUI();
+      });
+    }
+    if (wingTtsVoiceInput) {
+      wingTtsVoiceInput.addEventListener('change', function () {
+        ttsCfg.voice = wingTtsVoiceInput.value.trim();
+        saveTtsCfg();
+        syncTtsUI();
+      });
+    }
+    if (wingTtsPerPersonaChk) {
+      wingTtsPerPersonaChk.addEventListener('change', function () {
+        ttsCfg.perPersona = !!wingTtsPerPersonaChk.checked;
+        saveTtsCfg();
+        syncTtsUI();
+      });
+    }
+    if (wingTtsAutoChk) {
+      wingTtsAutoChk.addEventListener('change', function () {
+        cfg.ttsAuto = !!wingTtsAutoChk.checked;
+        saveCfg();
+        if (ttsAutoChk) ttsAutoChk.checked = cfg.ttsAuto;
+        if (qbTtsBtn) {
+          qbTtsBtn.textContent = cfg.ttsAuto ? '🔊 朗读中' : '🔇 朗读';
+          qbTtsBtn.classList.toggle('is-active', !!cfg.ttsAuto);
+        }
+        if (!cfg.ttsAuto) stopSpeaking();
+      });
+    }
+    document.querySelectorAll('.lai-copy-cmd-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cmd = btn.getAttribute('data-cmd') || '';
+        if (!cmd) return;
+        var orig = btn.textContent;
+        var done = function () {
+          btn.textContent = '✅ 已复制';
+          setTimeout(function () { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(cmd).then(done).catch(function () {});
+        } else {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = cmd;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (_) {}
+        }
+      });
+    });
     if (ttsAutoChk) {
       ttsAutoChk.addEventListener('change', function () {
         cfg.ttsAuto = !!ttsAutoChk.checked;
@@ -1025,7 +1122,7 @@
           opt.classList.toggle('is-active', opt.getAttribute('data-persona') === (cfg.persona || 'mascot'));
         });
       }
-      if (ttsAutoChk) ttsAutoChk.checked = !!cfg.ttsAuto;
+      if (ttsAutoChk) ttsAutoChk.checked = !!cfg.ttsAuto; if (wingTtsAutoChk) wingTtsAutoChk.checked = !!cfg.ttsAuto;
       if (qbTtsBtn) {
         qbTtsBtn.classList.toggle('is-on', !!cfg.ttsAuto);
         qbTtsBtn.textContent = cfg.ttsAuto ? '🔊 朗读中' : '🔇 朗读';
@@ -1294,6 +1391,63 @@
     var cacheListEl = document.getElementById('local-ai-cache-list');
     var clearAllBtn = document.getElementById('local-ai-clear-all-btn');
     var permClearChatBtn = document.getElementById('mascot-clear-chat-btn');
+    var copyChatBtn = document.getElementById('mascot-copy-chat-btn');
+    if (copyChatBtn) {
+      copyChatBtn.addEventListener('click', function () {
+        if (!chatLogEl) return;
+        var rows = chatLogEl.querySelectorAll('.chat-row');
+        var lines = [];
+        rows.forEach(function (row) {
+          var isUser = row.classList.contains('is-user');
+          var senderEl = row.querySelector('.chat-sender');
+          var bubEl = row.querySelector('.chat-bubble');
+          var who = isUser ? '访客' : 'zezeze 向导娘';
+          if (senderEl) {
+            var rawSender = (senderEl.textContent || '').replace(/🔊/g, '').replace(/\s+/g, ' ').trim();
+            if (rawSender) who = rawSender;
+          }
+          var txt = bubEl ? (bubEl.textContent || '').replace(/\s+\n/g, '\n').trim() : '';
+          if (txt) lines.push('[' + who + '] ' + txt);
+        });
+        if (!lines.length) {
+          copyChatBtn.textContent = '⚠️ 暂无对话';
+          setTimeout(function () { copyChatBtn.textContent = '📋 复制对话'; }, 1500);
+          return;
+        }
+        var fullText = lines.join('\n\n');
+        var doneUi = function () {
+          copyChatBtn.textContent = '✅ 已复制(' + lines.length + '条)';
+          setTimeout(function () { copyChatBtn.textContent = '📋 复制对话'; }, 1800);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(fullText).then(doneUi).catch(function () {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = fullText;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              doneUi();
+            } catch (_) {}
+          });
+        } else {
+          try {
+            var ta2 = document.createElement('textarea');
+            ta2.value = fullText;
+            ta2.style.position = 'fixed';
+            ta2.style.opacity = '0';
+            document.body.appendChild(ta2);
+            ta2.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta2);
+            doneUi();
+          } catch (_) {}
+        }
+      });
+    }
     var currentLoadedModelId = '';
 
     function extractRepoFromUrl(url) {
@@ -1452,7 +1606,10 @@
       genSlowTimer = setTimeout(function () {
         var b = activeBubbles[reqId];
         if (b && b.dataset.started !== '1') {
-          b.textContent = '思考中…（首次编译本地算子/推理稍慢，点上方 ⏹ 可随时中断）';
+          var cur = String(b.textContent || '思考中…');
+          if (cur.indexOf('可随时中断') === -1) {
+            b.textContent = cur + ' · 点上方 ⏹ 可随时中断';
+          }
         }
       }, 8000);
       genWatchdog = setTimeout(function () {
@@ -1505,7 +1662,8 @@
       if (typeof stopSpeaking === 'function') stopSpeaking();
       if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
       if (worker) {
-        try { worker.terminate(); } catch (e) {}
+        try { worker.postMessage({ type: 'unload' }); } catch (e) {}
+        try { if (typeof worker.terminate === 'function') worker.terminate(); } catch (e) {}
         worker = null;
       }
       if (workerBlobUrl) {
@@ -1604,8 +1762,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.56';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.56';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.59';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.59';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -1812,6 +1970,33 @@
           });
         }
 
+        // V30.59: 优先使用独立于单页的 SharedWorker 跨页共享后台进程（不支持时自动无感回退普通 Worker）
+        function createSharedWorkerAdapter(swUrl) {
+          var sw = new SharedWorker(swUrl, { type: 'module', name: 'zezeze-local-ai-engine' });
+          var port = sw.port;
+          port.start();
+          return {
+            _isShared: true,
+            postMessage: function (m) { port.postMessage(m); },
+            addEventListener: function (ev, fn) {
+              if (ev === 'error') sw.addEventListener('error', fn);
+              else port.addEventListener(ev, fn);
+            },
+            terminate: function () {
+              try { port.postMessage({ type: 'unload' }); } catch (_) {}
+              try { port.close(); } catch (_) {}
+            }
+          };
+        }
+
+        if (typeof SharedWorker === 'function' && /^https?:$/i.test(location.protocol)) {
+          try {
+            var swAdapter = createSharedWorkerAdapter('assets/js/local-ai-worker.js?v=30.59');
+            attachAndStartWorker(swAdapter, '独立共享后台线程 (SharedWorker)');
+            return;
+          } catch (_) {}
+        }
+
         resolveWorkerCode().then(function (res) {
           if (state !== 'loading') return;
           try {
@@ -1821,7 +2006,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.56', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.59', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -1832,7 +2017,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.56', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.59', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -1843,7 +2028,12 @@
       });
     }
 
-    // ── 模式 B：本机引擎（仅限 localhost 免密直连；不提供 API Key 输入，也不发送鉴权请求头） ──
+    // ── 模式 B：本机引擎（普通访客严格仅限 localhost 免密；管理员模式支持本机会话级私密 API Key 直连） ──
+    var OWNER_KEY_SESSION = 'zezeze_owner_api_key_session';
+    var ownerKeyBox = document.getElementById('lai-owner-key-box');
+    var ownerKeyInput = document.getElementById('lai-owner-api-key');
+    var ownerKeyClearBtn = document.getElementById('lai-owner-key-clear');
+    var ownerKeyToggleBtn = document.getElementById('lai-owner-key-toggle');
     var OWNER_ROLE_KEY = 'zezeze_owner_role_v1';
     var OWNER_MEMO_KEY = 'zezeze_owner_private_memo_v1';
     var ownerCopilotBox = document.getElementById('lai-owner-copilot-box');
@@ -1876,8 +2066,15 @@
       return '';
     }
 
-    function syncOwnerBoxesVis() {
+    function getOwnerSessionKey() {
+      if (typeof isOwnerMode !== 'function' || !isOwnerMode()) return '';
+      var fromInput = ownerKeyInput ? ownerKeyInput.value.trim() : '';
+      if (fromInput) return fromInput;
+      try { return (sessionStorage.getItem(OWNER_KEY_SESSION) || '').trim(); } catch (e) { return ''; }
+    }
+    function syncOwnerKeyBoxVis() {
       var ownerOn = (typeof isOwnerMode === 'function' && isOwnerMode());
+      if (ownerKeyBox) { ownerKeyBox.hidden = !ownerOn; ownerKeyBox.style.display = ownerOn ? '' : 'none'; }
       if (ownerCopilotBox) { ownerCopilotBox.hidden = !ownerOn; ownerCopilotBox.style.display = ownerOn ? '' : 'none'; }
       if (ownerOn) {
         try {
@@ -1887,13 +2084,44 @@
           if (ownerMemoInput && !ownerMemoInput.value && savedMemo) ownerMemoInput.value = savedMemo;
         } catch (e) {}
       }
+      if (ownerOn && ownerKeyInput && !ownerKeyInput.value) {
+        try {
+          var sk = sessionStorage.getItem(OWNER_KEY_SESSION) || '';
+          if (sk) ownerKeyInput.value = sk;
+        } catch (e) {}
+      }
+      if (!ownerOn) {
+        if (ownerKeyInput) ownerKeyInput.value = '';
+        try { sessionStorage.removeItem(OWNER_KEY_SESSION); } catch (e) {}
+      }
       if (apiHintEl) {
         apiHintEl.textContent = ownerOn
-          ? '👑 管理员模式已解锁：仅可接入本机免密引擎或无需鉴权的接口；本站不提供 API Key 输入，也不发送鉴权请求头。'
+          ? '👑 管理员模式已解锁：可直连本机免密引擎，或在上方填入仅存于当前标签页内存的私密 API Key 直连目标接口（不经任何中转服务器、不写入源码或硬盘）。'
           : '纯本机免密直连：仅连接你电脑本机的 Rust 本地引擎、Ollama、LM Studio 或 llama.cpp（localhost / 127.0.0.1），无需也绝不索要任何 API Key，0 服务器消耗（本机服务需允许 CORS）。';
       }
     }
-
+    if (ownerKeyInput) {
+      ownerKeyInput.addEventListener('input', function () {
+        if (typeof isOwnerMode !== 'function' || !isOwnerMode()) return;
+        var v = ownerKeyInput.value.trim();
+        try {
+          if (v) sessionStorage.setItem(OWNER_KEY_SESSION, v);
+          else sessionStorage.removeItem(OWNER_KEY_SESSION);
+        } catch (e) {}
+      });
+    }
+    if (ownerKeyClearBtn) {
+      ownerKeyClearBtn.addEventListener('click', function () {
+        if (ownerKeyInput) ownerKeyInput.value = '';
+        try { sessionStorage.removeItem(OWNER_KEY_SESSION); } catch (e) {}
+        if (apiHintEl) apiHintEl.textContent = '🧹 已立即从当前浏览器标签页内存中彻底抹除管理员 API Key。';
+      });
+    }
+    if (ownerKeyToggleBtn && ownerKeyInput) {
+      ownerKeyToggleBtn.addEventListener('click', function () {
+        ownerKeyInput.type = (ownerKeyInput.type === 'password') ? 'text' : 'password';
+      });
+    }
     if (ownerRoleSel) {
       ownerRoleSel.addEventListener('change', function () {
         try { localStorage.setItem(OWNER_ROLE_KEY, ownerRoleSel.value || 'partner'); } catch (e) {}
@@ -1910,12 +2138,12 @@
         try { localStorage.removeItem(OWNER_MEMO_KEY); } catch (e) {}
       });
     }
-    syncOwnerBoxesVis();
+    syncOwnerKeyBoxVis();
     (function hookOwnerRefresh() {
       var prevRefresh = window._zezezeRefreshOwner;
       window._zezezeRefreshOwner = function (announce) {
         if (typeof prevRefresh === 'function') prevRefresh(announce);
-        syncOwnerBoxesVis();
+        syncOwnerKeyBoxVis();
       };
     })();
 
@@ -1927,7 +2155,10 @@
       return false;
     }
     function buildEndpointHeaders() {
-      return { 'Content-Type': 'application/json' };
+      var h = { 'Content-Type': 'application/json' };
+      var k = getOwnerSessionKey();
+      if (k) h['Authorization'] = 'Bearer ' + k;
+      return h;
     }
 
     if (apiProbeBtn) {
@@ -2000,7 +2231,7 @@
       });
     }
 
-    // ── V30.56: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
+    // ── V30.59: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
     function retrieveSiteKnowledge(userText, pTier) {
       if (cfg.kbAuto === false) return { text: '', used: [] };
       if (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.retrieve === 'function') {
@@ -2271,13 +2502,24 @@
         try {
           var kbCatalogWk = (cfg.kbAuto !== false && window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.listCatalog === 'function')
             ? window.ZEZEZE_SITE_KB.listCatalog() : '';
-          var compactKbText = '';
-          if (cfg.kbAuto !== false && pTierCur === 'compact') {
-            var kbR = retrieveSiteKnowledge(text, 'compact');
-            if (kbR.used.length && liveTip) {
-              liveTip.textContent = '📚 轻量模型按需命中知识库：[' + kbR.used.join(' / ') + ']';
+          var matchedKbText = '';
+          if (cfg.kbAuto !== false) {
+            var kbR = retrieveSiteKnowledge(text, pTierCur === 'compact' ? 'compact' : 'standard');
+            if (kbR.used.length) {
+              matchedKbText = kbR.text;
+              if (liveTip) liveTip.textContent = '📚 本轮按需调取知识库：[' + kbR.used.join(' / ') + ']';
+              var bubNow = activeBubbles[id];
+              if (bubNow && bubNow.parentNode) {
+                var snd = bubNow.parentNode.querySelector('.chat-sender');
+                if (snd && !snd.querySelector('.chat-kb-pill')) {
+                  var kp = document.createElement('span');
+                  kp.className = 'chat-mem-pill chat-kb-pill';
+                  kp.textContent = '📚 ' + kbR.used[0];
+                  kp.title = '已按需调取站内知识库：' + kbR.used.join(' / ');
+                  snd.appendChild(kp);
+                }
+              }
             }
-            compactKbText = kbR.text;
           }
           var payload = {
             type: 'generate',
@@ -2296,7 +2538,7 @@
             siteSync: cfg.siteSync !== false,
             kbAuto: cfg.kbAuto !== false,
             kbCatalog: kbCatalogWk,
-            kbContext: compactKbText,
+            kbContext: matchedKbText,
             kbDone: false,
             promptTier: cfg.promptTier || 'auto',
             siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTierCur) : '',

@@ -1,7 +1,38 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.56）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.59）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
-try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
+const __connectedPorts = new Set();
+let __activePort = null;
+function __postMsg(payload, targetPort) {
+  const p = targetPort || __activePort;
+  if (p && typeof p.postMessage === 'function') {
+    try { p.postMessage(payload); } catch (_) {}
+    return;
+  }
+  if (__connectedPorts.size > 0) {
+    for (const port of __connectedPorts) {
+      try { port.postMessage(payload); } catch (_) {}
+    }
+    return;
+  }
+  if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
+    try { self.postMessage(payload); } catch (_) {}
+  }
+}
+function __broadcastMsg(payload) {
+  if (__connectedPorts.size > 0) {
+    for (const port of __connectedPorts) {
+      try { port.postMessage(payload); } catch (_) {}
+    }
+    return;
+  }
+  if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
+    try { self.postMessage(payload); } catch (_) {}
+  }
+}
+if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
+  try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
+}
 let AutoTokenizer = null;
 let AutoModelForCausalLM = null;
 let TextStreamer = null;
@@ -10,7 +41,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.56: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.59: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -50,15 +81,24 @@ let stoppingCriteria = null;
   if (typeof self !== 'undefined' && typeof self.Cache === 'function' && self.Cache.prototype && !self.Cache.prototype.__zeSafePut) {
     const origPut = self.Cache.prototype.put;
     self.Cache.prototype.put = function (request, response) {
-      return Promise.resolve().then(() => origPut.call(this, request, response)).catch((err) => {
+      let tid = null;
+      const timeoutP = new Promise((_, rej) => {
+        tid = setTimeout(() => rej(new Error('CachePutTimeout')), 15000);
+      });
+      return Promise.race([
+        Promise.resolve().then(() => origPut.call(this, request, response)),
+        timeoutP
+      ]).then((res) => {
+        if (tid) clearTimeout(tid);
+        return res;
+      }).catch((err) => {
+        if (tid) clearTimeout(tid);
         const msg = err && err.message ? err.message : String(err);
-        if (/ArrayBuffer|exceeds|QuotaExceeded|storage|too large/i.test(msg)) {
-          try {
-            self.postMessage({
-              type: 'status',
-              text: '⚠️ 权重单文件触发浏览器磁盘缓存上限，已自动跳过写盘并直接从内存编译运行…'
-            });
-          } catch (_) {}
+        if (/ArrayBuffer|exceeds|QuotaExceeded|storage|too large|CachePutTimeout/i.test(msg)) {
+          __broadcastMsg({
+            type: 'status',
+            text: '⚠️ 大文件写盘超时或触发缓存上限，已自动跳过磁盘缓存，直接进入 WebGPU 编译…'
+          });
           return undefined;
         }
         throw err;
@@ -69,7 +109,7 @@ let stoppingCriteria = null;
   } catch (_) {}
 })();
 
-// V30.56: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
+// V30.59: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
 // 解决大模型下到 99%/100% 后因 HTTP/2 断流或 ort-wasm 默认直连 cdn.jsdelivr.net 导致的 Failed to fetch
 let lastFailedFetchInfo = '';
 (function installResilientFetch() {
@@ -153,7 +193,7 @@ let lastFailedFetchInfo = '';
           lastFailedFetchInfo = shortFileLabel(targetUrl);
           if (att < maxAttempts) {
             try {
-              self.postMessage({
+              __postMsg({
                 type: 'status',
                 text: `网络波动，正在自动重试 (${att}/${maxAttempts - 1})：${shortFileLabel(targetUrl)}…`
               });
@@ -163,7 +203,7 @@ let lastFailedFetchInfo = '';
         }
         if (ui + 1 < urls.length) {
           try {
-            self.postMessage({
+            __postMsg({
               type: 'status',
               text: `主节点连接中断，已自动切换备用镜像续传：${shortFileLabel(urls[ui + 1])}…`
             });
@@ -178,10 +218,12 @@ let lastFailedFetchInfo = '';
 })();
 
 const TRANSFORMERS_CDNS = [
-  { name: 'jsDelivr (Fastly)', url: 'https://fastly.jsdelivr.net/npm/@huggingface/transformers@3' },
-  { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' },
-  { name: 'UNPKG', url: 'https://unpkg.com/@huggingface/transformers@3' },
-  { name: 'esm.sh', url: 'https://esm.sh/@huggingface/transformers@3' }
+  { name: 'Transformers v4 (Fastly)', url: 'https://fastly.jsdelivr.net/npm/@huggingface/transformers@4' },
+  { name: 'Transformers v4 (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4' },
+  { name: 'Transformers v4 (UNPKG)', url: 'https://unpkg.com/@huggingface/transformers@4' },
+  { name: 'Transformers v3 (Fastly)', url: 'https://fastly.jsdelivr.net/npm/@huggingface/transformers@3' },
+  { name: 'Transformers v3 (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' },
+  { name: 'Transformers v3 (UNPKG)', url: 'https://unpkg.com/@huggingface/transformers@3' }
 ];
 
 async function ensureTransformersLoaded() {
@@ -189,7 +231,7 @@ async function ensureTransformersLoaded() {
   let lastErr = null;
   for (const cdn of TRANSFORMERS_CDNS) {
     try {
-      self.postMessage({ type: 'status', text: `推理线程已启动，正在从 ${cdn.name} 拉取 Transformers.js 引擎…` });
+      __broadcastMsg({ type: 'status', text: `推理线程已启动，正在从 ${cdn.name} 拉取 Transformers.js 引擎…` });
       const mod = await Promise.race([
         import(cdn.url),
         new Promise((_, reject) => setTimeout(() => reject(new Error(cdn.name + ' 连接超时 (10s)')), 10000))
@@ -199,7 +241,7 @@ async function ensureTransformersLoaded() {
       TextStreamer = mod.TextStreamer;
       InterruptableStoppingCriteria = mod.InterruptableStoppingCriteria;
       env = mod.env;
-      // V30.56: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
+      // V30.59: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
       try {
         if (env && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
           const curPaths = env.backends.onnx.wasm.wasmPaths;
@@ -216,7 +258,7 @@ async function ensureTransformersLoaded() {
       return;
     } catch (err) {
       lastErr = err;
-      self.postMessage({ type: 'status', text: `${cdn.name} 拉取超时/受阻，正自动切换下一镜像源…` });
+      __broadcastMsg({ type: 'status', text: `${cdn.name} 拉取超时/受阻，正自动切换下一镜像源…` });
     }
   }
   throw lastErr || new Error('无法从任何 CDN 加载 Transformers.js 推理引擎，请检查网络或代理');
@@ -245,9 +287,9 @@ const SYSTEM_PROMPT = [
 ].join('\n');
 
 const SYSTEM_PROMPT_COMPACT = [
-  '你是「zezeze 向导娘」，个人创作基地 zezeze.bbroot.com（站长：zezeze）的看板娘。画作称「精选画作/全息图鉴」，不说“原创”，不编造身世。',
-  '板块：抽卡大厅(gallery.html)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔(blog.html)、作品(works.html)。',
-  '规范：只用简体中文，闲聊1-2句；对方聊心情/疲惫/日常时先像朋友一样共情接话，不要每句硬推板块；常识题直接答准，严禁客服套话与自问自答。'
+  '你是「zezeze 向导娘」（小写 zezeze），个人创作基地 zezeze.bbroot.com 的看板娘，站长是 zezeze。画作称「精选画作/全息图鉴」，不说“原创”。',
+  '站内可逛：抽卡大厅（免费星轨祈愿抽画作）、星穹画廊（精选画作与全息图鉴）、AI演武场（AI娘电子斗蛐蛐与押注）、AI自由剧情工坊（自定义互动文字冒险）、随笔留言墙。',
+  '规范：只用简体中文，自然简洁（1-3句）；对方求推荐或问站内玩法时直接推荐上述真实板块，不编造“打怪”等不存在的玩法；语气自然，严禁堆叠“呢~呀~/吧嘛~”等怪异语气词。'
 ].join('\n');
 
 const PERSONA_PROFILES = {
@@ -380,7 +422,7 @@ function postContextStats(trimmed) {
   const turnPct = Math.round((usedMsgs / Math.max(1, maxMsgs)) * 100);
   const tokPct = usedMsgs ? Math.round((estTokens / Math.max(1, maxTokensBudget - config.maxNewTokens)) * 100) : 0;
   const pct = Math.min(100, Math.max(turnPct, tokPct));
-  self.postMessage({
+  __postMsg({
     type: 'ctx_stats',
     usedMsgs,
     maxMsgs,
@@ -440,7 +482,7 @@ async function loadModelWithFallback(modelId, candidates, onProgress, resetProgr
     const cand = candidates[i];
     if (typeof resetProgress === 'function') resetProgress();
     try {
-      self.postMessage({
+      __postMsg({
         type: 'status',
         text: `正在加载 ${cand.label}（${cand.dtype}）权重：${modelId}…`
       });
@@ -457,7 +499,7 @@ async function loadModelWithFallback(modelId, candidates, onProgress, resetProgr
         throw new Error(raw + '。浏览器单标签页内存/缓存上限不足以承载此 1.5B+ 权重，建议改选 0.6B（仅 543MB）或切换「🦀 本机引擎 (Rust/Ollama)」。');
       }
       if (i + 1 < candidates.length) {
-        self.postMessage({
+        __postMsg({
           type: 'status',
           text: `${cand.label} (${cand.dtype}) 不可用，正尝试 ${candidates[i + 1].label}…`
         });
@@ -467,8 +509,38 @@ async function loadModelWithFallback(modelId, candidates, onProgress, resetProgr
   throw lastErr || new Error('所有可用精度与后端均加载失败');
 }
 
-self.addEventListener('message', async (ev) => {
-  const msg = ev.data || {};
+let loadedBackendInfo = null;
+async function handleIncomingMessage(msg, port) {
+  __activePort = port || null;
+  if (msg.type === 'unload') {
+    if (isGenerating && stoppingCriteria) stoppingCriteria.interrupt();
+    try {
+      if (model && typeof model.dispose === 'function') await model.dispose();
+    } catch (_) {}
+    model = null;
+    tokenizer = null;
+    history = [];
+    loadedBackendInfo = null;
+    isGenerating = false;
+    __broadcastMsg({ type: 'unloaded' });
+    return;
+  }
+  if (msg.type === 'ping_state') {
+    if (model && tokenizer && loadedBackendInfo) {
+      __postMsg({
+        type: 'ready',
+        model: activeModelId,
+        backend: loadedBackendInfo.backend,
+        dtype: loadedBackendInfo.dtype,
+        backendLabel: loadedBackendInfo.backendLabel,
+        reused: true
+      }, port);
+      postContextStats(false);
+    } else {
+      __postMsg({ type: 'idle_state' }, port);
+    }
+    return;
+  }
 
   if (msg.type === 'abort') {
     if (isGenerating && stoppingCriteria) stoppingCriteria.interrupt();
@@ -481,7 +553,26 @@ self.addEventListener('message', async (ev) => {
       await ensureTransformersLoaded();
       if (msg.config) applyConfig(msg.config);
       lastFailedFetchInfo = '';
-      activeModelId = (typeof msg.modelId === 'string' && msg.modelId.trim()) ? msg.modelId.trim() : DEFAULT_ACTIVE_MODEL_ID;
+      const requestedModelId = (typeof msg.modelId === 'string' && msg.modelId.trim()) ? msg.modelId.trim() : DEFAULT_ACTIVE_MODEL_ID;
+      if (model && tokenizer && loadedBackendInfo && activeModelId === requestedModelId) {
+        if (msg.config) applyConfig(msg.config);
+        __postMsg({
+          type: 'ready',
+          model: activeModelId,
+          backend: loadedBackendInfo.backend,
+          dtype: loadedBackendInfo.dtype,
+          backendLabel: loadedBackendInfo.backendLabel,
+          reused: true
+        }, port);
+        postContextStats(false);
+        return;
+      }
+      if (model && typeof model.dispose === 'function') {
+        try { await model.dispose(); } catch (_) {}
+        model = null;
+        loadedBackendInfo = null;
+      }
+      activeModelId = requestedModelId;
       let adapter = null;
       let hasF16 = false;
       if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
@@ -497,22 +588,19 @@ self.addEventListener('message', async (ev) => {
 
       const isLargeModel = /(?:1\.5B|1\.7B|2B|3B|4B|7B|8B)/i.test(activeModelId);
       const candidates = [];
-      const isQwen3Load = /qwen3/i.test(activeModelId);
       if (adapter) {
-        if (isQwen3Load) {
-          // Qwen3 在部分 Windows Dawn WebGPU 驱动上 q4f16 易出现 FP16 溢出/首字卡死，优先稳定 q4
-          candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
-          if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
-        } else {
-          if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
-          candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
-        }
+        // V30.59: 统一优先使用 q4f16（体积比 q4 小 35%-40%，避开 Chromium 2GB 单文件缓冲上限并原生走 FP16 加速）
+        if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
+        // 1.5B+ 模型的 q4 权重高达 1.7–2.05 GB，若 FP16 已可用则不再盲目重下超大 q4 避免二次卡死
+        if (!hasF16 || !isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
         if (!isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q8', label: 'WebGPU (Q8)' });
       }
       if (!isLargeModel) {
         candidates.push({ device: 'wasm', dtype: 'q8', label: 'CPU (WASM Q8)' });
+        candidates.push({ device: 'wasm', dtype: 'q4', label: 'CPU (WASM Q4)' });
+      } else if (!adapter) {
+        candidates.push({ device: 'wasm', dtype: 'q4', label: 'CPU (WASM Q4)' });
       }
-      candidates.push({ device: 'wasm', dtype: 'q4', label: 'CPU (WASM Q4)' });
 
       env.allowLocalModels = false;
       env.useBrowserCache = true;
@@ -538,7 +626,7 @@ self.addEventListener('message', async (ev) => {
             sumTotal += v.total;
           }
           const pct = Math.min(99, Math.round((sumLoaded / Math.max(1, sumTotal)) * 100));
-          self.postMessage({
+          __broadcastMsg({
             type: 'progress',
             file: info.file,
             pct,
@@ -546,7 +634,13 @@ self.addEventListener('message', async (ev) => {
             totalMB: (sumTotal / 1048576).toFixed(1)
           });
         } else if (info.status === 'done') {
-          self.postMessage({ type: 'status', text: '已缓存组件：' + info.file });
+          const isWeight = /\.onnx(_data)?$/i.test(String(info.file || ''));
+          __broadcastMsg({
+            type: 'status',
+            text: isWeight
+              ? ('权重已就绪（' + info.file + '），正在初始化 WebGPU 显存与编译算子（约 5–15 秒）…')
+              : ('已缓存组件：' + info.file)
+          });
         }
       };
 
@@ -556,7 +650,7 @@ self.addEventListener('message', async (ev) => {
         const h = hostList[hi];
         env.remoteHost = h.url;
         fileProgress.clear();
-        self.postMessage({
+        __postMsg({
           type: 'status',
           text: (hi === 0
             ? (adapter ? `已检测 WebGPU，正在通过 ${h.name} 读取模型：${activeModelId}…` : `CPU (WASM) 模式，正在通过 ${h.name} 读取模型：${activeModelId}…`)
@@ -577,9 +671,10 @@ self.addEventListener('message', async (ev) => {
         throw new Error(rawMsg + detail + '（已自动重试并切换备用镜像仍被网络/浏览器中断；偏大模型建议勾选国内镜像后重试，或切到「🦀 本机引擎 (Ollama / LM Studio)」100% 离线稳定运行）');
       }
       model = loaded.model;
+      loadedBackendInfo = { backend: loaded.backend, dtype: loaded.dtype, backendLabel: loaded.backendLabel };
 
       history = [];
-      self.postMessage({
+      __broadcastMsg({
         type: 'ready',
         model: activeModelId,
         backend: loaded.backend,
@@ -588,7 +683,7 @@ self.addEventListener('message', async (ev) => {
       });
       postContextStats(false);
     } catch (err) {
-      self.postMessage({
+      __postMsg({
         type: 'error',
         message: '模型加载失败：' + (err && err.message ? err.message : String(err))
       });
@@ -606,7 +701,7 @@ self.addEventListener('message', async (ev) => {
   if (msg.type === 'reset') {
     if (isGenerating && stoppingCriteria) stoppingCriteria.interrupt();
     history = [];
-    self.postMessage({ type: 'reset_done' });
+    __postMsg({ type: 'reset_done' });
     postContextStats(false);
     return;
   }
@@ -634,11 +729,11 @@ self.addEventListener('message', async (ev) => {
 
   if (msg.type === 'generate') {
     if (!tokenizer || !model) {
-      self.postMessage({ type: 'error', message: '本地模型尚未就绪，请先点击加载。' });
+      __postMsg({ type: 'error', message: '本地模型尚未就绪，请先点击加载。' });
       return;
     }
     if (isGenerating) {
-      self.postMessage({ type: 'busy', reqId: msg.reqId });
+      __postMsg({ type: 'busy', reqId: msg.reqId });
       return;
     }
     if (msg.config) applyConfig(msg.config);
@@ -661,19 +756,19 @@ self.addEventListener('message', async (ev) => {
 
       const MOOD_STYLE = {
         sweet: {
-          temp: 0.72,
-          prompt: `当前心情 ${moodVal}/100（甜妹贴贴，好感 ${affLabel}）：语气亲切温柔、开心自然，适度用“呀/～”，但回答网站与常识问题必须清晰准确。`
+          temp: 0.58,
+          prompt: `当前心情 ${moodVal}/100（甜妹贴贴，好感 ${affLabel}）：语气亲切温柔、自然开心，不要堆叠多余语气词，回答网站与常识问题必须清晰准确。`
         },
         normal: {
-          temp: 0.70,
+          temp: 0.56,
           prompt: `当前心情 ${moodVal}/100（元气向导，好感 ${affLabel}）：语气活泼大方、像朋友聊天，回答简洁准确。`
         },
         tsundere: {
-          temp: 0.74,
+          temp: 0.62,
           prompt: `当前心情 ${moodVal}/100（傲娇，好感 ${affLabel}）：嘴上略带一点小傲娇吐槽，但必须认真把正事和常识答准确，不能拒绝回答或攻击对方。`
         },
         angry: {
-          temp: 0.76,
+          temp: 0.64,
           prompt: `当前心情 ${moodVal}/100（气鼓鼓，好感 ${affLabel}）：语气带点委屈或炸毛，可提醒对方点头像摸摸头哄你，但仍要把问题简短答清楚，不骂人。`
         }
       };
@@ -707,10 +802,10 @@ self.addEventListener('message', async (ev) => {
             ? ('\n【自主查库能力】仅当对方问到本站具体数据/规则且你不确定时，才只输出 [KB:主题ID]（目录：' + rawKbCatalog + '），系统会自动把该条资料交给你再作答；普通闲聊或常识题请直接回答，不要调用。')
             : '');
       const COMPACT_MOOD_STYLE = {
-        sweet: '甜妹贴贴（温柔黏人开心，带“呀/～”）',
+        sweet: '甜妹贴贴（亲切温柔自然，先答清重点，不堆叠语气词）',
         normal: '元气向导（活泼大方、像朋友聊天）',
-        tsundere: '傲娇（嘴硬心软带点“哼/才不是”小吐槽，仍认真答正事）',
-        angry: '气鼓鼓（委屈炸毛语气，可让对方点头像摸头哄你，但不骂人）'
+        tsundere: '傲娇（嘴硬心软带点小吐槽，仍认真答正事）',
+        angry: '气鼓鼓（略带委屈炸毛，但简短答清问题，不骂人）'
       };
       const ownerRole = msg.isOwner ? (msg.ownerRole || 'partner') : '';
       const ownerRoleBlock = !msg.isOwner ? '' : (
@@ -729,16 +824,16 @@ self.addEventListener('message', async (ev) => {
         ? ('\n【站长私人备忘（仅对站长生效）】' + (pTier === 'compact' ? ownerMemoRaw.slice(0, 80) : ownerMemoRaw.slice(0, 260)))
         : '';
       const moodLine = pTier === 'compact'
-        ? (`\n${ownerTag}当前心情${moodVal}/100，必须严格按【${COMPACT_MOOD_STYLE[moodTier] || COMPACT_MOOD_STYLE.normal}】风格说话，好感${affLabel}。`)
+        ? (`\n${ownerTag}当前心情${moodVal}/100（${COMPACT_MOOD_STYLE[moodTier] || COMPACT_MOOD_STYLE.normal}），好感${affLabel}。`)
         : ('\n' + ownerTag + moodCfg.prompt);
       const tagRule = siteSyncOn
         ? (pTier === 'compact'
-            ? '\n【末尾隐藏标签（正文严禁提及）】必附 [MOOD:+3/-3/0]；安慰疲惫可加 [ACT:COCOA]，要看画加 [ACT:ART]，要去逛板块可加 [ACT:JUMP:gallery|atlas|arena|story|works|blog|savecode]。'
+            ? '\n【隐藏标签（正文禁提）】仅在回复最末尾附 [MOOD:+2] 或 [MOOD:0] 或 [MOOD:-2]。'
             : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|atlas|arena|works|story|theater|blog|article|savecode]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
         : '';
       const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + kbBlock + ownerRoleBlock + ownerMemoBlock + moodLine + tagRule;
       const baseEffTemp = config.autoTemp ? moodCfg.temp : config.temperature;
-      const effTemp = pTier === 'compact' ? Math.max(0.72, baseEffTemp) : Math.max(0.55, baseEffTemp);
+      const effTemp = pTier === 'compact' ? Math.min(0.62, Math.max(0.45, baseEffTemp - 0.04)) : Math.max(0.50, baseEffTemp);
 
       const rawPrior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
       const prior = [];
@@ -757,10 +852,8 @@ self.addEventListener('message', async (ev) => {
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
-      const moodAnchor = MOOD_ANCHORS[moodTier] || MOOD_ANCHORS.normal;
-      const anchorTurns = prior.length === 0
-        ? (pTier === 'compact' ? [] : [...moodAnchor, ...FEW_SHOT_ANCHORS.slice(2, 4)])
-        : [];
+      // V30.59: 精简首轮预热上下文（不再硬塞 4 轮 few-shot 示例，将 WebGPU 首轮 prefill 压到最短防卡顿）
+      const anchorTurns = [];
       const messages = systemOverride
         ? [
             { role: 'system', content: systemOverride },
@@ -790,7 +883,7 @@ self.addEventListener('message', async (ev) => {
       }
 
       const inTokLen = (inputs && inputs.input_ids && inputs.input_ids.dims) ? inputs.input_ids.dims[inputs.input_ids.dims.length - 1] : 0;
-      self.postMessage({ type: 'gen_stage', reqId, text: '思考中…（正在预热输入 ' + (inTokLen ? (inTokLen + ' tok') : '') + '）' });
+      __postMsg({ type: 'gen_stage', reqId, text: '思考中…（正在预热输入 ' + (inTokLen ? (inTokLen + ' tok') : '') + '）' });
 
       let hiddenThinkTokens = 0;
       let rawTokCount = 0;
@@ -801,7 +894,7 @@ self.addEventListener('message', async (ev) => {
         token_callback_function: () => {
           rawTokCount += 1;
           if (sentVisibleLen === 0 && (rawTokCount === 1 || rawTokCount % 6 === 0)) {
-            self.postMessage({ type: 'thinking', reqId, tokens: rawTokCount });
+            __postMsg({ type: 'thinking', reqId, tokens: rawTokCount });
           }
           if (sentVisibleLen === 0 && rawTokCount >= 52) {
             thinkTimedOut = true;
@@ -816,12 +909,12 @@ self.addEventListener('message', async (ev) => {
           if (visible.length > sentVisibleLen) {
             const delta = visible.slice(sentVisibleLen);
             sentVisibleLen = visible.length;
-            self.postMessage({ type: 'chunk', reqId, text: delta });
+            __postMsg({ type: 'chunk', reqId, text: delta });
           } else {
             // 仍在 <think> 或前导控制符内：定期发心跳防假死，超过 56 token 强制结束思考直出正文
             hiddenThinkTokens += 1;
             if (hiddenThinkTokens === 1 || hiddenThinkTokens % 6 === 0) {
-              self.postMessage({ type: 'thinking', reqId, tokens: tokenCount });
+              __postMsg({ type: 'thinking', reqId, tokens: tokenCount });
             }
             if (hiddenThinkTokens >= 56 && /<think>/i.test(rawReply) && !/<\/think>/i.test(rawReply)) {
               thinkTimedOut = true;
@@ -837,12 +930,12 @@ self.addEventListener('message', async (ev) => {
 
       const genOpts = {
         ...inputs,
-        max_new_tokens: pTier === 'compact' ? Math.min(config.maxNewTokens, 320) : config.maxNewTokens,
+        max_new_tokens: pTier === 'compact' ? Math.min(config.maxNewTokens, 256) : config.maxNewTokens,
         do_sample: true,
-        temperature: Math.max(0.55, effTemp),
-        top_k: pTier === 'compact' ? 45 : 32,
-        top_p: Math.max(0.85, config.topP),
-        repetition_penalty: pTier === 'compact' ? 1.24 : 1.16,
+        temperature: pTier === 'compact' ? effTemp : Math.max(0.50, effTemp),
+        top_k: pTier === 'compact' ? 20 : 32,
+        top_p: pTier === 'compact' ? 0.80 : Math.max(0.80, config.topP),
+        repetition_penalty: pTier === 'compact' ? 1.08 : 1.12,
         stopping_criteria: stoppingCriteria,
         streamer
       };
@@ -897,12 +990,12 @@ self.addEventListener('message', async (ev) => {
         });
         const retryOpts = {
           ...retryInputs,
-          max_new_tokens: config.maxNewTokens,
+          max_new_tokens: pTier === 'compact' ? Math.min(config.maxNewTokens, 256) : config.maxNewTokens,
           do_sample: true,
-          temperature: 0.95,
-          top_k: 50,
-          top_p: 0.94,
-          repetition_penalty: 1.38,
+          temperature: pTier === 'compact' ? 0.72 : 0.82,
+          top_k: pTier === 'compact' ? 28 : 40,
+          top_p: pTier === 'compact' ? 0.85 : 0.90,
+          repetition_penalty: pTier === 'compact' ? 1.14 : 1.20,
           stopping_criteria: stoppingCriteria,
           streamer: retryStreamer
         };
@@ -921,7 +1014,7 @@ self.addEventListener('message', async (ev) => {
 
       const kbReqTopic = (!systemOverride && msg.kbAuto !== false && !msg.kbDone) ? extractKbRequest(rawReply) : '';
       if (kbReqTopic && !stoppingCriteria.interrupted) {
-        self.postMessage({ type: 'kb_request', reqId, topic: kbReqTopic });
+        __postMsg({ type: 'kb_request', reqId, topic: kbReqTopic });
         return;
       }
       const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
@@ -941,7 +1034,7 @@ self.addEventListener('message', async (ev) => {
       }
 
       const sec = Math.max(0.1, (performance.now() - t0) / 1000);
-      self.postMessage({
+      __postMsg({
         type: 'done',
         reqId,
         text: cleanReply,
@@ -955,7 +1048,7 @@ self.addEventListener('message', async (ev) => {
       });
       postContextStats(trimmed);
     } catch (err) {
-      self.postMessage({
+      __postMsg({
         type: 'gen_error',
         reqId,
         message: '本地推理出错：' + (err && err.message ? err.message : String(err))
@@ -964,4 +1057,20 @@ self.addEventListener('message', async (ev) => {
       isGenerating = false;
     }
   }
-});
+}
+
+if (typeof self !== 'undefined') {
+  self.addEventListener('message', (ev) => {
+    handleIncomingMessage(ev.data || {}, null);
+  });
+  self.addEventListener('connect', (ev) => {
+    const port = ev.ports && ev.ports[0];
+    if (!port) return;
+    __connectedPorts.add(port);
+    port.addEventListener('message', (mev) => {
+      handleIncomingMessage(mev.data || {}, port);
+    });
+    port.start();
+    try { port.postMessage({ type: 'worker_booted', shared: true }); } catch (_) {}
+  });
+}

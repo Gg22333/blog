@@ -1,10 +1,10 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 全站动态知识库与按需检索模块 (home-kb.js · V30.56)
+   zezeze · 个人创作基地 · 全站动态知识库与按需检索模块 (home-kb.js · V30.59)
    独立零构建模块：从 window.ZEZEZE_DATA 动态编译 8 大主题，按模型档位按需注入
    ========================================================================== */
 (function () {
   'use strict';
-    // ── V30.56: 全站动态知识库与按模型档位自适应按需检索（轻量本地 RAG，不一次性塞满上下文） ──
+    // ── V30.59: 全站动态知识库与按模型档位自适应按需检索（轻量本地 RAG，不一次性塞满上下文） ──
     var _kbCache = null;
     function buildSiteKnowledgeBase() {
       if (_kbCache) return _kbCache;
@@ -33,7 +33,7 @@
         {
           id: 'nav',
           label: '全站导航与板块',
-          keywords: ['导航', '板块', '页面', '功能', '怎么逛', '入口', '链接', '网址', '域名', '菜单', '有什么', '介绍', '干嘛', '逛', '全站', '站点', '首页'],
+          keywords: ['导航', '板块', '页面', '功能', '怎么逛', '怎么玩', '入口', '链接', '网址', '域名', '菜单', '有什么', '介绍', '干嘛', '能干嘛', '逛', '全站', '站点', '首页', '哪里', '这是哪', '这里是', '什么地方', '什么网站', '干什么的', '做什么的', '推荐', '好玩', '玩什么', '逛什么', '去哪'],
           short: '全站共6大板块：首页(向导娘与本地AI)、抽卡大厅(gallery.html)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔留言(blog.html)、自研作品与剧情工坊(works.html)。',
           mid: 'zezeze 个人创作基地（主站 zezeze.bbroot.com / 镜像 zezeze-blog.pages.dev）含：首页(向导娘+本地AI+动态放映厅)、抽卡大厅(gallery.html 免费星轨祈愿)、全息图鉴(posts/comfyui-gallery.html)、AI演武场(arena.html)、随笔留言(blog.html)、自研作品与AI自由剧情工坊(works.html)。',
           full: 'zezeze 个人创作基地（主站 zezeze.bbroot.com，Cloudflare 镜像 zezeze-blog.pages.dev，零氪纯静态架构）共含：1) 首页 index.html（向导娘互动、摸头调心情、本地AI双引擎、放映厅、全站AI联动专区）；2) 抽卡大厅 gallery.html；3) 全息图鉴 posts/comfyui-gallery.html；4) AI 演武场 arena.html；5) 随笔与留言 blog.html；6) 自研作品与 AI 自由剧情工坊 works.html；7) 站长管理台 admin.html。'
@@ -93,8 +93,8 @@
         {
           id: 'creator',
           label: '站长档案与成就公告',
-          keywords: ['站长', 'zezeze', '作者', '简介', '联系', '公告', '成就', '里程碑', '致谢', '合作', '谁做的', '关于', '主人'],
-          short: '站长：' + (creator.name || 'zezeze') + '（' + (creator.badge || '个人独立创作者') + '），' + (creator.bio || '').slice(0, 68),
+          keywords: ['站长', 'zezeze', '作者', '简介', '联系', '公告', '成就', '里程碑', '致谢', '合作', '谁做的', '关于', '主人', '你是谁', '你叫什么', '名字', '向导娘', '自我介绍'],
+          short: '你是「zezeze 向导娘」（小写 zezeze，绝不拼错），负责带领大家逛 zezeze 个人创作空间。站长：' + (creator.name || 'zezeze') + '（' + (creator.badge || '个人独立创作者') + '）。',
           mid: '站长 ' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）：' + (creator.bio || '') + '。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '').slice(0, 60),
           full: '站长档案：' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）— ' + (creator.bio || '') + (Array.isArray(creator.tags) ? ('；标签：' + creator.tags.join(' / ')) : '') + '。站内里程碑成就：' + achs + '。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '无') + '。'
         }

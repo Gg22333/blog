@@ -941,7 +941,12 @@
           }
         ],
         logs: [
-          { date: 'V30.56', text: '全站自动热更新机制（免手动强刷）：在 site-data.js 中为全站统一注册 Service Worker（updateViaCache: none），进站及切回标签页自动检测新版，检测到新版本接管后自动无感刷新一次；sw.js 对 HTML 文档启用 cache: no-cache 穿透 GitHub Pages 10 分钟 HTTP 缓存。' },
+          { date: 'V30.59', text: '右翼独立 TTS 语音控制台与官方直链下载：在首页右侧面板常驻新增「🔊 语音朗读 · TTS」独立卡片，免展开管理抽屉即可直接开关自动朗读、试听、切换浏览器/本机引擎与音色；并为 Edge-TTS / Kokoro-82M / GPT-SoVITS 补齐官方 GitHub/Releases 直链下载入口与一键复制启动命令按钮（与管理面板双向实时同步）。' },
+      { date: 'V30.58', text: '对话体验、知识库按需调取与 0.6B 回复质量修复：1) 聊天区顶部新增「📋 复制对话」一键复制完整记录；2) 升级混合智能知识库，“你是谁 / 这里是哪里 / 推荐一个”等自然提问自动精准调取单条对应资料并在气泡显示「📚」徽标，普通闲聊零注入；3) 修复 0.6B 小模型因 repetition_penalty 过高（1.24）与甜妹语气词强制导致吐“呢~呀~”口水词及答非所问的问题，采样参数回归 Qwen3 推荐区间（1.08 / temp~0.54 / top_k 20）并精简小模型提示词与隐藏标签负担。' },
+          { date: 'V30.57', text: '本地真 AI 底层升级与全站趣味/排版打磨：1) 升级推理引擎至 Transformers.js v4（失败自动回退 v3）、恢复 q4f16 优先（1.7B 由 2.05 GB 降回 1.36 GB、0.6B 由 876 MB 降回 543 MB）、为大文件写盘加 15 秒超时防 100% 卡死、砍掉首轮 4 轮冗余示例大幅提速；2) 升级 SharedWorker 跨页共享独立后台进程并在断开时调用 model.dispose() 彻底释放显存；3) 演武场新增「押向导娘」4 套跨页反差反应与封口费/应援团彩蛋；4) Devlog 完整保留每条版本号记录并改为按阶段结构化折叠。' },
+          { date: 'V30.56', text: '偏大模型下载防断连与 ONNX Runtime 多 CDN 容灾：为 local-ai-worker.js 新增弹性下载包装器（模型权重与 .wasm 自动重试 3 次并在 fastly/cdn.jsdelivr/unpkg 与 hf-mirror/huggingface 间自动切换），同步 wasmPaths 到已连通节点并输出精准失败文件名。' },
+          { date: 'V30.55', text: '修复模块化拆分导致的对话卡死与知识库重构：修复 home-kb.js 未定义 cfg 导致发送前崩溃卡 60 秒的根因与 home-wings.js 残留变量；停止按钮改为瞬间响应并解锁发送；知识库升级为 AI 自主按需调取（[KB:主题ID]）；精简首屏与分享文案去广告味。' },
+          { date: 'V30.54', text: '全站自动热更新机制（免手动强刷）：在 site-data.js 中为全站统一注册 Service Worker（updateViaCache: none），进站及切回标签页自动检测新版，检测到新版本接管后自动无感刷新一次；sw.js 对 HTML 文档启用 cache: no-cache 穿透 GitHub Pages 10 分钟 HTTP 缓存。' },
           { date: 'V30.53', text: '修复站长模式退出不彻底与长期记忆净化：1) 修复曾登录过 admin.html 时按 Ctrl+Shift+O 退出站长模式后 isOwnerMode 仍误判为管理员导致金色站长面板残留的 Bug；2) 停止将演武场单局胜负战报写入长期记忆本并自动过滤历史战报噪音，让长期记忆只保留真正持久的个人偏好与剧情成果。' },
           { date: 'V30.52', text: '四项体验与稳定性集中修复：1) 修复右翼「大脑状态」硬编码显示 Qwen2.5-0.5B 导致与实际加载模型不一致的问题；2) 强制修复管理员专属 AI 对话区被 CSS display:flex 覆盖导致普通访客可见的漏洞；3) 优化本机 TTS 选项文案并内置免费下载/一键启动命令指引；4) Qwen3 在 WebGPU 上优先采用更稳定的 q4 精度、精简小模型首轮预热长度并新增原始 token 级心跳，解决首字卡死与超时。' },
           { date: 'V30.51', text: '修复子页面浏览器本地 AI 答非所问的协议不匹配 Bug：local-ai-bridge.js 改为正确传递 text 与 systemOverride，local-ai-worker.js 新增独立任务模式（演武场赛后毒舌解说、AI 自由剧情工坊、画廊策展锐评、随笔伴读均严格按各自页面任务提示词作答，不再串台到首页向导娘闲聊模板，并正确读取 done.text 与 gen_error）。' },
@@ -949,7 +954,7 @@
           { date: 'V30.49', text: 'AI 对话全站传送按钮补齐与小模型兜底：本地 AI 隐藏跳转指令扩展至 10 大直达入口（抽卡大厅、全息图鉴、演武场、自研作品、AI 自由剧情工坊、动态放映厅、随笔留言、可玩长文、跨设备存档码及站长专属后台）；当用户明确表达“带我去/想看/在哪”意图而小模型漏吐标签时，前端自动兜底附带精准直达按钮。' },
           { date: 'V30.48', text: '零服务器跨设备存档码与首页模块化划区：新增纯前端 ZEZ1 存档码与 .zez 文件双向导入导出（CRC32 校验，严格屏蔽站长凭据），并将 home.js 清晰拆分为核心交互、全站知识库（home-kb.js）、本地真 AI（home-local-ai.js）、双翼引导（home-wings.js）与存档码（home-savecode.js）5 大零构建模块，同步更新全站文档与 SW 缓存清单。' },
           { date: 'V30.47', text: '站长专属 AI 对话模式与本机私人备忘录：仅管理员模式下解锁专属对话风格（毒舌创作搭档 / 高效创作助理 / 常规看板娘）与本机私人备忘录上下文，首页本地模型、自定义接口及子页面自动同步，普通访客零暴露。' },
-          { date: 'V30.46', text: '站长专属模式体验与全站联动细节优化，坚持零密钥与无鉴权请求头设计，普通访客不暴露任何管理配置。' },
+          { date: 'V30.46', text: '管理员专属私密 API Key 隔离舱：仅在管理员模式（Ctrl+Shift+O 或后台登录）下显示密钥入口，密钥仅驻留本机浏览器当前标签页内存（sessionStorage，关页自动销毁，绝不写入源码/Git/localStorage/KV），由浏览器直连目标接口，普通访客完全不可见且维持零密钥约束。' },
           { date: 'V30.45', text: '向导娘全站按需知识库（轻量本地 RAG）：自动从实时站点数据构建 8 大主题知识库（导航/精选画作/抽卡/演武场/作品与剧情工坊/随笔动态/本地AI与TTS/站长档案），闲聊 0 注入不占上下文，提问站内信息时按模型档位（compact 1条/120字 · standard 2条/280字 · rich 3条/560字）精准按需调配。' },
           { date: 'V30.44', text: 'AI 自由剧情工坊重构 + 浏览器模型双源自动容灾：将作品页重构为支持自定义世界观/主角/开局/文风、连续多幕卷轴、分支+自由行动输入、单幕 TTS 朗读与 .txt 导出的真·互动文字冒险；同时为浏览器模型加入 hf-mirror.com 与 huggingface.co 双源自动容灾并跨页同步镜像配置，大幅降低 Failed to fetch 报错。' },
           { date: 'V30.43', text: '全心情/全模型通用防复读加固：所有四档心情（甜妹/元气/傲娇/红温）及全档位模型统一启用安全采样下限、全局重复惩罚与 n-gram 防复读，近 3 轮相似度检测 + 静默重试 + 极端复读自动清历史，确保任何心情下都不会陷入复读机死循环。' },
@@ -990,8 +995,11 @@
       devBox.className = 'v28-devlog-wrap';
       devBox.innerHTML =
         '<div class="v28-devlog-head">' +
-          '<div><h3>🛠 动画短片 & 独立游戏 · Devlog 进度展台</h3><div style="font-size:.8rem;opacity:.72;margin-top:.2rem">记录从视觉概念到动态成片与可玩 Demo 的每一步</div></div>' +
-          '<span class="v28-pill gold">V28.0 Studio · 持续更新</span>' +
+          '<div><h3>🛠 动画短片 & 独立游戏 · Devlog 进度展台</h3><div style="font-size:.8rem;opacity:.72;margin-top:.2rem">记录从视觉概念到动态成片与可玩 Demo 的每一步（完整保留每版改动，按阶段折叠收纳）</div></div>' +
+          '<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">' +
+            '<span class="v28-pill gold">V30.59 · 完整档案 (' + devlog.logs.length + ' 条)</span>' +
+            '<button type="button" class="v28-btn" id="v28-devlog-toggle-all" style="padding:.28rem .65rem;font-size:.74rem">📂 展开全部历史</button>' +
+          '</div>' +
         '</div>' +
         '<div class="v28-devlog-grid">' +
           devlog.pipelines.map(function (pl) {
@@ -1005,12 +1013,53 @@
             '</div>';
           }).join('') +
         '</div>' +
-        '<div class="v28-dev-timeline">' +
-          devlog.logs.map(function (lg) {
+        (function () {
+          var renderItem = function (lg) {
             return '<div class="v28-dev-log-item"><time>' + esc(lg.date) + '</time><span>' + esc(lg.text) + '</span></div>';
-          }).join('') +
-        '</div>';
+          };
+          var latest = devlog.logs.slice(0, 3);
+          var rest = devlog.logs.slice(3);
+          var groups = [
+            { title: '🧠 本地真 AI 稳定性、知识库与架构迭代', items: [] },
+            { title: '🔗 跨页 AI 联动、清亮 TTS 与核心玩法扩展', items: [] },
+            { title: '🏗️ 早期架构重构、画廊打磨与后续计划', items: [] }
+          ];
+          rest.forEach(function (lg) {
+            var m = String(lg.date || '').match(/^V30\.(\d+)$/i);
+            var minor = m ? parseInt(m[1], 10) : -1;
+            if (minor >= 40) groups[0].items.push(lg);
+            else if (minor >= 10) groups[1].items.push(lg);
+            else groups[2].items.push(lg);
+          });
+          var html = '<div class="v28-dev-timeline">' +
+            '<div class="v28-dev-section-lbl">✨ 最近更新（最新 3 条）</div>' +
+            latest.map(renderItem).join('');
+          groups.forEach(function (g) {
+            if (!g.items.length) return;
+            var firstD = g.items[0].date;
+            var lastD = g.items[g.items.length - 1].date;
+            html += '<details class="v28-dev-group">' +
+              '<summary class="v28-dev-group-sum">' +
+                '<span>' + esc(g.title) + '</span>' +
+                '<span class="v28-dev-group-meta">' + esc(lastD + ' – ' + firstD) + ' · 共 ' + g.items.length + ' 条 ▾</span>' +
+              '</summary>' +
+              '<div class="v28-dev-group-body">' + g.items.map(renderItem).join('') + '</div>' +
+            '</details>';
+          });
+          html += '</div>';
+          return html;
+        })();
       wrap.appendChild(devBox);
+      var togAllBtn = devBox.querySelector('#v28-devlog-toggle-all');
+      if (togAllBtn) {
+        togAllBtn.addEventListener('click', function () {
+          var ds = devBox.querySelectorAll('.v28-dev-group');
+          var anyClosed = false;
+          ds.forEach(function (d) { if (!d.open) anyClosed = true; });
+          ds.forEach(function (d) { d.open = anyClosed; });
+          togAllBtn.textContent = anyClosed ? '📁 收起历史分组' : '📂 展开全部历史';
+        });
+      }
 
       wrap.querySelectorAll('[data-v28-act]').forEach(function (b) {
         b.addEventListener('click', function () {

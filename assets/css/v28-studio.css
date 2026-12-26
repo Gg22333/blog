@@ -1244,3 +1244,13 @@ html[data-theme="light"] .wish-results-wrap::-webkit-scrollbar-thumb:hover {
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
+
+/* V30.59: Devlog 结构化分组折叠样式 */
+.v28-dev-section-lbl { font-size: .78rem; font-weight: 700; opacity: .78; margin: .25rem 0 .4rem; letter-spacing: .02em; }
+.v28-dev-group { margin-top: .55rem; border: 1px solid rgba(148,163,184,.2); border-radius: 10px; background: rgba(15,23,42,.28); overflow: hidden; }
+.v28-dev-group-sum { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem .8rem; font-size: .82rem; font-weight: 700; user-select: none; }
+.v28-dev-group-sum::-webkit-details-marker { display: none; }
+.v28-dev-group-sum:hover { background: rgba(148,163,184,.08); }
+.v28-dev-group-meta { font-size: .74rem; font-weight: 600; opacity: .72; white-space: nowrap; }
+.v28-dev-group-body { padding: .35rem .8rem .65rem; border-top: 1px dashed rgba(148,163,184,.18); }
+[data-theme="light"] .v28-dev-group { background: rgba(15,23,42,.03); border-color: rgba(15,23,42,.12); }
