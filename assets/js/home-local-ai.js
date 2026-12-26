@@ -1,6 +1,6 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.49)
-   独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 站长搭档模式 / 清亮 TTS
+   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.51)
+   独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 管理员内存级 API Key & 搭档模式 / 清亮 TTS
    依赖：window._zezezeHomeCore (home.js) + window.ZEZEZE_SITE_KB (home-kb.js)
    ========================================================================== */
 (function () {
@@ -17,7 +17,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.49: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.51: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1413,6 +1413,31 @@
       }
     }
 
+    var genWatchdog = null;
+    var genSlowTimer = null;
+    function clearGenWatchdogs() {
+      if (genWatchdog) { clearTimeout(genWatchdog); genWatchdog = null; }
+      if (genSlowTimer) { clearTimeout(genSlowTimer); genSlowTimer = null; }
+    }
+    function armGenWatchdog(reqId) {
+      clearGenWatchdogs();
+      genSlowTimer = setTimeout(function () {
+        var b = activeBubbles[reqId];
+        if (b && b.dataset.started !== '1') {
+          b.textContent = '思考中…（首次编译本地算子/推理稍慢，点上方 ⏹ 可随时中断）';
+        }
+      }, 8000);
+      genWatchdog = setTimeout(function () {
+        var b = activeBubbles[reqId];
+        if (!b) return;
+        try { if (worker) worker.postMessage({ type: 'abort' }); } catch (_) {}
+        setGenBusy(false);
+        b.textContent = '⏱️ 本机推理超过 45 秒无新输出（可能是 WebGPU 驱动卡顿或模型过大），已自动中止。建议点「✨ 新对话」重试、切换更轻的模型（如 Qwen2.5-0.5B），或改用「🦀 本机引擎」。';
+        delete activeBubbles[reqId];
+        delete activeReqUserText[reqId];
+      }, 45000);
+    }
+
     function createStreamingBotBubble(isStaticNotice, customTag) {
       if (!chatLogEl) return null;
       var row = document.createElement('div');
@@ -1430,6 +1455,10 @@
 
     function startNewChat() {
       if (typeof stopSpeaking === 'function') stopSpeaking();
+      clearGenWatchdogs();
+      setGenBusy(false);
+      activeBubbles = {};
+      activeReqUserText = {};
       if (engineMode === 'browser' && worker && state === 'ready') {
         worker.postMessage({ type: 'reset' });
       } else if (engineMode === 'endpoint' && state === 'ready') {
@@ -1547,8 +1576,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.49';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.49';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.51';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.51';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -1653,7 +1682,14 @@
             if (b) b.textContent = wakeLine;
           } else if (d.type === 'ctx_stats') {
             renderCtxStats(d);
+          } else if (d.type === 'thinking') {
+            var bubTh = activeBubbles[d.reqId];
+            if (bubTh && bubTh.dataset.started !== '1') {
+              bubTh.textContent = '思考中…（本机推理进行中 · ' + (d.tokens || 1) + ' tok）';
+            }
+            if (d.reqId) armGenWatchdog(d.reqId);
           } else if (d.type === 'chunk') {
+            if (d.reqId) armGenWatchdog(d.reqId);
             var bub = activeBubbles[d.reqId];
             if (bub) {
               if (bub.dataset.started !== '1') {
@@ -1664,6 +1700,7 @@
               if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
             }
           } else if (d.type === 'done') {
+            clearGenWatchdogs();
             setGenBusy(false);
             var bubDone = activeBubbles[d.reqId];
             if (bubDone && d.text) bubDone.textContent = d.text;
@@ -1684,13 +1721,17 @@
             if (window._ZEZEZE_SYNC_WING_AI && d.tps) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: d.tps, tempLabel: d.effTemp || (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) });
             delete activeBubbles[d.reqId];
           } else if (d.type === 'gen_error') {
+            clearGenWatchdogs();
             setGenBusy(false);
             var bubErr = activeBubbles[d.reqId];
             if (bubErr) bubErr.textContent = '⚠️ ' + (d.message || '本地推理异常，请重试或切回静态模式。');
             delete activeBubbles[d.reqId];
           } else if (d.type === 'busy') {
-            var bubBusy = createStreamingBotBubble();
-            if (bubBusy) bubBusy.textContent = '别急别急，我本地显卡还在打字呢，等我说完这句再问～';
+            clearGenWatchdogs();
+            setGenBusy(false);
+            var bubBusy = (d.reqId && activeBubbles[d.reqId]) ? activeBubbles[d.reqId] : createStreamingBotBubble();
+            if (bubBusy) bubBusy.textContent = '别急别急，上一轮本机推理刚在收尾，等 1 秒再发一次就好～';
+            if (d.reqId) { delete activeBubbles[d.reqId]; delete activeReqUserText[d.reqId]; }
           } else if (d.type === 'reset_done') {
             if (liveTip) liveTip.textContent = '🧹 已清空本地对话上下文记忆（屏幕记录保留），可直接开启新话题';
           } else if (d.type === 'error') {
@@ -1717,7 +1758,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.49', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.51', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -1728,7 +1769,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.49', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.51', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -1896,7 +1937,7 @@
       });
     }
 
-    // ── V30.49: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
+    // ── V30.51: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
     function retrieveSiteKnowledge(userText, pTier) {
       if (cfg.kbAuto === false) return { text: '', used: [] };
       if (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.retrieve === 'function') {
@@ -2151,6 +2192,7 @@
         var ownerTagLabel = (isOwner && pCur === 'mascot' && ownerCopilotWk.role === 'partner') ? '👑 站长搭档 · ' : ((isOwner && pCur === 'mascot' && ownerCopilotWk.role === 'assistant') ? '👑 站长助理 · ' : '🧠 本地 AI · ');
         activeReqUserText[id] = text;
         activeBubbles[id] = createStreamingBotBubble(false, pCur === 'mascot' ? (ownerTagLabel + (tierNames[tier] || '元气向导')) : ('🧠 ' + pNames[pCur]));
+        armGenWatchdog(id);
         worker.postMessage({
           type: 'generate',
           reqId: id,

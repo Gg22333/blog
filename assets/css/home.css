@@ -4812,7 +4812,7 @@ html[data-theme="light"] .portal-chips span {
   }
 }
 
-/* V30.49 站长专属 AI 对话模式与私人备忘录 */
+/* V30.51 站长专属 AI 对话模式与私人备忘录 */
 .lai-owner-copilot-box {
   border-color: rgba(251, 191, 36, .42) !important;
   background: linear-gradient(135deg, rgba(251, 191, 36, .08), rgba(168, 85, 247, .07)) !important;
@@ -4830,7 +4830,7 @@ html[data-theme="light"] .lai-owner-copilot-box {
   border-color: rgba(217, 119, 6, .42) !important;
 }
 
-/* V30.49 零服务器跨设备存档码弹窗 */
+/* V30.51 零服务器跨设备存档码弹窗 */
 .sc-modal-card { max-width: 600px; }
 .sc-note {
   margin: 0 0 .85rem;

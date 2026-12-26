@@ -1,6 +1,6 @@
-# `assets/` · 静态资源与模块化脚本说明（V30.49）
+# `assets/` · 静态资源与模块化脚本说明（V30.51）
 
-本目录集中存放全站样式、模块化交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.49` 版本查询串，支持零构建直推与多域名无缝迁移。
+本目录集中存放全站样式、模块化交互脚本、品牌图标与媒体素材，全部采用相对路径引用并统一携带 `?v=30.51` 版本查询串，支持零构建直推与多域名无缝迁移。
 
 ```text
 assets/
@@ -40,7 +40,7 @@ assets/
 1. `site-data.js` → 提供 `window.ZEZEZE_DATA`
 2. `home.js` → 初始化核心舞台并导出 `window._zezezeHomeCore`
 3. `home-kb.js` → 注册 `window.ZEZEZE_SITE_KB`（按需检索）
-4. `home-local-ai.js` → 挂载双引擎本地 AI、管理员保险箱与 TTS
+4. `home-local-ai.js` → 挂载双引擎本地 AI、站长搭档模式与 TTS
 5. `home-wings.js` → 挂载宽屏双翼与首次引导
 6. `home-savecode.js` → 挂载零服务器存档码（`window.ZEZEZE_SAVECODE`）
 7. `terminal-os.js`（defer）、`v28-studio.js`（defer）、`local-ai-bridge.js`

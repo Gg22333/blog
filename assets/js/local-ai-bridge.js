@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.49）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.51）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '30.49';
+  var VERSION = '30.51';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -252,7 +252,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.49 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.51 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -375,27 +375,37 @@
         }, 45000);
         function onGen(ev) {
           var d = ev.data || {};
-          if (d.type === 'chunk' && d.reqId === reqId) {
+          if (d.type === 'thinking' && d.reqId === reqId) {
+            if (typeof opts.onStatus === 'function') opts.onStatus('思考中…（' + (d.tokens || 1) + ' tok）');
+          } else if (d.type === 'chunk' && d.reqId === reqId) {
             acc += (d.text || '');
           } else if (d.type === 'done' && d.reqId === reqId) {
             clearTimeout(timer);
             browserBusy = false;
             w.removeEventListener('message', onGen);
-            var txt = stripControlTags(d.fullText || acc || '');
+            var txt = stripControlTags(d.text || d.fullText || acc || '');
             resolve({ ok: true, text: txt, source: '🧠 浏览器模型 · ' + (browserWorkerModel.split('/').pop() || 'ONNX') });
-          } else if (d.type === 'error') {
+          } else if ((d.type === 'gen_error' && d.reqId === reqId) || d.type === 'error') {
             clearTimeout(timer);
             browserBusy = false;
             w.removeEventListener('message', onGen);
             reject(new Error(d.message || '推理失败'));
+          } else if (d.type === 'busy' && (!d.reqId || d.reqId === reqId)) {
+            clearTimeout(timer);
+            browserBusy = false;
+            w.removeEventListener('message', onGen);
+            reject(new Error('本地模型正在处理上一条任务，请 1 秒后再试'));
           }
         }
         w.addEventListener('message', onGen);
         w.postMessage({ type: 'reset' });
+        var taskSystem = (opts.system || getPersona().prompt) + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge());
         w.postMessage({
           type: 'generate',
           reqId: reqId,
-          prompt: ((opts.system || '') + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) ? ((opts.system || '') + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) + '\n\n') : '') + opts.prompt,
+          text: String(opts.prompt || ''),
+          systemOverride: taskSystem,
+          siteSync: false,
           mood: 78,
           siteContext: '',
           config: {
@@ -1299,7 +1309,7 @@
 
 
   // =========================================================================
-  // V30.49：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.51：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';

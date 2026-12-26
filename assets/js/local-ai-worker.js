@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.49）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.51）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.49: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.51: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -505,14 +505,15 @@ self.addEventListener('message', async (ev) => {
       return;
     }
     if (isGenerating) {
-      self.postMessage({ type: 'busy' });
+      self.postMessage({ type: 'busy', reqId: msg.reqId });
       return;
     }
     if (msg.config) applyConfig(msg.config);
     isGenerating = true;
     stoppingCriteria.reset();
     const reqId = msg.reqId;
-    const userText = String(msg.text || '').trim();
+    const userText = String(msg.text || msg.prompt || '').trim();
+    const systemOverride = (typeof msg.systemOverride === 'string' && msg.systemOverride.trim()) ? msg.systemOverride.trim() : '';
     const t0 = performance.now();
     let tokenCount = 0;
     let rawReply = '';
@@ -626,12 +627,17 @@ self.addEventListener('message', async (ev) => {
       const anchorTurns = prior.length === 0
         ? (pTier === 'compact' ? moodAnchor : [...moodAnchor, ...FEW_SHOT_ANCHORS.slice(2, 4)])
         : [];
-      const messages = [
-        { role: 'system', content: dynamicSystem },
-        ...anchorTurns,
-        ...prior,
-        { role: 'user', content: userText }
-      ];
+      const messages = systemOverride
+        ? [
+            { role: 'system', content: systemOverride },
+            { role: 'user', content: userText }
+          ]
+        : [
+            { role: 'system', content: dynamicSystem },
+            ...anchorTurns,
+            ...prior,
+            { role: 'user', content: userText }
+          ];
 
       const isQwen3 = /qwen3/i.test(activeModelId);
       let inputs;
@@ -649,6 +655,8 @@ self.addEventListener('message', async (ev) => {
         });
       }
 
+      let hiddenThinkTokens = 0;
+      let thinkTimedOut = false;
       const streamer = new TextStreamer(tokenizer, {
         skip_prompt: true,
         skip_special_tokens: true,
@@ -661,6 +669,16 @@ self.addEventListener('message', async (ev) => {
             const delta = visible.slice(sentVisibleLen);
             sentVisibleLen = visible.length;
             self.postMessage({ type: 'chunk', reqId, text: delta });
+          } else {
+            // 仍在 <think> 或前导控制符内：定期发心跳防假死，超过 56 token 强制结束思考直出正文
+            hiddenThinkTokens += 1;
+            if (hiddenThinkTokens === 1 || hiddenThinkTokens % 6 === 0) {
+              self.postMessage({ type: 'thinking', reqId, tokens: tokenCount });
+            }
+            if (hiddenThinkTokens >= 56 && /<think>/i.test(rawReply) && !/<\/think>/i.test(rawReply)) {
+              thinkTimedOut = true;
+              stoppingCriteria.interrupt();
+            }
           }
           if (rawReply.includes('![](') || rawReply.includes('||') || /(.)\1{9,}/.test(rawReply)) {
             autoStopped = true;
@@ -676,8 +694,7 @@ self.addEventListener('message', async (ev) => {
         temperature: Math.max(0.55, effTemp),
         top_k: pTier === 'compact' ? 45 : 32,
         top_p: Math.max(0.85, config.topP),
-        repetition_penalty: pTier === 'compact' ? 1.26 : 1.18,
-        no_repeat_ngram_size: 4,
+        repetition_penalty: pTier === 'compact' ? 1.24 : 1.16,
         stopping_criteria: stoppingCriteria,
         streamer
       };
@@ -701,7 +718,7 @@ self.addEventListener('message', async (ev) => {
         return a.length >= 6 && (shared / Math.max(a.length, b.length)) >= 0.78;
       };
       const normPrev = recentAssts.length ? recentAssts[recentAssts.length - 1] : '';
-      const isParrotRepeat = !!(normClean && !stoppingCriteria.interrupted && recentAssts.some((prev) => isTooSimilar(normClean, prev)));
+      const isParrotRepeat = !systemOverride && !!(normClean && !stoppingCriteria.interrupted && recentAssts.some((prev) => isTooSimilar(normClean, prev)));
 
       if (isParrotRepeat) {
         // 防 0.5B/小模型复读机锁死：剔除复读上下文并提高采样多样性静默重试一次
@@ -738,7 +755,6 @@ self.addEventListener('message', async (ev) => {
           top_k: 50,
           top_p: 0.94,
           repetition_penalty: 1.38,
-          no_repeat_ngram_size: 3,
           stopping_criteria: stoppingCriteria,
           streamer: retryStreamer
         };
@@ -758,10 +774,18 @@ self.addEventListener('message', async (ev) => {
       const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
       const actionTag = (msg.siteSync !== false) ? extractActionTag(rawReply) : '';
       const memoryNote = (msg.siteSync !== false) ? extractMemoryNote(rawReply) : '';
+      if (!cleanReply && thinkTimedOut) {
+        // 若 Qwen3 把预算耗在 <think> 内导致正文为空，提取思考末句或给出自然短回应，绝不吐空
+        const rawInner = rawReply.replace(/<\/?think>/gi, '').trim();
+        cleanReply = rawInner ? rawInner.slice(-90).replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '') : '收到啦～刚才想得太入神了，你再说一遍我直接回你呀！';
+      }
       if (!cleanReply) cleanReply = '（已停止生成）';
-      history.push({ role: 'user', content: userText });
-      history.push({ role: 'assistant', content: cleanReply });
-      const trimmed = trimHistoryToBudget();
+      let trimmed = false;
+      if (!systemOverride) {
+        history.push({ role: 'user', content: userText });
+        history.push({ role: 'assistant', content: cleanReply });
+        trimmed = trimHistoryToBudget();
+      }
 
       const sec = Math.max(0.1, (performance.now() - t0) / 1000);
       self.postMessage({
