@@ -1740,7 +1740,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.38: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.39: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -3084,8 +3084,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.38';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.38';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.39';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.39';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -3252,7 +3252,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.38', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.39', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -3263,7 +3263,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.38', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.39', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -3748,90 +3748,128 @@
 
 
 
-  // ── V30.38: 首次访问聚焦聚光灯引导（模糊其余区域，第一时间向新访客展示向导娘与全站重点） ──
+  // ── V30.39: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
-    var TOUR_KEY = 'zezeze_first_tour_v1';
-    var overlay = document.getElementById('ze-spotlight-overlay');
-    var guide = document.getElementById('ze-spotlight-guide');
-    var badgeEl = document.getElementById('ze-sg-step-badge');
-    var titleEl = document.getElementById('ze-sg-title');
-    var descEl = document.getElementById('ze-sg-desc');
-    var nextBtn = document.getElementById('ze-sg-next-btn');
-    var doneBtn = document.getElementById('ze-sg-done-btn');
-    var replayBtn = document.getElementById('mascot-tour-btn');
-    var stageEl = document.querySelector('.mascot-stage.mascot-llm');
-    var wingRightEl = document.getElementById('hero-wing-right');
-    var navEl = document.querySelector('.site-nav');
+    function runTourInit() {
+      var TOUR_KEY = 'zezeze_first_tour_v1';
+      var overlay = document.getElementById('ze-spotlight-overlay');
+      var guide = document.getElementById('ze-spotlight-guide');
+      var badgeEl = document.getElementById('ze-sg-step-badge');
+      var titleEl = document.getElementById('ze-sg-title');
+      var descEl = document.getElementById('ze-sg-desc');
+      var nextBtn = document.getElementById('ze-sg-next-btn');
+      var doneBtn = document.getElementById('ze-sg-done-btn');
+      var replayBtn = document.getElementById('mascot-tour-btn');
+      var footerReplayBtn = document.getElementById('footer-replay-tour-btn');
+      var stageEl = document.querySelector('.mascot-stage.mascot-llm');
+      var spotlightSec = document.getElementById('ai-spotlight');
+      var portalsSec = document.getElementById('portals');
+      var wingRightEl = document.getElementById('hero-wing-right');
+      var navEl = document.querySelector('.site-nav');
 
-    if (!overlay || !guide || !stageEl) return;
+      if (!overlay || !guide || !stageEl) return;
 
-    var curStep = 0;
-    var activeTarget = null;
+      var curStep = 0;
+      var activeTarget = null;
 
-    function clearHighlight() {
-      if (activeTarget) {
-        activeTarget.classList.remove('is-spotlight-target');
-        activeTarget = null;
-      }
-    }
-
-    function applyStep(step) {
-      curStep = step;
-      clearHighlight();
-      if (step === 1) {
-        activeTarget = stageEl;
-        stageEl.classList.add('is-spotlight-target');
-        if (badgeEl) badgeEl.textContent = '✨ 初次见面 · 核心互动区 (1/2)';
-        if (titleEl) titleEl.textContent = '嗨！我是 zezeze 向导娘，就住在这里～';
-        if (descEl) descEl.textContent = '第一次来怕找不到重点？中间这块就是全站互动台：可以直接找我聊天、点头像摸摸头调心情，也能点「🧠 本地 AI」体验浏览器大模型或接入你的本机引擎。';
-        if (nextBtn) {
-          nextBtn.hidden = false;
-          nextBtn.textContent = '👀 看看站内重点';
+      function clearHighlight() {
+        if (activeTarget) {
+          activeTarget.classList.remove('is-spotlight-target');
+          activeTarget = null;
         }
-        try { stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-      } else {
-        var target2 = (wingRightEl && window.innerWidth >= 1260) ? wingRightEl : (navEl || stageEl);
-        activeTarget = target2;
-        target2.classList.add('is-spotlight-target');
-        if (badgeEl) badgeEl.textContent = '🧭 全站传送门 · 快速探索 (2/2)';
-        if (titleEl) titleEl.textContent = '站内 5 大板块，一键直达不迷路！';
-        if (descEl) descEl.textContent = '顶部导航栏与右侧传送门可直达「抽卡大厅（免费 15 抽）」「全息图鉴」「AI 演武场」「随笔与留言」「自研作品」——随时可以回来找我玩！';
-        if (nextBtn) nextBtn.hidden = true;
+      }
+
+      function applyStep(step) {
+        curStep = step;
+        clearHighlight();
+        if (step === 1) {
+          activeTarget = stageEl;
+          stageEl.classList.add('is-spotlight-target');
+          if (badgeEl) badgeEl.textContent = '✨ 初次见面 · 核心互动台 (1/3)';
+          if (titleEl) titleEl.textContent = '嗨！我是 zezeze 向导娘，就住在这里～';
+          if (descEl) descEl.textContent = '中间这块就是首页核心互动台：可直接聊天、点头像摸头调心情，也能点「🧠 本地 AI」启动浏览器 WebGPU 大模型、直连本机免密引擎或切换四位 AI 娘客串。';
+          if (nextBtn) {
+            nextBtn.hidden = false;
+            nextBtn.textContent = '👀 下一步：全站 AI 新玩法';
+          }
+          try { stageEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        } else if (step === 2) {
+          var target2 = spotlightSec || wingRightEl || stageEl;
+          activeTarget = target2;
+          target2.classList.add('is-spotlight-target');
+          if (badgeEl) badgeEl.textContent = '⚡ 全站高光 · 本地 AI 联动 (2/3)';
+          if (titleEl) titleEl.textContent = '四大子页全部接通了本地 AI 联动玩法！';
+          if (descEl) descEl.textContent = '演武场赛后毒舌解说、无限 AI 王权模拟器、画廊灯箱 AI 策展与看图锐评、博客四娘圆桌短评全都能直接玩，点「🩺 AI 体检」还能随时查硬件与缓存。';
+          if (nextBtn) {
+            nextBtn.hidden = false;
+            nextBtn.textContent = '🧭 下一步：画廊与传送门';
+          }
+          try { target2.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        } else {
+          var target3 = portalsSec || navEl || stageEl;
+          activeTarget = target3;
+          target3.classList.add('is-spotlight-target');
+          if (badgeEl) badgeEl.textContent = '🧭 全站传送门 · 一键直达 (3/3)';
+          if (titleEl) titleEl.textContent = '画廊、抽卡、演武场与作品，一眼直达不迷路！';
+          if (descEl) descEl.textContent = '主推「抽卡祈愿画廊（免费 15 抽 / 10 抽保底）」与「全息图鉴纯享画廊」，随时可点顶栏或向导娘上方「✨ 重看引导」再次回看本引导！';
+          if (nextBtn) nextBtn.hidden = true;
+          try { target3.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        }
+      }
+
+      function openTour() {
+        overlay.hidden = false;
+        guide.hidden = false;
+        applyStep(1);
+      }
+
+      function closeTour(focusInput) {
+        clearHighlight();
+        overlay.hidden = true;
+        guide.hidden = true;
+        try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+        if (focusInput) {
+          var inp = document.getElementById('mascot-input');
+          if (inp) { try { inp.focus(); } catch (e) {} }
+        }
+      }
+
+      window.ZEZEZE_REPLAY_TOUR = openTour;
+
+      if (nextBtn) nextBtn.addEventListener('click', function () {
+        if (curStep < 3) applyStep(curStep + 1);
+        else closeTour(true);
+      });
+      if (doneBtn) doneBtn.addEventListener('click', function () { closeTour(true); });
+      overlay.addEventListener('click', function () { closeTour(false); });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !overlay.hidden) closeTour(false);
+      });
+      if (replayBtn) {
+        replayBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          openTour();
+        });
+      }
+      if (footerReplayBtn) {
+        footerReplayBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          openTour();
+        });
+      }
+
+      var tourAllowed = !(window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.enableFirstTour === false);
+      var seen = false;
+      try { seen = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) {}
+      if (tourAllowed && !seen) {
+        setTimeout(openTour, 520);
       }
     }
 
-    function openTour() {
-      overlay.hidden = false;
-      guide.hidden = false;
-      applyStep(1);
-    }
-
-    function closeTour(focusInput) {
-      clearHighlight();
-      overlay.hidden = true;
-      guide.hidden = true;
-      try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
-      if (focusInput) {
-        var inp = document.getElementById('mascot-input');
-        if (inp) { try { inp.focus(); } catch (e) {} }
-      }
-    }
-
-    if (nextBtn) nextBtn.addEventListener('click', function () { applyStep(2); });
-    if (doneBtn) doneBtn.addEventListener('click', function () { closeTour(true); });
-    overlay.addEventListener('click', function () { closeTour(false); });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !overlay.hidden) closeTour(false);
-    });
-    if (replayBtn) {
-      replayBtn.addEventListener('click', function () { openTour(); });
-    }
-
-    var tourAllowed = !(window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.enableFirstTour === false);
-    var seen = false;
-    try { seen = localStorage.getItem(TOUR_KEY) === '1'; } catch (e) {}
-    if (tourAllowed && !seen) {
-      setTimeout(openTour, 520);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runTourInit);
+    } else {
+      runTourInit();
     }
   })();
 

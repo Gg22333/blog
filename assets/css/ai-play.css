@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动玩法样式（V30.38）
+/* zezeze · 跨页本地 AI 联动玩法样式（V30.39）
    覆盖演武场毒舌解说、无限 AI 王权实验室、画廊灯箱 AI 策展点评与博客四娘圆桌 */
 
 .ze-ai-card {
@@ -383,7 +383,7 @@ html[data-theme="light"] .ze-lb-ai-wrap {
   }
 }
 
-/* ── V30.38 全站本地 AI 引擎与缓存一键体检弹窗 & 跨页记忆闭环提示 ── */
+/* ── V30.39 全站本地 AI 引擎与缓存一键体检弹窗 & 跨页记忆闭环提示 ── */
 .ze-diag-backdrop {
   position: fixed;
   inset: 0;

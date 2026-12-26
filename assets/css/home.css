@@ -4347,7 +4347,7 @@ html[data-theme="light"] .home-hero-grid > div:first-child::before {
   color: #5b21b6;
 }
 
-/* V30.38: 自定义毛玻璃角色切换浮层 + 全站原生 select/option 暗亮双主题配色修复 */
+/* V30.39: 自定义毛玻璃角色切换浮层 + 全站原生 select/option 暗亮双主题配色修复 */
 .local-ai-select,
 .local-ai-qb-select {
   color-scheme: dark;
@@ -4455,4 +4455,315 @@ html[data-theme="light"] .lai-persona-opt.is-active {
   font-size: .68rem;
   opacity: .72;
   line-height: 1.2;
+}
+
+/* =========================================================================
+   V30.39 首页排版与视觉重点强调升级（Hero 重点条 / AI 联动高光区 / Bento 层级）
+   ========================================================================= */
+.btn-ai-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.62rem 1.12rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  color: #ffffff !important;
+  border: 1px solid rgba(236, 72, 153, 0.55);
+  background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.32);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-ai-accent:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(219, 39, 119, 0.38);
+  filter: brightness(1.06);
+}
+
+.hero-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.hero-pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: rgba(241, 245, 249, 0.92);
+}
+
+.hero-pillar.is-hot {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(236, 72, 153, 0.2));
+  border-color: rgba(192, 132, 252, 0.52);
+  color: #f5d0fe;
+}
+
+html[data-theme="light"] .hero-pillar {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+
+html[data-theme="light"] .hero-pillar.is-hot {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(236, 72, 153, 0.1));
+  border-color: rgba(124, 58, 237, 0.36);
+  color: #6d28d9;
+}
+
+/* ── AI 跨页联动高光专区 ── */
+.home-spotlight-sec {
+  padding-top: 26px !important;
+  padding-bottom: 18px !important;
+}
+
+.spotlight-head {
+  align-items: flex-end !important;
+  gap: 14px;
+}
+
+.sec-eyebrow.is-highlight {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(236, 72, 153, 0.2));
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff !important;
+  margin-bottom: 6px;
+}
+
+html[data-theme="light"] .sec-eyebrow.is-highlight {
+  background: rgba(124, 58, 237, 0.1);
+  border-color: rgba(124, 58, 237, 0.3);
+  color: #6d28d9 !important;
+}
+
+.home-sec .sec-head h2 {
+  position: relative;
+  padding-left: 14px;
+}
+
+.home-sec .sec-head h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.16em;
+  bottom: 0.16em;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8b5cf6, #ec4899);
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.spot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(160deg, rgba(24, 29, 52, 0.9), rgba(14, 17, 34, 0.94));
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow: 0 10px 26px rgba(5, 8, 22, 0.28);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.spot-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8b5cf6, #ec4899);
+}
+
+.spot-card.is-reigns::before { background: linear-gradient(90deg, #f59e0b, #ec4899); }
+.spot-card.is-gallery::before { background: linear-gradient(90deg, #06b6d4, #8b5cf6); }
+.spot-card.is-blog::before { background: linear-gradient(90deg, #10b981, #3b82f6); }
+
+.spot-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(236, 72, 153, 0.62);
+  box-shadow: 0 16px 34px rgba(124, 58, 237, 0.24);
+}
+
+html[data-theme="light"] .spot-card {
+  background: linear-gradient(160deg, #ffffff, #f6f8ff);
+  border-color: rgba(99, 102, 241, 0.22);
+  box-shadow: 0 8px 22px rgba(30, 41, 59, 0.07);
+}
+
+html[data-theme="light"] .spot-card:hover {
+  border-color: rgba(124, 58, 237, 0.5);
+  box-shadow: 0 14px 28px rgba(99, 102, 241, 0.14);
+}
+
+.spot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.spot-ico {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.spot-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  color: #ddd6fe;
+}
+
+.spot-badge.is-new {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.85), rgba(124, 58, 237, 0.88));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .spot-badge {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.26);
+  color: #4f46e5;
+}
+
+html[data-theme="light"] .spot-badge.is-new {
+  color: #ffffff;
+}
+
+.spot-card h3 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.spot-card p {
+  margin: 0 0 12px;
+  font-size: 0.81rem;
+  line-height: 1.56;
+  opacity: 0.84;
+  flex: 1;
+}
+
+.spot-go {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+html[data-theme="light"] .spot-go {
+  color: #6d28d9;
+}
+
+/* ── Bento 主推卡高亮标签 ── */
+.portal-card.featured,
+.portal-card.featured-alt {
+  position: relative;
+  border-color: rgba(167, 139, 250, 0.44) !important;
+  box-shadow: 0 12px 32px rgba(124, 58, 237, 0.16);
+}
+
+.portal-card.featured::after,
+.portal-card.featured-alt::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #ec4899, #06b6d4);
+}
+
+.portal-tag.is-primary {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.88), rgba(219, 39, 119, 0.84)) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.portal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.portal-chips span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  color: #e9d5ff;
+}
+
+html[data-theme="light"] .portal-chips span {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.24);
+  color: #4f46e5;
+}
+
+@media (max-width: 1080px) {
+  .spotlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .spotlight-head {
+    align-items: flex-start !important;
+  }
+  .spotlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .spot-card {
+    padding: 13px 12px;
+  }
+  .spot-card h3 {
+    font-size: 0.9rem;
+  }
+  .spot-card p {
+    font-size: 0.76rem;
+  }
+  .hero-pillars {
+    gap: 6px;
+  }
+  .hero-pillar {
+    font-size: 0.73rem;
+    padding: 5px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .spotlight-grid {
+    grid-template-columns: 1fr;
+  }
 }
