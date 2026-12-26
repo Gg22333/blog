@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.52)
+   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.55)
    独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 管理员内存级 API Key & 搭档模式 / 清亮 TTS
    依赖：window._zezezeHomeCore (home.js) + window.ZEZEZE_SITE_KB (home-kb.js)
    ========================================================================== */
@@ -17,7 +17,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.52: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.55: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -975,12 +975,16 @@
       return clean.slice(-8);
     }
 
+    function extractKbRequestClient(text) {
+      var m = String(text || '').match(/\[\s*KB\s*:\s*([a-z_]+)\s*\]/i);
+      return m ? m[1].trim().toLowerCase() : '';
+    }
     function stripThinkClient(text) {
       return String(text || '')
         .replace(/<think>[\s\S]*?<\/think>/gi, '')
         .replace(/<think>[\s\S]*$/gi, '')
-        .replace(/\[\s*(?:MOOD|ACT|MEM)\s*:[^\]\n]*\]/gi, '')
-        .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?)?$/i, '')
+        .replace(/\[\s*(?:MOOD|ACT|MEM|KB)\s*:[^\]\n]*\]/gi, '')
+        .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?|K(?:B(?::[^\]]*)?)?)?$/i, '')
         .trim();
     }
 
@@ -1188,14 +1192,38 @@
       });
     }
 
+    var activeReqId = '';
+    var abortedReqs = {};
+    var activeReqPayloads = {};
     function setGenBusy(busy) {
       if (stopGenBtn) stopGenBtn.hidden = !busy;
       if (sendBtnEl) sendBtnEl.hidden = !!busy;
     }
     if (stopGenBtn) {
       stopGenBtn.addEventListener('click', function () {
-        if (engineMode === 'browser' && worker && state === 'ready') {
-          worker.postMessage({ type: 'abort' });
+        clearGenWatchdogs();
+        setGenBusy(false);
+        if (engineMode === 'browser') {
+          var curId = activeReqId;
+          if (curId) {
+            abortedReqs[curId] = true;
+            var curBub = activeBubbles[curId];
+            if (curBub) {
+              if (curBub.dataset.started === '1') {
+                if (curBub.textContent.indexOf('已手动停止') === -1) curBub.textContent += '（已手动停止）';
+              } else {
+                curBub.textContent = '（已手动停止生成）';
+              }
+            }
+            delete activeBubbles[curId];
+            delete activeReqUserText[curId];
+            delete activeReqPayloads[curId];
+            activeReqId = '';
+          }
+          if (worker && state === 'ready') {
+            try { worker.postMessage({ type: 'abort', reqId: curId }); } catch (e) {}
+          }
+          if (liveTip) liveTip.textContent = '⏹ 已手动停止当前生成';
         } else if (engineMode === 'endpoint' && endpointAbortCtrl) {
           try { endpointAbortCtrl.abort(); } catch (e) {}
         }
@@ -1576,8 +1604,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.52';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.52';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.55';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.55';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -1682,19 +1710,42 @@
             if (b) b.textContent = wakeLine;
           } else if (d.type === 'ctx_stats') {
             renderCtxStats(d);
+          } else if (d.type === 'kb_request') {
+            if (abortedReqs[d.reqId]) return;
+            var prevPayload = activeReqPayloads[d.reqId];
+            var bubKb = activeBubbles[d.reqId];
+            if (prevPayload && worker) {
+              var topicObj = (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.getTopic === 'function')
+                ? window.ZEZEZE_SITE_KB.getTopic(d.topic, resolvePromptTierClient(currentLoadedModelId))
+                : { label: d.topic, text: '' };
+              if (bubKb && bubKb.dataset.started !== '1') {
+                bubKb.textContent = '📚 正在主动查阅知识库：' + (topicObj.label || d.topic) + '…';
+              }
+              if (liveTip) liveTip.textContent = '📚 AI 自主调用知识库：[' + (topicObj.label || d.topic) + ']';
+              armGenWatchdog(d.reqId);
+              var nextPayload = Object.assign({}, prevPayload, {
+                kbContext: topicObj.text || ('未找到主题 ' + d.topic + '，请直接基于已知信息简洁作答。'),
+                kbDone: true
+              });
+              activeReqPayloads[d.reqId] = nextPayload;
+              worker.postMessage(nextPayload);
+            }
           } else if (d.type === 'gen_stage') {
+            if (abortedReqs[d.reqId]) return;
             var bubSt = activeBubbles[d.reqId];
             if (bubSt && bubSt.dataset.started !== '1') {
               bubSt.textContent = d.text || '思考中…';
             }
             if (d.reqId) armGenWatchdog(d.reqId);
           } else if (d.type === 'thinking') {
+            if (abortedReqs[d.reqId]) return;
             var bubTh = activeBubbles[d.reqId];
             if (bubTh && bubTh.dataset.started !== '1') {
               bubTh.textContent = '思考中…（本机推理进行中 · ' + (d.tokens || 1) + ' tok）';
             }
             if (d.reqId) armGenWatchdog(d.reqId);
           } else if (d.type === 'chunk') {
+            if (abortedReqs[d.reqId]) return;
             if (d.reqId) armGenWatchdog(d.reqId);
             var bub = activeBubbles[d.reqId];
             if (bub) {
@@ -1706,8 +1757,10 @@
               if (chatLogEl) chatLogEl.scrollTop = chatLogEl.scrollHeight;
             }
           } else if (d.type === 'done') {
+            if (abortedReqs[d.reqId]) { delete abortedReqs[d.reqId]; delete activeReqPayloads[d.reqId]; return; }
             clearGenWatchdogs();
             setGenBusy(false);
+            if (activeReqId === d.reqId) activeReqId = '';
             var bubDone = activeBubbles[d.reqId];
             if (bubDone && d.text) bubDone.textContent = d.text;
             if (cfg.siteSync !== false && typeof d.moodDelta === 'number' && d.moodDelta !== 0) {
@@ -1716,6 +1769,7 @@
             if (cfg.siteSync !== false && d.actionTag) executeAiActionTag(d.actionTag, bubDone);
             attachFallbackJumpIfNeeded(activeReqUserText[d.reqId] || '', bubDone, d.actionTag);
             delete activeReqUserText[d.reqId];
+            delete activeReqPayloads[d.reqId];
             if (cfg.siteSync !== false && d.memoryNote) addVisitorMemory(d.memoryNote, bubDone);
             if (d.text) {
               attachBubbleTtsBtn(bubDone, d.text);
@@ -1727,11 +1781,14 @@
             if (window._ZEZEZE_SYNC_WING_AI && d.tps) window._ZEZEZE_SYNC_WING_AI({ ready: true, tps: d.tps, tempLabel: d.effTemp || (cfg.autoTemp ? '随心情' : cfg.temperature.toFixed(2)) });
             delete activeBubbles[d.reqId];
           } else if (d.type === 'gen_error') {
+            if (abortedReqs[d.reqId]) { delete abortedReqs[d.reqId]; delete activeReqPayloads[d.reqId]; return; }
             clearGenWatchdogs();
             setGenBusy(false);
+            if (activeReqId === d.reqId) activeReqId = '';
             var bubErr = activeBubbles[d.reqId];
             if (bubErr) bubErr.textContent = '⚠️ ' + (d.message || '本地推理异常，请重试或切回静态模式。');
             delete activeBubbles[d.reqId];
+            delete activeReqPayloads[d.reqId];
           } else if (d.type === 'busy') {
             clearGenWatchdogs();
             setGenBusy(false);
@@ -1764,7 +1821,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.52', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.55', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -1775,7 +1832,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.52', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.55', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -1943,7 +2000,7 @@
       });
     }
 
-    // ── V30.52: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
+    // ── V30.55: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
     function retrieveSiteKnowledge(userText, pTier) {
       if (cfg.kbAuto === false) return { text: '', used: [] };
       if (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.retrieve === 'function') {
@@ -1952,7 +2009,7 @@
       return { text: '', used: [] };
     }
 
-    function askEndpoint(text, tier, moodNum, aff, isOwner) {
+    function askEndpoint(text, tier, moodNum, aff, isOwner, kbOverride) {
       var id = 'req_' + (++reqSeq);
       var tierNames = { sweet: '甜妹贴贴', normal: '元气向导', tsundere: '傲娇毒舌', angry: '红温炸毛' };
       var MOOD_STYLE = {
@@ -1976,10 +2033,9 @@
       var epMemLine = epMemStr ? ('【你记得关于这位访客的事】' + epMemStr) : '';
       var customAddonEp = (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '';
       var siteSnapEp = (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTier) : '';
-      var kbResEp = retrieveSiteKnowledge(text, pTier);
-      if (kbResEp.used.length && liveTip) {
-        liveTip.textContent = '📚 本轮按需调取知识库：[' + kbResEp.used.join(' / ') + ']（' + pTier + ' 档 · ' + kbResEp.text.length + '字）';
-      }
+      var kbCatalogStr = (cfg.kbAuto !== false && window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.listCatalog === 'function')
+        ? window.ZEZEZE_SITE_KB.listCatalog() : '';
+      var kbResEp = kbOverride ? { text: kbOverride.text || '', used: kbOverride.label ? [kbOverride.label] : [] } : { text: '', used: [] };
       var ownerCopilotEp = isOwner ? getOwnerCopilotState() : { role: '', memo: '' };
       var ownerRoleLineEp = isOwner ? buildOwnerRolePrompt(ownerCopilotEp.role, pTier) : '';
       var ownerMemoCap = pTier === 'compact' ? 80 : (pTier === 'standard' ? 200 : 400);
@@ -2016,7 +2072,7 @@
         epMemLine,
         customAddonEp ? ('【站长补充设定】' + customAddonEp) : '',
         siteSnapEp ? ('【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】' + siteSnapEp) : '',
-        kbResEp.text ? ('【本轮按需调取的全站知识库（仅在相关时自然引用）】\n' + kbResEp.text) : (cfg.kbAuto !== false ? '【全站知识库已挂载（按需自动检索）】涵盖：导航/精选画作/抽卡规则/演武场/作品与剧情工坊/随笔动态/本地AI与TTS/站长档案。本轮未触发额外注入。' : ''),
+        kbResEp.text ? ('【你主动查阅到的站内资料（请据此自然作答，勿再输出 [KB:...]）】\n' + kbResEp.text) : (cfg.kbAuto !== false && !kbOverride && kbCatalogStr ? ('【自主查库能力】仅当对方问到本站具体数据/规则且你不确定时，才只输出 [KB:主题ID]（目录：' + kbCatalogStr + '），系统会自动把该条资料交给你再作答；普通闲聊或常识题请直接回答，不要调用。') : ''),
         ownerRoleLineEp,
         ownerMemoLineEp,
         (isOwner ? '当前对话对象是站长 zezeze。' : '当前对话对象是来逛小站的访客。') + mCfg.prompt,
@@ -2039,7 +2095,7 @@
       var isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i.test(normalizeEndpointBase(apiCfg.baseUrl));
       setGenBusy(true);
       var epPNames = { mascot: '本机引擎 · ' + (tierNames[tier] || '元气向导'), deepseek: '🐋 DeepSeek娘 · 本机引擎', claude: '📜 Claude娘 · 本机引擎', gemini: '✦ Gemini娘 · 本机引擎' };
-      var bub = createStreamingBotBubble(false, '🦀 ' + (epPNames[cfg.persona || 'mascot'] || epPNames.mascot));
+      var bub = (kbOverride && kbOverride.bub) ? kbOverride.bub : createStreamingBotBubble(false, '🦀 ' + (epPNames[cfg.persona || 'mascot'] || epPNames.mascot));
       endpointAbortCtrl = new AbortController();
       var t0 = performance.now();
       var rawReply = '';
@@ -2102,6 +2158,18 @@
         }
         return pump();
       }).then(function () {
+        var epKbReq = (cfg.kbAuto !== false && !kbOverride) ? extractKbRequestClient(rawReply) : '';
+        if (epKbReq && window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.getTopic === 'function') {
+          var topicObj = window.ZEZEZE_SITE_KB.getTopic(epKbReq, pTier);
+          if (bub) bub.textContent = '📚 正在主动查阅知识库：' + (topicObj.label || epKbReq) + '…';
+          if (liveTip) liveTip.textContent = '📚 AI 自主调用知识库：[' + (topicObj.label || epKbReq) + ']';
+          askEndpoint(text, tier, moodNum, aff, isOwner, {
+            text: topicObj.text || ('未找到主题 ' + epKbReq + '，请直接作答。'),
+            label: topicObj.label || epKbReq,
+            bub: bub
+          });
+          return;
+        }
         var epMoodDelta = (cfg.siteSync !== false) ? extractMoodDeltaClient(rawReply) : 0;
         var epActTag = (cfg.siteSync !== false) ? extractActionTagClient(rawReply) : '';
         var epMemNote = (cfg.siteSync !== false) ? extractMemoryNoteClient(rawReply) : '';
@@ -2196,36 +2264,55 @@
         var pTierCur = resolvePromptTierClient(currentLoadedModelId);
         var ownerCopilotWk = isOwner ? getOwnerCopilotState() : { role: '', memo: '' };
         var ownerTagLabel = (isOwner && pCur === 'mascot' && ownerCopilotWk.role === 'partner') ? '👑 站长搭档 · ' : ((isOwner && pCur === 'mascot' && ownerCopilotWk.role === 'assistant') ? '👑 站长助理 · ' : '🧠 本地 AI · ');
+        activeReqId = id;
         activeReqUserText[id] = text;
         activeBubbles[id] = createStreamingBotBubble(false, pCur === 'mascot' ? (ownerTagLabel + (tierNames[tier] || '元气向导')) : ('🧠 ' + pNames[pCur]));
         armGenWatchdog(id);
-        worker.postMessage({
-          type: 'generate',
-          reqId: id,
-          text: text,
-          mood: moodNum,
-          moodTier: tier,
-          affLabel: aff,
-          isOwner: isOwner,
-          ownerRole: ownerCopilotWk.role,
-          ownerMemo: ownerCopilotWk.memo,
-          persona: pCur,
-          timeContext: getTimeContextLabel(),
-          visitorMemory: getVisitorMemoryPrompt(pTierCur),
-          customAddon: (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '',
-          siteSync: cfg.siteSync !== false,
-          kbAuto: cfg.kbAuto !== false,
-          promptTier: cfg.promptTier || 'auto',
-          siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTierCur) : '',
-          kbContext: (function () {
-            var kbR = retrieveSiteKnowledge(text, pTierCur);
+        try {
+          var kbCatalogWk = (cfg.kbAuto !== false && window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.listCatalog === 'function')
+            ? window.ZEZEZE_SITE_KB.listCatalog() : '';
+          var compactKbText = '';
+          if (cfg.kbAuto !== false && pTierCur === 'compact') {
+            var kbR = retrieveSiteKnowledge(text, 'compact');
             if (kbR.used.length && liveTip) {
-              liveTip.textContent = '📚 本轮按需调取知识库：[' + kbR.used.join(' / ') + ']（' + pTierCur + ' 档 · ' + kbR.text.length + '字）';
+              liveTip.textContent = '📚 轻量模型按需命中知识库：[' + kbR.used.join(' / ') + ']';
             }
-            return kbR.text;
-          })(),
-          config: Object.assign({}, cfg)
-        });
+            compactKbText = kbR.text;
+          }
+          var payload = {
+            type: 'generate',
+            reqId: id,
+            text: text,
+            mood: moodNum,
+            moodTier: tier,
+            affLabel: aff,
+            isOwner: isOwner,
+            ownerRole: ownerCopilotWk.role,
+            ownerMemo: ownerCopilotWk.memo,
+            persona: pCur,
+            timeContext: getTimeContextLabel(),
+            visitorMemory: getVisitorMemoryPrompt(pTierCur),
+            customAddon: (window.ZEZEZE_DATA && window.ZEZEZE_DATA.siteConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig && window.ZEZEZE_DATA.siteConfig.localAiConfig.customSystemAddon) || '',
+            siteSync: cfg.siteSync !== false,
+            kbAuto: cfg.kbAuto !== false,
+            kbCatalog: kbCatalogWk,
+            kbContext: compactKbText,
+            kbDone: false,
+            promptTier: cfg.promptTier || 'auto',
+            siteContext: (cfg.siteSync !== false) ? buildSiteContextSnapshot(pTierCur) : '',
+            config: Object.assign({}, cfg)
+          };
+          activeReqPayloads[id] = payload;
+          worker.postMessage(payload);
+        } catch (prepErr) {
+          clearGenWatchdogs();
+          setGenBusy(false);
+          if (activeBubbles[id]) activeBubbles[id].textContent = '⚠️ 发送推理请求失败：' + (prepErr && prepErr.message ? prepErr.message : String(prepErr));
+          delete activeBubbles[id];
+          delete activeReqUserText[id];
+          delete activeReqPayloads[id];
+          if (activeReqId === id) activeReqId = '';
+        }
         return true;
       },
       syncTurn: function (role, content) {

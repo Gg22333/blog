@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zezeze-night-gallery-v30.52';
+const CACHE_NAME = 'zezeze-night-gallery-v30.55';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,27 +9,27 @@ const CORE_ASSETS = [
   './404.html',
   './posts/comfyui-gallery.html',
   './posts/ai-circle.html',
-  './assets/css/home.css?v=30.52',
-  './assets/css/core.css?v=30.52',
-  './assets/css/universe.css?v=30.52',
-  './assets/css/v28-studio.css?v=30.52',
-  './assets/css/ai-play.css?v=30.52',
-  './assets/js/site-data.js?v=30.52',
-  './assets/js/home.js?v=30.52',
-  './assets/js/home-kb.js?v=30.52',
-  './assets/js/home-local-ai.js?v=30.52',
-  './assets/js/home-wings.js?v=30.52',
-  './assets/js/home-savecode.js?v=30.52',
-  './assets/js/core-engine.js?v=30.52',
-  './assets/js/gallery-arcade.js?v=30.52',
-  './assets/js/experience-suite.js?v=30.52',
-  './assets/js/universe.js?v=30.52',
-  './assets/js/v18-voyage.js?v=30.52',
-  './assets/js/mascot-copilot.js?v=30.52',
-  './assets/js/terminal-os.js?v=30.52',
-  './assets/js/v28-studio.js?v=30.52',
-  './assets/js/local-ai-worker.js?v=30.52',
-  './assets/js/local-ai-bridge.js?v=30.52',
+  './assets/css/home.css?v=30.55',
+  './assets/css/core.css?v=30.55',
+  './assets/css/universe.css?v=30.55',
+  './assets/css/v28-studio.css?v=30.55',
+  './assets/css/ai-play.css?v=30.55',
+  './assets/js/site-data.js?v=30.55',
+  './assets/js/home.js?v=30.55',
+  './assets/js/home-kb.js?v=30.55',
+  './assets/js/home-local-ai.js?v=30.55',
+  './assets/js/home-wings.js?v=30.55',
+  './assets/js/home-savecode.js?v=30.55',
+  './assets/js/core-engine.js?v=30.55',
+  './assets/js/gallery-arcade.js?v=30.55',
+  './assets/js/experience-suite.js?v=30.55',
+  './assets/js/universe.js?v=30.55',
+  './assets/js/v18-voyage.js?v=30.55',
+  './assets/js/mascot-copilot.js?v=30.55',
+  './assets/js/terminal-os.js?v=30.55',
+  './assets/js/v28-studio.js?v=30.55',
+  './assets/js/local-ai-worker.js?v=30.55',
+  './assets/js/local-ai-bridge.js?v=30.55',
   './assets/brand/og-cover.jpg',
   './assets/brand/brand-icon.webp',
   './assets/brand/favicon-256.png',
@@ -109,7 +109,7 @@ self.addEventListener('fetch', (event) => {
   if (isCodeOrDoc) {
     event.respondWith(
       Promise.race([
-        fetch(req).then((res) => {
+        fetch(req, { cache: 'no-cache' }).then((res) => {
           if (res && res.ok && url.origin === self.location.origin) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy));

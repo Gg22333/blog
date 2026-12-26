@@ -1,10 +1,10 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 全站动态知识库与按需检索模块 (home-kb.js · V30.52)
+   zezeze · 个人创作基地 · 全站动态知识库与按需检索模块 (home-kb.js · V30.55)
    独立零构建模块：从 window.ZEZEZE_DATA 动态编译 8 大主题，按模型档位按需注入
    ========================================================================== */
 (function () {
   'use strict';
-    // ── V30.52: 全站动态知识库与按模型档位自适应按需检索（轻量本地 RAG，不一次性塞满上下文） ──
+    // ── V30.55: 全站动态知识库与按模型档位自适应按需检索（轻量本地 RAG，不一次性塞满上下文） ──
     var _kbCache = null;
     function buildSiteKnowledgeBase() {
       if (_kbCache) return _kbCache;
@@ -102,8 +102,25 @@
       return _kbCache;
     }
 
+    function listCatalog() {
+      var kb = buildSiteKnowledgeBase();
+      return kb.map(function (it) { return it.id + '(' + it.label + ')'; }).join(' / ');
+    }
+
+    function getTopic(topicId, tier) {
+      var id = String(topicId || '').trim().toLowerCase();
+      if (!id) return { id: '', label: '', text: '' };
+      var kb = buildSiteKnowledgeBase();
+      var item = null;
+      for (var i = 0; i < kb.length; i++) {
+        if (kb[i].id === id) { item = kb[i]; break; }
+      }
+      if (!item) return { id: '', label: '', text: '' };
+      var field = tier === 'compact' ? 'short' : (tier === 'rich' ? 'full' : 'mid');
+      return { id: item.id, label: item.label, text: '[' + item.label + '] ' + (item[field] || item.short || '') };
+    }
+
     function retrieveSiteKnowledge(userText, tier) {
-      if (cfg.kbAuto === false) return { used: [], text: '' };
       var q = String(userText || '').trim().toLowerCase();
       if (!q || q.length < 2) return { used: [], text: '' };
       var kb = buildSiteKnowledgeBase();
@@ -152,6 +169,8 @@
 
   window.ZEZEZE_SITE_KB = {
     build: buildSiteKnowledgeBase,
+    listCatalog: listCatalog,
+    getTopic: getTopic,
     retrieve: retrieveSiteKnowledge,
     invalidate: function () { _kbCache = null; }
   };

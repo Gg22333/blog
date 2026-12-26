@@ -9,7 +9,9 @@
   var OWNER_KEY = 'zezeze_owner_mode';
   function isOwnerMode() {
     try {
-      if (localStorage.getItem(OWNER_KEY) === '1') return true;
+      var explicit = localStorage.getItem(OWNER_KEY);
+      if (explicit === '0') return false;
+      if (explicit === '1') return true;
       if (sessionStorage.getItem('zezeze_admin_token_v18') || localStorage.getItem('zezeze_admin_token_v18')) return true;
     } catch (e) {}
     return false;
@@ -1429,7 +1431,7 @@
   if (shareSiteBtn) {
     shareSiteBtn.addEventListener('click', function () {
       var origin = typeof window.ZEZEZE_GET_ORIGIN === 'function' ? window.ZEZEZE_GET_ORIGIN() : (location.origin || 'https://zezeze.bbroot.com');
-      var shareText = '安利一个超有梗的个人创作小站【zezeze】✨ 有 精选画作抽卡图鉴、20 帧动态异画、10 位 AI 娘押券电子斗蛐蛐，还有个问多了会红温踢你进 404 的向导娘（免登录打开即玩）：' + origin + '/';
+      var shareText = '分享一个个人创作小站【zezeze】——里面有精选画作图鉴、AI 演武场小游戏，还有个可本地聊天的向导娘：' + origin + '/';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareText).then(function () {
           shareSiteBtn.textContent = '✅ 已复制安利卡，快去粘贴发群！';
@@ -1739,7 +1741,7 @@
   });
 
 
-  // ── V30.52 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
+  // ── V30.55 模块化共享内核接口（供 home-local-ai.js / home-wings.js 调用） ──
   window._zezezeHomeCore = {
     isOwnerMode: isOwnerMode,
     getMoodTier: getMoodTier,

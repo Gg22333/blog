@@ -1,4 +1,4 @@
-/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.52）
+/* zezeze · 跨页本地 AI 联动桥接与四大玩法模块（V30.55）
    1) AI 演武场赛后毒舌解说（arena.html）
    2) 无限 AI 王权实验室（works.html）
    3) 星穹画廊 AI 策展点评 & 本机视觉看图锐评（gallery.html / posts/comfyui-gallery.html）
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '30.52';
+  var VERSION = '30.55';
   var AI_CFG_KEY = 'zezeze_local_ai_cfg_v4';
   var API_CFG_KEY = 'zezeze_local_api_cfg_v1';
   var TTS_CFG_KEY = 'zezeze_local_tts_cfg_v1';
@@ -83,9 +83,11 @@
 
   function isOwnerModeBridge() {
     try {
-      if (localStorage.getItem('zezeze_owner_mode') === '1') return true;
+      var explicit = localStorage.getItem('zezeze_owner_mode');
+      if (explicit === '0') return false;
+      if (explicit === '1') return true;
       if (sessionStorage.getItem('zezeze_admin_token_v18') || localStorage.getItem('zezeze_admin_token_v18')) return true;
-    } catch (_) {}
+    } catch (e) {}
     return false;
   }
 
@@ -252,7 +254,7 @@
     } catch (_) {}
   }
 
-  // ── 轻量按需浏览器端 Worker（复刻 V30.52 双源 Blob 极速唤醒） ──
+  // ── 轻量按需浏览器端 Worker（复刻 V30.55 双源 Blob 极速唤醒） ──
   var browserWorker = null;
   var browserWorkerReady = false;
   var browserWorkerBlobUrl = '';
@@ -568,7 +570,7 @@
         '<label class="ze-ai-chk"><input type="checkbox" id="ze-arena-ai-auto"> 完赛自动解说</label>' +
       '</div>' +
       '<div class="ze-ai-output" id="ze-arena-ai-out">打完一局演武场后，点上方「生成本局毒舌点评」即可让当前选中的 AI 娘现场复盘 MVP、局势词条和你的押注战绩～</div>' +
-      '<div class="ze-ai-meta"><span id="ze-arena-ai-match">等待战报数据…</span><span>无密钥纯本地运行 · 战报自动同步首页记忆本</span></div>';
+      '<div class="ze-ai-meta"><span id="ze-arena-ai-match">等待战报数据…</span><span>无密钥纯本地运行 · 仅即时复盘，不占用长期记忆本</span></div>';
 
     root.parentNode.insertBefore(box, root.nextSibling);
     bindPersonaButtons(box);
@@ -638,7 +640,6 @@
           lastText = res.text;
           outEl.textContent = p.icon + ' ' + p.fullName + '（' + res.source + '）：\n' + res.text;
           speakBtn.disabled = false;
-          if (m && m.mvpName) appendMemory('演武场战报：' + (m.winSide || '') + '胜，MVP 是 ' + m.mvpName);
         } else {
           lastText = buildOfflineArenaFallback(m, p);
           outEl.textContent = lastText + '\n\n（💡 ' + res.error + '，当前为本地离线快评；在首页连接本机引擎或加载模型后即可解锁真 AI 毒舌解说）';
@@ -1309,7 +1310,7 @@
 
 
   // =========================================================================
-  // V30.52：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
+  // V30.55：全站本地 AI 引擎 & 缓存一键体检弹窗 + 顶栏轻量入口（零悬浮重叠）
   // =========================================================================
   function formatMB(bytes) {
     return (Math.max(0, bytes || 0) / (1024 * 1024)).toFixed(1) + ' MB';
@@ -1477,7 +1478,7 @@
     function renderMemList() {
       var list = safeJsonParse(localStorage.getItem(MEM_KEY), []);
       if (!Array.isArray(list) || !list.length) {
-        memList.innerHTML = '<li><span>暂无跨页记忆条目（玩一局演武场/王权或点评画作即可自动沉淀）</span></li>';
+        memList.innerHTML = '<li><span>暂无跨页记忆条目（完成剧情故事或手动记录个人喜好时会沉淀于此）</span></li>';
         return;
       }
       memList.innerHTML = list.map(function (m, idx) {

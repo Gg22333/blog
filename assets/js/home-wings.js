@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 宽屏双翼联动与首次访问聚焦引导模块 (home-wings.js · V30.52)
+   zezeze · 个人创作基地 · 宽屏双翼联动与首次访问聚焦引导模块 (home-wings.js · V30.55)
    独立零构建模块：左翼精选画作/作品速览 + 右翼真 AI 常驻面板 + 3 步聚光灯引导
    ========================================================================== */
 (function () {
@@ -80,8 +80,6 @@
 
     if (wGpu) {
       if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
-        hasWebGpuAdapter = false;
-        renderModelGuide();
         wGpu.textContent = '⚠️ 无 GPU (可用 CPU)';
       } else {
         wGpu.textContent = '检测适配器…';
@@ -164,7 +162,7 @@
 
 
 
-  // ── V30.52: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
+  // ── V30.55: 首次访问聚焦聚光灯引导（修复 DOM 顺序与页脚重看按钮绑定，升级 3 步聚焦全站重点） ──
   (function initFirstVisitSpotlightTour() {
     function runTourInit() {
       var TOUR_KEY = 'zezeze_first_tour_v1';

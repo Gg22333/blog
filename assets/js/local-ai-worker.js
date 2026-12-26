@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.52）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.55）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 try { self.postMessage({ type: 'worker_booted' }); } catch (_) {}
@@ -10,7 +10,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.52: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.55: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -294,12 +294,17 @@ function extractMemoryNote(text) {
   return m ? m[1].trim() : '';
 }
 
+function extractKbRequest(text) {
+  const m = String(text || '').match(/\[\s*KB\s*:\s*([a-z_]+)\s*\]/i);
+  return m ? m[1].trim().toLowerCase() : '';
+}
+
 function stripThinkTags(text) {
   return String(text || '')
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/<think>[\s\S]*$/gi, '')
-    .replace(/\[\s*(?:MOOD|ACT|MEM)\s*:[^\]\n]*\]/gi, '')
-    .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?)?$/i, '')
+    .replace(/\[\s*(?:MOOD|ACT|MEM|KB)\s*:[^\]\n]*\]/gi, '')
+    .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?|K(?:B(?::[^\]]*)?)?)?$/i, '')
     .replace(/!\[.*?\]\(.*?\)/g, '')
     .replace(/\|{2,}.*$/s, '')
     .trim();
@@ -572,12 +577,13 @@ self.addEventListener('message', async (ev) => {
             : ('\n【当前站内实时状态与近期事件（自然衔接，勿生硬复读）】\n' + rawSiteCtx))
         : '';
       const rawKbCtx = (typeof msg.kbContext === 'string' && msg.kbContext.trim()) ? msg.kbContext.trim() : '';
+      const rawKbCatalog = (typeof msg.kbCatalog === 'string' && msg.kbCatalog.trim()) ? msg.kbCatalog.trim() : '';
       const kbBlock = rawKbCtx
         ? (pTier === 'compact'
-            ? ('\n【按需检索到的站内知识（仅作参考，自然融入回答）】' + rawKbCtx.slice(0, 140))
-            : ('\n【本轮按需调取的全站知识库（仅在相关时自然引用，勿机械背诵）】\n' + rawKbCtx))
-        : (pTier !== 'compact' && msg.kbAuto !== false
-            ? '\n【全站知识库已挂载（按需自动检索）】涵盖：导航/精选画作/抽卡规则/演武场/作品与剧情工坊/随笔动态/本地AI与TTS/站长档案。本轮为日常闲聊未占用上下文。'
+            ? ('\n【已查阅的站内资料】' + rawKbCtx.slice(0, 160))
+            : ('\n【你主动查阅到的站内资料（请据此自然作答，勿再输出 [KB:...]）】\n' + rawKbCtx))
+        : (msg.kbAuto !== false && !msg.kbDone && rawKbCatalog && pTier !== 'compact'
+            ? ('\n【自主查库能力】仅当对方问到本站具体数据/规则且你不确定时，才只输出 [KB:主题ID]（目录：' + rawKbCatalog + '），系统会自动把该条资料交给你再作答；普通闲聊或常识题请直接回答，不要调用。')
             : '');
       const COMPACT_MOOD_STYLE = {
         sweet: '甜妹贴贴（温柔黏人开心，带“呀/～”）',
@@ -792,6 +798,11 @@ self.addEventListener('message', async (ev) => {
         }
       }
 
+      const kbReqTopic = (!systemOverride && msg.kbAuto !== false && !msg.kbDone) ? extractKbRequest(rawReply) : '';
+      if (kbReqTopic && !stoppingCriteria.interrupted) {
+        self.postMessage({ type: 'kb_request', reqId, topic: kbReqTopic });
+        return;
+      }
       const moodDelta = (msg.siteSync !== false) ? extractMoodDelta(rawReply) : 0;
       const actionTag = (msg.siteSync !== false) ? extractActionTag(rawReply) : '';
       const memoryNote = (msg.siteSync !== false) ? extractMemoryNote(rawReply) : '';
