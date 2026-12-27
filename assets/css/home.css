@@ -5185,21 +5185,7 @@ html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); col
 }
 
 /* V30.68: 端侧语音 / OCR 快捷图标按钮 */
-.ze-cap-ibtn {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.55);
-  color: #e2e8f0;
-  font-size: 14px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
+.ze-cap-ibtn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:34px; padding:0 9px; border-radius:999px; border:1px solid rgba(148,163,184,.28); background:rgba(30,41,59,.72); color:#e2e8f0; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:border-color .16s ease, background .16s ease; }
 .ze-cap-ibtn:hover {
   border-color: rgba(56, 189, 248, 0.65);
   background: rgba(56, 189, 248, 0.16);

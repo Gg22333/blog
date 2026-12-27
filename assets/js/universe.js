@@ -1811,7 +1811,7 @@
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="🎉 残血反杀名场面！">🎉 翻盘了</button>' +
             '<select id="v30-shout-mode" class="v30-shout-sel" aria-label="发言模式"><option value="dm">💬 弹幕</option><option value="a">🔵 替蓝放狠话</option><option value="b">🔴 替红放狠话</option></select>' +
             '<input type="text" class="v30-dm-input" id="v30-dm-input" maxlength="32" placeholder="发弹幕，或选替蓝/红放狠话…">' +
-            '<button type="button" class="v15-btn" id="v30-dm-mic" title="语音喊话放狠话">🎙️</button>' +
+            '<button type="button" class="v15-btn" id="v30-dm-mic" title="Web Speech 语音识别喊话（ASR）">🎙️ 语音</button>' +
             '<button type="button" class="v15-btn" id="v30-dm-send">发射</button>' +
           '</div>' +
           '<div class="v30-gauntlet-box" id="v30-gauntlet-box" hidden></div>' +

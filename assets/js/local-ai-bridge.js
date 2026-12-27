@@ -948,28 +948,43 @@
 
       genBtn.disabled = true;
       outEl.textContent = p.icon + ' ' + p.fullName + ' 正在切换「' + sm.label + '」看高光回放…';
+
       var isFullEndpoint = curSt.mode === 'endpoint';
+      var isMediumBrowser = !isFullEndpoint && /1\.7B|1\.5B|3B|4B|7B|8B/i.test(curSt.label || '');
       var factBits = [];
       if (m.maxHit) factBits.push(m.maxHit);
       if (m.turnEvent) factBits.push(m.turnEvent);
+      if (m.keySkill) factBits.push('关键技【' + m.keySkill + '】');
       var mvpMemeShort = (m.mvpId && FIGHTER_MEME_TAG[m.mvpId]) ? FIGHTER_MEME_TAG[m.mvpId].split('、')[0] : '';
+      var pkNow = (p && (p.key || p.id)) || 'mascot';
+      var isGuideNow = (pkNow === 'guide' || pkNow === 'mascot');
+      var gmNow = isGuideNow ? readGuideMood() : null;
+      var moodCue = isGuideNow ? ('当前你的心情是「' + gmNow.label + '(' + gmNow.mood + '/100)」，说话务必带上对应语气：' + gmNow.cue) : '';
+      var moodHdr = isGuideNow ? (' · 心情 ' + gmNow.mood + ' ' + gmNow.emoji) : '';
 
-      // 0.6B 浏览器端极简防撑爆提示词（短输入 + 短 maxTokens + 严格封杀作文套话）
-      var compactSys = '你是毒舌幽默的AI演武场解说，只用2-3句大白话吐槽，必须带笑点，严禁写“不仅…更…”“战斗意志”“勇气决心”“奠定基础”等作文官腔。';
-      var prompt = isFullEndpoint
-        ? ('用「' + sm.label + '」风格写150字内赛后锐评（说人话带AI圈梗，禁写作文套话与标题）：' +
-           '蓝方' + (m.teamA || '') + ' vs 红方' + (m.teamB || '') + '，' + (m.winSide || '') + '用' + (m.rounds || '?') + '手打成「' + (m.winStyle || '') + '」，MVP是' + (m.mvpName || '') + '(' + mvpMemeShort + '，输出' + (m.mvpDmg || '') + ')；' +
-           (factBits.length ? '高光：' + factBits.join('；') + '；' : '') +
-           '访客' + (m.outcome === 'win' ? ('押中赚' + m.payout + '券') : (m.outcome === 'lose' ? ('押错亏' + m.stake + '券') : '纯观战')) + '。')
-        : ('用2-3句吐槽这局AI斗蛐蛐（带梗、口语化、别写作文套话）：' +
-           (m.teamA || '蓝方') + '打' + (m.teamB || '红方') + '，' + (m.winSide || '胜方') + (m.winStyle || '赢了') + '，MVP' + (m.mvpName || '') + (mvpMemeShort ? '(' + mvpMemeShort + ')' : '') +
-           (factBits[0] ? '，名场面：' + factBits[0] : '') + '。');
+      var STYLE_SYS = {
+        roast: '你是毒舌搞笑的AI演武场解说。必须嘴毒有梗、吐槽败方破绽与MVP高光，分成3句短评（约110-160字），严禁“不仅…更…”“战斗意志”“勇气决心”“奠定基础”等作文官腔。',
+        esports: '你是激情四射的AI电竞总决赛解说。语气燃爆有临场感，按“决胜瞬间→MVP高光爆发→观众押注彩蛋”写3-4句解说（约120-170字），严禁作文官腔。',
+        pro: '你是硬核冷静的AI演武场战术分析师。按“1.节奏与词条拐点 2.MVP核心伤害机制 3.败方失分点与下局反制建议”分3点复盘（约130-180字），直接给干货不写空话。'
+      };
+      var styleSys = STYLE_SYS[styleMode] || STYLE_SYS.roast;
+      var betBit = m.outcome === 'win' ? ('观众押中赢了+' + (m.payout || 0) + '券') : (m.outcome === 'lose' ? ('观众押错亏了' + (m.stake || 0) + '券') : '观众纯白嫖观战');
+      var matchFacts = '对阵：蓝方' + (m.teamA || '蓝方') + ' vs 红方' + (m.teamB || '红方') +
+        '；赛果：' + (m.winSide || '胜方') + ' ' + (m.rounds || '?') + '手「' + (m.winStyle || '获胜') + '」；词条：「' + (m.modName || '标准') + '」；' +
+        'MVP：' + (m.mvpName || '主力') + (mvpMemeShort ? '(' + mvpMemeShort + ')' : '') + ' 总伤' + (m.mvpDmg || '高额') + '；' +
+        (factBits.length ? ('高光：' + factBits.slice(0, 2).join('，') + '；') : '') + betBit + '。';
+
+      var finalSys = isFullEndpoint
+        ? (p.prompt + ' ' + styleSys + (moodCue ? (' ' + moodCue) : ''))
+        : (styleSys + (moodCue ? (' ' + moodCue) : ''));
+      var prompt = '请严格用「' + sm.label + '」风格点评这局演武场战报（写满3-4句，别太短，也别写Markdown标题）：\n' + matchFacts;
+      var tokenBudget = isFullEndpoint ? 380 : (isMediumBrowser ? 320 : 240);
 
       ask({
-        system: isFullEndpoint ? (p.prompt + ' 严禁使用“不仅…更…”“战斗意志”“勇气决心”“奠定基础”等官方套话。') : compactSys,
+        system: finalSys,
         prompt: prompt,
-        maxTokens: isFullEndpoint ? 280 : 120,
-        temperature: 0.78,
+        maxTokens: tokenBudget,
+        temperature: styleMode === 'pro' ? 0.65 : 0.78,
         allowBrowserFallback: true,
         onStatus: function (s) { outEl.textContent = p.icon + ' ' + s; }
       }).then(function (res) {
@@ -977,7 +992,7 @@
         var badCliche = /战斗意志|勇气和决心|奠定了基础|大开眼界|展现出.*实力/;
         if (res.ok && res.text && res.text.trim().length >= 25 && !badCliche.test(res.text)) {
           lastText = res.text.trim();
-          outEl.textContent = p.icon + ' ' + p.fullName + '（' + sm.label + ' · ' + res.source + '）：\n' + lastText;
+          outEl.textContent = p.icon + ' ' + p.fullName + '（' + sm.label + moodHdr + ' · ' + res.source + '）：\n' + lastText;
           speakBtn.disabled = false;
         } else {
           // 如果小模型还是输出八股文或未加载，自动无缝切回高梗度本地战评
