@@ -552,18 +552,32 @@
   }
 
   // =========================================================================
-  // 玩法 1：AI 演武场 · 赛后深度战评解说台（arena.html · V30.63 三风格长战评）
+  // 玩法 1：AI 演武场 · 赛后梗评与防撑爆解说台（arena.html · V30.64）
   // =========================================================================
   function mountArenaCommentary() {
     var root = document.getElementById('arena-standalone-root');
     if (!root || document.getElementById('ze-arena-ai-box')) return;
 
     var st = getEngineStatus();
-    var styleMode = 'roast'; // roast | esports | pro
+    var styleMode = 'meme'; // meme | roast | esports | pro
     var STYLE_META = {
-      roast: { label: '🌶️ 毒舌解说', hint: '犀利玩梗、毒舌锐评，专戳痛点又带点脱口秀喜感' },
-      esports: { label: '🔥 热血电竞', hint: 'S赛总决赛解说腔，高燃节奏拉满、金句频出' },
-      pro: { label: '📊 专业复盘', hint: '冷静硬核战术拆解，分析属性克制、关键技能与转折点' }
+      meme: { label: '🔥 纯整活梗评', hint: '零官腔纯玩梗，结合真实回合高光秒出吐槽' },
+      roast: { label: '🌶️ 毒舌解说', hint: '犀利脱口秀式锐评，专戳败方痛点与押注翻车' },
+      esports: { label: '⚡ 热血电竞', hint: 'S赛决胜局解说腔，抓最炸裂的反杀镜头' },
+      pro: { label: '📊 战术复盘', hint: '紧扣穿甲/暴伤/机制技与转折点，不说废话' }
+    };
+
+    var FIGHTER_MEME_TAG = {
+      gpt: '画大饼期货王、发布会永远下周见',
+      claude: '动不动红框封号没收20刀、嘴上喊着Absolutely right',
+      gemini: '百万上下文叠层怪、被喊美国豆包就急眼',
+      deepseek: '把自己认成蓝色大肥鱼、动不动服务器繁忙防沉迷',
+      grok: '十万卡狂战士、打完就截屏发X挂人',
+      qwen: '0.5B到超大杯开源全家桶人海战术',
+      kimi: '两百万字财报精读狂魔、受击必暴记仇王',
+      doubao: '免费语音抢麦甜妹、不整虚的全是干货',
+      glm: '全图最高护甲包工头、AutoGLM替你点投降',
+      mascot: '基地隐藏Boss、一言不合踹进404冷静室'
     };
 
     var box = document.createElement('section');
@@ -572,23 +586,24 @@
     box.innerHTML =
       '<div class="ze-ai-head">' +
         '<div class="ze-ai-title-wrap">' +
-          '<h3 class="ze-ai-title">🎙️ AI 演武场 · 赛后解说与深度战评</h3>' +
+          '<h3 class="ze-ai-title">🎙️ AI 演武场 · 赛后解说与整活战评</h3>' +
           '<span class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '" id="ze-arena-ai-badge">' + escHtml(st.label) + '</span>' +
         '</div>' +
         '<div class="ze-ai-personas">' + renderPersonaButtonsHtml() + '</div>' +
       '</div>' +
       '<div class="ze-ai-actions" style="flex-wrap:wrap">' +
         '<div class="ze-ai-style-pills" id="ze-arena-style-pills" style="display:inline-flex;gap:5px;flex-wrap:wrap;margin-right:4px">' +
-          '<button type="button" class="ze-ai-btn is-active" data-cstyle="roast" style="padding:5px 10px;font-size:.78rem">🌶️ 毒舌解说</button>' +
-          '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" data-cstyle="esports" style="padding:5px 10px;font-size:.78rem">🔥 热血电竞</button>' +
-          '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" data-cstyle="pro" style="padding:5px 10px;font-size:.78rem">📊 专业复盘</button>' +
+          '<button type="button" class="ze-ai-btn is-active" data-cstyle="meme" style="padding:5px 10px;font-size:.78rem">🔥 纯整活梗评</button>' +
+          '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" data-cstyle="roast" style="padding:5px 10px;font-size:.78rem">🌶️ 毒舌解说</button>' +
+          '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" data-cstyle="esports" style="padding:5px 10px;font-size:.78rem">⚡ 热血电竞</button>' +
+          '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" data-cstyle="pro" style="padding:5px 10px;font-size:.78rem">📊 战术复盘</button>' +
         '</div>' +
-        '<button type="button" class="ze-ai-btn" id="ze-arena-ai-gen">🎙️ 生成本局深度战评</button>' +
+        '<button type="button" class="ze-ai-btn" id="ze-arena-ai-gen">🎙️ 生成本局战评</button>' +
         '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-arena-ai-speak" disabled>🔊 朗读解说</button>' +
         '<label class="ze-ai-chk"><input type="checkbox" id="ze-arena-ai-auto" checked> 完赛自动解说</label>' +
       '</div>' +
-      '<div class="ze-ai-output" id="ze-arena-ai-out" style="white-space:pre-line;line-height:1.72">打完一局演武场后，这里会自动或手动生成 200 字级三段式深度战评（赛况转折 → MVP 高光 → 押注点评），支持「毒舌 / 热血 / 复盘」三风格切换与一键语音朗读～</div>' +
-      '<div class="ze-ai-meta"><span id="ze-arena-ai-match">等待战报数据…</span><span>无密钥纯本地运行 · 仅即时复盘，不占用长期记忆本</span></div>';
+      '<div class="ze-ai-output" id="ze-arena-ai-out" style="white-space:pre-line;line-height:1.72">默认「🔥 纯整活梗评」直接抓取本局最高暴击、机制技与真实角色热梗秒出锐评（零官腔不撑爆模型）；切到「毒舌 / 热血 / 复盘」可调用本地 AI 结合本局高光现场开麦～</div>' +
+      '<div class="ze-ai-meta"><span id="ze-arena-ai-match">等待战报数据…</span><span>纯本地运行 · 0.6B 自动防撑爆限长 · 不污染长期记忆本</span></div>';
 
     root.parentNode.insertBefore(box, root.nextSibling);
     bindPersonaButtons(box);
@@ -602,7 +617,7 @@
 
     box.querySelectorAll('[data-cstyle]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        styleMode = btn.getAttribute('data-cstyle') || 'roast';
+        styleMode = btn.getAttribute('data-cstyle') || 'meme';
         box.querySelectorAll('[data-cstyle]').forEach(function (b) {
           var active = b.getAttribute('data-cstyle') === styleMode;
           b.classList.toggle('is-active', active);
@@ -618,7 +633,7 @@
 
     function updateMatchLine(m) {
       if (!m) {
-        matchEl.textContent = '尚无最近战报（可直接开打一局，或点按钮先听开场热身吐槽）';
+        matchEl.textContent = '尚无最近战报（直接开打一局，完赛自动出战评）';
         return;
       }
       var resLabel = m.outcome === 'win' ? ('押注猜中 +' + (m.payout || 0) + ' 券')
@@ -631,7 +646,7 @@
         ' · ' + resLabel;
     }
 
-    function buildOfflineArenaFallback(m, p) {
+    function buildMemeCommentary(m, p, mode) {
       if (!m) {
         return p.icon + ' ' + p.fullName + '：演武场灯都亮半天了还没开打？赶紧拉两队 AI 娘上台互殴，让我看看今天到底是闭源大厂的算力卡先冒烟，还是开源大肥鱼先掀桌！';
       }
@@ -641,75 +656,112 @@
       var rounds = m.rounds || 10;
       var styleTag = m.winStyle || '正面硬刚';
       var matchup = (m.teamA && m.teamB) ? ('🔵 ' + m.teamA + ' vs 🔴 ' + m.teamB) : '红蓝双方';
-      var keySkill = m.keySkill ? ('，尤其是那手【' + m.keySkill + '】直接打穿防线') : '';
+      var mvpMeme = (m.mvpId && FIGHTER_MEME_TAG[m.mvpId]) ? FIGHTER_MEME_TAG[m.mvpId] : '算力拉满的狠角色';
+      var maxHitLine = m.maxHit ? ('全场最离谱的一幕是「' + m.maxHit + '」，直接把对面机房散热风扇干到起飞；') : '';
+      var turnLine = m.turnEvent ? ('再加上「' + m.turnEvent + '」这波神转折，') : '';
+      var bondLine = m.bonds ? ('本局还触发了阵营羁绊【' + m.bonds + '】，') : '';
+      var keySk = m.keySkill ? ('那手【' + m.keySkill + '】') : '那套连招';
 
-      var p1 = '', p2 = '', p3 = '';
-      if (styleMode === 'esports') {
-        p1 = '【高燃赛况】欢迎回到演武场总决赛现场！本局 ' + matchup + ' 在「' + mod + '」的疯狂节奏下足足缠斗了 ' + rounds + ' 手，打出一场教科书级别的「' + styleTag + '」！最终 ' + side + ' 顶住全场算力风暴笑到了最后！';
-        p2 = '【关键先生】全场的绝对主宰非 ' + mvp + ' 莫属，狂轰 ' + (m.mvpDmg || '爆炸') + ' 点伤害' + keySkill + '，把对手的护盾与节奏拆得七零八落，赛后机房风扇都在替她起立鼓掌！';
-        p3 = m.outcome === 'win'
-          ? ('【押注高光】台下的你更是慧眼如炬，押注直接斩获 +' + (m.payout || 0) + ' 张祈愿券，这波属于选手操作拉满、观众荷包赚翻的双向奔赴！')
-          : (m.outcome === 'lose'
-            ? ('【押注复盘】可惜台下的你这手毒奶押注痛失 ' + (m.stake || 0) + ' 张券，建议立刻去游乐场回口血，下局换个姿势再战！')
-            : '【观战点评】虽然你全程稳坐观众席白嫖吃瓜没下注，但能白看这么一场神仙打架，这趟已经血赚不亏！');
-      } else if (styleMode === 'pro') {
-        p1 = '【局势拆解】本场 ' + matchup + ' 共计 ' + rounds + ' 回合，核心变量来自赛场词条「' + mod + '」。' + side + ' 在中后盘抓住了行动条与技能冷却窗口，以「' + styleTag + '」的形态完成收割。';
-        p2 = '【数据复盘】' + mvp + ' 贡献了全场最高的 ' + (m.mvpDmg || '核心') + ' 输出' + keySkill + '。反观败方在关键回合未能及时交出护盾或打断，导致血线被持续压低后无力回天。';
-        p3 = m.outcome === 'win'
-          ? ('【盘口结论】你的赛前判断与实战走向完全吻合，成功兑现 +' + (m.payout || 0) + ' 祈愿券收益，对面板与词条的理解相当到位。')
-          : (m.outcome === 'lose'
-            ? ('【盘口结论】本局爆冷或词条波动放大了方差，导致你损失 ' + (m.stake || 0) + ' 券；下局可以多留意双方速度差与画作遗物搭配。')
-            : '【盘口结论】本局为纯观战样本，适合用来观察各角色新小技能与词条的化学反应，摸清门道后再上券更稳。');
+      var l1 = '', l2 = '', l3 = '';
+      if (mode === 'esports') {
+        l1 = '🎙️【决胜时刻】' + matchup + ' 在「' + mod + '」底下打了 ' + rounds + ' 手，硬生生打出一场「' + styleTag + '」！' + bondLine + side + ' 踩着对面冒烟的显卡拿下胜利！';
+        l2 = '💥【名场面回放】' + maxHitLine + turnLine + mvp + '（' + mvpMeme + '）靠着 ' + keySk + ' 轰出 ' + (m.mvpDmg || '爆炸') + ' 总输出，对面连投降键都没摸到就黑屏了！';
+      } else if (mode === 'pro') {
+        l1 = '📊【实战拆解】' + matchup + '（' + rounds + ' 手 · ' + styleTag + '），词条「' + mod + '」' + (m.bonds ? '叠加羁绊【' + m.bonds + '】' : '') + '直接左右了节奏。' + side + ' 靠穿甲/暴伤和机制技窗口完成收割。';
+        l2 = '🔍【关键数据】MVP ' + mvp + ' 打出 ' + (m.mvpDmg || '核心') + ' 输出。' + maxHitLine + turnLine + '败方没能处理好 ' + keySk + ' 的冷却爆发点，血线崩得太快。';
       } else {
-        p1 = '【毒舌开麦】好家伙，' + matchup + ' 在「' + mod + '」底下互啄了整整 ' + rounds + ' 手，硬是打成了一出「' + styleTag + '」大戏！' + side + ' 这边笑嘻嘻收尾，对面机房估计已经开始飘焦香味了。';
-        p2 = '【全场焦点】不得不服 ' + mvp + '，一个人狂打 ' + (m.mvpDmg || '离谱') + ' 伤害' + keySkill + '，队友全程只需在旁边喊 666 就能舒舒服服躺赢，对面风控和护盾跟纸糊的一样。';
-        p3 = m.outcome === 'win'
-          ? ('【扎心点评】最离谱的是你这手押注居然还真押中了，白嫖 +' + (m.payout || 0) + ' 张祈愿券，今晚加鸡腿记得分本解说一根！')
-          : (m.outcome === 'lose'
-            ? ('【扎心点评】至于你那手精准毒奶……' + (m.stake || 0) + ' 张祈愿券就这么蒸发了，诚恳建议下局你想押谁的时候反手点对面，胜率瞬间翻倍。')
-            : '【扎心点评】当然最稳的还是你，死守「纯观战」一毛不拔，主打一个零风险吃瓜看戏，机智得让人牙痒痒。');
+        var openers = [
+          '🌶️【开麦就喷】好家伙，' + matchup + ' 在「' + mod + '」里互啄了 ' + rounds + ' 手，活生生演成了一出「' + styleTag + '」喜剧！' + side + ' 笑嘻嘻下班，对面连夜提了个 PR 申请重赛。',
+          '🔥【机房实况】' + matchup + ' 这局打完运维已经哭晕在机柜旁边了！' + rounds + ' 手「' + styleTag + '」，' + bondLine + '「' + mod + '」直接把两边数值干得火星四溅。'
+        ];
+        l1 = openers[rounds % openers.length];
+        l2 = '🎯【MVP 玩梗】' + mvp + ' 不愧是「' + mvpMeme + '」，狂打 ' + (m.mvpDmg || '离谱') + ' 伤害！' + maxHitLine + turnLine + '一记 ' + keySk + ' 打得对面怀疑自己是不是被量化成了 2-bit 智障模型。';
       }
-      return p.icon + ' ' + p.fullName + '（' + STYLE_META[styleMode].label + '）：\n' + p1 + '\n' + p2 + '\n' + p3;
+      if (m.outcome === 'win') {
+        l3 = '💰【顺带扎心】台下的你居然还真押中了，白嫖 +' + (m.payout || 0) + ' 张祈愿券——这手气不去抽卡大厅十连简直血亏！';
+      } else if (m.outcome === 'lose') {
+        l3 = '💸【顺带扎心】至于你那手精准毒奶，' + (m.stake || 0) + ' 张祈愿券已经化作电子青烟。真诚建议：下局你想押谁的时候反手点对面，胜率立刻起飞。';
+      } else {
+        l3 = '👀【顺带扎心】当然最精的还是你，死守「纯观战」一毛不拔，零成本白嫖一场神仙互殴，瓜子壳磕了一地！';
+      }
+      return p.icon + ' ' + p.fullName + '（' + (STYLE_META[mode] ? STYLE_META[mode].label : '🔥 纯整活梗评') + '）：\n' + l1 + '\n' + l2 + '\n' + l3;
     }
 
     function runCommentary() {
       var m = readLastMatch();
       var p = getPersona();
-      var sm = STYLE_META[styleMode] || STYLE_META.roast;
+      var sm = STYLE_META[styleMode] || STYLE_META.meme;
       updateMatchLine(m);
-      genBtn.disabled = true;
-      outEl.textContent = p.icon + ' ' + p.fullName + ' 正在切换「' + sm.label + '」翻看完整战报…';
 
-      var prompt = m
-        ? ('请用简体中文写一段 180-260 字的演武场赛后深度战评，分 3 个自然段（第 1 段评赛况与转折，第 2 段吹 MVP 与关键技能，第 3 段调侃访客押注与赛后余波），不要用 Markdown 标题或列表：\n' +
-           '- 解说风格：' + sm.label + '（' + sm.hint + '）\n' +
-           '- 对阵阵容：蓝方 ' + (m.teamA || '未知') + ' vs 红方 ' + (m.teamB || '未知') + '\n' +
-           '- 最终结果：' + (m.winSide || '未知') + '获胜（共 ' + (m.rounds || '?') + ' 手 · ' + (m.winStyle || '激烈对决') + '）\n' +
-           '- 本场 MVP：' + (m.mvpName || '未知') + '（输出 ' + (m.mvpDmg || '?') + '）' + (m.keySkill ? ' · 关键技【' + m.keySkill + '】' : '') + '\n' +
-           '- 随机词条：' + (m.modName || '标准对战') + '\n' +
-           '- 访客押注：' + (m.outcome === 'win' ? '猜中赢了 ' + m.payout + ' 张祈愿券' : (m.outcome === 'lose' ? '押注翻车亏了 ' + m.stake + ' 张祈愿券' : '纯观战未押注')))
-        : '现在演武场还没开打，请用「' + sm.label + '」风格写 3 句幽默有梗的开场热身话，催促访客选两队 AI 娘开打电子斗蛐蛐。';
+      // 纯整活梗评：零等待、零官腔、绝不撑爆本地模型
+      if (styleMode === 'meme' || !m) {
+        lastText = buildMemeCommentary(m, p, styleMode);
+        outEl.textContent = lastText;
+        speakBtn.disabled = false;
+        return;
+      }
+
+      genBtn.disabled = true;
+      outEl.textContent = p.icon + ' ' + p.fullName + ' 正在切换「' + sm.label + '」看高光回放…';
+
+      var curSt = getEngineStatus();
+      var isFullEndpoint = curSt.mode === 'endpoint';
+      var factBits = [];
+      if (m.maxHit) factBits.push(m.maxHit);
+      if (m.turnEvent) factBits.push(m.turnEvent);
+      var mvpMemeShort = (m.mvpId && FIGHTER_MEME_TAG[m.mvpId]) ? FIGHTER_MEME_TAG[m.mvpId].split('、')[0] : '';
+
+      // 0.6B 浏览器端极简防撑爆提示词（短输入 + 短 maxTokens + 严格封杀作文套话）
+      var compactSys = '你是毒舌幽默的AI演武场解说，只用2-3句大白话吐槽，必须带笑点，严禁写“不仅…更…”“战斗意志”“勇气决心”“奠定基础”等作文官腔。';
+      var prompt = isFullEndpoint
+        ? ('用「' + sm.label + '」风格写150字内赛后锐评（说人话带AI圈梗，禁写作文套话与标题）：' +
+           '蓝方' + (m.teamA || '') + ' vs 红方' + (m.teamB || '') + '，' + (m.winSide || '') + '用' + (m.rounds || '?') + '手打成「' + (m.winStyle || '') + '」，MVP是' + (m.mvpName || '') + '(' + mvpMemeShort + '，输出' + (m.mvpDmg || '') + ')；' +
+           (factBits.length ? '高光：' + factBits.join('；') + '；' : '') +
+           '访客' + (m.outcome === 'win' ? ('押中赚' + m.payout + '券') : (m.outcome === 'lose' ? ('押错亏' + m.stake + '券') : '纯观战')) + '。')
+        : ('用2-3句吐槽这局AI斗蛐蛐（带梗、口语化、别写作文套话）：' +
+           (m.teamA || '蓝方') + '打' + (m.teamB || '红方') + '，' + (m.winSide || '胜方') + (m.winStyle || '赢了') + '，MVP' + (m.mvpName || '') + (mvpMemeShort ? '(' + mvpMemeShort + ')' : '') +
+           (factBits[0] ? '，名场面：' + factBits[0] : '') + '。');
 
       ask({
-        system: p.prompt,
+        system: isFullEndpoint ? (p.prompt + ' 严禁使用“不仅…更…”“战斗意志”“勇气决心”“奠定基础”等官方套话。') : compactSys,
         prompt: prompt,
-        maxTokens: 420,
-        temperature: 0.84,
+        maxTokens: isFullEndpoint ? 280 : 120,
+        temperature: 0.78,
         allowBrowserFallback: true,
         onStatus: function (s) { outEl.textContent = p.icon + ' ' + s; }
       }).then(function (res) {
         genBtn.disabled = false;
-        if (res.ok && res.text && res.text.trim().length >= 45) {
+        var badCliche = /战斗意志|勇气和决心|奠定了基础|大开眼界|展现出.*实力/;
+        if (res.ok && res.text && res.text.trim().length >= 25 && !badCliche.test(res.text)) {
           lastText = res.text.trim();
           outEl.textContent = p.icon + ' ' + p.fullName + '（' + sm.label + ' · ' + res.source + '）：\n' + lastText;
           speakBtn.disabled = false;
         } else {
-          lastText = buildOfflineArenaFallback(m, p);
-          outEl.textContent = lastText + (res.error ? '\n\n（💡 ' + res.error + '，当前已为你生成本地三段式深度战评；在首页唤醒本地真 AI 后可解锁实时自由发挥解说）' : '');
+          // 如果小模型还是输出八股文或未加载，自动无缝切回高梗度本地战评
+          lastText = buildMemeCommentary(m, p, styleMode);
+          outEl.textContent = lastText + (res.ok ? '\n\n（💡 检测到 0.6B 小模型触发了作文官腔，已自动切换为高梗度实况战评；连接本机大模型可解锁更自由的即兴吐槽）' : '');
           speakBtn.disabled = false;
         }
       });
     }
+
+    // 暴露轻量安全的「AI 续写 2 句番外后日谈」接口，严格限长防撑爆
+    window.ZEZEZE_ARENA_AI_EPILOGUE = function (m, cb) {
+      if (!m || typeof cb !== 'function') return;
+      var curSt = getEngineStatus();
+      var isFull = curSt.mode === 'endpoint';
+      var prompt = '用2句搞笑轻小说腔写赛后番外（别写官腔）：' + (m.winSide || '胜方') + '的' + (m.mvpName || '冠军') + '刚在演武场以「' + (m.winStyle || '激战') + '」赢下比赛，赛后在机房茶水间偶遇败方发生了什么？';
+      ask({
+        system: '你是搞笑番外写手，只写2句生动画面，禁止说教和总结。',
+        prompt: prompt,
+        maxTokens: isFull ? 160 : 85,
+        temperature: 0.82,
+        allowBrowserFallback: true
+      }).then(function (res) {
+        if (res.ok && res.text && res.text.trim().length >= 16) cb(true, res.text.trim());
+        else cb(false, res.error || '本地 AI 未唤醒');
+      });
+    };
 
     updateMatchLine(readLastMatch());
     genBtn.addEventListener('click', runCommentary);
@@ -721,7 +773,7 @@
       if (autoChk && autoChk.checked) {
         runCommentary();
       } else {
-        outEl.textContent = '🏁 新战报已送达！点上方「🎙️ 生成本局深度战评」听 ' + getPersona().fullName + ' 锐评本场对决。';
+        outEl.textContent = '🏁 新战报已送达！点上方「🎙️ 生成本局战评」听 ' + getPersona().fullName + ' 锐评本场对决。';
       }
     });
   }
@@ -801,6 +853,9 @@
               '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-ending">🏁 书写大结局</button>' +
               '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-undo">↩️ 回溯上一幕</button>' +
               '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-export">📥 导出故事 (.txt)</button>' +
+              '<select id="ze-st-npc" class="ze-ai-btn ze-ai-btn-ghost" style="padding:5px 8px;font-size:.76rem" title="邀请 AI 娘作为同行 NPC 客串剧情"><option value="">🎭 客串 NPC：无</option><option value="DeepSeek 娘（毒舌极客、爱说蓝色大肥鱼梗）">🐋 客串：DeepSeek 娘</option><option value="Claude 娘（温柔书卷气、偶发风控红框）">📜 客串：Claude 娘</option><option value="Gemini 娘（元气多模态星轨少女）">✦ 客串：Gemini 娘</option><option value="zezeze 向导娘（爱喝热可可、红温会踹人进404）">🎀 客串：向导娘</option></select>' +
+              '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-save-slot">💾 存至本机槽</button>' +
+              '<button type="button" class="ze-ai-btn ze-ai-btn-ghost" id="ze-st-load-slot">📂 读取存档槽</button>' +
             '</div>' +
           '</details>' +
 
@@ -846,6 +901,10 @@
     var endingBtn = sec.querySelector('#ze-st-ending');
     var undoBtn = sec.querySelector('#ze-st-undo');
     var exportBtn = sec.querySelector('#ze-st-export');
+    var npcSelect = sec.querySelector('#ze-st-npc');
+    var saveSlotBtn = sec.querySelector('#ze-st-save-slot');
+    var loadSlotBtn = sec.querySelector('#ze-st-load-slot');
+    var STORY_SLOTS_KEY = 'zezeze_story_slots_v1';
     var statsEl = sec.querySelector('#ze-reigns-stats');
     var turnEl = sec.querySelector('#ze-reigns-turn');
     var chronicleEl = sec.querySelector('#ze-story-chronicle');
@@ -1124,6 +1183,43 @@
         out.push(ch.text);
         out.push('');
       });
+    if (saveSlotBtn) {
+      saveSlotBtn.addEventListener('click', function () {
+        var slotNo = window.prompt('保存到哪个本地存档槽？（输入 1 / 2 / 3）', '1');
+        if (!slotNo || !/^[123]$/.test(slotNo.trim())) return;
+        try {
+          var slots = safeJsonParse(localStorage.getItem(STORY_SLOTS_KEY), {}) || {};
+          slots['s' + slotNo.trim()] = { cfg: getStoryConfig(), npc: npcSelect ? npcSelect.value : '', chapters: chapters, savedAt: new Date().toLocaleString() };
+          localStorage.setItem(STORY_SLOTS_KEY, JSON.stringify(slots));
+          saveSlotBtn.textContent = '✅ 已存槽' + slotNo.trim();
+          setTimeout(function () { saveSlotBtn.textContent = '💾 存至本机槽'; }, 1800);
+        } catch (e) {}
+      });
+    }
+    if (loadSlotBtn) {
+      loadSlotBtn.addEventListener('click', function () {
+        var slots = safeJsonParse(localStorage.getItem(STORY_SLOTS_KEY), {}) || {};
+        var summary = ['1', '2', '3'].map(function (n) {
+          var it = slots['s' + n];
+          return '槽' + n + '：' + (it ? ((it.chapters ? it.chapters.length : 0) + '幕 · ' + (it.savedAt || '')) : '空');
+        }).join('\n');
+        var pick = window.prompt('选择要读取的存档槽（输入 1 / 2 / 3）：\n' + summary, '1');
+        if (!pick || !/^[123]$/.test(pick.trim())) return;
+        var data = slots['s' + pick.trim()];
+        if (!data) return;
+        if (data.cfg) {
+          worldInput.value = data.cfg.world || '';
+          heroInput.value = data.cfg.hero || '';
+          openingInput.value = data.cfg.opening || '';
+          styleInput.value = data.cfg.style || '';
+        }
+        if (npcSelect && typeof data.npc === 'string') npcSelect.value = data.npc;
+        if (Array.isArray(data.chapters)) {
+          chapters = data.chapters;
+          renderChronicle();
+        }
+      });
+    }
       var blob = new Blob([out.join('\n')], { type: 'text/plain;charset=utf-8' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

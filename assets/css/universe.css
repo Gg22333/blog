@@ -1275,3 +1275,66 @@ html[data-theme="light"] .v30-ep-tag { background: rgba(255, 255, 255, 0.85); co
 html[data-theme="light"] .v30-stats-panel { background: rgba(255, 252, 245, 0.92); color: #1e293b; border-color: rgba(180, 122, 34, 0.22); }
 html[data-theme="light"] .v30-stats-sub { color: #92400e; }
 @media (max-width: 640px) { .v30-stats-grid { grid-template-columns: 1fr; } }
+
+/* === V30.64 9维属性3x3不折行 + 战术折叠抽屉 + 肉鸽擂台 + 高光条 + 赛后热搜 === */
+.v30-stats-9 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.48rem 0.85rem !important;
+}
+.v30-stats-9 .v19-stat-lbl {
+  white-space: nowrap !important;
+  min-width: 68px;
+  font-size: 0.74rem;
+}
+.v30-stats-9 .v19-stat-val {
+  white-space: nowrap !important;
+  min-width: 34px;
+  text-align: right;
+}
+@media (max-width: 720px) {
+  .v30-stats-9 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+.v30-tactic-drawer {
+  margin-bottom: 0.5rem;
+  border-radius: 12px;
+  padding: 0.35rem 0.6rem;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.v30-tactic-sum {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.9;
+  user-select: none;
+}
+html[data-theme="light"] .v30-tactic-drawer { background: rgba(255, 252, 245, 0.9); border-color: rgba(180, 122, 34, 0.24); color: #1e293b; }
+
+.v30-gauntlet-box {
+  margin-top: 0.65rem; padding: 0.8rem 0.95rem; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.14));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+}
+.v30-gauntlet-box[hidden] { display: none !important; }
+.v30-g-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.5rem; }
+.v30-g-pick { display: flex !important; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 0.55rem 0.7rem !important; }
+.v30-g-pick small { opacity: 0.84; font-size: 0.72rem; font-weight: 500; }
+@media (max-width: 680px) { .v30-g-choices { grid-template-columns: 1fr; } }
+
+.v30-hl-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.55rem; }
+.v30-hl-pill {
+  font-size: 0.73rem; padding: 3px 9px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(56, 189, 248, 0.38); color: #e0f2fe;
+}
+html[data-theme="light"] .v30-hl-pill { background: rgba(255, 255, 255, 0.92); color: #0369a1; border-color: rgba(2, 132, 199, 0.35); }
+
+.v30-hot-box {
+  margin: 0.45rem 0 0.55rem; padding: 0.52rem 0.72rem; border-radius: 10px;
+  background: rgba(15, 23, 42, 0.52); border: 1px dashed rgba(244, 114, 182, 0.38);
+  font-size: 0.78rem; line-height: 1.55;
+}
+.v30-hot-tag { color: #f9a8d4; margin-bottom: 3px; }
+.v30-hot-cmt { opacity: 0.88; font-size: 0.75rem; }
+html[data-theme="light"] .v30-hot-box { background: rgba(255, 255, 255, 0.88); color: #1e293b; border-color: rgba(219, 39, 119, 0.34); }
+html[data-theme="light"] .v30-hot-tag { color: #be185d; }

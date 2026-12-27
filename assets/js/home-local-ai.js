@@ -2606,4 +2606,51 @@
 
 
 
+
+  // V30.64: 一键导出/导入本机 AI 与 TTS 配置（不含任何密钥）
+  (function () {
+    var expBtn = document.getElementById('wing-cfg-export-btn');
+    var impBtn = document.getElementById('wing-cfg-import-btn');
+    var CFG_KEYS = ['zezeze_tts_cfg_v1', 'zezeze_local_ai_params_v1', 'zezeze_local_ai_engine_v1'];
+    if (expBtn) {
+      expBtn.addEventListener('click', function () {
+        var pack = { v: window.ZEZEZE_VERSION || '30.64', data: {} };
+        CFG_KEYS.forEach(function (k) {
+          var v = localStorage.getItem(k);
+          if (v) pack.data[k] = v;
+        });
+        var json = JSON.stringify(pack, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zezeze-ai-tts-config.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+    }
+    if (impBtn) {
+      impBtn.addEventListener('click', function () {
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,application/json';
+        inp.onchange = function () {
+          var file = inp.files && inp.files[0];
+          if (!file) return;
+          var rd = new FileReader();
+          rd.onload = function () {
+            try {
+              var parsed = JSON.parse(String(rd.result || '{}'));
+              if (!parsed || !parsed.data) return;
+              CFG_KEYS.forEach(function (k) {
+                if (typeof parsed.data[k] === 'string') localStorage.setItem(k, parsed.data[k]);
+              });
+              location.reload();
+            } catch (e) {}
+          };
+          rd.readAsText(file);
+        };
+        inp.click();
+      });
+    }
+  })();
 })();

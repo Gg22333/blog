@@ -1254,3 +1254,19 @@ html[data-theme="light"] .wish-results-wrap::-webkit-scrollbar-thumb:hover {
 .v28-dev-group-meta { font-size: .74rem; font-weight: 600; opacity: .72; white-space: nowrap; }
 .v28-dev-group-body { padding: .35rem .8rem .65rem; border-top: 1px dashed rgba(148,163,184,.18); }
 [data-theme="light"] .v28-dev-group { background: rgba(15,23,42,.03); border-color: rgba(15,23,42,.12); }
+
+/* === V30.64 全站统一设计变量（消除不同时期弹窗/卡片的圆角与边框割裂感） === */
+:root {
+  --ze-radius-card: 16px;
+  --ze-radius-modal: 18px;
+  --ze-radius-pill: 999px;
+  --ze-border-subtle: rgba(148, 163, 184, 0.24);
+}
+.v15-hub-dialog, .v25-modal-card, .ze-ai-card {
+  border-radius: var(--ze-radius-modal);
+}
+html[data-theme="light"] .v15-hub-dialog,
+html[data-theme="light"] .v25-modal-card,
+html[data-theme="light"] .ze-ai-card {
+  border-color: rgba(180, 122, 34, 0.24);
+}

@@ -138,7 +138,7 @@
       '/home/zezeze/README.md': {
         type: 'file',
         content:
-          '# zezeze · 个人创作基地 (' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.63')) + ')\n' +
+          '# zezeze · 个人创作基地 (' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.64')) + ')\n' +
           '这里不是纯文字博客，而是围绕「精选画作 / 20 帧动图 / AI 专栏 / 独立游戏蓝图」构建的交互式展示馆。\n' +
           '- 收录内容: 精选画廊 / 动态立绘 / AI 专栏 / 独立游戏蓝图\n' +
           '- 架构原则: 零构建静态站 + 纯前端本地交互（0 额外 KV 消耗）\n' +
@@ -228,7 +228,7 @@
   drawer.setAttribute('aria-label', 'zezeze-os 极客终端');
   drawer.innerHTML =
     '<div class="zt-bar">' +
-      '<div class="zt-title"><span class="zt-dots"><i></i><i></i><i></i></span><span>' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.63')) + ' · 创作者交互终端</span></div>' +
+      '<div class="zt-title"><span class="zt-dots"><i></i><i></i><i></i></span><span>' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.64')) + ' · 创作者交互终端</span></div>' +
       '<div class="zt-actions">' +
         '<button type="button" class="zt-btn" data-zt-act="max" title="放大/还原">⛶</button>' +
         '<button type="button" class="zt-btn" data-zt-act="clear" title="清屏">清屏</button>' +
@@ -272,7 +272,7 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
 
-  printLine('' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.63')) + ' ready. 输入 "help" 查看全部指令，支持 Tab 补全与 ↑/↓ 历史记录。', 'zt-dim');
+  printLine('' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.64')) + ' ready. 输入 "help" 查看全部指令，支持 Tab 补全与 ↑/↓ 历史记录。', 'zt-dim');
   printLine('提示：试试 "neofetch" 查看全站档案，或 "ls" / "cat diary/secret_clue.txt" 探索隐藏线索。', 'zt-ok');
 
   function openTerm() {
@@ -319,7 +319,7 @@
     }
     if (cmd === 'help' || cmd === '?') {
       printLine(
-        '=== ' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.63')) + ' 指令速查 ===\n' +
+        '=== ' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.64')) + ' 指令速查 ===\n' +
         '[档案与文件]  ls [目录] | cd <目录> | pwd | cat <文件> | tree | search <关键词>\n' +
         '[作品与跳转]  open <画作ID | gallery | arena | frame | arcade | home | post <slug>>\n' +
         '[全站联动]    neofetch | evidence (查侦探案进度) | court (拍桌指证) | reigns (代班站长)\n' +
@@ -411,7 +411,7 @@
       printLine(
         '  ███████╗███████╗███████╗   zezeze@base\n' +
         '  ╚══███╔╝██╔════╝╚══███╔╝   -----------------------\n' +
-        '    ███╔╝ █████╗    ███╔╝    OS     : ' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.63')) + ' (Zero-Build)\n' +
+        '    ███╔╝ █████╗    ███╔╝    OS     : ' + ('zezeze-os v' + (window.ZEZEZE_VERSION || '30.64')) + ' (Zero-Build)\n' +
         '   ███╔╝  ██╔══╝   ███╔╝     Time   : ' + hhmm + ' (Local)\n' +
         '  ███████╗███████╗███████╗   Works  : ' + unlocked + ' / ' + arts.length + ' 已解锁 | ' + posts.length + ' 专栏\n' +
         '  ╚══════╝╚══════╝╚══════╝   Wallet : ' + getTickets() + ' 祈愿券 | ' + getStardustInfo().stardust + ' 星尘\n' +

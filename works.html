@@ -6,11 +6,11 @@
   <title>自研作品 &amp; Devlog · zezeze 个人创作基地</title>
   <meta name="description" content="zezeze 自研作品、动画短片与独立游戏 Devlog 独立展厅，后续 Steam 商店页、实机 PV 与开发进度均首发于此。">
   <meta name="theme-color" content="#070b18">
-  <link rel="icon" href="assets/brand/favicon.ico?v=30.63" sizes="any">
-  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.63" sizes="256x256">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.63">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.63">
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.63">
+  <link rel="icon" href="assets/brand/favicon.ico?v=30.64" sizes="any">
+  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.64" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.64">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.64">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.64">
   <style>
     .works-page-hero { padding: 2rem 0 0.8rem; }
     .works-page-hero h1 { margin: 0.35rem 0 0.45rem; font-size: clamp(1.55rem, 3.2vw, 2.2rem); line-height: 1.2; }
@@ -25,13 +25,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.63">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.64">
 </head>
 <body>
   <header class="site-header ze-unified-header">
     <div class="wrap header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.63" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.64" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav ze-unified-nav" aria-label="主导航">
@@ -58,6 +58,41 @@
         <div class="works-grid" id="home-works-grid"></div>
       </div>
     </section>
+    <section class="home-sec" id="works-compare-sec" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="sec-eyebrow">CREATION PROCESS · 创作过程对照台</span>
+            <h2>🎨 蓝图线稿 → 成品原画 · 120fps 拖动对比</h2>
+            <p>左右拖动滑块查看从前期构图线稿到最终精修上色的细节变化，自研游戏与短片画面过程将持续更新在此。</p>
+          </div>
+        </div>
+        <div class="v25-compare-wrap" id="works-cmp-wrap" style="max-width:720px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);position:relative;aspect-ratio:16/10;background:#0b1022">
+          <img src="assets/media/gallery/ai-juankuan-manhua.webp" alt="成品原画" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block" loading="lazy" decoding="async">
+          <div id="works-cmp-top" style="position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid #fde68a">
+            <img src="assets/media/gallery/ai-juankuan-manhua.webp" alt="蓝图线稿" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.65) brightness(1.08);max-width:none" id="works-cmp-top-img" loading="lazy" decoding="async">
+          </div>
+          <span style="position:absolute;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,0.78);color:#fde68a;font-size:.75rem;font-weight:700;pointer-events:none">蓝图线稿</span>
+          <span style="position:absolute;right:12px;top:12px;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,0.78);color:#38bdf8;font-size:.75rem;font-weight:700;pointer-events:none">成品原画</span>
+          <input type="range" id="works-cmp-range" min="5" max="95" value="50" aria-label="拖动对比线稿与成品原画" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:5">
+        </div>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var rng = document.getElementById('works-cmp-range');
+        var topBox = document.getElementById('works-cmp-top');
+        var topImg = document.getElementById('works-cmp-top-img');
+        var wrap = document.getElementById('works-cmp-wrap');
+        if (!rng || !topBox || !topImg || !wrap) return;
+        function syncW() { topImg.style.width = wrap.clientWidth + 'px'; }
+        function syncPos() { topBox.style.width = rng.value + '%'; }
+        rng.addEventListener('input', syncPos);
+        window.addEventListener('resize', syncW);
+        syncW(); syncPos();
+      })();
+    </script>
+
   </main>
 
   <footer class="home-footer">
@@ -67,7 +102,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/site-data.js?v=30.63"></script>
+  <script src="assets/js/site-data.js?v=30.64"></script>
   <script>
     (function () {
       var tb = document.getElementById('theme-toggle');
@@ -114,7 +149,7 @@
       }).join('');
     })();
   </script>
-  <script src="assets/js/v28-studio.js?v=30.63" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.63"></script>
+  <script src="assets/js/v28-studio.js?v=30.64" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.64"></script>
 </body>
 </html>

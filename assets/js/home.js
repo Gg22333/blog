@@ -606,7 +606,40 @@
   ];
 
   if (inputForm && inputEl) {
+    function matchArenaVoiceCommand(text) {
+      var s = String(text || '').toLowerCase();
+      if (!/(打|对决|pk|vs|单挑|演武|斗蛐蛐)/.test(s)) return null;
+      var alias = [
+        { id: 'deepseek', re: /deepseek|大肥鱼|鲸鱼|ds/ },
+        { id: 'claude', re: /claude|克劳德/ },
+        { id: 'gpt', re: /gpt|chatgpt|龙娘/ },
+        { id: 'gemini', re: /gemini|双子/ },
+        { id: 'grok', re: /grok|马斯克/ },
+        { id: 'qwen', re: /qwen|千问|通义/ },
+        { id: 'kimi', re: /kimi|月之暗面/ },
+        { id: 'doubao', re: /豆包|doubao/ },
+        { id: 'glm', re: /glm|智谱/ },
+        { id: 'mascot', re: /向导娘|老板娘|隐藏boss/ }
+      ];
+      var found = [];
+      alias.forEach(function (a) { if (a.re.test(s) && found.indexOf(a.id) === -1) found.push(a.id); });
+      if (found.length >= 2) return { a: found[0], b: found[1] };
+      return null;
+    }
     inputForm.addEventListener('submit', function (e) {
+      var _rawCmd = (inputEl && inputEl.value || '').trim();
+      var _arenaCmd = matchArenaVoiceCommand(_rawCmd);
+      if (_arenaCmd) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (inputEl) inputEl.value = '';
+        if (typeof appendUserMsg === 'function') appendUserMsg(_rawCmd);
+        var linkUrl = 'arena.html#vs=' + _arenaCmd.a + ',' + _arenaCmd.b;
+        var replyTxt = '收到！已为你排好 ' + _arenaCmd.a.toUpperCase() + ' vs ' + _arenaCmd.b.toUpperCase() + ' 宿命单挑擂台，点下方按钮直接开打：';
+        var actHtml = '<div style="margin-top:8px"><a class="btn-primary" href="' + linkUrl + '" style="display:inline-block;padding:6px 14px;font-size:.82rem;text-decoration:none">⚔️ 直达演武场开打 →</a></div>';
+        if (typeof appendBotMsg === 'function') appendBotMsg(replyTxt, actHtml, false, { instant: true });
+        return;
+      }
       e.preventDefault();
       var q = inputEl.value.trim();
       if (!q) {
