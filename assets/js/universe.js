@@ -1372,30 +1372,59 @@
     var wPool = WINNER_EPILOGUES[winLeadId] || [winLead + ' 得意地举起奖杯，宣布今天演武场归自己管！'];
     var lPool = LOSER_EXCUSES[loseLeadId] || [loseLead + ' 嘴硬表示下个大版本一定打回来。'];
     var wText = wPool[seed % wPool.length];
-    var lText = lPool[(seed + 1) % lPool.length];
+    var lText = lPool[(Math.floor(seed / wPool.length) + seed + 1) % lPool.length];
 
     var hotTags = [
       '#' + winLead + res.winStyle + loseLead + '# [爆]',
       '#' + res.mvpName.split(' ')[0] + '单局狂轰' + res.mvpDmg + '伤害# [热]',
-      '#' + loseLead + '赛后连夜嘴硬# [新]'
+      '#' + loseLead + '赛后连夜嘴硬# [新]',
+      '#' + winLead + '把演武场机房打冒烟了# [沸]',
+      '#谁来给' + loseLead + '充点算力电费# [热]'
     ];
     var hotSearch = hotTags[seed % hotTags.length];
     var netComments = [
       ['机房运维小哥：刚换的液冷管又被他俩干爆了，谁来报销一下？', '吃瓜路人甲：这局打完我直接把 ' + winLead + ' 设成今日桌面壁纸！'],
       ['匿名程序员：笑死，' + loseLead + ' 输完的甩锅话术比我写周报还熟练。', '星穹赌神：早说了看准穿甲和机制技再押注，稳得很！'],
-      ['前排兜售瓜子：' + (res.maxHit ? ('刚那记「' + res.maxHit + '」直接给我看精神了！') : (res.round + ' 手打得火星四溅，建议进年度集锦！')), 'AI 圈老粉：建议下局把双方 6 招技能全放慢镜头回放！']
+      ['前排兜售瓜子：' + (res.maxHit ? ('刚那记「' + res.maxHit + '」直接给我看精神了！') : (res.round + ' 手打得火星四溅，建议进年度集锦！')), 'AI 圈老粉：建议下局把双方 6 招技能全放慢镜头回放！'],
+      ['热心观众：' + winLead + ' 这波打完身价暴涨，今晚去画廊抽卡感觉都能出金！', '显卡救援队：刚测了下电表，这场 ' + (res.round || 8) + ' 回合烧掉半度电。'],
+      ['赛后复盘党：其实 ' + loseLead + ' 差一点就能翻盘，可惜对面机制技交得太脏了。', '路过吃瓜：建议直接复制挑战码发群里，让群友也来接一招！']
     ];
     var cmts = netComments[seed % netComments.length];
 
     var betAfter = '';
     if (res.lb) {
       if (res.lb.side === res.winSide) {
-        betAfter = '🎉 你的后日谈：精准押中带走 +' + (res.payout || (res.lb.stake * 2)) + ' 张祈愿券，今晚手气旺得像刚中了十连 SP！';
+        var winGain = res.payout || (res.lb.stake * 2);
+        var betWinPool = [
+          '🎉 你的后日谈：精准押中带走 +' + winGain + ' 张祈愿券，今晚手气旺得像刚中了十连 SP！',
+          '💰 你的后日谈：眼光毒辣！' + winLead + ' 没辜负你的信任，+' + winGain + ' 张祈愿券已稳稳落袋。',
+          '🏆 你的后日谈：演武场首席预言家诞生！拿着刚赚的 +' + winGain + ' 券去星穹祈愿试试水吧？',
+          '✨ 你的后日谈：别人看热闹你赚钱，押中 ' + winLead + ' 净赚 +' + winGain + ' 券，顺手把战报甩群里炫耀一波！',
+          '🎰 你的后日谈：这波叫「懂盘面」——看准机制技直接拿下 +' + winGain + ' 张祈愿券，连向导娘都想抄你作业。',
+          '🔥 你的后日谈：稳健收米 +' + winGain + ' 券！趁手热要不要直接开一轮 5 连擂台把收益滚雪球？'
+        ];
+        betAfter = betWinPool[seed % betWinPool.length];
       } else {
-        betAfter = '💸 你的后日谈：' + res.lb.stake + ' 张祈愿券惨遭没收，建议去夜航游乐场回口血，下局反向押注试试！';
+        var betLosePool = [
+          '💸 你的后日谈：' + res.lb.stake + ' 张祈愿券惨遭没收，建议去夜航游乐场回口血，下局反向押注试试！',
+          '🫠 你的后日谈：' + loseLead + ' 在关键回合演了你一把，' + res.lb.stake + ' 券随风而去，但这波节目效果值回票价！',
+          '📉 你的后日谈：恭喜解锁「演武场冥灯」称号（误），' + res.lb.stake + ' 券交了学费，下局换个思路翻本！',
+          '🍵 你的后日谈：胜败乃兵家常事，虽然 ' + res.lb.stake + ' 券打了水漂，但你至少看穿了 ' + winLead + ' 的斩杀线。',
+          '🃏 你的后日谈：' + res.lb.stake + ' 券就当给机房凑电费了！下局记得盯紧双方穿甲与闪避再下手。',
+          '🔄 你的后日谈：惨遭爆冷没收 ' + res.lb.stake + ' 券，按玄学定律下局大概率要回暖，敢不敢再来一盘？'
+        ];
+        betAfter = betLosePool[seed % betLosePool.length];
       }
     } else {
-      betAfter = '👀 你的后日谈：零成本白嫖一场大戏，摸清了 9 维属性和第 6 招机制技的脾气，下局敢不敢压一注？';
+      var noBetPool = [
+        '👀 你的后日谈：零成本白嫖一场大戏，摸清了 9 维属性和第 6 招机制技的脾气，下局敢不敢压一注？',
+        '🍿 你的后日谈：瓜子嗑完一盘，白嫖看了场 ' + (res.round || 8) + ' 回合火星四溅的对决，心情舒适且钱包完好无损。',
+        '🕵️ 你的后日谈：纯观战党的胜利！默默记下了 ' + winLead + ' 的爆发节奏，准备下局精准抄底押注。',
+        '🎬 你的后日谈：没下注反而看得最爽——既不用替 ' + loseLead + ' 血压飙升，还能顺手偷师配队套路。',
+        '🛋️ 你的后日谈：主打一个优雅吃瓜！要是刚才压了 ' + winLead + ' 现在已经赚翻了，下局考虑上车不？',
+        '📡 你的后日谈：观战席信号满格！看完这场 ' + winLead + ' 对 ' + loseLead + ' 的硬仗，感觉已经摸透版本答案了。'
+      ];
+      betAfter = noBetPool[seed % noBetPool.length];
     }
     return {
       title: '🎬 结局 · ' + res.winStyle,
@@ -2575,7 +2604,7 @@
               '<div class="v30-hot-cmt">💬 ' + esc(ep.comments[0]) + '</div>' +
               '<div class="v30-hot-cmt">💬 ' + esc(ep.comments[1]) + '</div>' +
             '</div>' +
-            '<p class="v30-ep-bet">' + esc(ep.betAfter) + '</p>' +
+            '<p class="v30-ep-bet" id="v30-ep-bet-txt">' + esc(ep.betAfter) + '</p>' +
             '<div class="v30-ep-actions">' +
               '<button type="button" class="v15-btn primary" id="v30-copy-report-btn">📋 一键复制战报</button>' +
               '<button type="button" class="v15-btn" id="v30-ep-reroll-btn">🔀 换一条后日谈</button>' +
@@ -2589,8 +2618,10 @@
               var ep2 = buildEpilogueData(arenaState.lastResult, arenaState.epilogueSeed);
               var stEl = epCard.querySelector('#v30-ep-story-txt');
               var hbEl = epCard.querySelector('#v30-hot-box');
+              var btEl = epCard.querySelector('#v30-ep-bet-txt');
               if (stEl) stEl.textContent = ep2.story;
               if (hbEl) hbEl.innerHTML = '<div class="v30-hot-tag">🔥 赛后热搜：<b>' + esc(ep2.hotSearch) + '</b></div><div class="v30-hot-cmt">💬 ' + esc(ep2.comments[0]) + '</div><div class="v30-hot-cmt">💬 ' + esc(ep2.comments[1]) + '</div>';
+              if (btEl) btEl.textContent = ep2.betAfter;
             });
           }
           var aiEpBtn = epCard.querySelector('#v30-ep-ai-btn');
