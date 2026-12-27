@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.66">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.67">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="zezeze 的个人创作空间：精选画作图鉴、动态立绘、AI 演武场小玩法与本地向导娘。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.66">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.66">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.66">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.66">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.67">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.67">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.67">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.67">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.66">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.66">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.67">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.67">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.66" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.67" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -58,10 +58,10 @@
             <a class="btn-ghost" href="posts/comfyui-gallery.html">🖼 纯享全息图鉴</a>
             <a class="btn-ghost" href="arena.html">🏟 AI 电子斗蛐蛐</a>
           </div>
-          <div class="hero-pillars" aria-label="站点核心亮点">
-            <span class="hero-pillar is-hot">🧠 <strong>浏览器 WebGPU / 本机免密真 AI</strong></span>
-            <span class="hero-pillar">🎨 <strong>全息集换画廊 + AI 策展锐评</strong></span>
-            <span class="hero-pillar">🎙️ <strong>演武场毒舌解说 + 四娘圆桌</strong></span>
+          <div class="hero-pillars" aria-label="站点快捷亮点">
+            <button type="button" class="hero-pillar is-hot" id="hero-pillar-ai" title="打开本地 WebGPU / 免密 AI 引擎配置">🧠 <strong>本地真 AI</strong> <em>开启 →</em></button>
+            <a class="hero-pillar" href="posts/comfyui-gallery.html">🎨 <strong>全息图鉴锐评</strong> <em>→</em></a>
+            <a class="hero-pillar" href="arena.html">🏟️ <strong>45 组宿敌斗蛐蛐</strong> <em>→</em></a>
           </div>
         </div>
 
@@ -562,6 +562,15 @@
 
     <!-- 2. 全站 5 大子板块门户 -->
     <!-- 1.5 本站高光 · 本地 AI 跨页联动玩法焦点区 -->
+    <div class="wrap">
+      <section class="ze-now-strip" id="ze-now-strip" aria-label="站长最近在折腾与访客通行证">
+        <div class="ze-now-left">
+          <span class="ze-now-badge">🛠️ 最近在折腾</span>
+          <div class="ze-now-items" id="ze-now-items"></div>
+        </div>
+        <button type="button" class="ze-pass-btn" id="ze-pass-btn" title="汇总抽卡进度、演武战绩与宿敌图鉴，生成一张可分享的星穹访客通行证 PNG">🪪 导出访客通行证 PNG</button>
+      </section>
+    </div>
     <section class="home-sec home-spotlight-sec" id="ai-spotlight">
       <div class="wrap">
         <div class="sec-head spotlight-head">
@@ -574,13 +583,13 @@
         </div>
         <div class="spotlight-grid">
           <a class="spot-card is-arena" href="arena.html">
-            <div class="spot-top"><span class="spot-ico">🎙️</span><span class="spot-badge is-new">NEW · 实时解说</span></div>
+            <div class="spot-top"><span class="spot-ico">🎙️</span><span class="spot-badge">实时梗评</span></div>
             <h3>演武场 · 赛后毒舌解说</h3>
             <p>捕获每局胜负、MVP、词条与押注盈亏，四位 AI 娘轮番开麦锐评并支持语音播报。</p>
             <span class="spot-go">去演武场开打 →</span>
           </a>
           <a class="spot-card is-reigns" href="works.html#ze-reigns-sec">
-            <div class="spot-top"><span class="spot-ico">👑</span><span class="spot-badge is-new">NEW · 无限剧情</span></div>
+            <div class="spot-top"><span class="spot-ico">👑</span><span class="spot-badge">无限剧情</span></div>
             <h3>无限 AI 王权模拟器</h3>
             <p>平衡算力、经费、口碑、灵感四维，开启 AI 模式由本地模型实时续写无限突发事件。</p>
             <span class="spot-go">立即执政试玩 →</span>
@@ -880,13 +889,13 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.66"></script>
-  <script src="assets/js/home.js?v=30.66"></script>
-  <script src="assets/js/home-kb.js?v=30.66"></script>
-  <script src="assets/js/home-local-ai.js?v=30.66"></script>
-  <script src="assets/js/home-wings.js?v=30.66"></script>
-  <script src="assets/js/home-savecode.js?v=30.66"></script>
-  <script src="assets/js/terminal-os.js?v=30.66" defer></script>
+  <script src="assets/js/site-data.js?v=30.67"></script>
+  <script src="assets/js/home.js?v=30.67"></script>
+  <script src="assets/js/home-kb.js?v=30.67"></script>
+  <script src="assets/js/home-local-ai.js?v=30.67"></script>
+  <script src="assets/js/home-wings.js?v=30.67"></script>
+  <script src="assets/js/home-savecode.js?v=30.67"></script>
+  <script src="assets/js/terminal-os.js?v=30.67" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -908,7 +917,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.66" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.66"></script>
+  <script src="assets/js/v28-studio.js?v=30.67" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.67"></script>
 </body>
 </html>

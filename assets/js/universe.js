@@ -1206,9 +1206,11 @@
       return {
         totalMatches: Number(raw.totalMatches) || 0,
         fighters: raw.fighters && typeof raw.fighters === 'object' ? raw.fighters : {},
-        rivalries: raw.rivalries && typeof raw.rivalries === 'object' ? raw.rivalries : {}
+        rivalries: raw.rivalries && typeof raw.rivalries === 'object' ? raw.rivalries : {},
+        seenPairs: Array.isArray(raw.seenPairs) ? raw.seenPairs : [],
+        seenBonds: Array.isArray(raw.seenBonds) ? raw.seenBonds : []
       };
-    } catch (e) { return { totalMatches: 0, fighters: {}, rivalries: {} }; }
+    } catch (e) { return { totalMatches: 0, fighters: {}, rivalries: {}, seenPairs: [], seenBonds: [] }; }
   }
   function recordArenaStats(unitsA, unitsB, winSide, mvpId) {
     try {
@@ -1230,6 +1232,15 @@
         if (winId === pair[0]) st.rivalries[key].aWins += 1; else st.rivalries[key].bWins += 1;
       }
       localStorage.setItem(ARENA_STATS_KEY, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function recordArenaCodex(pairKey, bondId) {
+    try {
+      var st = loadArenaStats();
+      var dirty = false;
+      if (pairKey && st.seenPairs.indexOf(pairKey) === -1) { st.seenPairs.push(pairKey); dirty = true; }
+      if (bondId && st.seenBonds.indexOf(bondId) === -1) { st.seenBonds.push(bondId); dirty = true; }
+      if (dirty) localStorage.setItem(ARENA_STATS_KEY, JSON.stringify(st));
     } catch (e) {}
   }
   function renderArenaStatsHTML() {
@@ -1259,7 +1270,27 @@
             return '<div class="v30-stat-item"><span>' + esc(fa.name.split(' ')[0]) + ' vs ' + esc(fb.name.split(' ')[0]) + '</span><span><b>' + rv.aWins + ' : ' + rv.bWins + '</b></span></div>';
           }).join('') : '<div class="v30-stats-empty">打几场 1v1 单挑就会记下宿敌比分哦～</div>') +
         '</div>' +
-      '</div>'
+      '</div>' +
+      (function () {
+        var R = window.ZEZEZE_ARENA_RIVALRIES;
+        var sp = st.seenPairs || [];
+        var sb = st.seenBonds || [];
+        var totP = R ? Object.keys(R.PAIRS).length : 45;
+        var totB = R ? R.BONDS.length : 7;
+        var chips = [];
+        sb.slice(-6).forEach(function (bid) {
+          var b = FACTION_BONDS.find(function (x) { return x.id === bid; });
+          if (b) chips.push('<span class="v30-codex-chip is-bond">' + b.icon + ' ' + esc(b.name) + '</span>');
+        });
+        sp.slice(-10).forEach(function (pk) {
+          var info = R && R.PAIRS[pk];
+          if (info) chips.push('<span class="v30-codex-chip" title="' + esc(info.hot || '') + '">🔥 ' + esc(info.title) + '</span>');
+        });
+        return '<div class="v30-codex-box">' +
+          '<div class="v30-stats-sub">📖 宿敌图鉴收集册（双人互喷 <b>' + sp.length + '/' + totP + '</b> 组 · 特殊羁绊 <b>' + sb.length + '/' + totB + '</b> 组）</div>' +
+          (chips.length ? ('<div class="v30-codex-chips">' + chips.join('') + '</div>') : '<div class="v30-stats-empty">开打任意组合即可点亮对应的双人德比与特殊团队羁绊图鉴～</div>') +
+        '</div>';
+      })()
     );
   }
 
@@ -1676,9 +1707,15 @@
         '<div class="v15-toolbar-group">' +
           '<button type="button" class="v15-btn' + (arenaState.mode === '1v1' ? ' active' : '') + '" data-amode="1v1">1v1 宿命单挑</button>' +
           '<button type="button" class="v15-btn' + (arenaState.mode === '3v3' ? ' active' : '') + '" data-amode="3v3">3v3 电子斗蛐蛐</button>' +
-          '<button type="button" class="v15-btn" data-apreset="classic">🔥 GPT vs Claude</button>' +
-          '<button type="button" class="v15-btn" data-apreset="open">🐋 开源 vs 闭源三巨头</button>' +
-          '<button type="button" class="v15-btn" data-apreset="random">🎲 随机乱斗</button>' +
+          (function () {
+            var R = window.ZEZEZE_ARENA_RIVALRIES;
+            var df = R && R.getDailyFeature ? R.getDailyFeature() : null;
+            return df ? ('<button type="button" class="v15-btn v30-daily-btn" data-apreset="daily" title="今日焦点头条战：' + esc(df.label) + '（赔率 +0.3×）">📅 今日焦点：' + esc(df.label) + '</button>') : '';
+          })() +
+          '<button type="button" class="v15-btn" data-apreset="open">🐋 开源 vs 闭源</button>' +
+          '<button type="button" class="v15-btn" data-apreset="cnspeed">⚡ 国产极速 vs 狂战</button>' +
+          '<button type="button" class="v15-btn" data-apreset="meme">🎭 整活团 vs 学霸团</button>' +
+          '<button type="button" class="v15-btn" data-apreset="random">🎲 随机宿敌</button>' +
           '<button type="button" class="v15-btn' + (arenaState.gauntlet.active ? ' active' : '') + '" id="v30-gauntlet-btn" title="选1位本命打穿5关，每胜1关三选一肉鸽强化！">🏆 5连擂台' + (arenaState.gauntlet.active ? (' (' + arenaState.gauntlet.stage + '/5)') : '') + '</button>' +
           '<button type="button" class="v15-btn" id="v30-challenge-btn" title="导出我方挑战码或导入好友阵容码隔空对打">⚔️ 挑战码</button>' +
         '</div>' +
@@ -1693,7 +1730,9 @@
             }).join('')
           ) : '') +
           '<button type="button" class="v15-btn" id="v15-arena-speed">倍速：' + arenaState.speed + 'x</button>' +
-          (function () { var od = getDynamicOdds(); var curOd = arenaState.bet === 'a' ? od.a : od.b; var estPay = Math.max(arenaState.stake + 1, Math.round(arenaState.stake * curOd)); return '<button type="button" class="v15-btn primary" id="v15-arena-start">' + (arenaState.bet ? ('🎲 压 ' + arenaState.stake + ' 券开打 (' + curOd + '× 赢返 ' + estPay + ')') : '⚔️ 开始观战') + '</button>'; })() +
+          '<button type="button" class="v15-btn" id="v30-arena-pause" hidden>⏸ 暂停</button>' +
+          '<button type="button" class="v15-btn" id="v30-arena-skip" hidden title="立刻瞬间结算本局">⚡ 瞬结</button>' +
+          (function () { var od = getDynamicOdds(); var isDaily = !!arenaState.isDaily; var curOd = Number(((arenaState.bet === 'a' ? od.a : od.b) + (isDaily ? 0.3 : 0)).toFixed(1)); var estPay = Math.max(arenaState.stake + 1, Math.round(arenaState.stake * curOd)); return '<button type="button" class="v15-btn primary" id="v15-arena-start">' + (arenaState.bet ? ('🎲 压 ' + arenaState.stake + ' 券开打 (' + curOd + '× 赢返 ' + estPay + ')') : '⚔️ 开始观战') + '</button>'; })() +
         '</div>' +
       '</div>' +
       
@@ -1734,15 +1773,39 @@
             '<div class="v15-vs-badge">VS</div>' +
             '<div class="v15-team-col" id="v15-team-b"><div class="v19-team-hdr red">🔴 红方阵容</div>' + arenaState.teamB.map(function (id) { return fighterCard(id, 'b'); }).join('') + '</div>' +
           '</div>' +
+          (function () {
+            var R = window.ZEZEZE_ARENA_RIVALRIES;
+            var uA0 = findFighter(arenaState.teamA[0] || 'gpt');
+            var uB0 = findFighter(arenaState.teamB[0] || 'claude');
+            var pair = R ? R.getPair(uA0.id, uB0.id) : null;
+            var bA = detectTeamBonds(arenaState.teamA.map(function (id) { return { id: id }; }));
+            var bB = detectTeamBonds(arenaState.teamB.map(function (id) { return { id: id }; }));
+            var bondPills = [];
+            bA.forEach(function (b) { bondPills.push('<span class="v30-bs-bond-pill">🔵 ' + b.icon + ' ' + esc(b.name) + ' (' + esc(b.desc) + ')</span>'); });
+            bB.forEach(function (b) { bondPills.push('<span class="v30-bs-bond-pill">🔴 ' + b.icon + ' ' + esc(b.name) + ' (' + esc(b.desc) + ')</span>'); });
+            var derbyTitle = pair ? ('🔥 宿敌德比 · ' + pair.title) : '🎤 实时宿敌对喷字幕台';
+            var leftLine = pair ? pair.preA : '「已就位，随时可以开打！」';
+            var rightLine = pair ? pair.preB : '「放马过来吧！」';
+            return '<div class="v30-banter-stage" id="v30-banter-stage" aria-live="polite">' +
+              '<div class="v30-bs-head"><span class="v30-bs-tag" id="v30-bs-tag">' + esc(derbyTitle) + (arenaState.isDaily ? ' · 📅今日焦点 +0.3×' : '') + '</span>' +
+                (bondPills.length ? ('<div class="v30-bs-bonds">' + bondPills.join('') + '</div>') : '') +
+              '</div>' +
+              '<div class="v30-bs-lines" id="v30-bs-lines">' +
+                '<div class="v30-bs-side side-a"><strong>🔵 ' + esc(uA0.name.split(' ')[0]) + '</strong><span>' + esc(leftLine) + '</span></div>' +
+                '<div class="v30-bs-side side-b"><strong>🔴 ' + esc(uB0.name.split(' ')[0]) + '</strong><span>' + esc(rightLine) + '</span></div>' +
+              '</div>' +
+            '</div>';
+          })() +
           '<div class="v30-danmaku-layer" id="v30-danmaku-layer" aria-hidden="true"></div>' +
           '<div class="v30-cheer-bar" id="v30-cheer-bar">' +
-            '<span class="v30-cheer-lbl">📣 弹幕应援：</span>' +
+            '<span class="v30-cheer-lbl">📣 弹幕/喊话：</span>' +
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="🔥 666！这波操作拉满！">🔥 666</button>' +
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="💀 机房显卡开始冒烟了！">💀 显卡冒烟</button>' +
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="🐋 大肥鱼掀桌加油！">🐋 大肥鱼加油</button>' +
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="💸 退钱！我的祈愿券！">💸 退钱</button>' +
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="🎉 残血反杀名场面！">🎉 翻盘了</button>' +
-            '<input type="text" class="v30-dm-input" id="v30-dm-input" maxlength="28" placeholder="发一句现场弹幕…">' +
+            '<select id="v30-shout-mode" class="v30-shout-sel" aria-label="发言模式"><option value="dm">💬 弹幕</option><option value="a">🔵 替蓝放狠话</option><option value="b">🔴 替红放狠话</option></select>' +
+            '<input type="text" class="v30-dm-input" id="v30-dm-input" maxlength="32" placeholder="发弹幕，或选替蓝/红放狠话…">' +
             '<button type="button" class="v15-btn" id="v30-dm-send">发射</button>' +
           '</div>' +
           '<div class="v30-gauntlet-box" id="v30-gauntlet-box" hidden></div>' +
@@ -1837,8 +1900,22 @@
       var doSendDm = function () {
         var v = dmInp.value.trim();
         if (!v) return;
-        shootDanmaku('💬 ' + v);
         dmInp.value = '';
+        var modeSel = body.querySelector('#v30-shout-mode');
+        var sm = modeSel ? modeSel.value : 'dm';
+        if (sm === 'a' || sm === 'b') {
+          var leadId = (sm === 'a' ? arenaState.teamA : arenaState.teamB)[0] || 'gpt';
+          var leadName = findFighter(leadId).name.split(' ')[0];
+          var bsTag = body.querySelector('#v30-bs-tag');
+          var bsLines = body.querySelector('#v30-bs-lines');
+          if (bsTag) bsTag.textContent = '📢 观众替' + (sm === 'a' ? '蓝方' : '红方') + '喊话！';
+          if (bsLines) {
+            bsLines.innerHTML = '<div class="v30-bs-side ' + (sm === 'a' ? 'side-a' : 'side-b') + ' v30-bs-solo"><strong>' + (sm === 'a' ? '🔵 ' : '🔴 ') + esc(leadName) + '（观众代喷）</strong><span>「' + esc(v) + '」</span></div>';
+          }
+          shootDanmaku((sm === 'a' ? '🔵 ' : '🔴 ') + leadName + '：「' + v + '」');
+        } else {
+          shootDanmaku('💬 ' + v);
+        }
       };
       dmSend.addEventListener('click', doSendDm);
       dmInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSendDm(); });
@@ -1928,14 +2005,19 @@
       b.addEventListener('click', function () {
         stopArenaTimer();
         var p = b.dataset.apreset;
-        if (p === 'classic') {
-          arenaState.mode = '1v1';
-          arenaState.teamA = ['gpt'];
-          arenaState.teamB = ['claude'];
+        arenaState.isDaily = false;
+        if (p === 'daily') {
+          var R = window.ZEZEZE_ARENA_RIVALRIES;
+          var df = R && R.getDailyFeature ? R.getDailyFeature() : { mode: '1v1', a: ['deepseek'], b: ['gpt'] };
+          arenaState.mode = df.mode; arenaState.teamA = df.a.slice(); arenaState.teamB = df.b.slice(); arenaState.isDaily = true;
+        } else if (p === 'classic') {
+          arenaState.mode = '1v1'; arenaState.teamA = ['gpt']; arenaState.teamB = ['claude'];
         } else if (p === 'open') {
-          arenaState.mode = '3v3';
-          arenaState.teamA = ['deepseek', 'qwen', 'glm'];
-          arenaState.teamB = ['gpt', 'claude', 'gemini'];
+          arenaState.mode = '3v3'; arenaState.teamA = ['deepseek', 'qwen', 'glm']; arenaState.teamB = ['gpt', 'claude', 'gemini'];
+        } else if (p === 'cnspeed') {
+          arenaState.mode = '3v3'; arenaState.teamA = ['doubao', 'kimi', 'glm']; arenaState.teamB = ['grok', 'deepseek', 'qwen'];
+        } else if (p === 'meme') {
+          arenaState.mode = '3v3'; arenaState.teamA = ['grok', 'doubao', 'mascot']; arenaState.teamB = ['kimi', 'claude', 'gemini'];
         } else {
           var pool = AI_FIGHTERS.map(function (f) { return f.id; }).sort(function () { return Math.random() - 0.5; });
           var n = arenaState.mode === '3v3' ? 3 : 1;
@@ -2431,7 +2513,47 @@
     if (epCardReset) { epCardReset.hidden = true; epCardReset.innerHTML = ''; }
     appendLog('⚔️ 电子斗蛐蛐开锣！<strong>蓝方</strong> vs <strong>红方</strong> 正式交锋！' + betText);
     appendLog(matchMod.icon + ' <strong>本局随机词条【' + esc(matchMod.name) + '】</strong>：' + esc(matchMod.desc), 'event');
-    // V30.66 全 45 组双人宿敌赛前互喷 + 特殊团队宣言（1v1 / 3v3 均生效）
+    // V30.67 常驻实时宿敌对喷字幕台更新器 + 暂停/瞬结控制
+    arenaState.paused = false;
+    arenaState.instantFinish = false;
+    var pauseBtn = body.querySelector('#v30-arena-pause');
+    var skipBtn = body.querySelector('#v30-arena-skip');
+    if (pauseBtn) {
+      pauseBtn.hidden = false;
+      pauseBtn.textContent = '⏸ 暂停';
+      pauseBtn.onclick = function () {
+        if (!arenaState.running) return;
+        arenaState.paused = !arenaState.paused;
+        pauseBtn.textContent = arenaState.paused ? '▶ 继续' : '⏸ 暂停';
+      };
+    }
+    if (skipBtn) {
+      skipBtn.hidden = false;
+      skipBtn.onclick = function () {
+        if (!arenaState.running) return;
+        arenaState.paused = false;
+        arenaState.instantFinish = true;
+      };
+    }
+    function updateBanterStage(tagText, leftName, leftLine, rightName, rightLine) {
+      var stg = body.querySelector('#v30-banter-stage');
+      var tg = body.querySelector('#v30-bs-tag');
+      var ln = body.querySelector('#v30-bs-lines');
+      if (!stg || !ln) return;
+      if (tg && tagText) tg.textContent = tagText;
+      if (rightLine) {
+        ln.innerHTML =
+          '<div class="v30-bs-side side-a"><strong>🔵 ' + esc(leftName) + '</strong><span>' + esc(leftLine) + '</span></div>' +
+          '<div class="v30-bs-side side-b"><strong>🔴 ' + esc(rightName) + '</strong><span>' + esc(rightLine) + '</span></div>';
+      } else {
+        ln.innerHTML =
+          '<div class="v30-bs-side v30-bs-solo"><strong>' + esc(leftName) + '</strong><span>' + esc(leftLine) + '</span></div>';
+      }
+      stg.classList.remove('is-flash');
+      void stg.offsetWidth;
+      stg.classList.add('is-flash');
+    }
+    // V30.66+V30.67 全 45 组双人宿敌赛前互喷 + 特殊团队宣言（1v1 / 3v3 均生效）
     var pairBanterShown = {};
     var lastPairBanterRound = -3;
     var bondBanterShown = {};
@@ -2465,6 +2587,10 @@
         lineA = bA[Math.floor(Math.random() * bA.length)];
         lineB = bB[Math.floor(Math.random() * bB.length)];
       }
+      if (pair) recordArenaCodex(pair.key, '');
+      bondsA.forEach(function (b) { recordArenaCodex('', b.id); });
+      bondsB.forEach(function (b) { recordArenaCodex('', b.id); });
+      updateBanterStage('🎤 赛前互喷' + (derbyTag || ''), uA.name.split(' ')[0], lineA, uB.name.split(' ')[0], lineB);
       showUnitBubble(uA, lineA, 2800);
       setTimeout(function () { showUnitBubble(uB, lineB, 2800); }, 420);
       appendLog('🎤 <strong>赛前互喷' + esc(derbyTag) + '：</strong>' + esc(uA.name.split(' ')[0]) + '：' + esc(lineA) + ' ⇄ ' + esc(uB.name.split(' ')[0]) + '：' + esc(lineB), 'banter');
@@ -2472,10 +2598,22 @@
     renderTurnBar(unitsA.concat(unitsB), null);
 
     arenaState.timer = setInterval(function () {
+      if (arenaState.paused && !arenaState.instantFinish) return;
+      var _steps = arenaState.instantFinish ? 60 : 1;
+      for (var _st = 0; _st < _steps; _st++) {
+        if (!arenaState.running) break;
+        runOneBattleTick();
+      }
+    }, Math.round(1020 / arenaState.speed));
+    function runOneBattleTick() {
       var aliveA = unitsA.filter(function (u) { return u.curHp > 0; });
       var aliveB = unitsB.filter(function (u) { return u.curHp > 0; });
       if (!aliveA.length || !aliveB.length || round >= 48) {
         stopArenaTimer();
+        arenaState.paused = false;
+        arenaState.instantFinish = false;
+        if (pauseBtn) pauseBtn.hidden = true;
+        if (skipBtn) skipBtn.hidden = true;
         body.querySelectorAll('.v15-fighter.is-acting').forEach(function (el) { el.classList.remove('is-acting'); });
         var aWin = aliveA.length > aliveB.length || (aliveA.length === aliveB.length && aliveA.reduce(function (s, u) { return s + u.curHp; }, 0) >= aliveB.reduce(function (s, u) { return s + u.curHp; }, 0));
         var winSide = aWin ? 'a' : 'b';
@@ -2755,9 +2893,18 @@
       (function () {
         var R = window.ZEZEZE_ARENA_RIVALRIES;
         var pair = (R && target && actor.id !== target.id) ? R.getPair(actor.id, target.id) : null;
-        if (pair && (!pairBanterShown[pair.key] || (round - lastPairBanterRound >= 3 && Math.random() < 0.48))) {
+        if (pair && (!pairBanterShown[pair.key] || (round - lastPairBanterRound >= 2 && Math.random() < 0.55))) {
           pairBanterShown[pair.key] = true;
           lastPairBanterRound = round;
+          recordArenaCodex(pair.key, '');
+          var isActorA = actor.side === 'a';
+          updateBanterStage(
+            '🔥 第 ' + round + ' 手 · 宿敌交锋【' + pair.title + '】',
+            (isActorA ? actor : target).name.split(' ')[0],
+            isActorA ? pair.midAtk : pair.midDef,
+            (isActorA ? target : actor).name.split(' ')[0],
+            isActorA ? pair.midDef : pair.midAtk
+          );
           showUnitBubble(actor, pair.midAtk, 2400);
           setTimeout(function () { if (target && target.curHp > 0) showUnitBubble(target, pair.midDef, 2300); }, 380);
           appendLog('🔥 <strong>宿敌交锋【' + esc(pair.title) + '】</strong>：' + esc(actor.name.split(' ')[0]) + '：' + esc(pair.midAtk) + ' ⇄ ' + esc(target.name.split(' ')[0]) + '：' + esc(pair.midDef), 'banter');
@@ -2796,6 +2943,7 @@
       if (!actor.lowHpSpoken && actor.curHp > 0 && actor.curHp <= actor.hp * 0.35 && FIGHTER_LOWHP_LINES[actor.id]) {
         actor.lowHpSpoken = true;
         showUnitBubble(actor, FIGHTER_LOWHP_LINES[actor.id], 2600);
+        updateBanterStage('💢 残血嘴硬觉醒 · 第 ' + round + ' 手', (actor.side === 'a' ? '🔵 ' : '🔴 ') + actor.name.split(' ')[0], FIGHTER_LOWHP_LINES[actor.id]);
         appendLog('💢 <strong>' + esc(actor.name) + '</strong>（残血觉醒）：' + esc(FIGHTER_LOWHP_LINES[actor.id]), 'banter');
       }
       if (actor.skillCd > 0) actor.skillCd--;
@@ -2822,6 +2970,7 @@
         var myBonds = actor.side === 'a' ? bondsA : bondsB;
         if (myBonds && myBonds.length && myBonds[0].mid && !bondBanterShown[actor.side + '_' + myBonds[0].id]) {
           bondBanterShown[actor.side + '_' + myBonds[0].id] = true;
+          updateBanterStage(myBonds[0].icon + ' 团队羁绊合击 · ' + myBonds[0].name, (actor.side === 'a' ? '🔵 ' : '🔴 ') + myBonds[0].name, myBonds[0].mid);
           appendLog(myBonds[0].icon + ' <strong>【' + esc(myBonds[0].name) + ' 合击助威】</strong>：' + esc(myBonds[0].mid), 'event');
         }
       } else if (ctrSkill && actor.counterCd === 0 && (actor.curHp < actor.hp * 0.65 || actor.burn > 0 || actor.brk > 0 || Math.random() < 0.42)) {
@@ -2884,6 +3033,10 @@
           target.enr = Math.min(100, target.enr + 12);
           spawnFloat(target, '💨 闪避!', 'shield');
           syncUnitUI(target, 'dodge');
+          var _sitD = window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL.dodge;
+          if (_sitD && _sitD[target.id]) {
+            updateBanterStage('💨 极限闪避嘲讽 · 第 ' + round + ' 手', (target.side === 'a' ? '🔵 ' : '🔴 ') + target.name.split(' ')[0], _sitD[target.id]);
+          }
           appendLog('第' + round + '手 · <strong>' + esc(actor.name) + '</strong> 使出【' + esc(skill.name) + '】，但被 <strong>' + esc(target.name) + '</strong> 极限走位 <span style="color:#38bdf8">💨 闪避</span>（怒气+12）！');
           syncUnitUI(actor);
           return;
@@ -2925,7 +3078,19 @@
           totalHitDmg += d;
           if (isCrit && actor.trait && actor.trait.id === 'ds_mit') target.brk = Math.max(target.brk, 2);
         }
-        if (anyCrit) syncUnitUI(target, 'crit-hit');
+        if (anyCrit) {
+          syncUnitUI(target, 'crit-hit');
+          var _sitC = window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL.crit;
+          if (target.curHp > 0 && _sitC && _sitC[actor.id] && Math.random() < 0.65) {
+            updateBanterStage('💥 暴击嘴炮 · 第 ' + round + ' 手', (actor.side === 'a' ? '🔵 ' : '🔴 ') + actor.name.split(' ')[0], _sitC[actor.id]);
+          }
+        }
+        if (target.curHp <= 0) {
+          var _sitK = window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL.ko;
+          if (_sitK && _sitK[actor.id]) {
+            updateBanterStage('🏆 击败补刀 · KO！', (actor.side === 'a' ? '🔵 ' : '🔴 ') + actor.name.split(' ')[0], _sitK[actor.id]);
+          }
+        }
         if (skill.lifesteal && totalHitDmg > 0) {
           var ls = Math.min(actor.hp - actor.curHp, Math.round(totalHitDmg * skill.lifesteal));
           if (ls > 0) { actor.curHp += ls; actor.totalHeal += ls; spawnFloat(actor, '+' + ls + ' 🩸', 'heal'); }
@@ -2970,7 +3135,7 @@
       }
       syncUnitUI(actor);
       syncUnitUI(target);
-    }, Math.round(1020 / arenaState.speed));
+    }
   }
 
   /* ==================== 4. 月度收藏总结海报 & Schema v15 存档中心 ==================== */

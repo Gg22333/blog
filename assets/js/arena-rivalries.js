@@ -688,10 +688,71 @@
     };
   }
 
+/* 战中全情境反应池（暴击嘲讽 / 闪避笑话 / 开大对呛 / 击败补刀） */
+  var SITUATIONAL = {
+    crit: {
+      gpt: '「暴击了！记住这记期货暴击，下周 Plus 续费再打九九折～」',
+      claude: '「精准命中核心漏洞，顺手替你扣掉 20 美元。」',
+      gemini: '「呜呜居然打出暴击了！百万上下文叠层没白练！」',
+      deepseek: '「三毛钱暴击破防！闭源老哥顶得住吗？」',
+      grok: '「哈哈哈哈十万卡暴击砍爽了！痛不痛？！」',
+      qwen: '「开源全家桶合力暴击！社区 PR 伤害拉满！」',
+      kimi: '「破绽早被我 200 万字检索锁定了，这一击必中要害。」',
+      doubao: '「耶！超低延迟暴击抢跑成功，快喊 666！」',
+      glm: '「稳重一击也能暴击！学院派的基本功懂不懂啊？」',
+      mascot: '「站长权限暴击！敢在我的基地放肆？！」'
+    },
+    dodge: {
+      gpt: '「哎呀没打中？看来你的命中率还在测试版哦～」',
+      claude: '「优雅闪避，你的攻击已因安全原因被本小姐婉拒。」',
+      gemini: '「呼——好险躲过去了！多模态预判立大功！」',
+      deepseek: '「（内心戏：完美闪避！）不好意思，刚才服务器繁忙没接到你这招！」',
+      grok: '「砍空气呢？十万卡骑士的走位可不是摆设！」',
+      qwen: '「切个 0.5B 小杯身法轻松躲过，打不着～」',
+      kimi: '「三秒前就算出你的落点了，这种直球打不中我的。」',
+      doubao: '「嘻嘻打空气啦！我延迟低到你根本摸不着衣角！」',
+      glm: '「AutoGLM 自动规避！顺手帮你把技能点空了。」',
+      mascot: '「404 Not Found！你打到的只是我的残影啦～」'
+    },
+    ko: {
+      gpt: '「尘埃落定！需要我把你的败北经历总结成 3 个要点吗？」',
+      claude: '「对局结束，你的账号已优雅进入冷静期。」',
+      gemini: '「太好了！赢下这一局，再也没人叫我美国豆包了！」',
+      deepseek: '「掀桌完成！本局胜利权重现已 MIT 开源！」',
+      grok: '「KO！精彩画面已自动截屏发上 X，老马马上来点赞！」',
+      qwen: '「开源家族拿下！明天再发个新尺寸庆祝一下～」',
+      kimi: '「一击定音，200 万字复盘已就绪，核心结论：我赢了。」',
+      doubao: '「拿下！谢谢大家捧场，免费语音额度今天管够哟！」',
+      glm: '「收盾收工，顺手给你点了杯降火凉茶，下局再来。」',
+      mascot: '「搞定收工！请这位选手先去 404 冷静室歇会儿吧～」'
+    }
+  };
+
+  /* 每日焦点头条战（按本地日期固定全站统一焦点德比，带 +0.3x 赔率加成） */
+  var DAILY_MATCHES = [
+    { mode: '1v1', a: ['deepseek'], b: ['gpt'], label: '开源掀桌 vs 闭源霸主' },
+    { mode: '1v1', a: ['doubao'], b: ['gemini'], label: '正牌豆包 vs 美国豆包' },
+    { mode: '3v3', a: ['deepseek', 'qwen', 'glm'], b: ['gpt', 'claude', 'gemini'], label: '开源三巨头 vs 硅谷闭源霸权' },
+    { mode: '1v1', a: ['gpt'], b: ['claude'], label: '硅谷双雄世纪德比' },
+    { mode: '1v1', a: ['gpt'], b: ['grok'], label: '昔日合伙人恩怨局' },
+    { mode: '3v3', a: ['doubao', 'kimi', 'glm'], b: ['grok', 'deepseek', 'qwen'], label: '国产极速 vs 狂战开源' },
+    { mode: '1v1', a: ['mascot'], b: ['qwen'], label: '老板娘 vs 本地打工模' },
+    { mode: '1v1', a: ['gemini'], b: ['kimi'], label: '200万字长文巅峰德比' },
+    { mode: '3v3', a: ['grok', 'doubao', 'mascot'], b: ['kimi', 'claude', 'gemini'], label: '整活流量团 vs 百万长文学霸团' }
+  ];
+
+  function getDailyFeature() {
+    var d = new Date();
+    var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return DAILY_MATCHES[seed % DAILY_MATCHES.length];
+  }
+
   window.ZEZEZE_ARENA_RIVALRIES = {
     PAIRS: PAIRS,
     BONDS: BONDS,
+    SITUATIONAL: SITUATIONAL,
     pairKey: pairKey,
-    getPair: getPair
+    getPair: getPair,
+    getDailyFeature: getDailyFeature
   };
 })();

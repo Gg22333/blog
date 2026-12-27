@@ -6,7 +6,7 @@
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '30.66';
+window.ZEZEZE_VERSION = '30.67';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -361,6 +361,11 @@ window.ZEZEZE_DATA = {
     { at: 5, title: '物理发电终极见证人', desc: '读完全文！无论谁登顶，卖显卡的老黄永远赢。' }
   ]
 ,
+  nowStatus: [
+    { icon: '🎬', text: '2D 蜡笔小短片打磨中 (80%)' },
+    { icon: '⚔️', text: 'AI 演武场 45 组双人宿敌互喷已全量上线' },
+    { icon: '🎨', text: 'ComfyUI 新一组夜航画作节点实验中' }
+  ],
   posts: [
   {
     "id": "comfyui-gallery",

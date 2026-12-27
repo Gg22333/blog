@@ -5050,3 +5050,96 @@ html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); col
     margin-top: auto;
   }
 }
+
+/* === V30.67 可点击单行胶囊 + 站长最近在折腾条 + 访客通行证按钮 === */
+.hero-pillars {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.hero-pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  font-family: inherit;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.hero-pillar em {
+  font-style: normal;
+  font-size: .74rem;
+  opacity: .78;
+}
+.hero-pillar:hover {
+  transform: translateY(-2px);
+  border-color: rgba(192,132,252,.68);
+  box-shadow: 0 6px 18px rgba(139,92,246,.22);
+}
+@media (max-width: 720px) {
+  .hero-pillars { flex-wrap: wrap; }
+}
+.ze-now-strip {
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(30,41,59,.72), rgba(49,46,129,.42));
+  border: 1px solid rgba(148,163,184,.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ze-now-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ze-now-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+  background: rgba(245,158,11,.18);
+  border: 1px solid rgba(251,191,36,.40);
+  color: #fde68a;
+  white-space: nowrap;
+}
+.ze-now-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: .8rem;
+  color: rgba(226,232,240,.90);
+}
+.ze-now-chip {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(15,23,42,.52);
+  border: 1px solid rgba(148,163,184,.18);
+}
+.ze-pass-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(168,85,247,.52);
+  background: linear-gradient(135deg, rgba(139,92,246,.28), rgba(56,189,248,.22));
+  color: #f5f3ff;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.ze-pass-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(139,92,246,.28);
+}

@@ -1805,4 +1805,74 @@
     getChatLogEl: function () { return chatLogEl; },
     getStageEl: function () { return stageEl; }
   };
+
+  /* === V30.67 首页可点击亮点胶囊 + 最近在折腾 + 星穹访客通行证 PNG === */
+  (function initV3067HomeExtras() {
+    var aiPillar = document.getElementById('hero-pillar-ai');
+    if (aiPillar) {
+      aiPillar.addEventListener('click', function () {
+        var btn = document.getElementById('mascot-local-ai-btn');
+        if (btn) btn.click();
+        var stg = document.getElementById('mascot-stage');
+        if (stg && stg.scrollIntoView) stg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+    var nowWrap = document.getElementById('ze-now-items');
+    if (nowWrap) {
+      var list = (DATA && Array.isArray(DATA.nowStatus)) ? DATA.nowStatus : [
+        { icon: '🎬', text: '2D 蜡笔小短片打磨中' },
+        { icon: '⚔️', text: '演武场 45 组双人宿敌互喷已上线' }
+      ];
+      nowWrap.innerHTML = list.map(function (it) {
+        return '<span class="ze-now-chip">' + esc(it.icon || '✦') + ' ' + esc(it.text || '') + '</span>';
+      }).join('');
+    }
+    var passBtn = document.getElementById('ze-pass-btn');
+    if (passBtn) {
+      passBtn.addEventListener('click', function () {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 760; c.height = 420;
+          var ctx = c.getContext('2d');
+          var g = ctx.createLinearGradient(0, 0, 760, 420);
+          g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#312e81');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 760, 420);
+          ctx.strokeStyle = 'rgba(192,132,252,0.55)'; ctx.lineWidth = 3;
+          ctx.strokeRect(18, 18, 724, 384);
+          ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px system-ui,sans-serif';
+          ctx.fillText('✦ ZEZEZE · 星穹夜航访客通行证', 44, 70);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '15px system-ui,sans-serif';
+          ctx.fillText('zezeze.bbroot.com  ·  V' + (window.ZEZEZE_VERSION || '30.67') + '  ·  ' + new Date().toLocaleDateString('zh-CN'), 44, 100);
+          var artTot = (DATA && DATA.artworks) ? DATA.artworks.length : 12;
+          var unlocked = 0;
+          try { var cs = JSON.parse(localStorage.getItem('zezeze_v17_core') || '{}'); unlocked = (cs.unlocked || []).length; } catch (e) {}
+          var tickets = (window.ZEZEZE_ECONOMY && window.ZEZEZE_ECONOMY.getTickets) ? window.ZEZEZE_ECONOMY.getTickets() : 15;
+          var aSt = { totalMatches: 0, seenPairs: [], seenBonds: [] };
+          try { aSt = Object.assign(aSt, JSON.parse(localStorage.getItem('zezeze_arena_stats_v1') || '{}')); } catch (e) {}
+          var titleStr = aSt.totalMatches >= 10 ? '🏆 星穹首席鉴赏家' : (aSt.totalMatches >= 3 ? '⚔️ 演武场常驻吃瓜王' : '🌙 夜航星穹新航员');
+          var rows = [
+            ['🎖️ 访客头衔', titleStr],
+            ['🎨 画廊集换进度', unlocked + ' / ' + artTot + ' 张馆藏画作'],
+            ['⚔️ 演武场战绩', '累计观战/对决 ' + (aSt.totalMatches || 0) + ' 局'],
+            ['📖 宿敌图鉴点亮', (aSt.seenPairs || []).length + '/45 组双人互喷 · ' + (aSt.seenBonds || []).length + '/7 组羁绊'],
+            ['🎟️ 当前祈愿券余额', tickets + ' 张']
+          ];
+          rows.forEach(function (r, i) {
+            var y = 152 + i * 44;
+            ctx.fillStyle = 'rgba(15,23,42,0.55)'; ctx.fillRect(44, y - 26, 672, 36);
+            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 16px system-ui,sans-serif'; ctx.fillText(r[0], 60, y - 2);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '16px system-ui,sans-serif'; ctx.fillText(r[1], 260, y - 2);
+          });
+          ctx.fillStyle = '#a5b4fc'; ctx.font = '13px system-ui,sans-serif';
+          ctx.fillText('由浏览器本地零服务器即时生成 · 欢迎保存分享你的夜航足迹', 44, 382);
+          var a = document.createElement('a');
+          a.href = c.toDataURL('image/png');
+          a.download = 'zezeze-visitor-pass.png';
+          a.click();
+          passBtn.textContent = '✅ 已导出通行证 PNG';
+          setTimeout(function () { passBtn.textContent = '🪪 导出访客通行证 PNG'; }, 2200);
+        } catch (e) {}
+      });
+    }
+  })();
 })();
