@@ -941,7 +941,8 @@
           }
         ],
         logs: [
-          { date: 'V30.62', text: '首页三栏等高平衡排版与全站浏览器验收：将「⚡ 热门玩法直达」从右翼移至中栏聊天台正下方改为单行 4 联直达条，三栏（左翼双卡 / 中栏对话台+直达条 / 右翼大脑+TTS）等高贴底消除底部大块留白；同步修复右翼「模型缓存/WebGPU」文字折行，并完成全站 7 大页面无头 Chromium 零异常与图片完整性实测。' },
+          { date: 'V30.63', text: 'AI 演武场史诗级内容大升级 + 首页入口 3×2 满格 + 全站版本号唯一源头统一：10 位 AI 娘各新增 1 招非奥义冷却小技能与 6 套战斗特效动画，新增赛前宿敌互喷、押注双方即时气泡回应、观众实时弹幕应援、赛中机房突发事件、本地胜率榜/恩怨录、三风格长战评与「结局·后日谈」卡片+一键复制战报；首页补齐自由剧情工坊与角色档案/线上个展两张入口卡；统一全站 window.ZEZEZE_VERSION 消除终端 v27.1 与后台旧版本号残留。' },
+      { date: 'V30.62', text: '首页三栏等高平衡排版与全站浏览器验收：将「⚡ 热门玩法直达」从右翼移至中栏聊天台正下方改为单行 4 联直达条，三栏（左翼双卡 / 中栏对话台+直达条 / 右翼大脑+TTS）等高贴底消除底部大块留白；同步修复右翼「模型缓存/WebGPU」文字折行，并完成全站 7 大页面无头 Chromium 零异常与图片完整性实测。' },
       { date: 'V30.61', text: '彻底修复 0.6B 小模型指令塌缩与答非所问：为 0.5B/0.6B 小模型独立重构极简纯净系统提示词（仅 2 句自然人话，移除时段/摸头统计/站长搭档冲突/隐藏 [MOOD] 标签等 8 段冗余注入，历史上限收紧至 4 轮，repetition_penalty 降至 1.05），彻底解决小模型遇短句乱回“好的晚安啦~ ()”或“好的，需要回答用户的问题”的诡异现象。' },
       { date: 'V30.60', text: '修复右翼 TTS 卡片排版溢出与自定义本机链接调用：1) 修复 .wing-tts-pane[hidden] 被 display:flex 覆盖导致双面板同时展开，以及「试听」按钮继承 100% 宽度撑破右翼、挤压「自动朗读」竖排的布局 Bug；2) 新增「🔗 自定义/IndexTTS」入口，支持自由填入任意本机或局域网（192.168.x.x）TTS 接口，自动兼容 OpenAI /v1/audio/speech、IndexTTS/CosyVoice 通用 JSON POST、GET {text} 占位符及 JSON 返回音频链接，并在右翼实时显示连接状态。' },
       { date: 'V30.59', text: '右翼独立 TTS 语音控制台与官方直链下载：在首页右侧面板常驻新增「🔊 语音朗读 · TTS」独立卡片，免展开管理抽屉即可直接开关自动朗读、试听、切换浏览器/本机引擎与音色；并为 Edge-TTS / Kokoro-82M / GPT-SoVITS 补齐官方 GitHub/Releases 直链下载入口与一键复制启动命令按钮（与管理面板双向实时同步）。' },
@@ -1000,7 +1001,7 @@
         '<div class="v28-devlog-head">' +
           '<div><h3>🛠 动画短片 & 独立游戏 · Devlog 进度展台</h3><div style="font-size:.8rem;opacity:.72;margin-top:.2rem">记录从视觉概念到动态成片与可玩 Demo 的每一步（完整保留每版改动，按阶段折叠收纳）</div></div>' +
           '<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">' +
-            '<span class="v28-pill gold">V30.62 · 完整档案 (' + devlog.logs.length + ' 条)</span>' +
+            '<span class="v28-pill gold">V' + (window.ZEZEZE_VERSION || '30.63') + ' · 完整档案 (' + devlog.logs.length + ' 条)</span>' +
             '<button type="button" class="v28-btn" id="v28-devlog-toggle-all" style="padding:.28rem .65rem;font-size:.74rem">📂 展开全部历史</button>' +
           '</div>' +
         '</div>' +

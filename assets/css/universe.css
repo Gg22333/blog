@@ -1112,3 +1112,166 @@ html[data-theme="light"] .v19-tb-chip b { color: #b45309; }
 .v15-fighter.crit-hit { animation: v28CritShake 0.44s ease; }
 .v15-fighter.dodge { animation: v28Dodge 0.42s ease; }
 .v15-fighter.heal-fx { animation: v28HealPulse 0.48s ease; }
+
+/* === V30.63 演武场 6 套战斗特效 + 气泡对话 + 弹幕应援 + 结局后日谈 + 本地胜率榜 === */
+.v19-arena-stage { position: relative; }
+.v15-fighter { position: relative; overflow: visible; }
+.v19-fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 4; }
+
+/* 1. 低血量红温危险光环 */
+@keyframes v30LowHpPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.55), 0 0 14px rgba(244, 63, 94, 0.25); }
+  50% { box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.92), 0 0 24px rgba(244, 63, 94, 0.52); }
+}
+.v15-fighter.v30-low-hp {
+  border-color: rgba(244, 63, 94, 0.85) !important;
+  animation: v30LowHpPulse 1.2s ease-in-out infinite;
+}
+
+/* 2. 斩击弧光 (slash) */
+@keyframes v30SlashArc {
+  0% { opacity: 0; transform: translate(-40%, -40%) rotate(-32deg) scaleX(0.2); }
+  30% { opacity: 1; transform: translate(0, 0) rotate(-32deg) scaleX(1.15); }
+  100% { opacity: 0; transform: translate(40%, 40%) rotate(-32deg) scaleX(0.4); }
+}
+.v30-fx-slash {
+  position: absolute; inset: 15% -10%;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.95) 45%, #fff 50%, rgba(244, 63, 94, 0.9) 55%, transparent);
+  height: 10px; top: 45%;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.9));
+  animation: v30SlashArc 0.48s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+/* 3. 高能激光束 (beam) */
+@keyframes v30BeamBurst {
+  0% { opacity: 0; transform: scaleY(0.15) scaleX(0.3); }
+  35% { opacity: 0.96; transform: scaleY(1.2) scaleX(1.05); }
+  100% { opacity: 0; transform: scaleY(0.2) scaleX(1.15); }
+}
+.v30-fx-beam {
+  position: absolute; left: 0; right: 0; top: 36%; height: 28%;
+  background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.85) 35%, #ffffff 50%, rgba(192, 132, 252, 0.85) 65%, transparent);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
+  animation: v30BeamBurst 0.54s ease-out forwards;
+}
+
+/* 4. 护盾波纹 (shield) */
+@keyframes v30ShieldRipple {
+  0% { opacity: 0.9; transform: scale(0.45); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+.v30-fx-shield {
+  position: absolute; inset: 6%; border-radius: 16px;
+  border: 3px solid rgba(56, 189, 248, 0.92);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+  animation: v30ShieldRipple 0.58s ease-out forwards;
+}
+
+/* 5. 多段连击残影闪 (multi) */
+@keyframes v30MultiFlash {
+  0%, 33%, 66% { opacity: 0.88; transform: translateX(-6px); }
+  18%, 50%, 84% { opacity: 0.2; transform: translateX(8px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.v30-fx-multi {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, rgba(244, 114, 182, 0.32) 0 10px, transparent 10px 22px);
+  animation: v30MultiFlash 0.52s linear forwards;
+}
+
+/* 6. 治疗粒子上升 (heal) */
+@keyframes v30HealRise {
+  0% { opacity: 0; transform: translateY(18px) scale(0.85); }
+  45% { opacity: 0.95; transform: translateY(-4px) scale(1.04); }
+  100% { opacity: 0; transform: translateY(-24px) scale(0.95); }
+}
+.v30-fx-heal {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 25% 70%, rgba(52, 211, 153, 0.65) 0 12px, transparent 13px),
+              radial-gradient(circle at 72% 65%, rgba(251, 191, 36, 0.65) 0 10px, transparent 11px),
+              radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.5) 0 16px, transparent 17px);
+  animation: v30HealRise 0.58s ease-out forwards;
+}
+
+/* 角色即时吐槽/押注/互喷气泡（卡内展开零遮挡，适配 1v1 与 3v3） */
+.v30-speech-bubble {
+  margin-top: 0; max-height: 0; overflow: hidden;
+  padding: 0 0.55rem; border-radius: 8px;
+  background: rgba(15, 23, 42, 0.88); color: #fde68a;
+  border: 1px solid transparent;
+  font-size: 0.73rem; line-height: 1.42; font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.22s ease, max-height 0.24s ease, margin-top 0.22s ease, padding 0.22s ease, border-color 0.22s ease;
+}
+.v30-speech-bubble.show {
+  margin-top: 0.42rem; max-height: 76px; padding: 0.32rem 0.55rem;
+  border-color: rgba(251, 191, 36, 0.48); opacity: 1;
+}
+html[data-theme="light"] .v30-speech-bubble {
+  background: #fffdf7; color: #1e293b;
+  border-color: rgba(180, 122, 34, 0.5);
+  box-shadow: 0 8px 20px rgba(30, 41, 59, 0.14);
+}
+
+/* 弹幕浮层与应援栏 */
+.v30-danmaku-layer {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15;
+}
+@keyframes v30DanmakuFly {
+  0% { transform: translateX(100%); opacity: 0.95; }
+  92% { opacity: 0.95; }
+  100% { transform: translateX(-140%); opacity: 0; }
+}
+.v30-dm-item {
+  position: absolute; right: 0; white-space: nowrap;
+  font-size: 0.86rem; font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: v30DanmakuFly 4.1s linear forwards;
+}
+.v30-cheer-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 0.65rem; padding: 0.5rem 0.68rem; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.56); border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.v30-cheer-lbl { font-size: 0.76rem; font-weight: 700; opacity: 0.9; white-space: nowrap; }
+.v30-dm-btn { font-size: 0.72rem !important; padding: 3px 8px !important; }
+.v30-dm-input {
+  flex: 1; min-width: 120px; max-width: 220px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.72); color: #f8fafc; font-size: 0.76rem;
+}
+html[data-theme="light"] .v30-cheer-bar { background: rgba(255, 252, 245, 0.92); border-color: rgba(180, 122, 34, 0.24); }
+html[data-theme="light"] .v30-dm-input { background: #fff; color: #1e293b; border-color: rgba(148, 163, 184, 0.45); }
+
+/* 赛后结局·后日谈卡片 */
+.v30-epilogue-card {
+  margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.16));
+  border: 1px solid rgba(251, 191, 36, 0.42);
+}
+.v30-epilogue-card[hidden] { display: none !important; }
+.v30-ep-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.v30-ep-head strong { font-size: 0.94rem; color: #fde68a; }
+.v30-ep-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(251, 191, 36, 0.35); }
+.v30-ep-story { margin: 0 0 0.38rem; font-size: 0.83rem; line-height: 1.62; }
+.v30-ep-bet { margin: 0 0 0.65rem; font-size: 0.8rem; opacity: 0.92; }
+.v30-ep-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+html[data-theme="light"] .v30-epilogue-card { background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(243, 232, 255, 0.8)); border-color: rgba(180, 122, 34, 0.38); color: #1e293b; }
+html[data-theme="light"] .v30-ep-head strong { color: #92400e; }
+html[data-theme="light"] .v30-ep-tag { background: rgba(255, 255, 255, 0.85); color: #78350f; }
+
+/* 本地胜率榜 & 恩怨录 */
+.v30-stats-panel {
+  margin-top: 0.65rem; padding: 0.55rem 0.75rem; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.48); border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.78rem;
+}
+.v30-stats-panel > summary { cursor: pointer; font-weight: 700; user-select: none; }
+.v30-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.55rem; }
+.v30-stats-sub { font-weight: 800; color: #fde68a; margin-bottom: 0.35rem; font-size: 0.76rem; }
+.v30-stat-item { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.18); }
+.v30-stats-empty { margin-top: 0.4rem; opacity: 0.78; font-size: 0.76rem; }
+html[data-theme="light"] .v30-stats-panel { background: rgba(255, 252, 245, 0.92); color: #1e293b; border-color: rgba(180, 122, 34, 0.22); }
+html[data-theme="light"] .v30-stats-sub { color: #92400e; }
+@media (max-width: 640px) { .v30-stats-grid { grid-template-columns: 1fr; } }
