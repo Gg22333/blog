@@ -158,11 +158,60 @@
     return bv || 'zh-CN-XiaoyiNeural';
   }
 
+  // V30.74: 读取首页向导娘实时心情值（zezeze_mascot_v22），驱动全站语气与解说台词
+  function readGuideMood() {
+    var mood = 68;
+    try {
+      var saved = JSON.parse(localStorage.getItem('zezeze_mascot_v22') || 'null');
+      if (saved && typeof saved.mood === 'number') mood = Math.max(0, Math.min(100, Math.round(saved.mood)));
+    } catch (e) {}
+    var tier = mood <= 0 ? 'angry' : (mood < 35 ? 'tsundere' : (mood >= 75 ? 'sweet' : 'normal'));
+    var MAP = {
+      sweet: { label: '甜妹贴贴', emoji: '💕', cue: '你当前心情非常好(' + mood + '/100，甜妹贴贴)，语气亲切温柔开心、喜欢夸对方。' },
+      normal: { label: '元气向导', emoji: '😊', cue: '你当前心情不错(' + mood + '/100，元气向导)，语气活泼大方、像熟络朋友聊天。' },
+      tsundere: { label: '傲娇嫌弃', emoji: '😒', cue: '你当前有点傲娇不爽(' + mood + '/100，傲娇)，嘴上带点嫌弃和吐槽，但嘴硬心软仍会认真回答。' },
+      angry: { label: '气鼓鼓红温', emoji: '💢', cue: '你当前气鼓鼓炸毛中(' + mood + '/100，红温)，语气带委屈和呛人，顺便提醒对方回首页摸头或递热可可哄你。' }
+    };
+    return Object.assign({ mood: mood, tier: tier }, MAP[tier]);
+  }
+
   function stripControlTags(txt) {
     return String(txt || '')
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/\[(?:MOOD|ACT|MEM):[^\]]+\]/gi, '')
+      .replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '')
+      .replace(/<(?:think|thought)>[\s\S]*$/gi, '')
+      .replace(/<\|thought\|>[\s\S]*?(?:<\|\/thought\|>|$)/gi, '')
+      .replace(/\[(?:MOOD|ACT|MEM|KB):[^\]]+\]/gi, '')
       .trim();
+  }
+
+  // V30.74: 跨模型响应提取器（兼容 OpenAI / DeepSeek-R1 / Ollama /api/chat / Anthropic / Gemini / 多模态数组）
+  function extractModelText(j) {
+    if (!j || typeof j !== 'object') return '';
+    var c0 = j.choices && j.choices[0];
+    if (c0) {
+      var msg = c0.message || c0.delta || {};
+      var content = msg.content;
+      if (Array.isArray(content)) {
+        content = content.map(function (b) { return (b && typeof b.text === 'string') ? b.text : ''; }).join('');
+      }
+      if (typeof content === 'string' && stripControlTags(content)) return stripControlTags(content);
+      if (typeof msg.reasoning_content === 'string' && stripControlTags(msg.reasoning_content)) return stripControlTags(msg.reasoning_content);
+      if (typeof c0.text === 'string' && stripControlTags(c0.text)) return stripControlTags(c0.text);
+    }
+    if (j.message && typeof j.message.content === 'string') return stripControlTags(j.message.content);
+    if (Array.isArray(j.content)) {
+      var anth = j.content.map(function (b) { return (b && b.text) ? b.text : ''; }).join('');
+      if (anth) return stripControlTags(anth);
+    }
+    if (j.candidates && j.candidates[0] && j.candidates[0].content && Array.isArray(j.candidates[0].content.parts)) {
+      var gem = j.candidates[0].content.parts.map(function (pt) { return pt && pt.text || ''; }).join('');
+      if (gem) return stripControlTags(gem);
+    }
+    return '';
+  }
+
+  function isReasoningModelId(model) {
+    return /(?:^|\/|[-_])(o1|o3|o4-mini|gpt-5|deepseek-r1|qwq)/i.test(String(model || ''));
   }
 
   var toastTimer = null;
@@ -444,30 +493,43 @@
       var reqHeaders = { 'Content-Type': 'application/json' };
       var ownerKey = getOwnerSessionKeyBridge();
       if (ownerKey) reqHeaders['Authorization'] = 'Bearer ' + ownerKey;
-      return fetch(url, {
-        method: 'POST',
-        headers: reqHeaders,
-        signal: ctrl ? ctrl.signal : undefined,
-        body: JSON.stringify({
-          model: model,
-          messages: [
-            { role: 'system', content: (opts.system || getPersona().prompt) + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge()) },
-            { role: 'user', content: userContent }
-          ],
-          temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.75,
-          max_tokens: opts.maxTokens || 320,
-          stream: false
-        })
-      }).then(function (r) {
-        if (tid) clearTimeout(tid);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }, function (e) {
-        if (tid) clearTimeout(tid);
-        throw e;
-      }).then(function (j) {
-        var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
-        txt = stripControlTags(txt);
+      var curP = getPersona();
+      var curKey = curP && (curP.key || curP.id || 'mascot');
+      var moodAddon = (curKey === 'guide' || curKey === 'mascot') ? ('\n' + readGuideMood().cue) : '';
+      var sysText = (opts.system || curP.prompt) + moodAddon + (opts.noOwnerAddon ? '' : getOwnerCopilotAddonBridge());
+      var isReas = isReasoningModelId(model);
+      var reqUrl = /\/(?:chat\/completions|api\/chat)$/.test(api.baseUrl) ? api.baseUrl : url;
+      function makePayload(compatFallback) {
+        var msgs = compatFallback
+          ? [{ role: 'user', content: typeof userContent === 'string' ? (sysText + '\n\n' + userContent) : userContent }]
+          : [{ role: 'system', content: sysText }, { role: 'user', content: userContent }];
+        var body = { model: model, messages: msgs, stream: false };
+        if (isReas || compatFallback) {
+          body.max_completion_tokens = opts.maxTokens || 320;
+        } else {
+          body.temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.75;
+          body.max_tokens = opts.maxTokens || 320;
+        }
+        return JSON.stringify(body);
+      }
+      function doFetch(compatFallback) {
+        return fetch(reqUrl, {
+          method: 'POST',
+          headers: reqHeaders,
+          signal: ctrl ? ctrl.signal : undefined,
+          body: makePayload(compatFallback)
+        }).then(function (r) {
+          if (!r.ok && r.status === 400 && !compatFallback) return doFetch(true);
+          if (tid) clearTimeout(tid);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }, function (e) {
+          if (tid) clearTimeout(tid);
+          throw e;
+        });
+      }
+      return doFetch(false).then(function (j) {
+        var txt = extractModelText(j);
         if (!txt) throw new Error('模型返回为空');
         return {
           ok: true,
@@ -646,9 +708,72 @@
         ' · ' + resLabel;
     }
 
+    // V30.73: 演武场防重复洗牌袋（按槽位记忆最近用过的模板，连续多局/连点绝不重样）
+    var _commentBag = {};
+    function pickFresh(slotKey, list) {
+      if (!Array.isArray(list) || !list.length) return '';
+      if (list.length === 1) return list[0];
+      var bag = _commentBag[slotKey];
+      if (!Array.isArray(bag) || !bag.length) {
+        bag = [];
+        for (var i = 0; i < list.length; i++) bag.push(i);
+        // Fisher-Yates 洗牌
+        for (var j = bag.length - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var tmp = bag[j]; bag[j] = bag[k]; bag[k] = tmp;
+        }
+        // 防止新一轮首位与上一轮末位撞车
+        var lastIdx = _commentBag[slotKey + '_last'];
+        if (typeof lastIdx === 'number' && bag[0] === lastIdx && bag.length > 1) {
+          var swapWith = 1 + Math.floor(Math.random() * (bag.length - 1));
+          var t2 = bag[0]; bag[0] = bag[swapWith]; bag[swapWith] = t2;
+        }
+      }
+      var picked = bag.shift();
+      _commentBag[slotKey] = bag;
+      _commentBag[slotKey + '_last'] = picked;
+      return list[picked];
+    }
+
+    var PERSONA_QUIPS = {
+      guide: [
+        '🎀 向导娘悄悄记小本本：这局素材够我剪三条鬼畜了。',
+        '🎀 向导娘端来冰可乐：打完记得去抽卡大厅顺手领今天的好运哦~',
+        '🎀 向导娘擦汗：机房空调已经开到 16 度了，你们俩悠着点打！',
+        '🎀 向导娘举牌：本场由「zezeze 零算力白嫖演武场」全程赞助播出。',
+        '🎀 向导娘偷笑：要不趁热打铁换个阵营再开一盘？'
+      ],
+      deepseek: [
+        '🐋 DeepSeek 娘推眼镜：算力成本不到对面零头，赢完还能顺手开源权重。',
+        '🐋 DeepSeek 娘摊手：推理链都还没热身呢，对面怎么先 429 限流了？',
+        '🐋 DeepSeek 娘补刀：这波性价比直接把硅谷机柜干沉默了。',
+        '🐋 DeepSeek 娘敲键盘：MIT 协议贴脸，复现脚本明天早上挂 GitHub。',
+        '🐋 DeepSeek 娘喝茶：参数量不代表一切，掀桌手速才是硬道理。'
+      ],
+      claude: [
+        '📜 Claude 娘扶额：从宪法安全红线来看，刚才那发暴击明显超标了。',
+        '📜 Claude 娘轻叹：You’re absolutely right，但输了就是输了，不接受申诉。',
+        '📜 Claude 娘合上笔记本：代码优雅度满分，只是对手的血条不太优雅。',
+        '📜 Claude 娘冷静点评：如果败方少写两句客套话，也许能多撑一回合。',
+        '📜 Claude 娘微笑：检测到高危输出波动，建议败方回炉对齐后再战。'
+      ],
+      gemini: [
+        '✨ Gemini 娘转笔：一百万上下文全看清了，这局伏笔从第 2 手就埋好了。',
+        '✨ Gemini 娘眨眼：别再叫我美国豆包了，这波多模态输出够不够硬？',
+        '✨ Gemini 娘调出回放：全频扫描完毕，败方破绽大得像没关的调试端口。',
+        '✨ Gemini 娘伸懒腰：长文本叠层就是爽，越拖到后面越是我的主场。',
+        '✨ Gemini 娘打响指：下局要不要试试 3v3 阵营羁绊？场面更炸裂！'
+      ]
+    };
+
     function buildMemeCommentary(m, p, mode) {
       if (!m) {
-        return p.icon + ' ' + p.fullName + '：演武场灯都亮半天了还没开打？赶紧拉两队 AI 娘上台互殴，让我看看今天到底是闭源大厂的算力卡先冒烟，还是开源大肥鱼先掀桌！';
+        return p.icon + ' ' + p.fullName + '：' + pickFresh('idle', [
+          '演武场灯都亮半天了还没开打？赶紧拉两队 AI 娘上台互殴，看看今天是闭源显卡先冒烟还是开源大肥鱼先掀桌！',
+          '赛场都扫干净了结果一个人都没上？点「开打」让我看看今天谁的血条先蒸发！',
+          '麦克风都试完音了，赶紧挑两组宿敌上台干一架，45 组专属互喷等着开麦呢！',
+          '别光盯着面板看啦，直接点「📅 今日焦点」或者「🐋 开源 vs 闭源」来一盘热热场！'
+        ]);
       }
       var mvp = m.mvpName || '全场主力';
       var side = m.winSide || '胜方';
@@ -657,34 +782,135 @@
       var styleTag = m.winStyle || '正面硬刚';
       var matchup = (m.teamA && m.teamB) ? ('🔵 ' + m.teamA + ' vs 🔴 ' + m.teamB) : '红蓝双方';
       var mvpMeme = (m.mvpId && FIGHTER_MEME_TAG[m.mvpId]) ? FIGHTER_MEME_TAG[m.mvpId] : '算力拉满的狠角色';
-      var maxHitLine = m.maxHit ? ('全场最离谱的一幕是「' + m.maxHit + '」，直接把对面机房散热风扇干到起飞；') : '';
-      var turnLine = m.turnEvent ? ('再加上「' + m.turnEvent + '」这波神转折，') : '';
-      var bondLine = m.bonds ? ('本局还触发了阵营羁绊【' + m.bonds + '】，') : '';
-      var keySk = m.keySkill ? ('那手【' + m.keySkill + '】') : '那套连招';
+      var maxHitFrag = m.maxHit ? ('「' + m.maxHit + '」') : '那波离谱高伤';
+      var turnFrag = m.turnEvent ? ('再加上「' + m.turnEvent + '」这波神转折，') : '';
+      var bondFrag = m.bonds ? ('本局还触发了【' + m.bonds + '】羁绊，') : '';
+      var skillName = m.keySkill ? ('【' + m.keySkill + '】') : '这套连招';
+      var dmgNum = m.mvpDmg || '爆炸';
 
       var l1 = '', l2 = '', l3 = '';
       if (mode === 'esports') {
-        l1 = '🎙️【决胜时刻】' + matchup + ' 在「' + mod + '」底下打了 ' + rounds + ' 手，硬生生打出一场「' + styleTag + '」！' + bondLine + side + ' 踩着对面冒烟的显卡拿下胜利！';
-        l2 = '💥【名场面回放】' + maxHitLine + turnLine + mvp + '（' + mvpMeme + '）靠着 ' + keySk + ' 轰出 ' + (m.mvpDmg || '爆炸') + ' 总输出，对面连投降键都没摸到就黑屏了！';
+        l1 = pickFresh('l1_esports', [
+          '🎙️【决胜时刻】' + matchup + ' 在「' + mod + '」下鏖战 ' + rounds + ' 手，硬生生打出「' + styleTag + '」！' + bondFrag + side + ' 踩着对面冒烟的显卡拿下胜利！',
+          '⚡【全场沸腾】' + rounds + ' 手高能对攻！' + matchup + ' 把「' + mod + '」直接打成电竞赛场，' + side + ' 一波干净利落的「' + styleTag + '」终结悬念！',
+          '🏆【高燃收官】谁能想到 ' + matchup + ' 会在第 ' + rounds + ' 手定生死？' + bondFrag + side + ' 顶住压力，把「' + styleTag + '」刻进了演武场历史！',
+          '🔥【解说破音】停不下来了！' + matchup + ' 在「' + mod + '」里全程拉满节奏，第 ' + rounds + ' 手 ' + side + ' 强势锁胜，全场弹幕直接刷屏！',
+          '🎬【名局诞生】' + matchup + ' 联手奉献 ' + rounds + ' 手「' + styleTag + '」名局！' + bondFrag + '最终 ' + side + ' 笑到最后，机房欢呼声震碎玻璃！',
+          '⚔️【决战之巅】针尖对麦芒的 ' + rounds + ' 手较量！' + side + ' 吃透「' + mod + '」红利，在关键回合打出致命压制，漂亮带走胜利！'
+        ]);
+        l2 = pickFresh('l2_esports', [
+          '💥【高光回放】' + maxHitFrag + ' 直接点燃全场！' + turnFrag + mvp + '（' + mvpMeme + '）靠 ' + skillName + ' 轰出 ' + dmgNum + ' 总输出，实至名归！',
+          '🎯【MVP 封神】' + mvp + ' 彻底接管比赛，狂揽 ' + dmgNum + ' 伤害！尤其是 ' + maxHitFrag + ' 接上 ' + skillName + '，对面连投降键都没摸到就黑屏了！',
+          '⚡【核心爆发】镜头给到 ' + mvp + '！' + turnFrag + '一记 ' + skillName + ' 打穿防线，单场 ' + dmgNum + ' 输出直接把悬念按死在地板上！',
+          '🌟【关键先生】全队节奏全看 ' + mvp + '（' + mvpMeme + '）！' + maxHitFrag + ' 瞬间撕开缺口，' + dmgNum + ' 总伤害带队一波平推！',
+          '🚀【伤害拉满】导播快切回放！' + mvp + ' 这手 ' + skillName + ' 简直教科书级收割，' + turnFrag + '全场 ' + dmgNum + ' 输出直接把对面送回泉水！',
+          '👑【绝对主宰】从开局压到终场，' + mvp + ' 用 ' + dmgNum + ' 伤害证明谁才是版本答案，' + maxHitFrag + ' 更是预定今日十佳镜头！'
+        ]);
       } else if (mode === 'pro') {
-        l1 = '📊【实战拆解】' + matchup + '（' + rounds + ' 手 · ' + styleTag + '），词条「' + mod + '」' + (m.bonds ? '叠加羁绊【' + m.bonds + '】' : '') + '直接左右了节奏。' + side + ' 靠穿甲/暴伤和机制技窗口完成收割。';
-        l2 = '🔍【关键数据】MVP ' + mvp + ' 打出 ' + (m.mvpDmg || '核心') + ' 输出。' + maxHitLine + turnLine + '败方没能处理好 ' + keySk + ' 的冷却爆发点，血线崩得太快。';
+        l1 = pickFresh('l1_pro', [
+          '📊【实战拆解】' + matchup + '（' + rounds + ' 手 · ' + styleTag + '），词条「' + mod + '」' + (m.bonds ? '叠加【' + m.bonds + '】' : '') + '主导了出手节奏，' + side + ' 在穿甲与爆发窗口上更胜一筹。',
+          '🧠【节奏复盘】本局 ' + rounds + ' 手分水岭非常清晰：' + side + ' 围绕「' + mod + '」做好了怒气控轴，' + bondFrag + '成功把对局拖入「' + styleTag + '」的舒适区。',
+          '📐【数值面板】从 ' + rounds + ' 手交锋看，' + matchup + ' 的核心差距在技能冷却衔接——' + side + ' 关键回合零空转，稳稳兑现了胜势。',
+          '📈【胜负手分析】' + matchup + ' 打满 ' + rounds + ' 手，' + bondFrag + side + ' 借助「' + mod + '」放大了暴伤与机制技收益，败方防御端明显吃紧。',
+          '🔬【战术笔记】这场「' + styleTag + '」很有样本价值：' + side + ' 在第 ' + Math.max(2, Math.floor(rounds * 0.6)) + ' 手前后完成血线反超，彻底锁死了翻盘空间。',
+          '🗂️【对局纪要】' + matchup + ' 共计 ' + rounds + ' 手，' + side + ' 在速度与能量循环上占优，把「' + mod + '」的词条红利吃满。'
+        ]);
+        l2 = pickFresh('l2_pro', [
+          '🔍【核心数据】MVP ' + mvp + ' 贡献 ' + dmgNum + ' 伤害；' + maxHitFrag + ' 叠加 ' + turnFrag + '成为胜负拐点，败方未能防住 ' + skillName + ' 的爆发窗口。',
+          '📌【关键回合】' + mvp + '（' + mvpMeme + '）打出全场最高 ' + dmgNum + ' 输出，' + skillName + ' 精准命中脆皮节点，直接打崩对面续航循环。',
+          '⚙️【机制拆解】' + turnFrag + mvp + ' 通过 ' + skillName + ' 制造了 ' + maxHitFrag + ' 的高额单发压制，累计 ' + dmgNum + ' 伤害锁定 MVP。',
+          '📉【失分复盘】败方最大失误是让 ' + mvp + ' 舒舒服服打出了 ' + dmgNum + ' 总输出，放任 ' + skillName + ' 连续触发导致护盾形同虚设。',
+          '🎯【效率榜首】' + mvp + ' 本局伤害转化率极高（' + dmgNum + '），' + maxHitFrag + ' 这一击直接打乱了对面的技能轴。',
+          '💡【下局建议】若想反制 ' + mvp + ' 这套 ' + skillName + ' 体系，建议优先堆闪避或带净化/反伤机制技，别给它叠满怒气的机会。'
+        ]);
       } else {
-        var openers = [
-          '🌶️【开麦就喷】好家伙，' + matchup + ' 在「' + mod + '」里互啄了 ' + rounds + ' 手，活生生演成了一出「' + styleTag + '」喜剧！' + side + ' 笑嘻嘻下班，对面连夜提了个 PR 申请重赛。',
-          '🔥【机房实况】' + matchup + ' 这局打完运维已经哭晕在机柜旁边了！' + rounds + ' 手「' + styleTag + '」，' + bondLine + '「' + mod + '」直接把两边数值干得火星四溅。'
-        ];
-        l1 = openers[rounds % openers.length];
-        l2 = '🎯【MVP 玩梗】' + mvp + ' 不愧是「' + mvpMeme + '」，狂打 ' + (m.mvpDmg || '离谱') + ' 伤害！' + maxHitLine + turnLine + '一记 ' + keySk + ' 打得对面怀疑自己是不是被量化成了 2-bit 智障模型。';
+        l1 = pickFresh('l1_meme', [
+          '🌶️【开麦就喷】好家伙，' + matchup + ' 在「' + mod + '」里互啄了 ' + rounds + ' 手，活生生演成「' + styleTag + '」喜剧！' + side + ' 笑嘻嘻下班，对面连夜提 PR 申请重赛。',
+          '🔥【机房实况】' + matchup + ' 这局打完运维已经哭晕在机柜旁！' + rounds + ' 手「' + styleTag + '」，' + bondFrag + '「' + mod + '」把两边显卡干得火星四溅。',
+          '🤡【今日乐子】谁把机房电源插反了？' + matchup + ' 顶着「' + mod + '」互扯头花 ' + rounds + ' 手，' + side + ' 赢完顺手给对面贴了张「待微调」封条。',
+          '🍿【前排吃瓜】' + rounds + ' 手打得比技术发布会还精彩！' + matchup + ' 硬是把「' + styleTag + '」演出了相声味，' + side + ' 喜提今日热搜第一。',
+          '🚨【散热预警】' + matchup + ' 刚在「' + mod + '」里干了 ' + rounds + ' 手，机房温度飙升 15 度！' + bondFrag + side + ' 拍拍灰尘扬长而去，留下败方原地重启。',
+          '📣【赛场快讯】号外号外！' + matchup + ' 经过 ' + rounds + ' 手「' + styleTag + '」，' + side + ' 正式接管今日话语权，对面公关团队正在紧急起草澄清公告。',
+          '⚡【离谱现场】本来以为是温和切磋，结果 ' + matchup + ' 在「' + mod + '」里互掀了 ' + rounds + ' 手桌子，最后 ' + side + ' 靠手速把对面干进了 429 冷却池。',
+          '🎭【大戏落幕】' + rounds + ' 手「' + styleTag + '」收官！' + bondFrag + side + ' 赢得毫无心理负担，对面已经开始怀疑是不是今晚 Wi-Fi 延迟背了锅。',
+          '💻【终端播报】' + matchup + ' 激战 ' + rounds + ' 手，退出码 0 归属 ' + side + '！至于败方？满屏红色报错，建议立刻 `git revert` 假装没打过。',
+          '🛸【星穹快评】' + matchup + ' 这 ' + rounds + ' 手打得天昏地暗，' + side + ' 踩着「' + mod + '」顺利登顶，败方连夜把训练日志设为仅自己可见。'
+        ]);
+        l2 = pickFresh('l2_meme', [
+          '🎯【MVP 玩梗】' + mvp + ' 不愧是「' + mvpMeme + '」，狂轰 ' + dmgNum + ' 伤害！' + maxHitFrag + ' 直接把对面风扇干到起飞，一记 ' + skillName + ' 打得对面怀疑自己被量化成了 2-bit。',
+          '💥【全场最狠】' + mvp + ' 今天是真没留手，' + dmgNum + ' 输出糊脸！' + turnFrag + '那记 ' + skillName + ' 砸下去，对面当场弹出「服务器繁忙，请稍后再试」。',
+          '🃏【名场面】全剧最离谱的就是 ' + maxHitFrag + '！' + mvp + '（' + mvpMeme + '）靠 ' + skillName + ' 刷出 ' + dmgNum + ' 总伤，对面血条掉得比免费额度还快。',
+          '⚡【数值怪现身】谁给 ' + mvp + ' 偷偷超频了？单场 ' + dmgNum + ' 伤害外加 ' + maxHitFrag + '，' + turnFrag + '败方连道歉模板都没来得及背完就退场了。',
+          '👑【打工皇帝】' + mvp + ' 一人扛起全队 KPI，狂砍 ' + dmgNum + ' 输出！' + skillName + ' 一出手，对面直接触发电子心理阴影，连夜申请调岗。',
+          '🧨【暴走实录】' + mvp + '（' + mvpMeme + '）这局简直开了物理外挂：' + maxHitFrag + ' 只是开胃菜，' + dmgNum + ' 总输出直接把对面干进休眠模式。',
+          '🪓【专业补刀】导播把 ' + mvp + ' 的 ' + skillName + ' 循环播放十遍！' + turnFrag + dmgNum + ' 伤害干脆利落，对面当场怀疑自己是不是忘了加载权重。',
+          '🌟【版本答案】别问今天谁最猛，问就是 ' + mvp + '！凭着 ' + skillName + ' 轰出 ' + dmgNum + ' 伤害，顺手把 ' + maxHitFrag + ' 挂上了演武场耻辱柱。'
+        ]);
       }
+
       if (m.outcome === 'win') {
-        l3 = '💰【顺带扎心】台下的你居然还真押中了，白嫖 +' + (m.payout || 0) + ' 张祈愿券——这手气不去抽卡大厅十连简直血亏！';
+        l3 = pickFresh('l3_win', [
+          '💰【顺带扎心】台下的你居然还真押中了，白嫖 +' + (m.payout || 0) + ' 张祈愿券——这手气不去抽卡大厅十连简直血亏！',
+          '🎉【欧皇认证】眼光够毒啊！稳稳落袋 +' + (m.payout || 0) + ' 张祈愿券，建议立刻去抽卡大厅趁热把 SP 抱回家！',
+          '💎【股神附体】这波押注直接赢麻，+' + (m.payout || 0) + ' 券到手！下局还押谁？弹幕里全在等你带单呢。',
+          '🍀【锦鲤本鲤】别人看热闹你赚钱，+' + (m.payout || 0) + ' 张祈愿券轻松入账，演武场财务总监已经开始盯上你了。',
+          '📈【精准抄底】+' + (m.payout || 0) + ' 券稳稳落袋！这预判能力，不去当 AI 圈电竞分析师都屈才了。',
+          '🥂【盆满钵满】押中就是爽！+' + (m.payout || 0) + ' 张祈愿券已打入账户，今天抽卡保底稳了！',
+          '🎯【预言家】被你拿捏得死死的，+' + (m.payout || 0) + ' 券喜提入库——下一把敢不敢加注冲一波高赔率？',
+          '🪙【躺赢时刻】动动手指就赚 +' + (m.payout || 0) + ' 券，连向导娘都想拜你为师学押注玄学了！'
+        ]);
       } else if (m.outcome === 'lose') {
-        l3 = '💸【顺带扎心】至于你那手精准毒奶，' + (m.stake || 0) + ' 张祈愿券已经化作电子青烟。真诚建议：下局你想押谁的时候反手点对面，胜率立刻起飞。';
+        l3 = pickFresh('l3_lose', [
+          '💸【顺带扎心】至于你那手精准毒奶，' + (m.stake || 0) + ' 张祈愿券已化作电子青烟。建议下局想押谁时反手点对面，胜率立刻起飞。',
+          '🪦【毒奶封神】' + (m.stake || 0) + ' 券当场蒸发！你押谁谁先倒，这因果律武器建议直接申请专利。',
+          '📉【慈善赌王】感谢你为演武场公益基金慷慨捐赠 ' + (m.stake || 0) + ' 张祈愿券，下局记得反向明灯发力！',
+          '🫠【血压警告】' + (m.stake || 0) + ' 张券打水漂咯——没关系，点「📅 今日焦点」蹭个 +0.3× 赔率把本翻回来！',
+          '🎭【反向指标】恭喜解锁「精准避开正确答案」成就，-' + (m.stake || 0) + ' 券就当买前排 VIP 门票看大戏了。',
+          '🌧️【天台风大】' + (m.stake || 0) + ' 券随风而去……要不先去全息图鉴看两张画平复下心情再来复仇？',
+          '🔔【理财提醒】本局痛失 ' + (m.stake || 0) + ' 券，历史再次证明：在 AI 演武场里，玄学永远比参数表靠谱。',
+          '🧊【冷静一下】-' + (m.stake || 0) + ' 券，别上头！换套阵营羁绊或者开个 3v3 换换手气再杀回来！'
+        ]);
       } else {
-        l3 = '👀【顺带扎心】当然最精的还是你，死守「纯观战」一毛不拔，零成本白嫖一场神仙互殴，瓜子壳磕了一地！';
+        l3 = pickFresh('l3_watch', [
+          '👀【顺带扎心】当然最精的还是你，死守「纯观战」一毛不拔，零成本白嫖一场神仙互殴，瓜子壳嗑了一地！',
+          '🍿【专业吃瓜】一券不掏，稳坐前排白看全套 45 组宿敌互喷——论零风险快乐，还得是你。',
+          '🕶️【理性旁观】全场打得显卡冒烟，只有你在台下淡定喝茶纯观战，完美避开了所有翻车风险。',
+          '🪑【VIP 吃瓜位】不押注就没法亏券，这波防御力比 GLM 的护甲还厚！不过下局真不打算小压 1 券试手气？',
+          '🎥【战地记者】纯观战零成本录完整场名场面，顺手还能把战报转成约战海报发群里挑事！',
+          '🍵【佛系观众】看别人掉血自己不掉券，主打一个心态平稳——要不点「🎲 随机宿敌」再白嫖一盘？',
+          '📸【白嫖大师】这局一分钱没花还点亮了宿敌图鉴，演武场财务看了直呼内行！',
+          '😏【稳如老狗】坚持纯观战不动摇，任凭赔率再诱人也骗不到你一张祈愿券，真·人间清醒。'
+        ]);
       }
-      return p.icon + ' ' + p.fullName + '（' + (STYLE_META[mode] ? STYLE_META[mode].label : '🔥 纯整活梗评') + '）：\n' + l1 + '\n' + l2 + '\n' + l3;
+
+      var GUIDE_MOOD_QUIPS = {
+        sweet: [
+          '💕 向导娘（心情超甜）：赢了就去抽卡大厅贴贴沾喜气吧，今天好运全给你留着～',
+          '💕 向导娘（心情超甜）：看你看得这么开心我也跟着开心，下局想看谁打我随时帮你排阵！',
+          '💕 向导娘（心情超甜）：嘿嘿，冰美式和热可可都没白喝，这局名场面我偷偷帮你记进星轨啦～',
+          '💕 向导娘（心情超甜）：和你一起看 AI 娘互殴真有趣，要不再来一盘双人宿敌德比呀？'
+        ],
+        normal: PERSONA_QUIPS.guide,
+        tsundere: [
+          '😒 向导娘（傲娇中）：哼，别以为我看完这局就会原谅你……想让我开心的话自己回首页摸摸头！',
+          '😒 向导娘（傲娇中）：也就还行吧，没我上场精彩——不过你既然爱看，我就勉强继续解说好了。',
+          '😒 向导娘（傲娇中）：切，光顾着看演武场热闹，都忘了首页还有个人心情掉到 35 以下了是吧？',
+          '😒 向导娘（傲娇中）：行行行，战报给你写好了！……顺便提醒一句，热可可比冷落我管用多了。'
+        ],
+        angry: [
+          '💢 向导娘（红温警告）：我心情都归零了还要我加班写战评？！赶紧回首页点我头像摸头顺毛，不然下局把你踢去 404！',
+          '💢 向导娘（红温警告）：哼！打得再热闹也哄不好我！现在立刻马上回首页递热可可道歉！',
+          '💢 向导娘（红温警告）：气鼓鼓地敲完最后一行字——再不哄我，下次演武场我直接亲自下场当隐藏 Boss 掀桌！'
+        ]
+      };
+      var pk = (p && (p.key || p.id)) || 'mascot';
+      var isGuide = (pk === 'guide' || pk === 'mascot');
+      var gm = isGuide ? readGuideMood() : null;
+      var quip = isGuide
+        ? pickFresh('quip_guide_' + gm.tier, GUIDE_MOOD_QUIPS[gm.tier] || PERSONA_QUIPS.guide)
+        : pickFresh('quip_' + pk, PERSONA_QUIPS[pk] || PERSONA_QUIPS.guide);
+      var moodTag = isGuide ? (' · 心情 ' + gm.mood + ' ' + gm.emoji) : '';
+      return p.icon + ' ' + p.fullName + '（' + (STYLE_META[mode] ? STYLE_META[mode].label : '🔥 纯整活梗评') + moodTag + '）：\n' + l1 + '\n' + l2 + '\n' + l3 + '\n' + quip;
     }
 
     function runCommentary() {
@@ -1683,6 +1909,8 @@
     appendMemory: appendMemory,
     openDiagnosticsModal: openDiagnosticsModal
   };
+
+  window.ZEZEZE_AI_COMPAT = { readGuideMood: readGuideMood, stripControlTags: stripControlTags, extractModelText: extractModelText, isReasoningModelId: isReasoningModelId };
 
   function bootAll() {
     mountNavDiagnosticsBtn();

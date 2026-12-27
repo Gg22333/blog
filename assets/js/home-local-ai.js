@@ -1109,8 +1109,9 @@
     }
     function stripThinkClient(text) {
       return String(text || '')
-        .replace(/<think>[\s\S]*?<\/think>/gi, '')
-        .replace(/<think>[\s\S]*$/gi, '')
+        .replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '')
+        .replace(/<(?:think|thought)>[\s\S]*$/gi, '')
+        .replace(/<\|thought\|>[\s\S]*?(?:<\|\/thought\|>|$)/gi, '')
         .replace(/\[\s*(?:MOOD|ACT|MEM|KB)\s*:[^\]\n]*\]/gi, '')
         .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?|K(?:B(?::[^\]]*)?)?)?$/i, '')
         .trim();
@@ -2363,26 +2364,45 @@
       var rawReply = '';
       var chunkCount = 0;
 
-      fetch(buildChatCompletionsUrl(apiCfg.baseUrl), {
-        method: 'POST',
-        headers: buildEndpointHeaders(),
-        signal: endpointAbortCtrl.signal,
-        body: JSON.stringify({
-          model: apiCfg.model || 'local-model',
-          messages: messages,
-          temperature: Number(effTemp.toFixed(2)),
-          top_p: cfg.topP,
-          frequency_penalty: 0.45,
-          presence_penalty: 0.35,
-          max_tokens: cfg.maxNewTokens,
-          stream: true
-        })
-      }).then(function (res) {
+      var epUrl = buildChatCompletionsUrl(apiCfg.baseUrl);
+      var epModel = apiCfg.model || 'local-model';
+      var isReasEp = /(?:^|\/|[-_])(o1|o3|o4-mini|gpt-5|deepseek-r1|qwq)/i.test(epModel);
+      function buildEpBody(minimal) {
+        var msgsOut = minimal
+          ? messages.map(function (m, idx) {
+              if (idx === 0 && m.role === 'system') return { role: 'user', content: '[设定] ' + m.content };
+              return m;
+            })
+          : messages;
+        var b = { model: epModel, messages: msgsOut, stream: !minimal };
+        if (isReasEp || minimal) {
+          b.max_completion_tokens = cfg.maxNewTokens;
+        } else {
+          b.temperature = Number(effTemp.toFixed(2));
+          b.top_p = cfg.topP;
+          b.frequency_penalty = 0.45;
+          b.presence_penalty = 0.35;
+          b.max_tokens = cfg.maxNewTokens;
+        }
+        return JSON.stringify(b);
+      }
+      function sendEp(minimal) {
+        return fetch(epUrl, {
+          method: 'POST',
+          headers: buildEndpointHeaders(),
+          signal: endpointAbortCtrl.signal,
+          body: buildEpBody(minimal)
+        }).then(function (res) {
+          if (!res.ok && res.status === 400 && !minimal) return sendEp(true);
+          return res;
+        });
+      }
+      sendEp(false).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (res.statusText || ''));
         var ct = (res.headers.get('content-type') || '').toLowerCase();
         if (!res.body || ct.indexOf('application/json') !== -1) {
           return res.json().then(function (data) {
-            var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+            var txt = (window.ZEZEZE_AI_COMPAT && window.ZEZEZE_AI_COMPAT.extractModelText(data)) || (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || (data && data.message && data.message.content);
             rawReply = String(txt || '');
             chunkCount = Math.max(1, Math.round(rawReply.length / 2));
           });
@@ -2398,12 +2418,13 @@
             buf = lines.pop() || '';
             for (var i = 0; i < lines.length; i++) {
               var line = lines[i].trim();
-              if (!line || line.indexOf('data:') !== 0) continue;
-              var payload = line.slice(5).trim();
+              if (!line) continue;
+              var payload = line.indexOf('data:') === 0 ? line.slice(5).trim() : (line[0] === '{' ? line : '');
+              if (!payload) continue;
               if (payload === '[DONE]') continue;
               try {
                 var obj = JSON.parse(payload);
-                var delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta && obj.choices[0].delta.content;
+                var delta = (obj && obj.choices && obj.choices[0] && obj.choices[0].delta && obj.choices[0].delta.content) || (obj && obj.message && obj.message.content);
                 if (typeof delta === 'string' && delta) {
                   chunkCount += 1;
                   rawReply += delta;

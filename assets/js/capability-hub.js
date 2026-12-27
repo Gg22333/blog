@@ -13,6 +13,7 @@
     'zezeze_arena_stats_v1',
     'zezeze_blog_nudge_v1',
     'zezeze_sfx_muted_v1',
+    'zezeze_mascot_v22',
     'zezeze_guide_mood_v1',
     'zezeze_gallery_fog_v1',
     'zezeze_gallery_pins_v1',
@@ -571,7 +572,7 @@
   function exportFullArchive() {
     var payload = {
       schema: 'zezeze-archive-v1',
-      version: '30.72',
+      version: '30.74',
       exportedAt: new Date().toISOString(),
       data: {}
     };
@@ -668,7 +669,7 @@
   }
 
   /* -------------------------------------------------------------------
-     13. V30.72: 本机免密高精接口（严格限定 localhost / 127.0.0.1）
+     13. V30.74: 本机免密高精接口（严格限定 localhost / 127.0.0.1）
   ------------------------------------------------------------------- */
   var LOCAL_EP_KEY = 'zezeze_local_endpoints_v1';
   var LOCALHOST_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?(\/|$)/i;
@@ -701,7 +702,7 @@
   }
 
   /* -------------------------------------------------------------------
-     14. V30.72: PNG tEXt 写入器（含标准 CRC32）+ 演武场约战海报 + 矢量通行证
+     14. V30.74: PNG tEXt 写入器（含标准 CRC32）+ 演武场约战海报 + 矢量通行证
   ------------------------------------------------------------------- */
   var _crcTable = null;
   function crc32(bytes) {
@@ -805,7 +806,7 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200">' +
         '<defs><linearGradient id="vpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
         '<rect width="420" height="200" rx="20" fill="url(#vpG)" stroke="#38bdf8" stroke-width="2.5"/>' +
-        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.72</text>' +
+        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.74</text>' +
         '<text x="26" y="68" fill="' + fg + '" font-size="22" font-weight="800" font-family="system-ui">星穹基地访客矢量通行证</text>' +
         '<text x="26" y="92" fill="' + sub + '" font-size="12" font-family="system-ui">zezeze.bbroot.com · 纯端侧无损矢量导出</text>' +
         '<rect x="26" y="114" width="114" height="60" rx="12" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>' +
@@ -868,7 +869,7 @@
   }
 
   /* -------------------------------------------------------------------
-     15. V30.72: 博客 Mermaid 流程图 + KaTeX 公式按需懒加载渲染
+     15. V30.74: 博客 Mermaid 流程图 + KaTeX 公式按需懒加载渲染
   ------------------------------------------------------------------- */
   function enhanceRichContent(rootEl) {
     rootEl = rootEl || document.body;
@@ -907,7 +908,7 @@
 
 
   global.ZEZEZE_CAP = {
-    version: '30.72',
+    version: '30.74',
     guardForSmallModel: guardForSmallModel,
     sanitizeSVG: sanitizeSVG,
     parsePngMetadata: parsePngMetadata,
