@@ -294,7 +294,91 @@
     return _tessPromise;
   }
 
+  function blobToResizedDataUrl(fileOrBlob, maxDim) {
+    maxDim = maxDim || 1280;
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(fileOrBlob);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var w = img.naturalWidth || img.width || 1;
+        var h = img.naturalHeight || img.height || 1;
+        var scale = Math.min(1, maxDim / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        resolve(c.toDataURL('image/jpeg', 0.88));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        var fr = new FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = reject;
+        fr.readAsDataURL(fileOrBlob);
+      };
+      img.src = url;
+    });
+  }
+
+  function runCustomVisionOCR(fileOrBlob, ep, onProgress) {
+    if (onProgress) onProgress(25, '正在压缩图片并发送至自定义视觉模型…');
+    return blobToResizedDataUrl(fileOrBlob, 1280).then(function (dataUrl) {
+      if (onProgress) onProgress(55, '正在调用 ' + (ep.visionModel || '自定义视觉模型') + ' 识图…');
+      var promptText = ep.visionPrompt || '请精准提取图片中的全部文字，并简明概括画面关键信息（不要编造，保留清晰排版）。';
+      var isOllamaNative = /\/api\/chat\/?$/i.test(ep.visionUrl);
+      var b64Only = String(dataUrl).replace(/^data:[^;]+;base64,/, '');
+      var bodyObj = isOllamaNative
+        ? {
+            model: ep.visionModel || 'qwen2.5vl:7b',
+            stream: false,
+            messages: [{ role: 'user', content: promptText, images: [b64Only] }]
+          }
+        : {
+            model: ep.visionModel || 'qwen2.5vl:7b',
+            max_tokens: 800,
+            messages: [{
+              role: 'user',
+              content: [
+                { type: 'text', text: promptText },
+                { type: 'image_url', image_url: { url: dataUrl } }
+              ]
+            }]
+          };
+      var headers = { 'Content-Type': 'application/json' };
+      if (ep.visionKey) headers['Authorization'] = 'Bearer ' + ep.visionKey;
+      return fetch(ep.visionUrl, { method: 'POST', headers: headers, body: JSON.stringify(bodyObj) })
+        .then(function (r) {
+          if (!r.ok) throw new Error('视觉接口返回 HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          var txt = '';
+          if (global.ZEZEZE_AI_COMPAT && global.ZEZEZE_AI_COMPAT.extractModelText) {
+            txt = global.ZEZEZE_AI_COMPAT.extractModelText(j);
+          } else if (j && j.choices && j.choices[0] && j.choices[0].message) {
+            txt = String(j.choices[0].message.content || '');
+          } else if (j && j.message && j.message.content) {
+            txt = String(j.message.content || '');
+          }
+          txt = String(txt || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<thought>[\s\S]*?<\/thought>/gi, '').trim();
+          if (onProgress) onProgress(100, '自定义视觉模型识别完成');
+          return {
+            raw: txt,
+            safeText: guardForSmallModel(txt, 600),
+            confidence: 100,
+            source: '自定义视觉模型 · ' + (ep.visionModel || 'Vision')
+          };
+        });
+    });
+  }
+
   function ocrImage(fileOrBlob, onProgress) {
+    var ep = getLocalEndpoints();
+    if (ep.visionUrl) {
+      return runCustomVisionOCR(fileOrBlob, ep, onProgress);
+    }
     return loadTesseract().then(function (T) {
       return T.recognize(fileOrBlob, 'chi_sim+eng', {
         logger: function (m) {
@@ -308,7 +392,8 @@
       return {
         raw: raw,
         safeText: guardForSmallModel(raw, 420),
-        confidence: (res && res.data && typeof res.data.confidence === 'number') ? Math.round(res.data.confidence) : 0
+        confidence: (res && res.data && typeof res.data.confidence === 'number') ? Math.round(res.data.confidence) : 0,
+        source: '浏览器内置 Tesseract OCR'
       };
     });
   }
@@ -317,6 +402,8 @@
      5. 浏览器原生 Web Speech 语音识别 (ASR)
   ------------------------------------------------------------------- */
   var _activeRec = null;
+  var _activeMediaRec = null;
+  var _activeStream = null;
   function getSpeechCtor() {
     return global.SpeechRecognition || global.webkitSpeechRecognition || null;
   }
@@ -325,9 +412,72 @@
       try { _activeRec.stop(); } catch (e) {}
       _activeRec = null;
     }
+    if (_activeMediaRec && _activeMediaRec.state !== 'inactive') {
+      try { _activeMediaRec.stop(); } catch (e) {}
+    }
+  }
+  function startCustomWhisperASR(ep, opts) {
+    if (_activeMediaRec && _activeMediaRec.state !== 'inactive') {
+      try { _activeMediaRec.stop(); } catch (e) {}
+      return false;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      if (opts.onError) opts.onError('当前浏览器不支持麦克风录音，请使用 Chrome / Edge');
+      return false;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      _activeStream = stream;
+      var chunks = [];
+      var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+      var mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      _activeMediaRec = mr;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mr.onstop = function () {
+        _activeMediaRec = null;
+        try { if (_activeStream) _activeStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        _activeStream = null;
+        var blob = new Blob(chunks, { type: mime || 'audio/webm' });
+        if (!blob.size) { if (opts.onEnd) opts.onEnd(''); return; }
+        if (opts.onResult) opts.onResult('⏳ 正在用 ' + (ep.whisperModel || '自定义 ASR') + ' 转写语音…', false);
+        var fd = new FormData();
+        fd.append('file', blob, 'speech.webm');
+        if (ep.whisperModel) fd.append('model', ep.whisperModel);
+        if (ep.whisperLang) fd.append('language', ep.whisperLang);
+        var headers = {};
+        if (ep.whisperKey) headers['Authorization'] = 'Bearer ' + ep.whisperKey;
+        fetch(ep.whisperUrl, { method: 'POST', headers: headers, body: fd })
+          .then(function (r) {
+            if (!r.ok) throw new Error('ASR 接口返回 HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (rawTxt) {
+            var text = rawTxt;
+            try {
+              var j = JSON.parse(rawTxt);
+              text = j.text || j.transcript || (j.result && j.result.text) || rawTxt;
+            } catch (e) {}
+            text = String(text || '').trim();
+            if (opts.onResult) opts.onResult(text, true);
+            if (opts.onEnd) opts.onEnd(text);
+          })
+          .catch(function (err) {
+            if (opts.onError) opts.onError('自定义 ASR 调用失败：' + (err && err.message || err));
+            if (opts.onEnd) opts.onEnd('');
+          });
+      };
+      mr.start();
+      if (opts.onStart) opts.onStart('custom');
+    }).catch(function (err) {
+      if (opts.onError) opts.onError('无法启动麦克风：' + (err && err.message || err));
+    });
+    return true;
   }
   function startSpeech(opts) {
     opts = opts || {};
+    var ep = getLocalEndpoints();
+    if (ep.whisperUrl) {
+      return startCustomWhisperASR(ep, opts);
+    }
     var Ctor = getSpeechCtor();
     if (!Ctor) {
       if (opts.onError) opts.onError('当前浏览器不支持 Web Speech 语音识别（建议使用 Chrome / Edge）');
@@ -572,7 +722,7 @@
   function exportFullArchive() {
     var payload = {
       schema: 'zezeze-archive-v1',
-      version: '30.79',
+      version: '30.80',
       exportedAt: new Date().toISOString(),
       data: {}
     };
@@ -669,40 +819,141 @@
   }
 
   /* -------------------------------------------------------------------
-     13. V30.79: 本机免密高精接口（严格限定 localhost / 127.0.0.1）
+     13. V30.80: 本机免密高精接口（严格限定 localhost / 127.0.0.1）
   ------------------------------------------------------------------- */
   var LOCAL_EP_KEY = 'zezeze_local_endpoints_v1';
   var LOCALHOST_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?(\/|$)/i;
+  var PRIVATE_LAN_RE = /^https?:\/\/(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0)/i;
 
   function isLocalhostUrl(u) {
     if (!u) return true;
     return LOCALHOST_RE.test(String(u).trim());
   }
+  function isAllowedEndpointUrl(u) {
+    if (!u) return true;
+    var s = String(u).trim();
+    if (LOCALHOST_RE.test(s)) return true;
+    if (PRIVATE_LAN_RE.test(s)) return false;
+    return /^https:\/\/[a-z0-9.-]+(:\d{1,5})?(\/|$)/i.test(s);
+  }
   function getLocalEndpoints() {
     try {
       var raw = JSON.parse(localStorage.getItem(LOCAL_EP_KEY) || '{}');
       return {
-        whisperUrl: isLocalhostUrl(raw.whisperUrl) ? (raw.whisperUrl || '') : '',
-        visionUrl: isLocalhostUrl(raw.visionUrl) ? (raw.visionUrl || '') : ''
+        whisperUrl: isAllowedEndpointUrl(raw.whisperUrl) ? (raw.whisperUrl || '') : '',
+        whisperModel: String(raw.whisperModel || '').trim(),
+        whisperKey: String(raw.whisperKey || '').trim(),
+        whisperLang: String(raw.whisperLang || 'zh').trim() || 'zh',
+        visionUrl: isAllowedEndpointUrl(raw.visionUrl) ? (raw.visionUrl || '') : '',
+        visionModel: String(raw.visionModel || '').trim(),
+        visionKey: String(raw.visionKey || '').trim(),
+        visionPrompt: String(raw.visionPrompt || '').trim()
       };
     } catch (e) {
-      return { whisperUrl: '', visionUrl: '' };
+      return { whisperUrl: '', whisperModel: '', whisperKey: '', whisperLang: 'zh', visionUrl: '', visionModel: '', visionKey: '', visionPrompt: '' };
     }
   }
   function setLocalEndpoints(cfg) {
     cfg = cfg || {};
     var w = String(cfg.whisperUrl || '').trim();
     var v = String(cfg.visionUrl || '').trim();
-    if (w && !isLocalhostUrl(w)) return { ok: false, error: '安全拦截：本机 Whisper 接口仅允许 localhost / 127.0.0.1' };
-    if (v && !isLocalhostUrl(v)) return { ok: false, error: '安全拦截：本机视觉模型接口仅允许 localhost / 127.0.0.1' };
+    if (w && !isAllowedEndpointUrl(w)) return { ok: false, error: '安全拦截：ASR 接口仅允许 localhost / 127.0.0.1 或公网 HTTPS 地址（禁止内网 SSRF）' };
+    if (v && !isAllowedEndpointUrl(v)) return { ok: false, error: '安全拦截：OCR 视觉接口仅允许 localhost / 127.0.0.1 或公网 HTTPS 地址（禁止内网 SSRF）' };
+    var next = {
+      whisperUrl: w,
+      whisperModel: String(cfg.whisperModel || '').trim(),
+      whisperKey: String(cfg.whisperKey || '').trim(),
+      whisperLang: String(cfg.whisperLang || 'zh').trim() || 'zh',
+      visionUrl: v,
+      visionModel: String(cfg.visionModel || '').trim(),
+      visionKey: String(cfg.visionKey || '').trim(),
+      visionPrompt: String(cfg.visionPrompt || '').trim()
+    };
     try {
-      localStorage.setItem(LOCAL_EP_KEY, JSON.stringify({ whisperUrl: w, visionUrl: v }));
+      localStorage.setItem(LOCAL_EP_KEY, JSON.stringify(next));
     } catch (e) {}
-    return { ok: true, whisperUrl: w, visionUrl: v };
+    return Object.assign({ ok: true }, next);
+  }
+
+  function openEndpointModal() {
+    var old = document.getElementById('ze-cap-ep-modal');
+    if (old) old.remove();
+    var ep = getLocalEndpoints();
+    var wrap = document.createElement('div');
+    wrap.id = 'ze-cap-ep-modal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML =
+      '<div style="width:min(560px,96vw);max-height:90vh;overflow:auto;background:#0f172a;color:#f1f5f9;border:1px solid rgba(148,163,184,.32);border-radius:16px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6);font-family:system-ui,-apple-system,sans-serif;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+          '<strong style="font-size:16px;">⚙️ 自定义 ASR 语音 &amp; OCR 视觉模型</strong>' +
+          '<button type="button" id="ze-ep-close" style="background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;border-radius:8px;padding:4px 10px;cursor:pointer;">✕ 关闭</button>' +
+        '</div>' +
+        '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;line-height:1.55;">留空则使用浏览器内置 Web Speech / Tesseract；填入本机（Ollama / LM Studio / whisper.cpp / faster-whisper）或公网 HTTPS OpenAI 兼容接口后，首页与演武场的「🎙️ 语音」「🔍 OCR/识图」会立即切到你的高精模型。API Key 仅保存在本机浏览器，绝不导出进存档。</p>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">' +
+          '<button type="button" data-ep-preset="ollama" style="font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.14);color:#bae6fd;cursor:pointer;">🦙 Ollama 视觉 (qwen2.5vl:7b)</button>' +
+          '<button type="button" data-ep-preset="lmstudio" style="font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(168,85,247,.4);background:rgba(168,85,247,.14);color:#e9d5ff;cursor:pointer;">🖥️ LM Studio 本机</button>' +
+          '<button type="button" data-ep-preset="whisper" style="font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.14);color:#bbf7d0;cursor:pointer;">🎙️ 本机 Whisper (8000)</button>' +
+          '<button type="button" data-ep-preset="clear" style="font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:rgba(148,163,184,.1);color:#cbd5e1;cursor:pointer;">♻️ 恢复浏览器内置</button>' +
+        '</div>' +
+        '<div style="border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px;margin-bottom:12px;background:rgba(15,23,42,.55);">' +
+          '<div style="font-size:13px;font-weight:700;color:#7dd3fc;margin-bottom:8px;">🎙️ 自定义 ASR 语音识别（OpenAI /v1/audio/transcriptions 或 whisper.cpp）</div>' +
+          '<input id="ze-ep-wurl" placeholder="接口 URL，如 http://localhost:8000/v1/audio/transcriptions 或 https://api.siliconflow.cn/v1/audio/transcriptions" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;margin-bottom:6px;">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+            '<input id="ze-ep-wmodel" placeholder="模型名，如 whisper-large-v3-turbo / SenseVoiceSmall" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;">' +
+            '<input id="ze-ep-wkey" type="password" placeholder="可选 API Key（本机免密留空）" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;">' +
+          '</div>' +
+        '</div>' +
+        '<div style="border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px;margin-bottom:12px;background:rgba(15,23,42,.55);">' +
+          '<div style="font-size:13px;font-weight:700;color:#c4b5fd;margin-bottom:8px;">🔍 自定义 OCR / 视觉识图模型（OpenAI /v1/chat/completions 或 Ollama /api/chat）</div>' +
+          '<input id="ze-ep-vurl" placeholder="接口 URL，如 http://localhost:11434/v1/chat/completions 或 https://.../v1/chat/completions" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;margin-bottom:6px;">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">' +
+            '<input id="ze-ep-vmodel" placeholder="视觉模型名，如 qwen2.5vl:7b / minicpm-v / gpt-4o-mini" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;">' +
+            '<input id="ze-ep-vkey" type="password" placeholder="可选 API Key（本机免密留空）" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;">' +
+          '</div>' +
+          '<input id="ze-ep-vprompt" placeholder="可选自定义识图提示词（留空默认精准提取全部文字与画面要点）" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#f8fafc;font-size:12px;">' +
+        '</div>' +
+        '<div id="ze-ep-msg" style="font-size:12px;color:#94a3b8;min-height:18px;margin-bottom:10px;"></div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+          '<button type="button" id="ze-ep-save" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(168,85,247,.6);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">💾 保存并立即生效</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var wUrl = wrap.querySelector('#ze-ep-wurl');
+    var wMod = wrap.querySelector('#ze-ep-wmodel');
+    var wKey = wrap.querySelector('#ze-ep-wkey');
+    var vUrl = wrap.querySelector('#ze-ep-vurl');
+    var vMod = wrap.querySelector('#ze-ep-vmodel');
+    var vKey = wrap.querySelector('#ze-ep-vkey');
+    var vPmt = wrap.querySelector('#ze-ep-vprompt');
+    var msgEl = wrap.querySelector('#ze-ep-msg');
+    wUrl.value = ep.whisperUrl || ''; wMod.value = ep.whisperModel || ''; wKey.value = ep.whisperKey || '';
+    vUrl.value = ep.visionUrl || ''; vMod.value = ep.visionModel || ''; vKey.value = ep.visionKey || ''; vPmt.value = ep.visionPrompt || '';
+
+    wrap.querySelector('#ze-ep-close').onclick = function () { wrap.remove(); };
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.remove(); });
+    wrap.querySelectorAll('[data-ep-preset]').forEach(function (btn) {
+      btn.onclick = function () {
+        var k = btn.getAttribute('data-ep-preset');
+        if (k === 'ollama') { vUrl.value = 'http://localhost:11434/v1/chat/completions'; vMod.value = 'qwen2.5vl:7b'; vKey.value = ''; msgEl.textContent = '已填入 Ollama 本机视觉预设，点「保存」生效（需先 ollama pull qwen2.5vl:7b）'; }
+        else if (k === 'lmstudio') { vUrl.value = 'http://localhost:1234/v1/chat/completions'; vMod.value = 'qwen2.5-vl-7b-instruct'; vKey.value = ''; msgEl.textContent = '已填入 LM Studio 本机视觉预设，点「保存」生效'; }
+        else if (k === 'whisper') { wUrl.value = 'http://localhost:8000/v1/audio/transcriptions'; wMod.value = 'whisper-large-v3-turbo'; wKey.value = ''; msgEl.textContent = '已填入本机 Whisper/faster-whisper 预设，点「保存」生效'; }
+        else if (k === 'clear') { wUrl.value = ''; wMod.value = ''; wKey.value = ''; vUrl.value = ''; vMod.value = ''; vKey.value = ''; vPmt.value = ''; msgEl.textContent = '已清空，点「保存」将恢复浏览器内置 Web Speech / Tesseract'; }
+      };
+    });
+    wrap.querySelector('#ze-ep-save').onclick = function () {
+      var res = setLocalEndpoints({
+        whisperUrl: wUrl.value, whisperModel: wMod.value, whisperKey: wKey.value,
+        visionUrl: vUrl.value, visionModel: vMod.value, visionKey: vKey.value, visionPrompt: vPmt.value
+      });
+      if (!res.ok) { msgEl.style.color = '#fca5a5'; msgEl.textContent = '❌ ' + res.error; return; }
+      msgEl.style.color = '#86efac';
+      msgEl.textContent = '✅ 已保存！ASR：' + (res.whisperUrl ? (res.whisperModel || '自定义接口') : '浏览器内置') + ' ｜ OCR：' + (res.visionUrl ? (res.visionModel || '自定义视觉模型') : '浏览器内置');
+      sfx('toast');
+    };
   }
 
   /* -------------------------------------------------------------------
-     14. V30.79: PNG tEXt 写入器（含标准 CRC32）+ 演武场约战海报 + 矢量通行证
+     14. V30.80: PNG tEXt 写入器（含标准 CRC32）+ 演武场约战海报 + 矢量通行证
   ------------------------------------------------------------------- */
   var _crcTable = null;
   function crc32(bytes) {
@@ -806,7 +1057,7 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200">' +
         '<defs><linearGradient id="vpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
         '<rect width="420" height="200" rx="20" fill="url(#vpG)" stroke="#38bdf8" stroke-width="2.5"/>' +
-        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.79</text>' +
+        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.80</text>' +
         '<text x="26" y="68" fill="' + fg + '" font-size="22" font-weight="800" font-family="system-ui">星穹基地访客矢量通行证</text>' +
         '<text x="26" y="92" fill="' + sub + '" font-size="12" font-family="system-ui">zezeze.bbroot.com · 纯端侧无损矢量导出</text>' +
         '<rect x="26" y="114" width="114" height="60" rx="12" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>' +
@@ -869,7 +1120,7 @@
   }
 
   /* -------------------------------------------------------------------
-     15. V30.79: 博客 Mermaid 流程图 + KaTeX 公式按需懒加载渲染
+     15. V30.80: 博客 Mermaid 流程图 + KaTeX 公式按需懒加载渲染
   ------------------------------------------------------------------- */
   function enhanceRichContent(rootEl) {
     rootEl = rootEl || document.body;
@@ -908,7 +1159,7 @@
 
 
   global.ZEZEZE_CAP = {
-    version: '30.79',
+    version: '30.80',
     guardForSmallModel: guardForSmallModel,
     sanitizeSVG: sanitizeSVG,
     parsePngMetadata: parsePngMetadata,
@@ -929,8 +1180,10 @@
 
     getHealthStatus: getHealthStatus,
     isLocalhostUrl: isLocalhostUrl,
+    isAllowedEndpointUrl: isAllowedEndpointUrl,
     getLocalEndpoints: getLocalEndpoints,
     setLocalEndpoints: setLocalEndpoints,
+    openEndpointModal: openEndpointModal,
     embedPngTextChunk: embedPngTextChunk,
     buildChallengePosterSVG: buildChallengePosterSVG,
     buildVisitorPassSVG: buildVisitorPassSVG,
