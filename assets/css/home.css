@@ -5104,14 +5104,17 @@ html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); col
   min-width: 0;
 }
 .ze-now-badge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: .74rem;
+  padding: 2px 12px 2px 2px;
+  border-radius: 0;
+  font-size: .78rem;
   font-weight: 700;
-  background: rgba(245,158,11,.18);
-  border: 1px solid rgba(251,191,36,.40);
+  letter-spacing: .02em;
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(148,163,184,.26);
   color: #fde68a;
   white-space: nowrap;
+  user-select: none;
 }
 .ze-now-items {
   display: flex;
@@ -5119,13 +5122,50 @@ html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); col
   gap: 8px;
   flex-wrap: wrap;
   font-size: .8rem;
-  color: rgba(226,232,240,.90);
+  color: rgba(226,232,240,.92);
 }
 .ze-now-chip {
-  padding: 3px 9px;
-  border-radius: 8px;
-  background: rgba(15,23,42,.52);
-  border: 1px solid rgba(148,163,184,.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: rgba(15,23,42,.56);
+  border: 1px solid rgba(148,163,184,.24);
+  color: rgba(226,232,240,.94);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.ze-now-chip:hover {
+  transform: translateY(-1px);
+  background: rgba(30,41,59,.88);
+  border-color: rgba(192,132,252,.58);
+  box-shadow: 0 4px 14px rgba(139,92,246,.22);
+  color: #ffffff;
+}
+.ze-now-arrow {
+  font-size: .74rem;
+  opacity: .58;
+  transition: transform .16s ease, opacity .16s ease;
+}
+.ze-now-chip:hover .ze-now-arrow {
+  opacity: 1;
+  transform: translate(2px, -1px);
+}
+#mascot-mood-pill, #mascot-aff-pill {
+  cursor: pointer;
+  transition: border-color .16s ease, transform .14s ease, filter .16s ease;
+}
+#mascot-mood-pill:hover, #mascot-aff-pill:hover {
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+.wing-tag {
+  border: none !important;
+  background: rgba(148,163,184,.08) !important;
+  border-radius: 5px !important;
+  user-select: none;
 }
 .ze-pass-btn {
   padding: 7px 14px;

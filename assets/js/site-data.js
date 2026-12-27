@@ -1,12 +1,12 @@
 /* ==========================================================================
-   zezeze · 夜航祈愿画廊 V30.74 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
+   zezeze · 夜航祈愿画廊 V30.75 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
    --------------------------------------------------------------------------
    二次开发说明：
    - 新增/修改画作、调整稀有度 (SP/SSR/SR/R)、切换或新增卡池、修改保底与概率、
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '30.74';
+window.ZEZEZE_VERSION = '30.75';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -362,9 +362,9 @@ window.ZEZEZE_DATA = {
   ]
 ,
   nowStatus: [
-    { icon: '🎬', text: '2D 蜡笔小短片打磨中 (80%)' },
-    { icon: '⚔️', text: 'AI 演武场 45 组双人宿敌互喷已全量上线' },
-    { icon: '🎨', text: 'ComfyUI 新一组夜航画作节点实验中' }
+    { icon: '🎬', text: '2D 蜡笔小短片打磨中 (80%)', href: 'works.html#cap-frame', tip: '前往工坊查看 2D 逐帧检视器与短片企划' },
+    { icon: '⚔️', text: 'AI 演武场 45 组双人宿敌互喷已全量上线', href: 'arena.html', tip: '进入 AI 娘演武场围观 45 组宿敌互喷' },
+    { icon: '🎨', text: 'ComfyUI 新一组夜航画作节点实验中', href: 'posts/comfyui-gallery.html', tip: '前往全息集换图鉴赏画与 PNG 节点读卡' }
   ],
   posts: [
   {

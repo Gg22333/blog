@@ -1724,7 +1724,7 @@
           '<input type="file" id="v30-poster-file" accept="image/png,image/*" hidden>' +
         '</div>' +
         '<div class="v15-toolbar-group">' +
-          '<span class="v15-btn" id="v15-arena-bal" style="pointer-events:none;opacity:.92">🎟️ 余额：' + (window.ZEZEZE_ECONOMY ? window.ZEZEZE_ECONOMY.getTickets() : 0) + '</span>' +
+          '<a class="v15-btn" id="v15-arena-bal" href="games.html" title="点击前往小游戏中心赚取更多祈愿券" style="text-decoration:none;">🎟️ 余额：' + (window.ZEZEZE_ECONOMY ? window.ZEZEZE_ECONOMY.getTickets() : 0) + ' ↗</a>' +
           '<button type="button" class="v15-btn' + (!arenaState.bet ? ' active' : '') + '" data-bet="">👀 纯观战</button>' +
           '<button type="button" class="v15-btn' + (arenaState.bet === 'a' ? ' active' : '') + '" data-bet="a">🔵 押蓝方</button>' +
           '<button type="button" class="v15-btn' + (arenaState.bet === 'b' ? ' active' : '') + '" data-bet="b">🔴 押红方</button>' +

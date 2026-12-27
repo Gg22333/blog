@@ -1824,10 +1824,59 @@
         { icon: '⚔️', text: '演武场 45 组双人宿敌互喷已上线' }
       ];
       nowWrap.innerHTML = list.map(function (it) {
-        return '<span class="ze-now-chip">' + esc(it.icon || '✦') + ' ' + esc(it.text || '') + '</span>';
+        var href = it.href || 'works.html';
+        var tip = it.tip || ('前往查看：' + (it.text || ''));
+        return '<a class="ze-now-chip" href="' + esc(href) + '" title="' + esc(tip) + '">' +
+          '<span>' + esc(it.icon || '✦') + ' ' + esc(it.text || '') + '</span>' +
+          '<span class="ze-now-arrow" aria-hidden="true">↗</span></a>';
       }).join('');
     }
     
+    var ownerPill = document.getElementById('home-owner-status');
+    if (ownerPill) {
+      ownerPill.setAttribute('role', 'button');
+      ownerPill.setAttribute('tabindex', '0');
+      ownerPill.title = '点击查看站长最近在折腾的项目进度';
+      ownerPill.style.cursor = 'pointer';
+      var goNow = function () {
+        var ns = document.getElementById('ze-now-strip');
+        if (ns && ns.scrollIntoView) ns.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      ownerPill.addEventListener('click', goNow);
+      ownerPill.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goNow(); } });
+    }
+    var moodPillBtn = document.getElementById('mascot-mood-pill');
+    if (moodPillBtn) {
+      moodPillBtn.setAttribute('role', 'button');
+      moodPillBtn.setAttribute('tabindex', '0');
+      moodPillBtn.title = '点击查看向导娘当前心情值与 4 档语气联动说明';
+      var showMoodInfo = function () {
+        var m = 60;
+        try { var st = JSON.parse(localStorage.getItem('zezeze_mascot_v22') || '{}'); if (typeof st.mood === 'number') m = st.mood; } catch (e) {}
+        var tier = m <= 0 ? '气鼓鼓红温 (≤0 💢)' : (m < 35 ? '傲娇嫌弃 (<35 😒)' : (m >= 75 ? '甜妹贴贴 (≥75 💕)' : '元气向导 (35-74 😊)'));
+        var msg = '当前心情 ' + m + '/100 · ' + tier + ' — 首页对话与演武场解说会按心情自动切换语气（摸头/聊天可升温）';
+        if (window.ZEZEZE_TOAST) window.ZEZEZE_TOAST(msg);
+        else if (typeof showToast === 'function') showToast(msg);
+        else {
+          var t = document.createElement('div');
+          t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.95);color:#f8fafc;border:1px solid rgba(192,132,252,.5);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-width:90vw;';
+          t.textContent = msg;
+          document.body.appendChild(t);
+          setTimeout(function () { t.remove(); }, 3400);
+        }
+      };
+      moodPillBtn.addEventListener('click', showMoodInfo);
+      moodPillBtn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showMoodInfo(); } });
+    }
+    var affPillBtn = document.getElementById('mascot-aff-pill');
+    if (affPillBtn) {
+      affPillBtn.setAttribute('role', 'button');
+      affPillBtn.setAttribute('tabindex', '0');
+      affPillBtn.title = '点击查看好感等级与攻略成就';
+      var openAch = function () { var ab = document.getElementById('mascot-ach-btn'); if (ab) ab.click(); };
+      affPillBtn.addEventListener('click', openAch);
+      affPillBtn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAch(); } });
+    }
     var passSvgBtn = document.getElementById('ze-pass-svg-btn');
     if (passSvgBtn) {
       passSvgBtn.addEventListener('click', function () {
@@ -1836,7 +1885,7 @@
         var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'zezeze-visitor-pass-v30.72.svg';
+        a.download = 'zezeze-visitor-pass-v' + (window.ZEZEZE_VERSION || '30.75') + '.svg';
         a.click();
         window.ZEZEZE_CAP.sfx('toast');
       });

@@ -649,7 +649,7 @@
       '<div class="ze-ai-head">' +
         '<div class="ze-ai-title-wrap">' +
           '<h3 class="ze-ai-title">🎙️ AI 演武场 · 赛后解说与整活战评</h3>' +
-          '<span class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '" id="ze-arena-ai-badge">' + escHtml(st.label) + '</span>' +
+          '<button type="button" class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '" id="ze-arena-ai-badge" style="cursor:pointer" title="点击打开全站 AI 引擎配置与体检" onclick="window.ZEZEZE_AI_BRIDGE&&window.ZEZEZE_AI_BRIDGE.openDiagnosticsModal()">' + escHtml(st.label) + ' ⚙</button>' +
         '</div>' +
         '<div class="ze-ai-personas">' + renderPersonaButtonsHtml() + '</div>' +
       '</div>' +
@@ -1055,8 +1055,8 @@
           '<div class="ze-ai-head">' +
             '<div class="ze-ai-title-wrap">' +
               '<h3 class="ze-ai-title">📖 AI 自由剧情工坊 · 自定义互动冒险</h3>' +
-              '<span class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '">' + escHtml(st.label) + '</span>' +
-              '<span class="ze-ai-badge" id="ze-reigns-turn">第 1 幕</span>' +
+              '<button type="button" class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '" style="cursor:pointer" title="点击打开全站 AI 引擎配置与体检" onclick="window.ZEZEZE_AI_BRIDGE&&window.ZEZEZE_AI_BRIDGE.openDiagnosticsModal()">' + escHtml(st.label) + ' ⚙</button>' +
+              '<span id="ze-reigns-turn" style="font-size:12px;font-weight:700;opacity:.82;padding:2px 6px;">第 1 幕</span>' +
             '</div>' +
             '<div class="ze-ai-personas">' + renderPersonaButtonsHtml() + '</div>' +
           '</div>' +
@@ -1622,7 +1622,7 @@
         '<div class="ze-ai-head">' +
           '<div class="ze-ai-title-wrap">' +
             '<h3 class="ze-ai-title">📖 AI 伴读速览 &amp; 四娘圆桌短评</h3>' +
-            '<span class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '">' + escHtml(st.label) + '</span>' +
+            '<button type="button" class="ze-ai-badge' + (st.mode === 'local' ? ' is-local' : '') + '" style="cursor:pointer" title="点击打开全站 AI 引擎配置与体检" onclick="window.ZEZEZE_AI_BRIDGE&&window.ZEZEZE_AI_BRIDGE.openDiagnosticsModal()">' + escHtml(st.label) + ' ⚙</button>' +
           '</div>' +
           '<div class="ze-ai-personas">' + renderPersonaButtonsHtml() + '</div>' +
         '</div>' +
