@@ -1,4 +1,4 @@
-# zezeze · 个人创作基地与互动画廊（V30.78）
+# zezeze · 个人创作基地与互动画廊（V30.79）
 
 零构建、纯静态 + 可选 Cloudflare Pages KV 云函数的个人创作展示站：以**独立 6 页轻量化架构**呈现向导娘主舞台、星穹抽卡大厅、全息集换图鉴、AI 电子斗蛐蛐演武场、随笔与留言专页、自研作品与端侧多模态创作工坊，并内置**双引擎本地真 AI、本机 TTS、端侧 SVG/OCR/ASR/PNG 读卡/Web Audio 音效/离线 WebP/逐帧精灵器、白名单安全档案迁移、管理员隔离区与双平台灾备部署**。
 
@@ -7,7 +7,7 @@
 
 ## 站点 6 页独立架构（统一顶栏与 `Ctrl+K` 动作中枢直达）
 
-| 导航入口 | 页面路径 | 核心功能（同步至 V30.78） |
+| 导航入口 | 页面路径 | 核心功能（同步至 V30.79） |
 | --- | --- | --- |
 | 🏠 首页 | `index.html` | 向导娘主舞台、单行可点击 3 胶囊、双引擎本地真 AI + 本机 TTS、输入框 `🎙️` 语音与 `🔍` 贴图 OCR/PNG 读卡/文本切片、`🛠️ 最近在折腾`、`🪪 通行证 PNG / ✦ SVG`、跨设备存档码与宽屏双翼 |
 | 🎴 抽卡大厅 | `gallery.html` | 免费星穹抽卡（3 卡池 / 10 抽保底 / 0 充值）、SVG 雕花卡背、火漆赠卡与动态放映厅 |
@@ -18,10 +18,10 @@
 
 ## 本地更新与双平台部署
 
-1. 将 `E:\Documents\zezeze\blog` 备份到唯一滚动目录 `E:\Documents\zezeze\_backup\latest-backup`，保留 `.git/`、`CNAME`（`zezeze.bbroot.com`）、`.nojekyll`、`.env`、`.dev.vars` 及管理员鉴权配置，再解压 `zezeze-site-v30.78-final.zip` 覆盖。
-2. 核验 `sw.js` 首行为 `const CACHE_NAME = 'zezeze-night-gallery-v30.78';` 且无任何模型权重文件混入。
+1. 将 `E:\Documents\zezeze\blog` 备份到唯一滚动目录 `E:\Documents\zezeze\_backup\latest-backup`，保留 `.git/`、`CNAME`（`zezeze.bbroot.com`）、`.nojekyll`、`.env`、`.dev.vars` 及管理员鉴权配置，再解压 `zezeze-site-v30.79-final.zip` 覆盖。
+2. 核验 `sw.js` 首行为 `const CACHE_NAME = 'zezeze-night-gallery-v30.79';` 且无任何模型权重文件混入。
 3. 同步推送双端：
    ```bash
-   git add -A && git commit -m "release: v30.78" && git push origin main
+   git add -A && git commit -m "release: v30.79" && git push origin main
    npx wrangler pages deploy . --project-name=zezeze-blog --branch=main
    ```

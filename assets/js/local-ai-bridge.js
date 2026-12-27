@@ -1003,23 +1003,71 @@
       });
     }
 
-    // 暴露轻量安全的「AI 续写 2 句番外后日谈」接口，严格限长防撑爆
+    function cleanPlainDrama(t) {
+      return String(t || '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/^#+\s*/gm, '')
+        .replace(/[`*]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isNonsenseEpilogue(t) {
+      if (!t || t.length < 22) return true;
+      // 检测 0.6B 常见的拆字胡言乱语（如“‘拉’字怎么没被‘赢’了”）
+      if (/[‘'“"][\u4e00-\u9fa5][’'”"]字/.test(t)) return true;
+      // 检测同一 4 字以上短语高频复读崩坏
+      if (/([\u4e00-\u9fa5]{4,})[\s\S]{0,18}\1/.test(t)) return true;
+      // 检测过半标点/乱码
+      var zh = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+      if (zh < 14) return true;
+      return false;
+    }
+
+    function buildLocalEpilogue(m) {
+      var winner = (m && m.mvpName) || '胜方 MVP';
+      var isBlueWin = m && String(m.winSide || '').indexOf('蓝') !== -1;
+      var loser = (m && (isBlueWin ? m.teamB : m.teamA)) || '败方';
+      var style = (m && m.winStyle) || '激战';
+      return pickFresh('arena_epilogue_fb', [
+        '赛后茶水间里，' + winner + ' 端着冰美式路过正在给显卡贴退烧贴的 ' + loser + '，顺手拍了拍它肩膀：“刚才那波' + style + '别往心里去，下次我让你先手两回合！”' + loser + ' 咬牙切齿：“闭嘴，我已经连夜在写 2.0 复仇补丁了！”',
+        winner + ' 刚在机房茶水间拧开汽水，就撞见蹲在散热口吹冷风的 ' + loser + '。“哟，' + style + '打完还没降温呢？”' + loser + ' 默默把续费账单往兜里一塞：“少得意，明天演武场词条刷新看谁笑到最后！”',
+        '机房茶水间的咖啡机刚响，' + winner + ' 就笑眯眯递给 ' + loser + ' 一杯热可可：“承让承让，刚才那场' + style + '打得我风扇都转冒烟了。”' + loser + ' 接过杯子小声嘀咕：“算你识相，下局我绝对不给你叠满怒气的机会。”',
+        '赛后散场，' + winner + ' 正哼着小曲数祈愿券，回头发现 ' + loser + ' 趴在白板前疯狂画战术复盘图。“至于这么认真吗？”' + loser + ' 头也不回：“刚才那局' + style + '纯属大意，下次保准让你尝尝我的满怒大招！”'
+      ]);
+    }
+
+    // 暴露轻量安全的「AI 续写番外后日谈」接口（防 0.6B 复读/拆字胡言乱语 + 自动清洗 Markdown 星号）
     window.ZEZEZE_ARENA_AI_EPILOGUE = function (m, cb) {
       if (!m || typeof cb !== 'function') return;
       var curSt = getEngineStatus();
       var isFull = curSt.mode === 'endpoint';
-      var prompt = '用2句搞笑轻小说腔写赛后番外（别写官腔）：' + (m.winSide || '胜方') + '的' + (m.mvpName || '冠军') + '刚在演武场以「' + (m.winStyle || '激战') + '」赢下比赛，赛后在机房茶水间偶遇败方发生了什么？';
+      var isBlueWin = String(m.winSide || '').indexOf('蓝') !== -1;
+      var winner = m.mvpName || (isBlueWin ? m.teamA : m.teamB) || '胜方';
+      var loser = (isBlueWin ? m.teamB : m.teamA) || '败方';
+      var prompt = '写2-3句中文搞笑赛后小剧场（60-110字，纯文本不要星号和标题，不要拆字玩谐音）：' +
+        winner + ' 刚在演武场以「' + (m.winStyle || '激战') + '」击败了 ' + loser +
+        '，赛后两人在机房茶水间偶遇，各自说了一句什么互怼的话？';
       ask({
-        system: '你是搞笑番外写手，只写2句生动画面，禁止说教和总结。',
+        system: '你是幽默的中文轻小说番外写手。只输出自然流畅的中文小剧场，严禁使用**星号、严禁重复同一句话、严禁无意义拆字。',
         prompt: prompt,
-        maxTokens: isFull ? 160 : 85,
-        temperature: 0.82,
+        maxTokens: isFull ? 220 : 160,
+        temperature: isFull ? 0.74 : 0.58,
         allowBrowserFallback: true
       }).then(function (res) {
-        if (res.ok && res.text && res.text.trim().length >= 16) cb(true, res.text.trim());
-        else cb(false, res.error || '本地 AI 未唤醒');
+        var cleaned = res && res.ok ? cleanPlainDrama(res.text) : '';
+        if (cleaned && !isNonsenseEpilogue(cleaned)) {
+          cb(true, cleaned);
+        } else {
+          cb(true, buildLocalEpilogue(m));
+        }
       });
     };
+    window.ZEZEZE_AI_COMPAT = Object.assign(window.ZEZEZE_AI_COMPAT || {}, {
+      cleanPlainDrama: cleanPlainDrama,
+      isNonsenseEpilogue: isNonsenseEpilogue
+    });
 
     updateMatchLine(readLastMatch());
     genBtn.addEventListener('click', function () { runCommentary({ isAuto: false }); });
