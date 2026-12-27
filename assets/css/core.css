@@ -7960,7 +7960,7 @@ html[data-theme="light"] .v19-pillar-accent .v19-pillar-cta { color: #b45309; }
   position: absolute;
   left: 0.75rem;
   right: 0.75rem;
-  top: 38%;
+  top: 10px;
   z-index: 25;
   display: flex;
   align-items: center;

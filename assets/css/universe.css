@@ -1341,6 +1341,8 @@ html[data-theme="light"] .v30-hot-tag { color: #be185d; }
 
 /* === V30.67 实时宿敌对喷字幕台、一键天团、宿敌图鉴与高能日志 === */
 .v30-banter-stage {
+  position: relative;
+  z-index: 30;
   margin: 10px 0 6px;
   padding: 10px 14px;
   border-radius: 12px;

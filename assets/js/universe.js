@@ -1763,7 +1763,6 @@
       })() +
       '<div class="v15-arena-wrap v19-arena-wrap">' +
         '<div class="v15-arena-stage v19-arena-stage" id="v19-arena-stage">' +
-          '<div class="v19-ult-banner" id="v19-ult-banner" aria-live="polite"></div>' +
           '<div class="v19-roster-tip">点击下方任意 AI 娘可查看<strong>六维面板、9 维实战属性、专属被动与 6 招技能（含战术技 + 机制反制技）</strong>，并自由指派进蓝方/红方：</div>' +
           '<div class="v15-roster-bar">' +
             AI_FIGHTERS.map(function (f) {
@@ -1773,7 +1772,8 @@
             }).join('') +
           '</div>' +
           '<div class="v19-turn-bar" id="v19-turn-bar"><span class="v19-tb-label">⚡ 行动顺序条：点击「开打」后实时显示出手先后与赛场随机词条</span></div>' +
-          '<div class="v15-arena-teams">' +
+          '<div class="v15-arena-teams" style="position:relative">' +
+            '<div class="v19-ult-banner" id="v19-ult-banner" aria-live="polite"></div>' +
             '<div class="v15-team-col" id="v15-team-a"><div class="v19-team-hdr blue">🔵 蓝方阵容</div>' + arenaState.teamA.map(function (id) { return fighterCard(id, 'a'); }).join('') + '</div>' +
             '<div class="v15-vs-badge">VS</div>' +
             '<div class="v15-team-col" id="v15-team-b"><div class="v19-team-hdr red">🔴 红方阵容</div>' + arenaState.teamB.map(function (id) { return fighterCard(id, 'b'); }).join('') + '</div>' +
