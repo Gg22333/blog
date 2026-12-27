@@ -913,8 +913,18 @@
       return p.icon + ' ' + p.fullName + '（' + (STYLE_META[mode] ? STYLE_META[mode].label : '🔥 纯整活梗评') + moodTag + '）：\n' + l1 + '\n' + l2 + '\n' + l3 + '\n' + quip;
     }
 
-    function runCommentary() {
-      var m = readLastMatch();
+    function isLowSpecForAuto(curSt) {
+      if (curSt && curSt.mode === 'endpoint') return false;
+      var hasGpu = !!(typeof navigator !== 'undefined' && navigator.gpu);
+      var lowMem = !!(typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4);
+      var lowCpu = !!(typeof navigator !== 'undefined' && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+      var isMobile = !!(typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
+      return !hasGpu || lowMem || lowCpu || isMobile;
+    }
+
+    function runCommentary(opts) {
+      var isAuto = !!(opts && opts.isAuto);
+      var m = (opts && opts.match) || readLastMatch();
       var p = getPersona();
       var sm = STYLE_META[styleMode] || STYLE_META.meme;
       updateMatchLine(m);
@@ -927,10 +937,17 @@
         return;
       }
 
+      var curSt = getEngineStatus();
+      // 低配 / 无 WebGPU / 移动端自动防卡顿守卫：完赛自动解说不偷偷唤醒 WASM 模型，改用对应风格毫秒级词库
+      if (isAuto && isLowSpecForAuto(curSt)) {
+        lastText = buildMemeCommentary(m, p, styleMode);
+        outEl.textContent = lastText + '\n\n（🛡️ 低配/无 WebGPU 防卡顿保护：完赛自动解说已采用毫秒级本地引擎；如需唤醒浏览器模型即兴重写，请手动点击「🎙️ 生成本局战评」）';
+        speakBtn.disabled = false;
+        return;
+      }
+
       genBtn.disabled = true;
       outEl.textContent = p.icon + ' ' + p.fullName + ' 正在切换「' + sm.label + '」看高光回放…';
-
-      var curSt = getEngineStatus();
       var isFullEndpoint = curSt.mode === 'endpoint';
       var factBits = [];
       if (m.maxHit) factBits.push(m.maxHit);
@@ -990,14 +1007,14 @@
     };
 
     updateMatchLine(readLastMatch());
-    genBtn.addEventListener('click', runCommentary);
+    genBtn.addEventListener('click', function () { runCommentary({ isAuto: false }); });
     speakBtn.addEventListener('click', function () { speak(lastText); });
 
     window.addEventListener('zezeze:arena-finished', function (ev) {
       var detail = ev && ev.detail ? ev.detail : readLastMatch();
       updateMatchLine(detail);
       if (autoChk && autoChk.checked) {
-        runCommentary();
+        runCommentary({ isAuto: true, match: detail });
       } else {
         outEl.textContent = '🏁 新战报已送达！点上方「🎙️ 生成本局战评」听 ' + getPersona().fullName + ' 锐评本场对决。';
       }
