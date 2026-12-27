@@ -6,11 +6,11 @@
   <title>自研作品 &amp; Devlog · zezeze 个人创作基地</title>
   <meta name="description" content="zezeze 自研作品、动画短片与独立游戏 Devlog 独立展厅，后续 Steam 商店页、实机 PV 与开发进度均首发于此。">
   <meta name="theme-color" content="#070b18">
-  <link rel="icon" href="assets/brand/favicon.ico?v=30.67" sizes="any">
-  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.67" sizes="256x256">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.67">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.67">
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.67">
+  <link rel="icon" href="assets/brand/favicon.ico?v=30.72" sizes="any">
+  <link rel="icon" type="image/png" href="assets/brand/favicon-256.png?v=30.72" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.72">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.72">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.72">
   <style>
     .works-page-hero { padding: 2rem 0 0.8rem; }
     .works-page-hero h1 { margin: 0.35rem 0 0.45rem; font-size: clamp(1.55rem, 3.2vw, 2.2rem); line-height: 1.2; }
@@ -25,13 +25,13 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.67">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.72">
 </head>
 <body>
   <header class="site-header ze-unified-header">
     <div class="wrap header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.67" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.72" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav ze-unified-nav" aria-label="主导航">
@@ -56,6 +56,8 @@
     <section class="home-sec" id="works-sec">
       <div class="wrap">
         <div class="works-grid" id="home-works-grid"></div>
+
+
       </div>
     </section>
     <section class="home-sec" id="works-compare-sec" style="padding-top:0">
@@ -93,6 +95,125 @@
       })();
     </script>
 
+
+    <!-- V30.72: 端侧多模态创作工坊（零服务器 / 安全沙盒 / 0.6B防撑爆） -->
+    <section class="ze-cap-studio" id="ze-cap-studio" aria-label="端侧多模态创作工坊" style="margin:36px 0 18px;">
+      <style>
+        .ze-cap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
+        @media (max-width:860px) { .ze-cap-grid { grid-template-columns:1fr; } }
+        .ze-cap-card { background:rgba(15,23,42,0.72); border:1px solid rgba(148,163,184,0.2); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+        [data-theme="light"] .ze-cap-card { background:rgba(255,255,255,0.9); border-color:rgba(15,23,42,0.12); }
+        .ze-cap-card h3 { margin:0; font-size:16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .ze-cap-tag { font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,0.14); color:#7dd3fc; border:1px solid rgba(56,189,248,0.3); font-weight:600; }
+        [data-theme="light"] .ze-cap-tag { color:#0369a1; }
+        .ze-cap-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        .ze-cap-btn { padding:6px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.28); background:rgba(30,41,59,0.72); color:#e2e8f0; font-size:12px; cursor:pointer; }
+        .ze-cap-btn:hover { border-color:#38bdf8; }
+        [data-theme="light"] .ze-cap-btn { background:#f1f5f9; color:#0f172a; }
+        .ze-cap-out { width:100%; min-height:84px; max-height:170px; overflow:auto; padding:10px; border-radius:10px; background:rgba(2,6,23,0.65); border:1px solid rgba(148,163,184,0.18); color:#cbd5e1; font-size:12px; font-family:ui-monospace,Consolas,monospace; white-space:pre-wrap; box-sizing:border-box; }
+        [data-theme="light"] .ze-cap-out { background:#f8fafc; color:#1e293b; }
+        .ze-svg-prev { min-height:126px; display:flex; align-items:center; justify-content:center; background:rgba(2,6,23,0.55); border:1px dashed rgba(56,189,248,0.35); border-radius:12px; padding:8px; overflow:hidden; }
+        .ze-svg-prev svg { max-width:100%; max-height:120px; height:auto; }
+        .ze-health-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; font-size:12px; }
+        .ze-health-item { padding:6px 8px; border-radius:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(148,163,184,0.16); display:flex; flex-direction:column; gap:2px; }
+        [data-theme="light"] .ze-health-item { background:#f8fafc; }
+      </style>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:11px;letter-spacing:.12em;color:#7dd3fc;font-weight:700;">LOCAL MULTIMODAL STUDIO · 零服务器纯端侧</div>
+          <h2 style="margin:4px 0 0;font-size:22px;">🛠️ 端侧多模态创作工坊</h2>
+        </div>
+        <span style="font-size:12px;color:#94a3b8;">全模块零仓库权重 · 白名单防 XSS · 0.6B 安全上下文守卫</span>
+      </div>
+      <div class="ze-cap-grid">
+        <!-- 1. ComfyUI PNG 读卡 + OCR + 文档切片 -->
+        <article class="ze-cap-card">
+          <h3><span>🧪 PNG 读卡器 &amp; 🔍 端侧 OCR</span><span class="ze-cap-tag">零依赖读卡</span></h3>
+          <p style="margin:0;font-size:12px;color:#94a3b8;">选入 ComfyUI/SD 成图秒解工作流参数；普通截图走懒加载 OCR 提字；.md/.txt 自动切片至 0.6B 安全字数。</p>
+          <div class="ze-cap-row">
+            <input type="file" id="ze-st-file" accept="image/*,.txt,.md,.log" hidden>
+            <button type="button" class="ze-cap-btn" id="ze-st-pick">📂 选择图片 / 文本</button>
+            <button type="button" class="ze-cap-btn" id="ze-st-ocr-run">🔍 强制跑 OCR</button>
+            <button type="button" class="ze-cap-btn" id="ze-st-copy">📋 复制精简结果</button>
+          </div>
+          <div class="ze-cap-out" id="ze-st-out">等待导入 PNG / 截图 / 文本文件…</div>
+        </article>
+
+        <!-- 2. AI SVG 安全沙盒工坊 -->
+        <article class="ze-cap-card">
+          <h3><span>🎨 SVG 安全消毒沙盒</span><span class="ze-cap-tag">防 XSS 白名单</span></h3>
+          <div class="ze-cap-row">
+            <button type="button" class="ze-cap-btn" data-svg-preset="badge">⭐ 星穹徽章</button>
+            <button type="button" class="ze-cap-btn" data-svg-preset="cyber">⚡ 赛博印章</button>
+            <input type="color" id="ze-svg-color" value="#38bdf8" title="快速替换主色" style="width:28px;height:26px;border:0;background:transparent;cursor:pointer;">
+            <button type="button" class="ze-cap-btn" id="ze-svg-dl">⬇️ 导出 SVG</button>
+          </div>
+          <div class="ze-svg-prev" id="ze-svg-prev"></div>
+          <textarea class="ze-cap-out" id="ze-svg-src" rows="3" aria-label="SVG 源码输入" placeholder="粘贴或编辑 SVG 源码（自动剥离 script/on*/javascript:）"></textarea>
+        </article>
+
+        <!-- 3. 离线 WebP 压图 -->
+        <article class="ze-cap-card">
+          <h3><span>⚡ 离线 WebP 压图工坊</span><span class="ze-cap-tag">纯本地 Canvas</span></h3>
+          <p style="margin:0;font-size:12px;color:#94a3b8;">图片不出本机，实时压缩为轻量 WebP 并计算省流比例。</p>
+          <div class="ze-cap-row">
+            <input type="file" id="ze-webp-file" accept="image/*" hidden>
+            <button type="button" class="ze-cap-btn" id="ze-webp-pick">🖼️ 选图压 WebP</button>
+            <label style="font-size:12px;color:#94a3b8;">质量 <input type="range" id="ze-webp-q" min="40" max="96" value="82" style="width:82px;vertical-align:middle;"> <span id="ze-webp-qv">82%</span></label>
+            <a class="ze-cap-btn" id="ze-webp-dl" hidden download="zezeze-compressed.webp" style="text-decoration:none;">⬇️ 下载 WebP</a>
+          </div>
+          <div class="ze-cap-out" id="ze-webp-out">选择一张 PNG/JPG 图片即可离线压制轻量 WebP。</div>
+        </article>
+
+        <!-- 4. 全站安全档案迁移 + 能力体检 -->
+        <article class="ze-cap-card">
+          <h3><span>💾 全站档案迁移 &amp; 🧭 能力体检</span><span class="ze-cap-tag">白名单保护</span></h3>
+          <div class="ze-cap-row">
+            <button type="button" class="ze-cap-btn" id="ze-arc-exp">📤 导出全站档案 (.json)</button>
+            <input type="file" id="ze-arc-file" accept="application/json,.json" hidden>
+            <button type="button" class="ze-cap-btn" id="ze-arc-imp">📥 导入恢复档案</button>
+          </div>
+          <div class="ze-health-list" id="ze-health-list"></div>
+          <div style="font-size:11px;color:#94a3b8;" id="ze-arc-msg">导入严格校验白名单字段，绝不触碰站长鉴权密钥。</div>
+        </article>
+
+        <!-- 5. 2D短片逐帧 & 独立游戏精灵表检视器 -->
+        <article class="ze-cap-card" id="ze-frame-card">
+          <h3><span>🎬 逐帧 / 精灵表检视器</span><span class="ze-cap-tag">2D 动画与游戏</span></h3>
+          <div class="ze-cap-row">
+            <input type="file" id="ze-frame-file" accept="video/*,image/*" hidden>
+            <button type="button" class="ze-cap-btn" id="ze-frame-pick">📂 导入短片或精灵图</button>
+            <button type="button" class="ze-cap-btn" id="ze-frame-prev">⏮ -1帧</button>
+            <button type="button" class="ze-cap-btn" id="ze-frame-play">▶/⏸</button>
+            <button type="button" class="ze-cap-btn" id="ze-frame-next">⏭ +1帧</button>
+            <button type="button" class="ze-cap-btn" id="ze-frame-snap">📸 截单帧</button>
+          </div>
+          <div class="ze-cap-row" style="font-size:12px;color:#94a3b8;">
+            <label>列 <input type="number" id="ze-sp-cols" value="4" min="1" max="16" style="width:42px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:2px 4px;"></label>
+            <label>行 <input type="number" id="ze-sp-rows" value="1" min="1" max="16" style="width:42px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:2px 4px;"></label>
+            <label>FPS <input type="number" id="ze-sp-fps" value="8" min="1" max="60" style="width:46px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:2px 4px;"></label>
+            <span id="ze-frame-info">支持 MP4/WebM 逐帧或 PNG 精灵表</span>
+          </div>
+          <div style="display:flex;justify-content:center;align-items:center;min-height:110px;background:rgba(2,6,23,0.55);border-radius:10px;border:1px solid rgba(148,163,184,0.18);overflow:hidden;">
+            <video id="ze-frame-vid" muted playsinline hidden style="max-width:100%;max-height:120px;"></video>
+            <canvas id="ze-frame-cvs" width="220" height="110" style="max-width:100%;max-height:120px;"></canvas>
+          </div>
+        </article>
+
+        <!-- 6. 本机高精接口配置（严格限定 localhost） -->
+        <article class="ze-cap-card" id="ze-local-ep-card">
+          <h3><span>🔌 本机高精接口（可选）</span><span class="ze-cap-tag">仅限 localhost</span></h3>
+          <p style="margin:0;font-size:12px;color:#94a3b8;">可选直连本机 Whisper ASR 与本机视觉模型（Ollama/LM Studio），严格禁止远程域名以防隐私外泄。</p>
+          <input type="url" id="ze-ep-whisper" placeholder="本机 Whisper，如 http://127.0.0.1:8080/v1/audio/transcriptions" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:9px;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.22);color:#e2e8f0;font-size:12px;">
+          <input type="url" id="ze-ep-vision" placeholder="本机视觉模型，如 http://127.0.0.1:11434/v1/chat/completions" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:9px;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.22);color:#e2e8f0;font-size:12px;">
+          <div class="ze-cap-row">
+            <button type="button" class="ze-cap-btn" id="ze-ep-save">💾 保存本机配置</button>
+            <span id="ze-ep-msg" style="font-size:11px;color:#94a3b8;">未配置（默认走浏览器原生与懒加载引擎）</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
   </main>
 
   <footer class="home-footer">
@@ -102,7 +223,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/site-data.js?v=30.67"></script>
+  <script src="assets/js/site-data.js?v=30.72"></script>
   <script>
     (function () {
       var tb = document.getElementById('theme-toggle');
@@ -149,7 +270,223 @@
       }).join('');
     })();
   </script>
-  <script src="assets/js/v28-studio.js?v=30.67" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.67"></script>
+  
+  <script src="assets/js/capability-hub.js?v=30.72"></script>
+  <script>
+    (function () {
+      var cap = window.ZEZEZE_CAP;
+      if (!cap) return;
+      // 1. PNG 读卡 + OCR + 文档切片
+      var stFile = document.getElementById('ze-st-file');
+      var stOut = document.getElementById('ze-st-out');
+      var lastFile = null;
+      document.getElementById('ze-st-pick')?.addEventListener('click', function () { stFile.click(); });
+      stFile?.addEventListener('change', function () {
+        var f = stFile.files && stFile.files[0];
+        if (!f) return;
+        lastFile = f;
+        if (f.type.indexOf('text/') === 0 || /\.(txt|md|log)$/i.test(f.name)) {
+          f.text().then(function (t) { stOut.textContent = cap.sliceTextForAI(t, '', 480); });
+          return;
+        }
+        f.arrayBuffer().then(function (buf) {
+          var meta = cap.parsePngMetadata(buf);
+          if (meta.isPng && meta.source !== 'none') {
+            stOut.textContent = '[' + meta.source + ' 元数据]\n' + meta.summary;
+          } else {
+            stOut.textContent = '未检测到 ComfyUI/SD PNG 元数据（可点「🔍 强制跑 OCR」提取图片文字）。';
+          }
+        });
+      });
+      document.getElementById('ze-st-ocr-run')?.addEventListener('click', function () {
+        if (!lastFile) { stOut.textContent = '请先选择一张图片。'; return; }
+        stOut.textContent = '正在懒加载 OCR 引擎并识字…';
+        cap.ocrImage(lastFile, function (pct) { stOut.textContent = 'OCR 识字进度：' + pct + '%'; })
+          .then(function (r) { stOut.textContent = r.safeText || '未识别到文字'; })
+          .catch(function (e) { stOut.textContent = 'OCR 失败：' + (e && e.message || e); });
+      });
+      document.getElementById('ze-st-copy')?.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(stOut.textContent || '').catch(function () {});
+        cap.sfx('toast');
+      });
+
+      // 2. SVG 安全沙盒
+      var PRESETS = {
+        badge: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect x="6" y="6" width="248" height="98" rx="18" fill="#0f172a" stroke="url(#g1)" stroke-width="3"/><circle cx="48" cy="55" r="22" fill="url(#g1)" opacity="0.22"/><text x="48" y="62" text-anchor="middle" fill="#38bdf8" font-size="22">✦</text><text x="86" y="50" fill="#f8fafc" font-size="16" font-weight="700" font-family="system-ui">ZEZEZE · CREATOR</text><text x="86" y="72" fill="#94a3b8" font-size="11" font-family="monospace">V30.72 VECTOR PASS</text></svg>',
+        cyber: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><polygon points="16,6 244,6 254,24 254,104 20,104 6,86 6,24" fill="#111827" stroke="#38bdf8" stroke-width="2.5"/><line x1="22" y1="78" x2="238" y2="78" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4"/><text x="130" y="48" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="800" font-family="monospace">45-PAIR ARENA</text><text x="130" y="68" text-anchor="middle" fill="#e2e8f0" font-size="11">SAFE SANDBOXED VECTOR</text></svg>'
+      };
+      var svgSrc = document.getElementById('ze-svg-src');
+      var svgPrev = document.getElementById('ze-svg-prev');
+      function renderSvgSafe() {
+        var clean = cap.sanitizeSVG(svgSrc.value);
+        svgPrev.innerHTML = clean;
+      }
+      if (svgSrc && svgPrev) {
+        svgSrc.value = PRESETS.badge;
+        renderSvgSafe();
+        svgSrc.addEventListener('input', renderSvgSafe);
+        document.querySelectorAll('[data-svg-preset]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            svgSrc.value = PRESETS[b.getAttribute('data-svg-preset')] || PRESETS.badge;
+            renderSvgSafe();
+          });
+        });
+        document.getElementById('ze-svg-color')?.addEventListener('input', function (ev) {
+          svgSrc.value = svgSrc.value.replace(/#38bdf8/gi, ev.target.value);
+          renderSvgSafe();
+        });
+        document.getElementById('ze-svg-dl')?.addEventListener('click', function () {
+          var clean = cap.sanitizeSVG(svgSrc.value);
+          var blob = new Blob([clean], { type: 'image/svg+xml;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'zezeze-vector.svg';
+          a.click();
+        });
+      }
+
+      // 3. 离线 WebP 压图
+      var webpFile = document.getElementById('ze-webp-file');
+      var webpQ = document.getElementById('ze-webp-q');
+      var webpQv = document.getElementById('ze-webp-qv');
+      var webpOut = document.getElementById('ze-webp-out');
+      var webpDl = document.getElementById('ze-webp-dl');
+      var curWebpFile = null;
+      function runWebp() {
+        if (!curWebpFile) return;
+        cap.compressImageToWebP(curWebpFile, Number(webpQ.value) / 100).then(function (res) {
+          var save = res.origBytes ? Math.round((1 - res.newBytes / res.origBytes) * 100) : 0;
+          webpOut.textContent = '尺寸 ' + res.width + '×' + res.height + '\n原始 ' + (res.origBytes / 1024).toFixed(1) + ' KB → WebP ' + (res.newBytes / 1024).toFixed(1) + ' KB（省流 ' + save + '%）';
+          webpDl.href = res.url;
+          webpDl.hidden = false;
+        }).catch(function (e) { webpOut.textContent = '压图失败：' + (e && e.message || e); });
+      }
+      document.getElementById('ze-webp-pick')?.addEventListener('click', function () { webpFile.click(); });
+      webpFile?.addEventListener('change', function () { if (webpFile.files && webpFile.files[0]) { curWebpFile = webpFile.files[0]; runWebp(); } });
+      webpQ?.addEventListener('input', function () { webpQv.textContent = webpQ.value + '%'; runWebp(); });
+
+
+      // 5. 逐帧/精灵表检视器
+      var frFile = document.getElementById('ze-frame-file');
+      var frVid = document.getElementById('ze-frame-vid');
+      var frCvs = document.getElementById('ze-frame-cvs');
+      var frInfo = document.getElementById('ze-frame-info');
+      var spCols = document.getElementById('ze-sp-cols');
+      var spRows = document.getElementById('ze-sp-rows');
+      var spFps = document.getElementById('ze-sp-fps');
+      var spImg = null, spIdx = 0, spTimer = null, frMode = 'none';
+      function drawSpriteFrame() {
+        if (!spImg || !frCvs) return;
+        var cols = Math.max(1, Number(spCols.value) || 4);
+        var rows = Math.max(1, Number(spRows.value) || 1);
+        var tot = cols * rows;
+        spIdx = ((spIdx % tot) + tot) % tot;
+        var fw = spImg.naturalWidth / cols;
+        var fh = spImg.naturalHeight / rows;
+        var c = spIdx % cols, r = Math.floor(spIdx / cols);
+        var ctx = frCvs.getContext('2d');
+        ctx.clearRect(0, 0, frCvs.width, frCvs.height);
+        ctx.drawImage(spImg, c * fw, r * fh, fw, fh, 0, 0, frCvs.width, frCvs.height);
+        frInfo.textContent = '精灵帧 ' + (spIdx + 1) + '/' + tot;
+      }
+      document.getElementById('ze-frame-pick')?.addEventListener('click', function () { frFile.click(); });
+      frFile?.addEventListener('change', function () {
+        var f = frFile.files && frFile.files[0];
+        if (!f) return;
+        clearInterval(spTimer); spTimer = null;
+        var url = URL.createObjectURL(f);
+        if (f.type.indexOf('video/') === 0) {
+          frMode = 'video';
+          frCvs.hidden = true; frVid.hidden = false;
+          frVid.src = url; frVid.playbackRate = 0.5;
+          frInfo.textContent = '视频模式（0.5× 慢放就绪）';
+        } else {
+          frMode = 'sprite';
+          frVid.hidden = true; frCvs.hidden = false;
+          spImg = new Image();
+          spImg.onload = function () { spIdx = 0; drawSpriteFrame(); };
+          spImg.src = url;
+        }
+      });
+      document.getElementById('ze-frame-prev')?.addEventListener('click', function () {
+        if (frMode === 'video') { frVid.pause(); frVid.currentTime = Math.max(0, frVid.currentTime - 1 / 24); }
+        else if (frMode === 'sprite') { spIdx--; drawSpriteFrame(); }
+      });
+      document.getElementById('ze-frame-next')?.addEventListener('click', function () {
+        if (frMode === 'video') { frVid.pause(); frVid.currentTime = Math.min(frVid.duration || 999, frVid.currentTime + 1 / 24); }
+        else if (frMode === 'sprite') { spIdx++; drawSpriteFrame(); }
+      });
+      document.getElementById('ze-frame-play')?.addEventListener('click', function () {
+        if (frMode === 'video') { if (frVid.paused) frVid.play(); else frVid.pause(); }
+        else if (frMode === 'sprite') {
+          if (spTimer) { clearInterval(spTimer); spTimer = null; }
+          else { spTimer = setInterval(function () { spIdx++; drawSpriteFrame(); }, Math.max(16, Math.round(1000 / (Number(spFps.value) || 8)))); }
+        }
+      });
+      document.getElementById('ze-frame-snap')?.addEventListener('click', function () {
+        var tmp = document.createElement('canvas');
+        if (frMode === 'video' && frVid.videoWidth) {
+          tmp.width = frVid.videoWidth; tmp.height = frVid.videoHeight;
+          tmp.getContext('2d').drawImage(frVid, 0, 0);
+        } else if (frMode === 'sprite') {
+          tmp.width = frCvs.width; tmp.height = frCvs.height;
+          tmp.getContext('2d').drawImage(frCvs, 0, 0);
+        } else return;
+        var a = document.createElement('a');
+        a.href = tmp.toDataURL('image/png');
+        a.download = 'zezeze-frame-snap.png';
+        a.click();
+      });
+
+      // 6. 本机高精接口配置（仅限 localhost）
+      var epW = document.getElementById('ze-ep-whisper');
+      var epV = document.getElementById('ze-ep-vision');
+      var epM = document.getElementById('ze-ep-msg');
+      if (epW && epV && cap.getLocalEndpoints) {
+        var curEp = cap.getLocalEndpoints();
+        epW.value = curEp.whisperUrl || '';
+        epV.value = curEp.visionUrl || '';
+        document.getElementById('ze-ep-save')?.addEventListener('click', function () {
+          var r = cap.setLocalEndpoints({ whisperUrl: epW.value, visionUrl: epV.value });
+          epM.textContent = r.ok ? '✅ 已保存本机免密接口（严格限定 localhost）' : ('⚠️ ' + r.error);
+          if (r.ok) cap.sfx('toast');
+        });
+      }
+
+      // 4. 全站档案迁移 + 能力体检
+      var hl = document.getElementById('ze-health-list');
+      if (hl) {
+        var st = cap.getHealthStatus();
+        hl.innerHTML = Object.keys(st).map(function (k) {
+          var it = st[k];
+          return '<div class="ze-health-item"><strong>' + it.label + '</strong><span style="color:' + (it.ok ? '#34d399' : '#fbbf24') + ';font-size:11px;">' + (it.ok ? '● ' : '○ ') + it.mode + '</span></div>';
+        }).join('');
+      }
+      var arcMsg = document.getElementById('ze-arc-msg');
+      document.getElementById('ze-arc-exp')?.addEventListener('click', function () {
+        var txt = cap.exportFullArchive();
+        var blob = new Blob([txt], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zezeze-archive-v30.72.json';
+        a.click();
+        arcMsg.textContent = '✅ 已导出全站白名单档案！';
+      });
+      var arcFile = document.getElementById('ze-arc-file');
+      document.getElementById('ze-arc-imp')?.addEventListener('click', function () { arcFile.click(); });
+      arcFile?.addEventListener('change', function () {
+        var f = arcFile.files && arcFile.files[0];
+        if (!f) return;
+        f.text().then(function (t) {
+          var r = cap.importFullArchive(t);
+          arcMsg.textContent = r.ok ? ('✅ 已恢复 ' + r.applied + ' 项档案（拦截 ' + r.blocked + ' 项非白名单字段）') : ('⚠️ ' + r.error);
+        });
+        arcFile.value = '';
+      });
+    })();
+  </script>
+
+  <script src="assets/js/v28-studio.js?v=30.72" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.72"></script>
 </body>
 </html>

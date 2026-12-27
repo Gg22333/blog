@@ -1288,6 +1288,7 @@
         });
         return '<div class="v30-codex-box">' +
           '<div class="v30-stats-sub">📖 宿敌图鉴收集册（双人互喷 <b>' + sp.length + '/' + totP + '</b> 组 · 特殊羁绊 <b>' + sb.length + '/' + totB + '</b> 组）</div>' +
+          (window.ZEZEZE_CAP && window.ZEZEZE_CAP.renderRivalryGraphSVG ? '<div class="ze-rivalry-svg-wrap">' + window.ZEZEZE_CAP.renderRivalryGraphSVG(AI_FIGHTERS, sp, sb) + '</div>' : '') +
           (chips.length ? ('<div class="v30-codex-chips">' + chips.join('') + '</div>') : '<div class="v30-stats-empty">开打任意组合即可点亮对应的双人德比与特殊团队羁绊图鉴～</div>') +
         '</div>';
       })()
@@ -1718,6 +1719,9 @@
           '<button type="button" class="v15-btn" data-apreset="random">🎲 随机宿敌</button>' +
           '<button type="button" class="v15-btn' + (arenaState.gauntlet.active ? ' active' : '') + '" id="v30-gauntlet-btn" title="选1位本命打穿5关，每胜1关三选一肉鸽强化！">🏆 5连擂台' + (arenaState.gauntlet.active ? (' (' + arenaState.gauntlet.stage + '/5)') : '') + '</button>' +
           '<button type="button" class="v15-btn" id="v30-challenge-btn" title="导出我方挑战码或导入好友阵容码隔空对打">⚔️ 挑战码</button>' +
+          '<button type="button" class="v15-btn" id="v30-poster-btn" title="生成含隐藏挑战码的约战海报 PNG">📱 约战海报</button>' +
+          '<button type="button" class="v15-btn" id="v30-poster-import" title="读取好友约战海报 PNG 直接迎战">📷 读海报</button>' +
+          '<input type="file" id="v30-poster-file" accept="image/png,image/*" hidden>' +
         '</div>' +
         '<div class="v15-toolbar-group">' +
           '<span class="v15-btn" id="v15-arena-bal" style="pointer-events:none;opacity:.92">🎟️ 余额：' + (window.ZEZEZE_ECONOMY ? window.ZEZEZE_ECONOMY.getTickets() : 0) + '</span>' +
@@ -1732,6 +1736,7 @@
           '<button type="button" class="v15-btn" id="v15-arena-speed">倍速：' + arenaState.speed + 'x</button>' +
           '<button type="button" class="v15-btn" id="v30-arena-pause" hidden>⏸ 暂停</button>' +
           '<button type="button" class="v15-btn" id="v30-arena-skip" hidden title="立刻瞬间结算本局">⚡ 瞬结</button>' +
+          '<button type="button" class="v15-btn" id="v30-sfx-btn" title="开关演武场 Web Audio 合成音效">' + (window.ZEZEZE_CAP && window.ZEZEZE_CAP.isSfxMuted() ? '🔇 静音' : '🔊 音效') + '</button>' +
           (function () { var od = getDynamicOdds(); var isDaily = !!arenaState.isDaily; var curOd = Number(((arenaState.bet === 'a' ? od.a : od.b) + (isDaily ? 0.3 : 0)).toFixed(1)); var estPay = Math.max(arenaState.stake + 1, Math.round(arenaState.stake * curOd)); return '<button type="button" class="v15-btn primary" id="v15-arena-start">' + (arenaState.bet ? ('🎲 压 ' + arenaState.stake + ' 券开打 (' + curOd + '× 赢返 ' + estPay + ')') : '⚔️ 开始观战') + '</button>'; })() +
         '</div>' +
       '</div>' +
@@ -1806,6 +1811,7 @@
             '<button type="button" class="v15-btn v30-dm-btn" data-dm="🎉 残血反杀名场面！">🎉 翻盘了</button>' +
             '<select id="v30-shout-mode" class="v30-shout-sel" aria-label="发言模式"><option value="dm">💬 弹幕</option><option value="a">🔵 替蓝放狠话</option><option value="b">🔴 替红放狠话</option></select>' +
             '<input type="text" class="v30-dm-input" id="v30-dm-input" maxlength="32" placeholder="发弹幕，或选替蓝/红放狠话…">' +
+            '<button type="button" class="v15-btn" id="v30-dm-mic" title="语音喊话放狠话">🎙️</button>' +
             '<button type="button" class="v15-btn" id="v30-dm-send">发射</button>' +
           '</div>' +
           '<div class="v30-gauntlet-box" id="v30-gauntlet-box" hidden></div>' +
@@ -1895,6 +1901,28 @@
       });
     });
     var dmSend = body.querySelector('#v30-dm-send');
+    var sfxBtn = body.querySelector('#v30-sfx-btn');
+    if (sfxBtn) {
+      sfxBtn.addEventListener('click', function () {
+        if (!window.ZEZEZE_CAP) return;
+        var muted = window.ZEZEZE_CAP.toggleSfxMute();
+        sfxBtn.textContent = muted ? '🔇 静音' : '🔊 音效';
+        if (!muted) window.ZEZEZE_CAP.sfx('click');
+      });
+    }
+    var dmMic = body.querySelector('#v30-dm-mic');
+    if (dmMic) {
+      dmMic.addEventListener('click', function () {
+        var cap = window.ZEZEZE_CAP;
+        if (!cap || !dmInp) return;
+        cap.startSpeech({
+          onStart: function () { dmMic.classList.add('is-rec'); dmInp.placeholder = '🎙️ 正在聆听你的现场喊话…'; },
+          onResult: function (txt) { if (txt) dmInp.value = txt.slice(0, 32); },
+          onEnd: function () { dmMic.classList.remove('is-rec'); dmInp.placeholder = '发弹幕，或选替蓝/红放狠话…'; },
+          onError: function (err) { dmMic.classList.remove('is-rec'); dmInp.placeholder = err; }
+        });
+      });
+    }
     var dmInp = body.querySelector('#v30-dm-input');
     if (dmSend && dmInp) {
       var doSendDm = function () {
@@ -2067,6 +2095,46 @@
       });
     }
     var chBtn = body.querySelector('#v30-challenge-btn');
+    var posterBtn = body.querySelector('#v30-poster-btn');
+    var posterImp = body.querySelector('#v30-poster-import');
+    var posterFile = body.querySelector('#v30-poster-file');
+    if (posterBtn) {
+      posterBtn.addEventListener('click', function () {
+        if (!window.ZEZEZE_CAP || !window.ZEZEZE_CAP.exportChallengePosterPNG) return;
+        var code = encodeArenaChallenge(arenaState.teamA, arenaState.mode);
+        var names = arenaState.teamA.map(function (id) { var f = getFighter(id); return f ? f.short : id; }).join(' + ');
+        window.ZEZEZE_CAP.exportChallengePosterPNG(code, '来接我一招 · ' + arenaState.mode.toUpperCase(), '蓝方阵容：' + names).then(function (blob) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'zezeze-arena-challenge.png';
+          a.click();
+          flashArenaBanner('📱 已导出约战海报 PNG（内嵌挑战码，发给好友拖入即可开打）！');
+          window.ZEZEZE_CAP.sfx('toast');
+        });
+      });
+    }
+    if (posterImp && posterFile) {
+      posterImp.addEventListener('click', function () { posterFile.click(); });
+      posterFile.addEventListener('change', function () {
+        var f = posterFile.files && posterFile.files[0];
+        posterFile.value = '';
+        if (!f || !window.ZEZEZE_CAP || !window.ZEZEZE_CAP.readChallengeFromImageFile) return;
+        window.ZEZEZE_CAP.readChallengeFromImageFile(f).then(function (res) {
+          if (!res || !res.ok) { flashArenaBanner('⚠️ ' + (res && res.error || '未能解析海报')); return; }
+          var dec = decodeArenaChallenge(res.code);
+          if (!dec) { flashArenaBanner('⚠️ 海报中的挑战码无效'); return; }
+          arenaState.mode = dec.mode;
+          arenaState.teamB = dec.team.slice();
+          var targetLen = dec.mode === '3v3' ? 3 : 1;
+          while (arenaState.teamA.length > targetLen) arenaState.teamA.pop();
+          var pool = AI_FIGHTERS.map(function (x) { return x.id; }).filter(function (id) { return arenaState.teamB.indexOf(id) === -1; });
+          while (arenaState.teamA.length < targetLen && pool.length) arenaState.teamA.push(pool.shift());
+          renderArenaUI();
+          flashArenaBanner('✅ 已从海报（' + res.source + '）加载好友红方阵容，点击开始开打！');
+          window.ZEZEZE_CAP.sfx('toast');
+        });
+      });
+    }
     if (chBtn) {
       chBtn.addEventListener('click', function () {
         if (arenaState.running) return;
@@ -2299,6 +2367,7 @@
       }
       spawnFloat(target, (opts.isCrit ? '⚡-' : '-') + dmg + (absorbed > 0 ? ' (盾挡' + absorbed + ')' : ''), opts.isCrit ? 'crit' : 'dmg');
       syncUnitUI(target, opts.isCrit ? 'crit-hit' : 'hit');
+      if (window.ZEZEZE_CAP && !opts.isCrit) window.ZEZEZE_CAP.sfx('hit');
       return dmg;
     }
 
@@ -3033,6 +3102,7 @@
           target.enr = Math.min(100, target.enr + 12);
           spawnFloat(target, '💨 闪避!', 'shield');
           syncUnitUI(target, 'dodge');
+          if (!(arenaState && arenaState.skipping) && window.ZEZEZE_CAP) window.ZEZEZE_CAP.sfx('dodge');
           var _sitD = window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL.dodge;
           if (_sitD && _sitD[target.id]) {
             updateBanterStage('💨 极限闪避嘲讽 · 第 ' + round + ' 手', (target.side === 'a' ? '🔵 ' : '🔴 ') + target.name.split(' ')[0], _sitD[target.id]);
@@ -3080,6 +3150,7 @@
         }
         if (anyCrit) {
           syncUnitUI(target, 'crit-hit');
+          if (!(arenaState && arenaState.skipping) && window.ZEZEZE_CAP) window.ZEZEZE_CAP.sfx('crit');
           var _sitC = window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL && window.ZEZEZE_ARENA_RIVALRIES.SITUATIONAL.crit;
           if (target.curHp > 0 && _sitC && _sitC[actor.id] && Math.random() < 0.65) {
             updateBanterStage('💥 暴击嘴炮 · 第 ' + round + ' 手', (actor.side === 'a' ? '🔵 ' : '🔴 ') + actor.name.split(' ')[0], _sitC[actor.id]);

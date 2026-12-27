@@ -15,15 +15,15 @@
   <meta name="twitter:title" content="全息作品图鉴 · zezeze">
   <meta name="twitter:description" content="zezeze 的 全息画作集换图鉴：SP 炫彩全息、3D 翻转看手记、迷雾收集、以画换肤与现场十连抽卡。">
   <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/media/gallery/maojin-heifa.webp">
-  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.67">
-  <link rel="icon" type="image/png" sizes="256x256" href="../assets/brand/favicon-256.png?v=30.67">
-  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=30.67">
+  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.72">
+  <link rel="icon" type="image/png" sizes="256x256" href="../assets/brand/favicon-256.png?v=30.72">
+  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=30.72">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="canonical" href="https://zezeze.bbroot.com/posts/comfyui-gallery.html">
   <link rel="manifest" href="../manifest.json">
-  <link rel="stylesheet" href="../assets/css/core.css?v=30.67">
+  <link rel="stylesheet" href="../assets/css/core.css?v=30.72">
 <script>
     (function () {
       try {
@@ -31,8 +31,8 @@
       } catch (e) { document.documentElement.dataset.theme = 'dark'; }
     })();
   </script>
-  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.67">
-  <link rel="stylesheet" href="../assets/css/ai-play.css?v=30.67">
+  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.72">
+  <link rel="stylesheet" href="../assets/css/ai-play.css?v=30.72">
 </head>
 <body data-root="../">
   <a class="skip" href="#main">跳到内容</a>
@@ -40,7 +40,7 @@
   <header class="site-header ze-unified-header">
     <div class="wrap header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="../index.html">
-        <img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.67" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.72" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav ze-unified-nav" aria-label="主导航">
@@ -116,13 +116,47 @@
     </div>
   </footer>
 
-  <script src="../assets/js/site-data.js?v=30.67" defer></script>
-  <script src="../assets/js/core-engine.js?v=30.67" defer></script>
-  <script src="../assets/js/gallery-arcade.js?v=30.67" defer></script>
-  <script src="../assets/js/experience-suite.js?v=30.67" defer></script>
-  <script src="../assets/js/v18-voyage.js?v=30.67" defer></script>
-  <script src="../assets/js/mascot-copilot.js?v=30.67" defer></script>
-  <script src="../assets/js/v28-studio.js?v=30.67" defer></script>
-  <script src="../assets/js/local-ai-bridge.js?v=30.67"></script>
+  <script src="../assets/js/site-data.js?v=30.72" defer></script>
+  <script src="../assets/js/capability-hub.js?v=30.72" defer></script>
+  <script src="../assets/js/core-engine.js?v=30.72" defer></script>
+  <script src="../assets/js/gallery-arcade.js?v=30.72" defer></script>
+  <script src="../assets/js/experience-suite.js?v=30.72" defer></script>
+  <script src="../assets/js/v18-voyage.js?v=30.72" defer></script>
+  <script src="../assets/js/mascot-copilot.js?v=30.72" defer></script>
+  <script src="../assets/js/v28-studio.js?v=30.72" defer></script>
+  <script src="../assets/js/local-ai-bridge.js?v=30.72"></script>
+
+  <script>
+    (function () {
+      function injectPaletteBar() {
+        var lb = document.querySelector('#lightbox, .lightbox.open, .lb-modal.open, .gallery-lightbox');
+        if (!lb) return;
+        var img = lb.querySelector('img');
+        if (!img || !window.ZEZEZE_CAP || lb.querySelector('#ze-lb-palette-bar')) return;
+        var bar = document.createElement('div');
+        bar.id = 'ze-lb-palette-bar';
+        bar.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#cbd5e1;';
+        bar.innerHTML = '<span>🎨 画作吸色换肤：</span>';
+        var colors = window.ZEZEZE_CAP.extractPaletteFromImg(img);
+        colors.forEach(function (hex) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.title = '切换主题主色为 ' + hex;
+          b.style.cssText = 'width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.65);cursor:pointer;background:' + hex;
+          b.onclick = function () { window.ZEZEZE_CAP.applyDynamicAccent(hex); window.ZEZEZE_CAP.sfx('click'); };
+          bar.appendChild(b);
+        });
+        var rst = document.createElement('button');
+        rst.type = 'button';
+        rst.textContent = '↺ 还原';
+        rst.style.cssText = 'padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.7);color:#e2e8f0;font-size:11px;cursor:pointer;';
+        rst.onclick = function () { window.ZEZEZE_CAP.resetDynamicAccent(); };
+        bar.appendChild(rst);
+        var host = lb.querySelector('.lb-info, .lb-meta, .lightbox-caption') || lb;
+        host.appendChild(bar);
+      }
+      document.addEventListener('click', function () { setTimeout(injectPaletteBar, 240); });
+    })();
+  </script>
 </body>
 </html>

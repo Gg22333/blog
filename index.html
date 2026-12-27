@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.67">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.72">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="zezeze 的个人创作空间：精选画作图鉴、动态立绘、AI 演武场小玩法与本地向导娘。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.67">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.67">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.67">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.67">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.72">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.72">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.72">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.72">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.67">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.67">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.72">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.72">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.67" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.72" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -446,7 +446,10 @@
           <!-- 仿 LLM 底部输入框 -->
           <form class="mascot-input-bar" id="mascot-input-form" autocomplete="off">
             <button type="button" class="mascot-drawer-toggle" id="mascot-drawer-toggle" title="展开/收起快捷选项" aria-label="展开或收起快捷选项">✦</button>
-            <input type="text" id="mascot-input" class="mascot-input" maxlength="80" placeholder="输入关键字（如：画廊/斗蛐蛐/终端），或点左侧 ✦ 展开快捷选项…">
+            <input type="text" id="mascot-input" class="mascot-input" maxlength="420" placeholder="输入问题，或点 🎙️ 语音 / 🔍 识图(支持 Ctrl+V 贴图)…">
+            <button type="button" class="ze-cap-ibtn" id="ze-cap-mic-btn" title="Web Speech 语音输入（Chrome/Edge 秒开）" aria-label="语音输入">🎙️</button>
+            <button type="button" class="ze-cap-ibtn" id="ze-cap-ocr-btn" title="图片 OCR 识字 / ComfyUI PNG 读卡 / 文本切片（支持 Ctrl+V 粘贴截图）" aria-label="识图或读卡">🔍</button>
+            <input type="file" id="ze-cap-ocr-file" accept="image/*,.txt,.md,.log" hidden>
             <button type="button" class="mascot-stop-btn" id="mascot-stop-btn" hidden title="立刻中断本地 AI 生成" aria-label="停止生成">⏹ 停止</button>
             <button type="submit" class="mascot-send-btn" id="mascot-send-btn" aria-label="发送">发送</button>
           </form>
@@ -568,7 +571,7 @@
           <span class="ze-now-badge">🛠️ 最近在折腾</span>
           <div class="ze-now-items" id="ze-now-items"></div>
         </div>
-        <button type="button" class="ze-pass-btn" id="ze-pass-btn" title="汇总抽卡进度、演武战绩与宿敌图鉴，生成一张可分享的星穹访客通行证 PNG">🪪 导出访客通行证 PNG</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><button type="button" class="ze-pass-btn" id="ze-pass-btn" title="生成星穹访客通行证 PNG">🪪 通行证 PNG</button><button type="button" class="ze-pass-btn" id="ze-pass-svg-btn" title="导出无损矢量访客通行证 SVG">✦ SVG</button></div>
       </section>
     </div>
     <section class="home-sec home-spotlight-sec" id="ai-spotlight">
@@ -889,13 +892,14 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.67"></script>
-  <script src="assets/js/home.js?v=30.67"></script>
-  <script src="assets/js/home-kb.js?v=30.67"></script>
-  <script src="assets/js/home-local-ai.js?v=30.67"></script>
-  <script src="assets/js/home-wings.js?v=30.67"></script>
-  <script src="assets/js/home-savecode.js?v=30.67"></script>
-  <script src="assets/js/terminal-os.js?v=30.67" defer></script>
+  <script src="assets/js/site-data.js?v=30.72"></script>
+  <script src="assets/js/capability-hub.js?v=30.72"></script>
+  <script src="assets/js/home.js?v=30.72"></script>
+  <script src="assets/js/home-kb.js?v=30.72"></script>
+  <script src="assets/js/home-local-ai.js?v=30.72"></script>
+  <script src="assets/js/home-wings.js?v=30.72"></script>
+  <script src="assets/js/home-savecode.js?v=30.72"></script>
+  <script src="assets/js/terminal-os.js?v=30.72" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -917,7 +921,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.67" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.67"></script>
+  <script src="assets/js/v28-studio.js?v=30.72" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.72"></script>
 </body>
 </html>

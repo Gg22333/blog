@@ -1463,3 +1463,21 @@ html[data-theme="light"] .v30-hot-tag { color: #be185d; }
 @media (max-width: 720px) {
   .v30-bs-lines { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* V30.68: 45组宿敌环形 SVG 图谱 & 语音/音效控制 */
+.ze-rivalry-svg-wrap {
+  margin: 8px 0 10px;
+  display: flex;
+  justify-content: center;
+}
+.ze-rivalry-svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+#v30-dm-mic.is-rec {
+  border-color: #f43f5e !important;
+  background: rgba(244, 63, 94, 0.22) !important;
+}

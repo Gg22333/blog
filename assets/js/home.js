@@ -1827,6 +1827,21 @@
         return '<span class="ze-now-chip">' + esc(it.icon || '✦') + ' ' + esc(it.text || '') + '</span>';
       }).join('');
     }
+    
+    var passSvgBtn = document.getElementById('ze-pass-svg-btn');
+    if (passSvgBtn) {
+      passSvgBtn.addEventListener('click', function () {
+        if (!window.ZEZEZE_CAP || !window.ZEZEZE_CAP.buildVisitorPassSVG) return;
+        var svg = window.ZEZEZE_CAP.buildVisitorPassSVG();
+        var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'zezeze-visitor-pass-v30.72.svg';
+        a.click();
+        window.ZEZEZE_CAP.sfx('toast');
+      });
+    }
+
     var passBtn = document.getElementById('ze-pass-btn');
     if (passBtn) {
       passBtn.addEventListener('click', function () {
@@ -1875,4 +1890,90 @@
       });
     }
   })();
+
+  /* V30.68: 首页向导娘 🎙️ 语音输入 + 🔍 贴图 OCR / ComfyUI PNG 读卡 / 文本切片 */
+  (function bindHomeCapabilities() {
+    var inp = document.getElementById('mascot-input');
+    var micBtn = document.getElementById('ze-cap-mic-btn');
+    var ocrBtn = document.getElementById('ze-cap-ocr-btn');
+    var ocrFile = document.getElementById('ze-cap-ocr-file');
+    if (!inp) return;
+
+    function setHint(msg) {
+      inp.placeholder = msg;
+      setTimeout(function () {
+        inp.placeholder = '输入问题，或点 🎙️ 语音 / 🔍 识图(支持 Ctrl+V 贴图)…';
+      }, 3600);
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener('click', function () {
+        var cap = window.ZEZEZE_CAP;
+        if (!cap) return;
+        cap.sfx('click');
+        cap.startSpeech({
+          onStart: function () { micBtn.classList.add('is-rec'); setHint('🎙️ 正在聆听，请直接说话…'); },
+          onResult: function (txt) { if (txt) inp.value = cap.guardForSmallModel(txt, 380); },
+          onEnd: function () { micBtn.classList.remove('is-rec'); },
+          onError: function (err) { micBtn.classList.remove('is-rec'); setHint('⚠️ ' + err); }
+        });
+      });
+    }
+
+    function handleIncomingFile(file) {
+      var cap = window.ZEZEZE_CAP;
+      if (!file || !cap) return;
+      if (file.type && file.type.indexOf('text/') === 0 || /\.(txt|md|log)$/i.test(file.name || '')) {
+        file.text().then(function (txt) {
+          var sliced = cap.sliceTextForAI(txt, inp.value || '', 380);
+          inp.value = '帮我总结这段内容：' + sliced;
+          cap.sfx('toast');
+        });
+        return;
+      }
+      setHint('🔍 正在解析图片元数据 / 端侧 OCR…');
+      file.arrayBuffer().then(function (buf) {
+        var meta = cap.parsePngMetadata(buf);
+        if (meta && meta.source !== 'none' && meta.summary) {
+          inp.value = cap.guardForSmallModel('帮我看看这张 ' + meta.source + ' 图的参数：' + meta.summary, 400);
+          setHint('✅ 已毫秒解析 ' + meta.source + ' 元数据！');
+          cap.sfx('toast');
+          return;
+        }
+        cap.ocrImage(file, function (pct) {
+          setHint('🔍 端侧 OCR 识字中 ' + pct + '%…');
+        }).then(function (res) {
+          if (res && res.safeText) {
+            inp.value = cap.guardForSmallModel('帮我解读截图文字：' + res.safeText, 400);
+            setHint('✅ OCR 识字完成（已适配 0.6B 安全字数）');
+            cap.sfx('toast');
+          } else {
+            setHint('⚠️ 图片中未识别到清晰文字');
+          }
+        }).catch(function (err) {
+          setHint('⚠️ ' + (err && err.message || 'OCR 识别失败'));
+        });
+      });
+    }
+
+    if (ocrBtn && ocrFile) {
+      ocrBtn.addEventListener('click', function () { ocrFile.click(); });
+      ocrFile.addEventListener('change', function () {
+        if (ocrFile.files && ocrFile.files[0]) handleIncomingFile(ocrFile.files[0]);
+        ocrFile.value = '';
+      });
+    }
+
+    inp.addEventListener('paste', function (ev) {
+      var items = ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          var f = items[i].getAsFile();
+          if (f) { ev.preventDefault(); handleIncomingFile(f); break; }
+        }
+      }
+    });
+  })();
+
 })();

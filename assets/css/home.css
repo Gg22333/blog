@@ -5143,3 +5143,34 @@ html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); col
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(139,92,246,.28);
 }
+
+/* V30.68: 端侧语音 / OCR 快捷图标按钮 */
+.ze-cap-ibtn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.ze-cap-ibtn:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.16);
+  transform: translateY(-1px);
+}
+.ze-cap-ibtn.is-rec {
+  border-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.22);
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+}
+[data-theme="light"] .ze-cap-ibtn {
+  background: rgba(241, 245, 249, 0.9);
+  color: #0f172a;
+}

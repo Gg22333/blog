@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · V28.0 Studio Engine
+   zezeze · Studio Engine（动态跟随 window.ZEZEZE_VERSION）
    1) 全站 5 色流光配色持久化贯通
    2) 全站 ⌘K / Ctrl+K 快捷命令面板 + 浮层一键显隐减负
    3) 线上迷你个展（Curated Tour 策展漫游 + WebAudio 氛围声）
@@ -752,7 +752,7 @@
         }
         ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
         ctx.font = '600 20px ui-monospace, monospace';
-        ctx.fillText('ADMIT ONE · V28.0 STUDIO EDITION', 536, 1188);
+        ctx.fillText('ADMIT ONE · V' + (window.ZEZEZE_VERSION || '30.72') + ' STUDIO EDITION', 536, 1188);
         ctx.fillText('CURATED ART · ESSAYS · INDIE DEV', 536, 1218);
       });
     }
@@ -781,10 +781,17 @@
     try { floatsHidden = localStorage.getItem(FLOAT_HIDE_KEY) === '1'; } catch (e) {}
 
     var actions = [
-      { group: '✨ V28.0 沉浸体验', label: '🎬 开启线上迷你个展（策展漫游）', sub: '自动运镜 + 细雨白噪音', run: function () { openCuratedTour(0); } },
-      { group: '✨ V28.0 沉浸体验', label: '⚡ 打开画作过程对比滑块（Before / After）', sub: '拖动细看结构与光影演化', run: function () { openBeforeAfter(); } },
-      { group: '✨ V28.0 沉浸体验', label: '🎭 打开 AI 娘独立角色档案册', sub: '9 位 AI 娘 + 隐藏向导娘', run: function () { openAiDossier('gpt'); } },
-      { group: '✨ V28.0 沉浸体验', label: '🎫 生成今日逛展纪念票根（PNG 导出）', sub: '纯前端 Canvas · 0 流量消耗', run: function () { openExhibitionTicket(); } },
+      { group: '🛠️ 端侧多模态直达', label: '🎙️ 语音输入（Web Speech ASR）', sub: '首页向导娘 / 演武场喊话', run: function () { closeOverlay(); var b = document.getElementById('ze-cap-mic-btn') || document.getElementById('v30-dm-mic'); if (b) b.click(); else location.href = resolveAsset('index.html'); } },
+      { group: '🛠️ 端侧多模态直达', label: '🔍 图片 OCR 识字 / ComfyUI PNG 读卡', sub: '零依赖读卡 · 0.6B 防撑爆', run: function () { closeOverlay(); var b = document.getElementById('ze-cap-ocr-btn'); if (b) b.click(); else location.href = resolveAsset('works.html#ze-cap-studio'); } },
+      { group: '🛠️ 端侧多模态直达', label: '🎨 打开 SVG 安全沙盒工坊', sub: '白名单防 XSS · 矢量导出', run: function () { location.href = resolveAsset('works.html#ze-cap-studio'); } },
+      { group: '🛠️ 端侧多模态直达', label: '🎬 打开逐帧与精灵表检视器', sub: '2D 动画慢放抽帧 / 游戏精灵预览', run: function () { location.href = resolveAsset('works.html#ze-frame-card'); } },
+      { group: '🛠️ 端侧多模态直达', label: '🔊 切换演武场 Web Audio 合成音效', sub: '零资源街机打击音效开关', run: function () { closeOverlay(); if (window.ZEZEZE_CAP) { var m = window.ZEZEZE_CAP.toggleSfxMute(); var b = document.getElementById('v30-sfx-btn'); if (b) b.textContent = m ? '🔇 静音' : '🔊 音效'; } } },
+      { group: '🛠️ 端侧多模态直达', label: '💾 一键导出全站安全档案 (.zezeze.json)', sub: '白名单跨设备迁移 · 绝不含密钥', run: function () { closeOverlay(); if (window.ZEZEZE_CAP) { var bl = new Blob([window.ZEZEZE_CAP.exportFullArchive()], { type: 'application/json' }); var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'zezeze-archive-v30.72.json'; a.click(); } } },
+      { group: '🛠️ 端侧多模态直达', label: '⚔️ 演武场速开：开源三巨头 vs 闭源霸权', sub: '45 组宿敌互喷 + 7 组羁绊', run: function () { location.href = resolveAsset('arena.html'); } },
+      { group: '✨ 沉浸策展体验', label: '🎬 开启线上迷你个展（策展漫游）', sub: '自动运镜 + 细雨白噪音', run: function () { openCuratedTour(0); } },
+      { group: '✨ 沉浸策展体验', label: '⚡ 打开画作过程对比滑块（Before / After）', sub: '拖动细看结构与光影演化', run: function () { openBeforeAfter(); } },
+      { group: '✨ 沉浸策展体验', label: '🎭 打开 AI 娘独立角色档案册', sub: '9 位 AI 娘 + 隐藏向导娘', run: function () { openAiDossier('gpt'); } },
+      { group: '✨ 沉浸策展体验', label: '🎫 生成今日逛展纪念票根（PNG 导出）', sub: '纯前端 Canvas · 0 流量消耗', run: function () { openExhibitionTicket(); } },
       { group: '⚙️ 快捷控制台', label: floatsHidden ? '👁 恢复显示角落悬浮图标' : '🧹 隐藏角落悬浮图标（纯净阅读）', sub: '一键收纳桌宠与工具坞', run: function () { toggleFloats(); closeOverlay(); } },
       { group: '⚙️ 快捷控制台', label: '🌗 切换深色 / 白昼主题', sub: '即时生效并记忆', run: function () {
         var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -843,7 +850,7 @@
         '<input type="text" class="v28-cmd-input" id="v28-cmd-input" placeholder="搜画作、AI 娘、随笔，或直接点选功能（支持 ↑↓ 回车）…" autocomplete="off">' +
       '</div>' +
       '<div class="v28-cmd-list" id="v28-cmd-list"></div>' +
-      '<div class="v28-cmd-foot"><span>快捷键：Ctrl+K / ⌘K 打开 · Esc 关闭</span><span>V28.0 全站贯通</span></div>'
+      '<div class="v28-cmd-foot"><span>快捷键：Ctrl+K / ⌘K 打开 · Esc 关闭</span><span>V' + (window.ZEZEZE_VERSION || '30.72') + ' 全站贯通</span></div>'
     );
 
     var input = ov.querySelector('#v28-cmd-input');
@@ -941,6 +948,8 @@
           }
         ],
         logs: [
+          { date: 'V30.72', text: '端侧多模态全规划收官与全站版本号动态同步：演武场新增「📱 约战海报 PNG」（标准 CRC32 PNG tEXt 内嵌挑战码）与「📷 读海报直接迎战」；首页新增无损「✦ SVG 矢量通行证」；自研作品页端侧工坊扩充为对称 6 卡，新增「🎬 2D 逐帧/精灵表检视器」与「🔌 本机高精接口（Whisper/视觉模型，严格限定 localhost 防 SSRF）」；Ctrl+K 升级为全站端侧动作中枢并消除旧 V28.0 静态标牌，博客接入按需懒加载 Mermaid/KaTeX，全部 7 项红队攻防测试通过。' },
+          { date: 'V30.68', text: '端侧多模态能力中枢（capability-hub.js）上线：首页向导娘与演武场接入 Web Speech 语音输入，首页支持 Ctrl+V 贴图 OCR、ComfyUI PNG 零依赖元数据读卡与文档切片（0.6B 防撑爆守卫）；演武场新增 45 组宿敌环形 SVG 关系图谱与 Web Audio 零资源合成音效；画廊灯箱新增画作 5 色吸色临时换肤；自研作品页上线 SVG 白名单防 XSS 消毒沙盒、离线 WebP 压图与全站白名单安全档案迁移。' },
           { date: 'V30.67', text: '演武场沉浸交互与全站体验大打磨：新增常驻「🎤 实时宿敌对喷字幕台」（独立于角色卡技能气泡、绝不被覆盖，开打前实时预览宿敌德比与羁绊）；补齐暴击/闪避/残血/KO 全情境互喷、一键预设天团、每日焦点头条战（+0.3×赔率）、暂停/瞬结控制、观众替角色放狠话与「📖 宿敌图鉴收集册（X/45·Y/7）」；首页移除过时 NEW 徽章、胶囊条升级为单行可点快捷入口，新增「🛠️ 最近在折腾」动态条与「🪪 访客通行证 PNG」导出；专栏筹备卡片升级为可互动「👍 催更 +1」。' },
           { date: 'V30.66', text: '演武场全 45 组双人宿敌互喷矩阵 + 7 组特殊团队羁绊全流程升级：全部 10 位 AI 娘两两组合（C(10,2)=45 组）均实装专属战前互喷、战中实时交锋气泡（1v1 与 3v3 每次对位交手自动触发）及战后双结局后日谈+专属热搜；开源三巨头、硅谷闭源霸权、国产极速天团、百万长文图灵团、狂战双雄、整活流量天团与代码全栈铁三角等 7 组特殊团队羁绊同步实装战前宣言、奥义合击助威与夺冠团队彩蛋。' },
           { date: 'V30.65', text: '演武场「🔀 换一条后日谈」联动修复：修复点击换梗时底部「你的后日谈」不动的问题，将押中 / 没收 / 观战三类后日谈从单句扩充为 3×6 条动态台词池，同步扩充虚拟热搜词条与网友神评库。' },
@@ -1114,7 +1123,7 @@
   });
 
   /* ---- 对外暴露统一 API ---- */
-  window.ZEZEZE_V28 = {
+  window.ZEZEZE_STUDIO = window.ZEZEZE_V28 = {
     openCommandPalette: openCommandPalette,
     openCuratedTour: openCuratedTour,
     openBeforeAfter: openBeforeAfter,
