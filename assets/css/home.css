@@ -2640,17 +2640,32 @@ html[data-theme="light"] .local-ai-qb-btn {
   }
   .hero-stage-shell {
     display: grid;
-    grid-template-columns: 248px minmax(0, 840px) 248px;
+    grid-template-columns: 256px minmax(0, 824px) 256px;
     justify-content: center;
-    align-items: start;
+    align-items: stretch;
     gap: 1.1rem;
   }
   .hero-wing {
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
-    position: sticky;
-    top: 84px;
+  }
+  .hero-wing > .wing-card:last-child {
+    flex: 1 1 auto;
+  }
+  .hero-center-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .hero-center-col > .mascot-stage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-center-col > .mascot-stage .mascot-chat-log {
+    flex: 1 1 auto;
   }
 }
 .wing-card {
@@ -2810,12 +2825,21 @@ html[data-theme="light"] .wing-stat-list {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.45rem;
   font-size: 0.73rem;
   color: var(--muted);
+}
+.wing-stat-row span {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .wing-stat-row strong {
   color: var(--fg);
   font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .wing-ai-live {
   display: flex;
@@ -4812,7 +4836,7 @@ html[data-theme="light"] .portal-chips span {
   }
 }
 
-/* ── V30.60 管理员专属私密 API Key 隔离舱（仅管理员模式可见） ── */
+/* ── V30.62 管理员专属私密 API Key 隔离舱（仅管理员模式可见） ── */
 .lai-owner-key-box {
   margin: .45rem 0;
   padding: .55rem .68rem;
@@ -4844,7 +4868,7 @@ html[data-theme="light"] .lai-owner-key-box {
   min-width: 0;
 }
 
-/* V30.60 站长专属 AI 对话模式与私人备忘录 */
+/* V30.62 站长专属 AI 对话模式与私人备忘录 */
 .lai-owner-copilot-box {
   border-color: rgba(251, 191, 36, .42) !important;
   background: linear-gradient(135deg, rgba(251, 191, 36, .08), rgba(168, 85, 247, .07)) !important;
@@ -4862,7 +4886,7 @@ html[data-theme="light"] .lai-owner-copilot-box {
   border-color: rgba(217, 119, 6, .42) !important;
 }
 
-/* V30.60 零服务器跨设备存档码弹窗 */
+/* V30.62 零服务器跨设备存档码弹窗 */
 .sc-modal-card { max-width: 600px; }
 .sc-note {
   margin: 0 0 .85rem;
@@ -4925,7 +4949,7 @@ html[data-theme="light"] .sc-status.is-err {
   color: #b91c1c;
 }
 
-/* V30.60 强制保证 hidden 属性优先级高于 .local-ai-param 的 display:flex，杜绝普通访客看到管理员面板 */
+/* V30.62 强制保证 hidden 属性优先级高于 .local-ai-param 的 display:flex，杜绝普通访客看到管理员面板 */
 .lai-owner-key-box[hidden],
 .lai-owner-copilot-box[hidden] {
   display: none !important;
@@ -4957,7 +4981,7 @@ html[data-theme="light"] .lai-tts-dl-guide {
   background: rgba(241, 245, 249, .85);
 }
 
-/* V30.60: 右翼独立 TTS 控制台 & 直接下载链接样式（严格防溢出与 [hidden] 切换） */
+/* V30.62: 右翼独立 TTS 控制台 & 直接下载链接样式（严格防溢出与 [hidden] 切换） */
 .wing-tts-card { display: flex; flex-direction: column; gap: .48rem; overflow: hidden; }
 .wing-tts-top-row { display: flex; align-items: center; justify-content: space-between; gap: .45rem; width: 100%; }
 .wing-tts-chk { display: inline-flex; align-items: center; gap: .32rem; font-size: .76rem; color: var(--text-soft, #cbd5e1); cursor: pointer; user-select: none; white-space: nowrap; flex: 0 0 auto; }
@@ -4994,3 +5018,35 @@ html[data-theme="light"] .wing-tts-tab.is-active { background: #0284c7; color: #
 html[data-theme="light"] .wing-tts-select, html[data-theme="light"] .wing-tts-input { background: #fff; color: #0f172a; border-color: rgba(15,23,42,.18); }
 html[data-theme="light"] .wing-tts-chk { color: #334155; }
 html[data-theme="light"] .lai-copy-cmd-btn { background: rgba(2,132,199,.1); color: #0369a1; border-color: rgba(2,132,199,.3); }
+
+/* V30.62: 中栏底部单行热门玩法直达条（平衡三栏高度，消除底部大块留白） */
+.hero-center-col { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.wing-portal-dock { padding: 0.72rem 0.95rem; gap: 0.5rem; }
+.wing-portal-dock-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.wing-portal-dock-head .wing-foot-link { margin-top: 0; font-size: 0.73rem; }
+.wing-portal-dock-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; }
+.wing-portal-dock-row .wing-portal-btn { flex-direction: row; justify-content: center; gap: 0.36rem; padding: 0.52rem 0.5rem; }
+@media (max-width: 640px) {
+  .wing-portal-dock-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1260px) {
+  .hero-stage-shell {
+    grid-template-columns: 248px minmax(0, 840px) 248px !important;
+    align-items: stretch !important;
+  }
+  .hero-wing {
+    position: static !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.9rem !important;
+  }
+  .hero-wing > .wing-card:last-child {
+    flex: 1 1 auto !important;
+    justify-content: flex-start !important;
+  }
+  .hero-wing > .wing-card:last-child .wing-foot-link {
+    margin-top: auto;
+  }
+}

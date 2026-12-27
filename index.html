@@ -9,25 +9,25 @@
   <meta property="og:title" content="zezeze · 个人创作基地">
   <meta property="og:description" content="集换画廊、动态立绘、AI 随笔、自研独立游戏企划与抽卡斗蛐蛐小玩具。">
   <meta property="og:url" content="https://zezeze.bbroot.com/">
-  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.60">
+  <meta property="og:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.62">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="zezeze · 个人创作基地｜画廊 · 独立游戏 · AI 斗蛐蛐">
   <meta name="twitter:description" content="zezeze 的个人创作空间：精选画作图鉴、动态立绘、AI 演武场小玩法与本地向导娘。">
-  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.60">
-  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.60">
-  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.60">
-  <link rel="stylesheet" href="assets/css/home.css?v=30.60">
+  <meta name="twitter:image" content="https://zezeze.bbroot.com/assets/brand/og-cover.jpg?v=30.62">
+  <link rel="shortcut icon" href="assets/brand/favicon.ico?v=30.62">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=30.62">
+  <link rel="stylesheet" href="assets/css/home.css?v=30.62">
   <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.60">
-  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.60">
+  <link rel="stylesheet" href="assets/css/v28-studio.css?v=30.62">
+  <link rel="stylesheet" href="assets/css/ai-play.css?v=30.62">
 </head>
 <body>
   <header class="home-header ze-unified-header">
     <div class="wrap home-header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="index.html">
-        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.60" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="assets/brand/brand-icon.webp?v=30.62" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="home-nav ze-unified-nav" aria-label="主导航">
@@ -100,6 +100,7 @@
             </div>
           </aside>
 
+          <div class="hero-center-col">
           <div class="mascot-stage mascot-llm" id="mascot-stage" data-mood="normal" aria-label="首页吉祥物仿 LLM 微养成交互窗口">
           <!-- 顶部 HUD：头像 + 心情值 + 好感等级 -->
           <div class="mascot-llm-head">
@@ -450,8 +451,21 @@
             <button type="submit" class="mascot-send-btn" id="mascot-send-btn" aria-label="发送">发送</button>
           </form>
         </div>
+        <div class="wing-card wing-portal-dock" aria-label="热门玩法直达">
+          <div class="wing-portal-dock-head">
+            <span class="wing-eyebrow">⚡ 热门玩法直达</span>
+            <a class="wing-foot-link" href="blog.html#v18-poll">投票 &amp; 公开便签墙 →</a>
+          </div>
+          <div class="wing-portal-dock-row">
+            <a class="wing-portal-btn" href="gallery.html"><span>🎴</span><em>星穹祈愿</em></a>
+            <a class="wing-portal-btn" href="arena.html"><span>🏟</span><em>AI 斗蛐蛐</em></a>
+            <a class="wing-portal-btn" href="#open=reigns"><span>👑</span><em>代班站长</em></a>
+            <a class="wing-portal-btn" href="#open=court"><span>⚖️</span><em>侦探搜证</em></a>
+          </div>
+        </div>
+          </div>
 
-          <!-- 右翼（宽屏 ≥1260px 显示）：向导娘/本地真 AI 仪表盘 + 热门玩法直达 -->
+          <!-- 右翼（宽屏 ≥1260px 显示）：大脑状态 + 独立 TTS 控制台 -->
           <aside class="hero-wing hero-wing-right" id="hero-wing-right" aria-label="向导娘与本地真 AI 仪表盘">
             <div class="wing-card wing-ai-card" id="wing-ai-card">
               <div class="wing-head">
@@ -460,8 +474,8 @@
               </div>
               <div class="wing-stat-list">
                 <div class="wing-stat-row"><span>推理引擎</span><strong id="wing-engine-val">纯静态零算力</strong></div>
-                <div class="wing-stat-row"><span>WebGPU 硬件</span><strong id="wing-gpu-val">检测中…</strong></div>
-                <div class="wing-stat-row"><span>本机模型缓存</span><strong id="wing-cache-val">未下载 · 0 流量</strong></div>
+                <div class="wing-stat-row"><span>WebGPU</span><strong id="wing-gpu-val">检测中…</strong></div>
+                <div class="wing-stat-row"><span>模型缓存</span><strong id="wing-cache-val">未下载 · 0 流量</strong></div>
               </div>
               <div class="wing-tag-list" id="wing-tag-list">
                 <span class="wing-tag">⚡ 0 服务器消耗</span>
@@ -511,7 +525,7 @@
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:5050/v1/audio/speech" data-model="tts-1" data-voice="zh-CN-XiaoyiNeural" data-per-persona="1">🎙️ Edge :5050</button>
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:8880/v1/audio/speech" data-model="kokoro" data-voice="zf_xiaoyi" data-per-persona="1">⚡ Kokoro :8880</button>
                   <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/?text={text}&amp;text_language=zh" data-model="" data-voice="" data-per-persona="0">🎭 SoVITS :9880</button>
-                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/tts" data-model="" data-voice="" data-per-persona="0" title="🔗 自定义/IndexTTS">🔗 自定义/IndexTTS</button>
+                  <button type="button" class="lai-tts-preset" data-url="http://127.0.0.1:9880/tts" data-model="" data-voice="" data-per-persona="0">🔗 自定义/IndexTTS</button>
                 </div>
                 <input type="url" id="wing-tts-url" class="wing-tts-input" value="http://127.0.0.1:5050/v1/audio/speech" placeholder="任意本机/局域网 TTS 链接（支持 POST 或含 {text} 的 GET）" autocomplete="off" spellcheck="false">
                 <input type="text" id="wing-tts-voice" class="wing-tts-input" value="zh-CN-XiaoyiNeural" placeholder="音色/参考音频名（可留空）" autocomplete="off" spellcheck="false">
@@ -536,18 +550,7 @@
               </div>
             </div>
 
-            <div class="wing-card wing-portal-card">
-              <div class="wing-head">
-                <span class="wing-eyebrow">⚡ 热门玩法直达</span>
-              </div>
-              <div class="wing-portal-grid">
-                <a class="wing-portal-btn" href="gallery.html"><span>🎴</span><em>星穹祈愿</em></a>
-                <a class="wing-portal-btn" href="arena.html"><span>🏟</span><em>AI 斗蛐蛐</em></a>
-                <a class="wing-portal-btn" href="#open=reigns"><span>👑</span><em>代班站长</em></a>
-                <a class="wing-portal-btn" href="#open=court"><span>⚖️</span><em>侦探搜证</em></a>
-              </div>
-              <a class="wing-foot-link" href="blog.html#v18-poll">去投票 &amp; 公开便签墙 →</a>
-            </div>
+
           </aside>
         </div>
       </div>
@@ -811,7 +814,7 @@
     </div>
   </div>
 
-  <!-- V30.60 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
+  <!-- V30.62 首次访问聚焦聚光灯引导（模糊其余区域，第一时间指明向导娘与全站重点） -->
   <div class="ze-spotlight-overlay" id="ze-spotlight-overlay" hidden aria-hidden="true"></div>
   <aside class="ze-spotlight-guide" id="ze-spotlight-guide" hidden role="dialog" aria-modal="true" aria-labelledby="ze-sg-title">
     <div class="ze-sg-pointer" aria-hidden="true">▲</div>
@@ -829,7 +832,7 @@
     </div>
   </aside>
 
-  <!-- V30.60 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
+  <!-- V30.62 跨设备零服务器存档码弹窗（纯前端本机编码，不占服务器） -->
   <div class="v25-modal" id="zezeze-savecode-modal" aria-hidden="true">
     <div class="v25-modal-card sc-modal-card">
       <div class="v25-modal-head">
@@ -859,13 +862,13 @@
     </div>
   </div>
 
-  <script src="assets/js/site-data.js?v=30.60"></script>
-  <script src="assets/js/home.js?v=30.60"></script>
-  <script src="assets/js/home-kb.js?v=30.60"></script>
-  <script src="assets/js/home-local-ai.js?v=30.60"></script>
-  <script src="assets/js/home-wings.js?v=30.60"></script>
-  <script src="assets/js/home-savecode.js?v=30.60"></script>
-  <script src="assets/js/terminal-os.js?v=30.60" defer></script>
+  <script src="assets/js/site-data.js?v=30.62"></script>
+  <script src="assets/js/home.js?v=30.62"></script>
+  <script src="assets/js/home-kb.js?v=30.62"></script>
+  <script src="assets/js/home-local-ai.js?v=30.62"></script>
+  <script src="assets/js/home-wings.js?v=30.62"></script>
+  <script src="assets/js/home-savecode.js?v=30.62"></script>
+  <script src="assets/js/terminal-os.js?v=30.62" defer></script>
 
   <!-- V25.0 红温遣返 404 互动演出遮罩 -->
   <div class="kick-overlay" id="mascot-kick-overlay" aria-hidden="true">
@@ -887,7 +890,7 @@
   </div>
 
 
-  <script src="assets/js/v28-studio.js?v=30.60" defer></script>
-  <script src="assets/js/local-ai-bridge.js?v=30.60"></script>
+  <script src="assets/js/v28-studio.js?v=30.62" defer></script>
+  <script src="assets/js/local-ai-bridge.js?v=30.62"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.60)
+   zezeze · 个人创作基地 · 双引擎本地真 AI 与本机 TTS 模块 (home-local-ai.js · V30.62)
    独立零构建模块：浏览器 WebGPU 模型 / 本机免密引擎 / 管理员内存级 API Key & 搭档模式 / 清亮 TTS
    依赖：window._zezezeHomeCore (home.js) + window.ZEZEZE_SITE_KB (home-kb.js)
    ========================================================================== */
@@ -17,7 +17,7 @@
   /* ========================================================================
      V30.12 可选浏览器本地 WebGPU 真 AI 对话控制器（含参数调节 / 上下文感知 / 开新对话）
      ======================================================================== */
-  // ── V30.60: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
+  // ── V30.62: 双引擎本地真 AI 模式（浏览器内置多档强模型/自定义 HF 导入 + 本机 Rust/Ollama/OpenAI 兼容接口直连） ──
   (function initLocalWebGPUAI() {
     var toggleBtn = document.getElementById('mascot-local-ai-btn');
     var panel = document.getElementById('local-ai-panel');
@@ -1793,8 +1793,8 @@
         }
 
         function resolveWorkerCode() {
-          var relUrl = 'assets/js/local-ai-worker.js?v=30.60';
-          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.60';
+          var relUrl = 'assets/js/local-ai-worker.js?v=30.62';
+          var mirrorUrl = 'https://zezeze-blog.pages.dev/assets/js/local-ai-worker.js?v=30.62';
           var cacheHit = (typeof caches !== 'undefined' && caches.match)
             ? caches.match(relUrl).then(function (r) { return r && r.ok ? r.text() : null; }).catch(function () { return null; })
             : Promise.resolve(null);
@@ -2001,7 +2001,7 @@
           });
         }
 
-        // V30.60: 优先使用独立于单页的 SharedWorker 跨页共享后台进程（不支持时自动无感回退普通 Worker）
+        // V30.62: 优先使用独立于单页的 SharedWorker 跨页共享后台进程（不支持时自动无感回退普通 Worker）
         function createSharedWorkerAdapter(swUrl) {
           var sw = new SharedWorker(swUrl, { type: 'module', name: 'zezeze-local-ai-engine' });
           var port = sw.port;
@@ -2022,7 +2022,7 @@
 
         if (typeof SharedWorker === 'function' && /^https?:$/i.test(location.protocol)) {
           try {
-            var swAdapter = createSharedWorkerAdapter('assets/js/local-ai-worker.js?v=30.60');
+            var swAdapter = createSharedWorkerAdapter('assets/js/local-ai-worker.js?v=30.62');
             attachAndStartWorker(swAdapter, '独立共享后台线程 (SharedWorker)');
             return;
           } catch (_) {}
@@ -2037,7 +2037,7 @@
             attachAndStartWorker(w, res.source);
           } catch (blobErr) {
             try {
-              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.60', { type: 'module' });
+              var wDirect = new Worker('assets/js/local-ai-worker.js?v=30.62', { type: 'module' });
               attachAndStartWorker(wDirect, '直连回退');
             } catch (err) {
               stopAndUnload();
@@ -2048,7 +2048,7 @@
         }).catch(function (fetchErr) {
           if (state !== 'loading') return;
           try {
-            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.60', { type: 'module' });
+            var wFallback = new Worker('assets/js/local-ai-worker.js?v=30.62', { type: 'module' });
             attachAndStartWorker(wFallback, '直连兜底');
           } catch (err) {
             stopAndUnload();
@@ -2262,7 +2262,7 @@
       });
     }
 
-    // ── V30.60: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
+    // ── V30.62: 全站知识库检索委托给独立模块 assets/js/home-kb.js ──
     function retrieveSiteKnowledge(userText, pTier) {
       if (cfg.kbAuto === false) return { text: '', used: [] };
       if (window.ZEZEZE_SITE_KB && typeof window.ZEZEZE_SITE_KB.retrieve === 'function') {

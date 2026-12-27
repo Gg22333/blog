@@ -1,4 +1,4 @@
-/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.60）
+/* zezeze · 本地 WebGPU / WASM 真 AI 推理独立线程（V30.62）
    支持 Qwen3-1.7B / Qwen2.5-1.5B / Qwen3-0.6B / Qwen2.5-0.5B 多档强模型与自定义 HF ONNX 仓库导入、
    严格 user/assistant 交替清洗防角色错乱、Qwen3 关闭思考模式过滤、dtype 自动降级兜底与手动中断 */
 const __connectedPorts = new Set();
@@ -41,7 +41,7 @@ let env = null;
 let stoppingCriteria = null;
 
 
-// V30.60: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
+// V30.62: 修复 Chromium/Edge 在 Cache.put 写入 >1GB ONNX 权重时抛出
 // "Failed to construct 'Response': The ArrayBuffer/ArrayBufferView size exceeds the supported range"
 (function installLargeBufferGuards() {
   try {
@@ -109,7 +109,7 @@ let stoppingCriteria = null;
   } catch (_) {}
 })();
 
-// V30.60: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
+// V30.62: 大模型权重 (.onnx/.onnx_data) 与 ONNX Runtime (.wasm/.mjs) 弹性下载防断连包装器
 // 解决大模型下到 99%/100% 后因 HTTP/2 断流或 ort-wasm 默认直连 cdn.jsdelivr.net 导致的 Failed to fetch
 let lastFailedFetchInfo = '';
 (function installResilientFetch() {
@@ -241,7 +241,7 @@ async function ensureTransformersLoaded() {
       TextStreamer = mod.TextStreamer;
       InterruptableStoppingCriteria = mod.InterruptableStoppingCriteria;
       env = mod.env;
-      // V30.60: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
+      // V30.62: 将 ONNX Runtime 的 wasm 路径同步到当前已连通的镜像，避免模型下完 100% 后拉取 ort-wasm 触发 Failed to fetch
       try {
         if (env && env.backends && env.backends.onnx && env.backends.onnx.wasm) {
           const curPaths = env.backends.onnx.wasm.wasmPaths;
@@ -468,6 +468,7 @@ function stripThinkTags(text) {
     .replace(/\[\s*(?:M(?:O(?:O(?:D(?::[^\]]*)?)?)?|E(?:M(?::[^\]]*)?)?)?|A(?:C(?:T(?::[^\]]*)?)?)?|K(?:B(?::[^\]]*)?)?)?$/i, '')
     .replace(/!\[.*?\]\(.*?\)/g, '')
     .replace(/\|{2,}.*$/s, '')
+    .replace(/[（(]\s*[）)]/g, '')
     .trim();
 }
 
@@ -589,7 +590,7 @@ async function handleIncomingMessage(msg, port) {
       const isLargeModel = /(?:1\.5B|1\.7B|2B|3B|4B|7B|8B)/i.test(activeModelId);
       const candidates = [];
       if (adapter) {
-        // V30.60: 统一优先使用 q4f16（体积比 q4 小 35%-40%，避开 Chromium 2GB 单文件缓冲上限并原生走 FP16 加速）
+        // V30.62: 统一优先使用 q4f16（体积比 q4 小 35%-40%，避开 Chromium 2GB 单文件缓冲上限并原生走 FP16 加速）
         if (hasF16) candidates.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU (FP16)' });
         // 1.5B+ 模型的 q4 权重高达 1.7–2.05 GB，若 FP16 已可用则不再盲目重下超大 q4 避免二次卡死
         if (!hasF16 || !isLargeModel) candidates.push({ device: 'webgpu', dtype: 'q4', label: 'WebGPU (Q4)' });
@@ -831,11 +832,29 @@ async function handleIncomingMessage(msg, port) {
             ? '\n【隐藏标签（正文禁提）】仅在回复最末尾附 [MOOD:+2] 或 [MOOD:0] 或 [MOOD:-2]。'
             : '\n【末尾隐藏指令（正文严禁提及）】1) 必附 [MOOD:+2..+5] / [MOOD:-2..-5] / [MOOD:0]；2) 可选动作：递热可可安慰 [ACT:COCOA]、展示随机精选画作 [ACT:ART]、直达传送 [ACT:JUMP:gallery|atlas|arena|works|story|theater|blog|article|savecode]；3) 若对方透露称呼/长期喜好可附 [MEM:10字内事实]。')
         : '';
-      const dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + kbBlock + ownerRoleBlock + ownerMemoBlock + moodLine + tagRule;
+      const COMPACT_PERSONA_BASE = {
+        mascot: '你是 zezeze 个人创作小站的向导娘，正在和朋友轻松聊天。请用自然亲切的简体中文直接回应对方刚才说的话（1到3句），对方低落或吐槽时先暖心安慰，对方问小站就简单介绍，不要说客服套话，也不要输出任何括号标签。',
+        claude: '你是 Claude 娘，温柔细腻、条理清晰，正在 zezeze 小站陪朋友聊天。请用自然简体中文直接回应对方刚才说的话（1到3句），不要说客服套话，也不要输出任何括号标签。',
+        deepseek: '你是 DeepSeek 娘，机灵直率、带点极客幽默，正在 zezeze 小站陪朋友聊天。请用自然简体中文直接回应对方刚才说的话（1到3句），不要说客服套话，也不要输出任何括号标签。',
+        gemini: '你是 Gemini 娘，元气开朗、脑洞活跃，正在 zezeze 小站陪朋友聊天。请用自然简体中文直接回应对方刚才说的话（1到3句），不要说客服套话，也不要输出任何括号标签。'
+      };
+      let dynamicSystem = '';
+      if (pTier === 'compact') {
+        // V30.62: 极简纯净小模型提示词（严禁塞入时段/摸头统计/隐藏标签/冲突角色，彻底杜绝 0.6B 指令塌缩与乱答）
+        const cBase = COMPACT_PERSONA_BASE[msg.persona] || COMPACT_PERSONA_BASE.mascot;
+        const cMood = moodTier === 'tsundere'
+          ? '语气带一点小傲娇，但认真回应对方。'
+          : (moodTier === 'angry' ? '语气有点气鼓鼓，但还是会好好回应对方。' : '');
+        const cKb = rawKbCtx ? ('\n参考信息：' + rawKbCtx.replace(/^\[[^\]]+\]\s*/, '').slice(0, 120)) : '';
+        dynamicSystem = cBase + (cMood ? ('\n' + cMood) : '') + cKb;
+      } else {
+        dynamicSystem = basePrompt + personaLine + customAddon + timeCtx + memCtx + siteCtxBlock + kbBlock + ownerRoleBlock + ownerMemoBlock + moodLine + tagRule;
+      }
       const baseEffTemp = config.autoTemp ? moodCfg.temp : config.temperature;
-      const effTemp = pTier === 'compact' ? Math.min(0.62, Math.max(0.45, baseEffTemp - 0.04)) : Math.max(0.50, baseEffTemp);
+      const effTemp = pTier === 'compact' ? 0.60 : Math.max(0.50, baseEffTemp);
 
-      const rawPrior = sanitizeTurns(history.slice(-(config.maxTurns * 2)));
+      const maxPriorMsgs = pTier === 'compact' ? Math.min(8, config.maxTurns * 2) : (config.maxTurns * 2);
+      const rawPrior = sanitizeTurns(history.slice(-maxPriorMsgs));
       const prior = [];
       let lastAsstNorm = '';
       for (const turn of rawPrior) {
@@ -852,7 +871,7 @@ async function handleIncomingMessage(msg, port) {
       if (prior.length && prior[prior.length - 1].role === 'user') {
         prior.pop();
       }
-      // V30.60: 精简首轮预热上下文（不再硬塞 4 轮 few-shot 示例，将 WebGPU 首轮 prefill 压到最短防卡顿）
+      // V30.62: 精简首轮预热上下文（不再硬塞 4 轮 few-shot 示例，将 WebGPU 首轮 prefill 压到最短防卡顿）
       const anchorTurns = [];
       const messages = systemOverride
         ? [
@@ -933,9 +952,9 @@ async function handleIncomingMessage(msg, port) {
         max_new_tokens: pTier === 'compact' ? Math.min(config.maxNewTokens, 256) : config.maxNewTokens,
         do_sample: true,
         temperature: pTier === 'compact' ? effTemp : Math.max(0.50, effTemp),
-        top_k: pTier === 'compact' ? 20 : 32,
-        top_p: pTier === 'compact' ? 0.80 : Math.max(0.80, config.topP),
-        repetition_penalty: pTier === 'compact' ? 1.08 : 1.12,
+        top_k: pTier === 'compact' ? 25 : 32,
+        top_p: pTier === 'compact' ? 0.88 : Math.max(0.80, config.topP),
+        repetition_penalty: pTier === 'compact' ? 1.05 : 1.10,
         stopping_criteria: stoppingCriteria,
         streamer
       };
