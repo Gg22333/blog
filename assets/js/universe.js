@@ -1263,11 +1263,11 @@
     );
   }
 
-  var FACTION_BONDS = [
-    { id: 'open_table', icon: '🐋', name: '开源掀桌', members: ['deepseek', 'qwen', 'glm'], min: 2, desc: '全队穿甲 +15%', apply: function (u) { u.pen = Math.min(0.65, (u.pen || 0.14) + 0.15); } },
-    { id: 'closed_king', icon: '👑', name: '闭源霸权', members: ['gpt', 'claude', 'gemini'], min: 2, desc: '开局全队护盾 +25', apply: function (u) { u.shield += 25; } },
-    { id: 'cn_speed', icon: '⚡', name: '国产极速', members: ['doubao', 'kimi', 'glm'], min: 2, desc: '全队速度 +3', apply: function (u) { u.spd += 3; } },
-    { id: 'berserk', icon: '🔥', name: '狂战双雄', members: ['grok', 'deepseek'], min: 2, desc: '全队暴伤 +22%', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.22; } }
+  var FACTION_BONDS = (window.ZEZEZE_ARENA_RIVALRIES && window.ZEZEZE_ARENA_RIVALRIES.BONDS) || [
+    { id: 'open_table', icon: '🐋', name: '开源三巨头', members: ['deepseek', 'qwen', 'glm'], min: 2, desc: '全队穿甲 +15%', apply: function (u) { u.pen = Math.min(0.65, (u.pen || 0.14) + 0.15); } },
+    { id: 'closed_king', icon: '👑', name: '硅谷闭源霸权', members: ['gpt', 'claude', 'gemini'], min: 2, desc: '开局全队护盾 +25', apply: function (u) { u.shield += 25; } },
+    { id: 'cn_speed', icon: '⚡', name: '国产极速天团', members: ['doubao', 'kimi', 'glm'], min: 2, desc: '全队速度 +3', apply: function (u) { u.spd += 3; } },
+    { id: 'berserk', icon: '🔥', name: '狂战掀桌双雄', members: ['grok', 'deepseek'], min: 2, desc: '全队暴伤 +22%', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.22; } }
   ];
 
   var GAUNTLET_BUFF_POOL = [
@@ -1371,17 +1371,36 @@
 
     var wPool = WINNER_EPILOGUES[winLeadId] || [winLead + ' 得意地举起奖杯，宣布今天演武场归自己管！'];
     var lPool = LOSER_EXCUSES[loseLeadId] || [loseLead + ' 嘴硬表示下个大版本一定打回来。'];
-    var wText = wPool[seed % wPool.length];
-    var lText = lPool[(Math.floor(seed / wPool.length) + seed + 1) % lPool.length];
+    var R = window.ZEZEZE_ARENA_RIVALRIES;
+    var pair = R ? R.getPair(winLeadId, loseLeadId) : null;
+    var winBonds = Array.isArray(res.winBonds) ? res.winBonds : [];
+    var storyPool = [];
+    if (pair && pair.postWinA) {
+      var pairLine = '【' + pair.title + '】' + pair.postWinA;
+      if (winBonds.length && winBonds[0].post) {
+        storyPool.push(pairLine + ' ' + winBonds[0].icon + '【' + winBonds[0].name + '】' + winBonds[0].post);
+        storyPool.push(winBonds[0].icon + '【' + winBonds[0].name + '团队彩蛋】' + winBonds[0].post);
+      }
+      storyPool.push(pairLine);
+    } else if (winBonds.length && winBonds[0].post) {
+      storyPool.push(winBonds[0].icon + '【' + winBonds[0].name + '团队彩蛋】' + winBonds[0].post);
+    }
+    for (var wi = 0; wi < wPool.length; wi++) {
+      storyPool.push(wPool[wi] + ' ' + lPool[(wi + 1) % lPool.length]);
+    }
+    var storyPick = storyPool[(seedOffset || 0) % storyPool.length];
 
-    var hotTags = [
+    var hotTags = [];
+    if (winBonds.length && winBonds[0].hot) hotTags.push(winBonds[0].hot);
+    if (pair && pair.hot) hotTags.push(pair.hot);
+    hotTags.push(
       '#' + winLead + res.winStyle + loseLead + '# [爆]',
       '#' + res.mvpName.split(' ')[0] + '单局狂轰' + res.mvpDmg + '伤害# [热]',
       '#' + loseLead + '赛后连夜嘴硬# [新]',
       '#' + winLead + '把演武场机房打冒烟了# [沸]',
       '#谁来给' + loseLead + '充点算力电费# [热]'
-    ];
-    var hotSearch = hotTags[seed % hotTags.length];
+    );
+    var hotSearch = hotTags[(seedOffset || 0) % hotTags.length];
     var netComments = [
       ['机房运维小哥：刚换的液冷管又被他俩干爆了，谁来报销一下？', '吃瓜路人甲：这局打完我直接把 ' + winLead + ' 设成今日桌面壁纸！'],
       ['匿名程序员：笑死，' + loseLead + ' 输完的甩锅话术比我写周报还熟练。', '星穹赌神：早说了看准穿甲和机制技再押注，稳得很！'],
@@ -1428,7 +1447,7 @@
     }
     return {
       title: '🎬 结局 · ' + res.winStyle,
-      story: wText + ' ' + lText,
+      story: storyPick,
       hotSearch: hotSearch,
       comments: cmts,
       betAfter: betAfter
@@ -2412,26 +2431,43 @@
     if (epCardReset) { epCardReset.hidden = true; epCardReset.innerHTML = ''; }
     appendLog('⚔️ 电子斗蛐蛐开锣！<strong>蓝方</strong> vs <strong>红方</strong> 正式交锋！' + betText);
     appendLog(matchMod.icon + ' <strong>本局随机词条【' + esc(matchMod.name) + '】</strong>：' + esc(matchMod.desc), 'event');
-    // V30.63 赛前互喷
+    // V30.66 全 45 组双人宿敌赛前互喷 + 特殊团队宣言（1v1 / 3v3 均生效）
+    var pairBanterShown = {};
+    var lastPairBanterRound = -3;
+    var bondBanterShown = {};
     (function () {
+      if (bondsA.length && bondsA[0].pre) {
+        appendLog(bondsA[0].icon + ' <strong>蓝方【' + esc(bondsA[0].name) + '】团队宣言：</strong>' + esc(bondsA[0].pre), 'event');
+      }
+      if (bondsB.length && bondsB[0].pre) {
+        appendLog(bondsB[0].icon + ' <strong>红方【' + esc(bondsB[0].name) + '】团队宣言：</strong>' + esc(bondsB[0].pre), 'event');
+      }
+      var R = window.ZEZEZE_ARENA_RIVALRIES;
       var uA = unitsA[0], uB = unitsB[0];
       if (!uA || !uB) return;
-      var pairKey = [uA.id, uB.id].sort().join('|');
-      var riv = PREMATCH_RIVALRY[pairKey];
-      var lineA = '', lineB = '';
-      if (riv) {
-        var sortedIds = [uA.id, uB.id].sort();
-        lineA = (uA.id === sortedIds[0]) ? riv[0] : riv[1];
-        lineB = (uB.id === sortedIds[0]) ? riv[0] : riv[1];
+      if (unitsA.length > 1 || unitsB.length > 1) {
+        var cands = [];
+        unitsA.forEach(function (a) { unitsB.forEach(function (b) { if (a.id !== b.id) cands.push([a, b]); }); });
+        if (cands.length) {
+          var pick = cands[Math.floor(Math.random() * cands.length)];
+          uA = pick[0]; uB = pick[1];
+        }
+      }
+      var pair = R ? R.getPair(uA.id, uB.id) : null;
+      var lineA = '', lineB = '', derbyTag = '';
+      if (pair) {
+        lineA = pair.preA;
+        lineB = pair.preB;
+        derbyTag = '【' + pair.title + '】';
       } else {
-        var bA = FIGHTER_BANTER[uA.id] || ['“来吧，碰一碰！”'];
-        var bB = FIGHTER_BANTER[uB.id] || ['“正合我意！”'];
+        var bA = FIGHTER_BANTER[uA.id] || ['「来吧，碰一碰！」'];
+        var bB = FIGHTER_BANTER[uB.id] || ['「正合我意！」'];
         lineA = bA[Math.floor(Math.random() * bA.length)];
         lineB = bB[Math.floor(Math.random() * bB.length)];
       }
       showUnitBubble(uA, lineA, 2800);
       setTimeout(function () { showUnitBubble(uB, lineB, 2800); }, 420);
-      appendLog('🎤 <strong>赛前互喷：</strong>' + esc(uA.name.split(' ')[0]) + '：' + esc(lineA) + ' ⇄ ' + esc(uB.name.split(' ')[0]) + '：' + esc(lineB), 'banter');
+      appendLog('🎤 <strong>赛前互喷' + esc(derbyTag) + '：</strong>' + esc(uA.name.split(' ')[0]) + '：' + esc(lineA) + ' ⇄ ' + esc(uB.name.split(' ')[0]) + '：' + esc(lineB), 'banter');
     })();
     renderTurnBar(unitsA.concat(unitsB), null);
 
@@ -2578,6 +2614,7 @@
           turnEvent: matchHighlights.turnEvent,
           srvEvent: matchHighlights.srvEvent,
           bonds: matchHighlights.bonds,
+          winBonds: aWin ? bondsA : bondsB,
           winStyle: winStyle,
           payout: lastPayout,
           teamAIds: teamAIds,
@@ -2715,12 +2752,22 @@
       var actCard = body.querySelector('.v15-fighter[data-side="' + actor.side + '"][data-fid="' + actor.id + '"]');
       if (actCard) actCard.classList.add('is-acting');
       renderTurnBar(allAlive, actor);
-      if (Math.random() < 0.42 && FIGHTER_BANTER[actor.id] && FIGHTER_BANTER[actor.id].length) {
-        var bList = FIGHTER_BANTER[actor.id];
-        var bLine = bList[Math.floor(Math.random() * bList.length)];
-        showUnitBubble(actor, bLine, 2200);
-        appendLog('💬 <strong>' + esc(actor.name) + '</strong>：' + bLine, 'banter');
-      }
+      (function () {
+        var R = window.ZEZEZE_ARENA_RIVALRIES;
+        var pair = (R && target && actor.id !== target.id) ? R.getPair(actor.id, target.id) : null;
+        if (pair && (!pairBanterShown[pair.key] || (round - lastPairBanterRound >= 3 && Math.random() < 0.48))) {
+          pairBanterShown[pair.key] = true;
+          lastPairBanterRound = round;
+          showUnitBubble(actor, pair.midAtk, 2400);
+          setTimeout(function () { if (target && target.curHp > 0) showUnitBubble(target, pair.midDef, 2300); }, 380);
+          appendLog('🔥 <strong>宿敌交锋【' + esc(pair.title) + '】</strong>：' + esc(actor.name.split(' ')[0]) + '：' + esc(pair.midAtk) + ' ⇄ ' + esc(target.name.split(' ')[0]) + '：' + esc(pair.midDef), 'banter');
+        } else if (Math.random() < 0.32 && FIGHTER_BANTER[actor.id] && FIGHTER_BANTER[actor.id].length) {
+          var bList = FIGHTER_BANTER[actor.id];
+          var bLine = bList[Math.floor(Math.random() * bList.length)];
+          showUnitBubble(actor, bLine, 2200);
+          appendLog('💬 <strong>' + esc(actor.name) + '</strong>：' + bLine, 'banter');
+        }
+      })();
 
       // 回合初被动 & 灼烧结算
       var enrScale = matchMod.id === 'surge' ? 1.35 : 1;
@@ -2772,6 +2819,11 @@
         actor.keySkill = skill.name;
         showUltBanner(actor, skill);
         showUnitBubble(actor, skill.cry || ('【' + skill.name + '】'), 2600);
+        var myBonds = actor.side === 'a' ? bondsA : bondsB;
+        if (myBonds && myBonds.length && myBonds[0].mid && !bondBanterShown[actor.side + '_' + myBonds[0].id]) {
+          bondBanterShown[actor.side + '_' + myBonds[0].id] = true;
+          appendLog(myBonds[0].icon + ' <strong>【' + esc(myBonds[0].name) + ' 合击助威】</strong>：' + esc(myBonds[0].mid), 'event');
+        }
       } else if (ctrSkill && actor.counterCd === 0 && (actor.curHp < actor.hp * 0.65 || actor.burn > 0 || actor.brk > 0 || Math.random() < 0.42)) {
         skill = ctrSkill;
         actor.counterCd = (ctrSkill.cd || 3) + 1;
