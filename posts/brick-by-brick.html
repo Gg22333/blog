@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我为什么做了 Brick-by-Brick v2.2.0：连肝 30 个版本不炸上下文的真实踩坑实录 · zezeze</title>
+  <meta name="description" content="长任务持久化，一砖一验证。记录为什么做零依赖执行内核 Brick-by-Brick v2.2.0，以及用它实打实迭代 zezeze.bbroot.com 30+ 版本的真实踩坑与防漂移实践。">
+  <meta name="theme-color" content="#070913">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="我为什么做了 Brick-by-Brick v2.2.0：连肝 30 个版本不炸上下文的真实踩坑实录">
+  <meta property="og:description" content="规则留在 Markdown，状态写入哈希链账本；任务漂移时，回到上一块已验证的砖。">
+  <meta property="og:url" content="https://zezeze.bbroot.com/posts/brick-by-brick.html">
+  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.82">
+  <link rel="icon" type="image/png" sizes="256x256" href="../assets/brand/favicon-256.png?v=30.82">
+  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=30.82">
+  <link rel="canonical" href="https://zezeze.bbroot.com/posts/brick-by-brick.html">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/core.css?v=30.82">
+  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.82">
+  <script>
+    (function () {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    })();
+  </script>
+  <style>
+    .b2b-hero-card {
+      margin: 1.4rem 0 2rem;
+      padding: 1.35rem 1.5rem;
+      border-radius: 18px;
+      border: 1px solid rgba(200, 75, 49, 0.52);
+      background: linear-gradient(135deg, rgba(200, 75, 49, 0.12), rgba(15, 23, 42, 0.88) 55%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+    }
+    [data-theme="light"] .b2b-hero-card {
+      background: linear-gradient(135deg, rgba(200, 75, 49, 0.08), #f7f4ee 60%);
+      border-color: rgba(200, 75, 49, 0.45);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .b2b-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e06d53;
+      margin-bottom: 0.45rem;
+    }
+    [data-theme="light"] .b2b-eyebrow { color: #b93d24; }
+    .b2b-slogan {
+      margin: 0 0 0.55rem;
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .b2b-slogan em {
+      font-style: normal;
+      color: #e06d53;
+    }
+    [data-theme="light"] .b2b-slogan em { color: #c84b31; }
+    .b2b-sub {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+    .b2b-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.15rem;
+      padding: 0.8rem 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    @media (max-width: 600px) { .b2b-metrics { grid-template-columns: 1fr; } }
+    .b2b-metric strong {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1.2;
+      color: var(--fg);
+    }
+    .b2b-metric span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .b2b-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+    .b2b-cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1.15rem;
+      border-radius: 10px;
+      background: #c84b31;
+      color: #fff !important;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .b2b-cta-primary:hover {
+      background: #b03f27;
+      transform: translateY(-1px);
+    }
+    .b2b-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.56rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .b2b-cta-secondary:hover { border-color: #e06d53; }
+    .b2b-cmd {
+      margin-top: 0.95rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 10px;
+      background: #0d1117;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .b2b-cmd-note { font-size: 0.75rem; color: #94a3b8; }
+    .b2b-diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1.2rem 0 1.6rem;
+    }
+    @media (max-width: 720px) { .b2b-diff-grid { grid-template-columns: 1fr; } }
+    .b2b-term {
+      background: #0d1117;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+    .b2b-term.is-drift { border-color: rgba(239, 68, 68, 0.45); }
+    .b2b-term.is-guarded { border-color: rgba(34, 197, 94, 0.45); }
+    .b2b-term-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+    .b2b-pill-drift {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+    .b2b-pill-guarded {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      font-weight: 700;
+    }
+    .b2b-term pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      background: transparent;
+      padding: 0;
+      border: none;
+    }
+    .b2b-callout {
+      margin: 1.4rem 0;
+      padding: 1rem 1.2rem;
+      border-left: 3px solid #c84b31;
+      border-radius: 0 12px 12px 0;
+      background: rgba(200, 75, 49, 0.08);
+    }
+    .b2b-callout p { margin: 0; font-size: 0.92rem; }
+  </style>
+</head>
+<body data-root="../">
+  <a class="skip" href="#main">跳到内容</a>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+  <header class="site-header ze-unified-header">
+    <div class="wrap header-inner ze-unified-header-inner">
+      <a class="home-brand brand" href="../index.html">
+        <img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.82" alt="zezeze" width="30" height="30" decoding="async">
+        <span>zezeze</span>
+      </a>
+      <nav class="site-nav ze-unified-nav" aria-label="主导航">
+        <a href="../index.html" data-nav-key="home">🏠 首页</a>
+        <a href="../gallery.html" data-nav-key="gacha">🎴 抽卡大厅</a>
+        <a href="comfyui-gallery.html" data-nav-key="atlas">🖼 全息图鉴</a>
+        <a href="../arena.html" data-nav-key="arena">🏟 AI 斗蛐蛐</a>
+        <a href="../blog.html" data-nav-key="blog" aria-current="page">📝 随笔与留言</a>
+        <a href="../works.html" data-nav-key="works">🚀 自研作品</a>
+      </nav>
+      <div class="ze-nav-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色 / 浅色模式" title="切换深色 / 浅色模式"><svg class="icon icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <header class="page-head post-head">
+      <p class="post-meta"><time datetime="2026-12-28">2026-12-28</time><span class="tag">开源实战 · v2.2.0</span></p>
+      <h1>我为什么做了 Brick-by-Brick v2.2.0：连肝 30 个版本不炸上下文的真实踩坑实录</h1>
+      <p class="lede">长任务持久化，一砖一验证——从这个零构建静态小站的真实翻车现场，聊到面向长链路 LLM 工作流的零依赖执行内核</p>
+    </header>
+
+    <div class="post-layout">
+      <aside class="toc" aria-label="目录">
+        <p class="toc-title">目录导航</p>
+        <nav id="toc-nav"></nav>
+      </aside>
+
+      <article class="prose" id="b2b-article">
+        <section class="b2b-hero-card" aria-label="Brick-by-Brick v2.2.0 项目直达卡">
+          <span class="b2b-eyebrow">V2.2.0 · 持久化执行内核</span>
+          <h2 class="b2b-slogan" style="margin-top:0;border:none;padding:0;">长任务持久化，<em>一砖一验证。</em></h2>
+          <p class="b2b-sub">面向长链路 LLM 任务与大输入输出工作流的零依赖执行内核。规则留在 Markdown，状态写入哈希链账本；任务漂移时，回到上一块已验证的砖。</p>
+          <div class="b2b-metrics">
+            <div class="b2b-metric"><strong>0</strong><span>第三方依赖（纯 Python 3.10+）</span></div>
+            <div class="b2b-metric"><strong>25</strong><span>个单测进入 CI</span></div>
+            <div class="b2b-metric"><strong>7</strong><span>个 MCP stdio 工具 + Hook 支持</span></div>
+          </div>
+          <div class="b2b-actions">
+            <a class="b2b-cta-primary" href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">🧱 访问 Brick-by-Brick 项目官网 ↗</a>
+            <a class="b2b-cta-secondary" href="../works.html">🚀 查看自研作品展厅 →</a>
+          </div>
+          <div class="b2b-cmd">
+            <code>python3 examples/demo_crash_vs_b2b.py</code>
+            <span class="b2b-cmd-note">Python 3.10+ · 零 pip 安装 · 离线主页</span>
+          </div>
+        </section>
+
+        <h2 id="sec-pain">01 真实踩坑现场：为什么 AI 干长活总在第 4 轮写坏？</h2>
+        <p>如果你正在逛这个站，可能会注意到它是个纯前端零构建静态站点，从最初的单页画廊一路迭代到了现在的 <strong>V30.82</strong>，堆了 100 多个文件：全息集换卡图鉴、AI 电子斗蛐蛐演武场、端侧 WebGPU / Ollama / 自定义 ASR 与 OCR 工坊、Cloudflare Pages Functions 互动墙……</p>
+        <p>在密集用 AI 协同推进这些跨文件改动时，我反复撞上同一类让人血压飙升的事故——不是模型写不出单段好代码，而是<strong>长链路一拉长、上下文一压缩，纪律就会静默漂移</strong>：</p>
+        <ul>
+          <li><strong>铁律忘得一干二净</strong>：第 1 轮明明强调过“严格离线、不引入外链 CDN、不删 Devlog 历史、不暴露站长面板”，聊到第 4 轮模型顺手给你塞回一个 CDN 脚本或者把旧日志覆盖没了。</li>
+          <li><strong>大文件改一半截断</strong>：几千行的 JS / HTML 一口气全量重写，输出到一半撞上长度上限，留下半截语法残骸，顺手把本来能跑的旧功能也带崩了。</li>
+          <li><strong>改坏了没法干净回退</strong>：没有按任务单元落盘的检查点，一出错只能翻聊天记录人工找茬，越修越乱。</li>
+        </ul>
+
+        <div class="b2b-diff-grid" aria-label="无护栏与 v2.2.0 运行时对比">
+          <div class="b2b-term is-drift">
+            <div class="b2b-term-head">
+              <span>Without brick-by-brick</span>
+              <span class="b2b-pill-drift">DRIFT</span>
+            </div>
+            <pre>=== CASE STUDY: WITHOUT BRICK-BY-BRICK ===
+CDN leak undetected : True
+Rollback available  : False
+Context drift       : Turn 4 silently broke offline rule
+Output state        : Truncated HTML / dirty workspace</pre>
+          </div>
+          <div class="b2b-term is-guarded">
+            <div class="b2b-term-head">
+              <span>With brick-by-brick v2.2.0</span>
+              <span class="b2b-pill-guarded">GUARDED</span>
+            </div>
+            <pre>=== CASE STUDY: WITH BRICK-BY-BRICK v2.2.0 ===
+ORIGIN_SHA256       : verified (read-only rules intact)
+T01 checkpoint      : ckpt_T01.zip (time-travel ready)
+Gate &amp; Verify       : 0 leaks / hash-chain ledger clean
+Recovery            : Roll back to last verified brick</pre>
+          </div>
+        </div>
+
+        <h2 id="sec-design">02 核心设计：规则留 Markdown，状态进哈希链账本</h2>
+        <p>踩完这些坑之后，我干脆把自己在日常项目里总结的防翻车纪律抽成了一套通用执行内核——<a href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer"><strong>Brick-by-Brick</strong> ↗</a>。它不靠玄学提示词，而是用几个很朴素的工程原语把长任务焊死：</p>
+        <ul>
+          <li><strong>原点与状态物理分离</strong>：不变的铁律和验收标准锁在只读的 <code>B2B_ORIGIN.md</code>（用 <code>ORIGIN_SHA256</code> 校验防篡改，除非显式修订）；每一步的推进进度、产物清单和阻塞项写在滚动的 <code>B2B_STATE.md</code> 与哈希链账本里。哪怕上下文被强行压缩，重新读一遍原点文件就能立刻对齐。</li>
+          <li><strong>硬预算切砖 + 逐砖验证</strong>：强制把大任务按文件数、改动行数切成小“砖块”，每落一块砖就跑一次真实校验（语法检查、单测或浏览器实测），不允许攒到最后一起赌运气。</li>
+          <li><strong>时间旅行检查点与人工闸门</strong>：每一块通过验收的砖都可以打快照，发现后续某一步跑偏时，直接 <code>recover</code> 回到上一块干净的砖；涉及高风险或覆盖操作时通过 <code>GATE_POLICY</code> 停下来等人工确认。</li>
+          <li><strong>内容哈希缓存与幂等去重</strong>：输入文件没变就不重复白跑耗时校验，重复触发同一操作也能靠幂等键防脏写。</li>
+        </ul>
+
+        <h2 id="sec-v22">03 v2.2.0 的双轨落地：网页对话与本地 Agent 都能直接接</h2>
+        <p>写工具我最怕两件事：一是依赖装半天（拉一堆重框架、配一堆环境变量），二是绑死某一家客户端。所以 <strong>Brick-by-Brick v2.2.0</strong> 从一开始就坚持<strong>双轨 + 零第三方依赖</strong>：</p>
+        <ul>
+          <li><strong>Track A（纯 Markdown 协议）</strong>：在任何网页版对话窗口里直接加载，不需要装 Python，靠可读的文件契约就能约束长任务拆分与原点回读。</li>
+          <li><strong>Track B（零依赖 Python 3.10+ 本地运行时）</strong>：纯标准库实现，<code>0 第三方依赖</code>、零 <code>pip install</code>，自带 <code>25 个进入 CI 的单元测试</code>，在 v2.2.0 还补齐了 <strong>7 个 MCP stdio 工具与 Hook 接入</strong>，本地跑 Claude Code、Cursor、Gemini CLI 或自建 Agent 都能无缝挂上去。</li>
+        </ul>
+
+        <h2 id="sec-case">04 活体产线：本站 V30.81 是怎么一块砖一块砖垒出来的</h2>
+        <p>就在上线这篇文章的前一个版本（<strong>V30.81</strong>），我要同时修三个跨文件联动问题：恢复首页向导娘在演武场赛后的互动评论（包括纯观战模式）、补齐 3v3 团战解说，以及区分“向导是否参战 + 访客有没有押她”四种不同台词分支。</p>
+        <p>这类改动同时横跨 <code>universe.js</code>、<code>home.js</code>、<code>local-ai-bridge.js</code> 和 <code>sw.js</code>，以前一不小心就会把缓存版本号漏同步，或者把某个旧分支写坏。换成 Brick-by-Brick 跑下来，整个流程非常省心：</p>
+        <ol>
+          <li>先锁死 <code>B2B_ORIGIN.md</code>（明确禁止动站长隐藏面板、禁止删旧日志、必须同步 <code>sw.js</code>、必须跑真机无头浏览器截图验收）。</li>
+          <li>按模块拆成 3 块砖：状态旗标砖 → 首页向导联动砖 → 浏览器真机 CDP + 视觉验收砖，每过一块就记录校验哈希。</li>
+          <li>最终 101 个文件零异常打包交付，连最容易漏掉的 <code>functions/api/interact.js</code> ES Module 校验也没放过。</li>
+        </ol>
+
+        <div class="b2b-callout">
+          <p><strong>一句话总结：</strong>如果你也经常让 AI 改大项目、写多文件前端、跑长数据脚本，并且受够了“前面聊得好好的，第 4 轮突然失忆写坏”，可以直接拿它跑一遍 <code>python3 examples/demo_crash_vs_b2b.py</code>，1 秒就能看到有没有护栏的区别。</p>
+        </div>
+
+        <h2 id="sec-link">05 项目官网与快速入口</h2>
+        <p>完整的架构图、核心原语说明、MCP 与 Hook 配置以及 1 秒真实案例演示，都已经整理在独立项目页里（支持中文 / EN 切换，纯静态离线友好）：</p>
+        <p>
+          <a class="b2b-cta-primary" href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">🧱 前往 Brick-by-Brick v2.2.0 项目官网 ↗</a>
+        </p>
+        <p style="font-size:0.88rem;color:var(--muted);">直达地址：<a href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">https://gg22333.github.io/brick-by-brick/</a></p>
+      </article>
+    </div>
+
+    <p class="post-back"><a href="../blog.html">← 返回随笔与留言</a> · <a href="../works.html">🚀 自研作品展厅</a> · <a href="../index.html">🏠 回到基地首页</a></p>
+  </main>
+
+  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 zezeze · 个人创作基地</p>
+      <p><a href="../index.html">🏠 首页</a> · <a href="../blog.html">📝 随笔与留言</a> · <a href="../works.html">🚀 自研作品</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tb = document.getElementById('theme-toggle');
+      if (tb) {
+        tb.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', cur);
+          try { localStorage.setItem('theme', cur); } catch (e) {}
+        });
+      }
+      var toTop = document.getElementById('toTop');
+      var bar = document.getElementById('progress-bar');
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY || 0;
+        if (toTop) toTop.classList.toggle('show', y > 320);
+        if (bar) {
+          var h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          bar.style.width = Math.min(100, Math.round((y / h) * 100)) + '%';
+        }
+      }, { passive: true });
+      if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+      var tocNav = document.getElementById('toc-nav');
+      var art = document.getElementById('b2b-article');
+      if (tocNav && art) {
+        var hs = art.querySelectorAll('h2[id]');
+        tocNav.innerHTML = Array.prototype.map.call(hs, function (h) {
+          return '<a href="#' + h.id + '">' + h.textContent + '</a>';
+        }).join('');
+      }
+    })();
+  </script>
+  <script src="../assets/js/site-data.js?v=30.82" defer></script>
+  <script src="../assets/js/v28-studio.js?v=30.82" defer></script>
+</body>
+</html>

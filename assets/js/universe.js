@@ -1653,7 +1653,7 @@
     try {
       var cf = JSON.parse(localStorage.getItem('zezeze_cross_flags') || '{}') || {};
       cf.lastArenaResult = Object.assign({ outcome: outcome, stake: stake, payout: payout, ts: Date.now() }, extra || {});
-      cf.lastArenaAck = (outcome === 'watch');
+      cf.lastArenaAck = false;
       localStorage.setItem('zezeze_cross_flags', JSON.stringify(cf));
       try { window.dispatchEvent(new CustomEvent('zezeze:arena-finished', { detail: cf.lastArenaResult })); } catch (e2) {}
     } catch (e) {}
@@ -2696,10 +2696,17 @@
         };
         var mascotInA = _hasMascotIn(unitsA);
         var mascotInB = _hasMascotIn(unitsB);
+        var mascotInMatch = !!(mascotInA || mascotInB);
+        var mascotSide = mascotInA ? 'a' : (mascotInB ? 'b' : '');
+        var mascotWon = (mascotInA && aWin) || (mascotInB && !aWin);
         var mascotBetRole = 'none';
-        if (lb && (mascotInA || mascotInB)) {
-          var backedMascot = (lb.side === 'a' && mascotInA) || (lb.side === 'b' && mascotInB);
-          mascotBetRole = backedMascot ? 'backed_mascot' : 'against_mascot';
+        if (mascotInMatch) {
+          if (lb) {
+            var backedMascot = (lb.side === 'a' && mascotInA) || (lb.side === 'b' && mascotInB);
+            mascotBetRole = backedMascot ? 'backed_mascot' : 'against_mascot';
+          } else {
+            mascotBetRole = 'unbet_mascot';
+          }
         }
         var mascotBetStreak = 0;
         if (mascotBetRole === 'backed_mascot') {
@@ -2790,6 +2797,8 @@
 
         var teamAIds = unitsA.map(function (u) { return u.id; });
         var teamBIds = unitsB.map(function (u) { return u.id; });
+        var _isTrio = (unitsA.length >= 3 || unitsB.length >= 3);
+        var _teamMode = (unitsA.length === unitsB.length) ? (unitsA.length + 'v' + unitsB.length) : (unitsA.length + 'v' + unitsB.length);
         saveArenaCrossFlag(lb ? (lb.side === winSide ? 'win' : 'lose') : 'watch', lb ? lb.stake : 0, lastPayout, {
           winSide: aWin ? '蓝方' : '红方',
           mvpId: mvp ? mvp.id : '',
@@ -2805,6 +2814,13 @@
           winStyle: winStyle,
           teamA: teamANames.join('/'),
           teamB: teamBNames.join('/'),
+          teamSizeA: unitsA.length,
+          teamSizeB: unitsB.length,
+          isTrio: _isTrio,
+          teamMode: _teamMode,
+          mascotInMatch: mascotInMatch,
+          mascotSide: mascotSide,
+          mascotWon: mascotWon,
           mascotBetRole: mascotBetRole,
           mascotBetStreak: mascotBetStreak
         });

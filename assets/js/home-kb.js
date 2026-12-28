@@ -65,6 +65,15 @@
           full: 'AI 演武场(arena.html)共收录 ' + roster.length + ' 位 AI 角色：' + rosterNames + '。支持回合制电子斗蛐蛐、遗物加成与赛后本地 AI 自动毒舌解说；全站聊天支持实时切换 4 位客串角色（zezeze 向导娘、DeepSeek 娘、Claude 娘、Gemini 娘），各自拥有独立语气与 TTS 专属音色。'
         },
         {
+          id: 'brick_by_brick',
+          label: '自研开源项目 Brick-by-Brick v2.2.0',
+          keywords: ['b2b', 'brick', 'brick-by-brick', '长任务', '持久化', '漂移', '哈希链', 'mcp', 'hook', '内核', '开源项目', '一砖一验证'],
+          entities: ['Brick-by-Brick', 'v2.2.0', 'MCP stdio', 'B2B_ORIGIN.md'],
+          short: 'Brick-by-Brick v2.2.0 是站长开源的长任务持久化执行内核（「长任务持久化，一砖一验证」），0 第三方依赖、25 个 CI 单测、7 个 MCP stdio 工具，官网：https://gg22333.github.io/brick-by-brick/ 。',
+          mid: 'Brick-by-Brick v2.2.0（https://gg22333.github.io/brick-by-brick/）是面向长链路 LLM 任务与大输入输出工作流的零依赖执行内核：规则留在 Markdown，状态写入哈希链账本；任务漂移时可回到上一块已验证的砖。本站 V30 系列迭代就是它的真实产线，随笔页 posts/brick-by-brick.html 有完整复盘。',
+          full: 'Brick-by-Brick v2.2.0 是站长自研开源的持久化执行内核，官网：https://gg22333.github.io/brick-by-brick/ 。核心特性：0 第三方依赖（纯 Python 3.10+ 零 pip 安装）、25 个单测进入 CI、7 个 MCP stdio 工具与 Hook 支持；采用双轨架构（纯 Markdown 网页对话 + 本地哈希链运行时），支持 ORIGIN_SHA256 锁定规则、按砖时间旅行检查点与人工闸门。在 works.html 置顶展卡与 posts/brick-by-brick.html 实战随笔页均可直达。'
+        },
+        {
           id: 'works',
           label: '自研作品与自由剧情工坊',
           keywords: ['作品', '项目', 'steam', '游戏', '剧情', '工坊', '王权', '冒险', '文字冒险', '剧本', '放映厅', '视频', '动画', '短片', '工具', '自定义'],

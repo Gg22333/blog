@@ -1160,7 +1160,9 @@
     worksGrid.innerHTML = DATA.works.map(function (w) {
       var tags = (w.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
       var actionHtml = '';
-      if (w.steamUrl) {
+      if (w.externalUrl) {
+        actionHtml = '<a class="work-btn" href="' + esc(w.externalUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(w.actionLabel || '访问项目官网') + ' ↗</a>';
+      } else if (w.steamUrl) {
         actionHtml = '<a class="work-btn" href="' + esc(w.steamUrl) + '" target="_blank" rel="noopener noreferrer">🎮 前往 Steam 商店 →</a>';
       } else if (w.actionType === 'arena') {
         actionHtml = '<a class="work-btn" href="arena.html">' + esc(w.actionLabel || '进入 AI 演武场') + ' →</a>';
@@ -1503,6 +1505,10 @@
       saveCrossFlags(cf);
       var ar = cf.lastArenaResult;
       var role = ar.mascotBetRole || 'none';
+      var isTrio = !!ar.isTrio || (Number(ar.teamSizeA) >= 3 || Number(ar.teamSizeB) >= 3);
+      var modeTag = isTrio ? ('【' + (ar.teamMode || '3v3') + ' 团战】') : (ar.teamMode && ar.teamMode !== '1v1' ? ('【' + ar.teamMode + ' 组队】') : '');
+      var mvpTxt = ar.mvpName ? ('（MVP：' + ar.mvpName + '）') : '';
+      var vsTxt = (ar.teamA && ar.teamB) ? (ar.teamA + ' vs ' + ar.teamB) : '那场对决';
       var streak = Number(ar.mascotBetStreak || cf.mascotBetStreak || 0);
       if (role === 'backed_mascot' && ar.outcome === 'lose') {
         var hushMsg = '';
@@ -1511,21 +1517,33 @@
           hushMsg = '（偷偷往你兜里塞了 1 张祈愿券当封口费 🎟️）';
         }
         adjustMood(2);
-        appendBotMsg('咳、咳咳……你压了我 ' + ar.stake + ' 张券结果我打输了这事……绝对是今天演武场地板太滑！！🫣 别到处说啊，先给你端杯热可可赔罪' + hushMsg + '，下把一定带你赢回来！');
+        appendBotMsg(modeTag + '咳、咳咳……你力挺我压了 ' + ar.stake + ' 张券结果我打输了这事……绝对是今天演武场地板太滑！！🫣 别到处说啊，先给你端杯热可可赔罪' + hushMsg + '，下把一定带你赢回来！');
       } else if (role === 'backed_mascot' && ar.outcome === 'win') {
         adjustMood(streak >= 3 ? 6 : 4);
         if (streak >= 3) {
-          appendBotMsg('✨【头号应援团达成 · 累计力挺 ' + streak + ' 次】哇！又押我赢返 ' + ar.payout + ' 张祈愿券！你简直是我最铁的亲卫队，今天心情直接拉满，贴贴～ 💕');
+          appendBotMsg(modeTag + '✨【头号应援团达成 · 累计力挺 ' + streak + ' 次】哇！又押我赢返 ' + ar.payout + ' 张祈愿券！' + mvpTxt + ' 你简直是我最铁的亲卫队，今天心情直接拉满，贴贴～ 💕');
         } else {
-          appendBotMsg('哼哼～押我上场果然稳赢吧！赢返 ' + ar.payout + ' 张祈愿券，本小姐的隐藏 Boss 含金量没让你失望吧 ✨（好感度 UP！）');
+          appendBotMsg(modeTag + '哼哼～押我上场果然稳赢吧！赢返 ' + ar.payout + ' 张祈愿券' + mvpTxt + '，本小姐的隐藏 Boss 含金量没让你失望吧 ✨（好感度 UP！）');
         }
       } else if (role === 'against_mascot' && ar.outcome === 'win') {
         adjustMood(-4);
-        appendBotMsg('好家伙，在演武场当着我的面买对面赢、还真让你赚走 ' + ar.payout + ' 张祈愿券是吧💢 叛徒我已经记小本本上了，快点我头像摸摸头赔罪！');
+        appendBotMsg(modeTag + '好家伙，在演武场当着我的面买对面赢、还真让你赚走 ' + ar.payout + ' 张祈愿券是吧💢 叛徒我已经记小本本上了，快点我头像摸摸头赔罪！');
+      } else if (role === 'against_mascot' && ar.outcome === 'lose') {
+        adjustMood(3);
+        appendBotMsg(modeTag + '噗哈哈哈！让你背刺我买对面赢，结果赔掉 ' + ar.stake + ' 张祈愿券吧 😏 本小姐可是赢家' + mvpTxt + '！下次记得站对队伍呀～');
+      } else if (role === 'unbet_mascot' || (ar.mascotInMatch && ar.outcome === 'watch')) {
+        if (ar.mascotWon) {
+          adjustMood(1);
+          appendBotMsg(modeTag + '哼～刚才我在演武场打赢了（' + vsTxt + '），结果你居然纯观战一张券都不押我！错过本小姐带飞的机会了吧，下次记得来应援 ✨');
+        } else {
+          appendBotMsg(modeTag + '呼……还好刚才那场（' + vsTxt + '）你只是纯观战没押券，不然本小姐打输还要愧疚赔你热可可呢！下回看我找回场子 🫣');
+        }
       } else if (ar.outcome === 'lose') {
-        appendBotMsg('哟，刚在演武场重仓 ' + ar.stake + ' 张祈愿券惨遭毒奶翻车的大慈善家回来啦？😂 摸摸头，去游乐场攒点本钱再来报仇吧！');
+        appendBotMsg(modeTag + '哟，刚在演武场重仓 ' + ar.stake + ' 张祈愿券惨遭毒奶翻车的大慈善家回来啦？😂 摸摸头，去游乐场攒点本钱再来报仇吧！');
       } else if (ar.outcome === 'win') {
-        appendBotMsg('哇！听说你刚在 AI 斗蛐蛐爆冷赢返 ' + ar.payout + ' 张祈愿券？！演武场新晋赌神请客喝热可可不过分吧 ✨');
+        appendBotMsg(modeTag + '哇！听说你刚在 ' + vsTxt + ' 爆冷赢返 ' + ar.payout + ' 张祈愿券' + mvpTxt + '？！演武场新晋赌神请客喝热可可不过分吧 ✨');
+      } else if (ar.outcome === 'watch') {
+        appendBotMsg(modeTag + '刚看完 ' + vsTxt + ' 的' + (isTrio ? '三人混战大场面' : '精彩对决') + '回来呀？' + (ar.winSide || '胜方') + '拿下胜利' + mvpTxt + '，没叫我上场打得够过瘾吗～下次试试拉我进队 🎀');
       }
     } else if (cf.terminalHacker && !cf.terminalHackerAck) {
       cf.terminalHackerAck = true;
@@ -1558,7 +1576,8 @@
       { kw: '热可可 深夜 投喂 哄 喝', label: '🍵 递一杯暖呼呼的热可可', delta: '+16', run: function () { spawnSpark('🍵'); var nh = new Date().getHours(); var bonus = (nh >= 22 || nh < 5) ? 20 : 12; adjustMood(bonus, 6); appendBotMsg(bonus >= 20 ? '深夜喝热可可太懂我了！！💕 心情狂涨 +' + bonus + '，比冰美式贴心一万倍！' : '吨吨吨～热可可好暖和，谢谢你呀 ✨'); } },
       { kw: '放映厅 白噪音 番茄钟 专注 壁纸', label: '🖼 去「数字画框 Lo-Fi 放映厅」挂副屏', run: function () { scheduleJump('gallery.html#open=frame', '🖼 进入 Lo-Fi 数字画框 →', '支持全屏轮播 馆藏画作与 20 帧动态卡，还带纯前端轻雨白噪音和番茄钟哦！'); } },
       { kw: 'pk 锦标赛 拼图 猜画 拼贴 游乐场', label: '🕹 去游乐场（画作 PK / 拼图 / 猜画 / 拼贴墙）', run: function () { scheduleJump('gallery.html#open=arcade', '🕹 直达夜航游乐场 →', '画作 PK、拼图、猜画和拼贴墙都在里面，赚够祈愿券再去斗蛐蛐！'); } },
-      { kw: '终端 极客 黑客 命令行 彩蛋', label: '💻 立刻打开「zezeze-os 极客终端」(~ 键)', run: function () { appendBotMsg('正在为你拉下全站极客终端 zezeze-os！试试敲 neofetch、ls works、cat diary/secret_clue.txt 或者 mascot pet 🤫'); if (window.ZEZEZE_TERM) window.ZEZEZE_TERM.open(); } }
+      { kw: '终端 极客 黑客 命令行 彩蛋', label: '💻 立刻打开「zezeze-os 极客终端」(~ 键)', run: function () { appendBotMsg('正在为你拉下全站极客终端 zezeze-os！试试敲 neofetch、ls works、cat diary/secret_clue.txt 或者 mascot pet 🤫'); if (window.ZEZEZE_TERM) window.ZEZEZE_TERM.open(); } },
+      { kw: 'b2b brick 砖 持久化 漂移 哈希链 mcp hook 长任务 内核 开源', label: '🧱 了解自研开源项目 Brick-by-Brick v2.2.0', run: function () { appendBotMsg('站长刚把连肝这座小站 30+ 版本的防漂移内核开源啦！🧱 Brick-by-Brick v2.2.0「长任务持久化，一砖一验证」：0 第三方依赖、25 个 CI 单测、7 个 MCP stdio 工具。官网直达：https://gg22333.github.io/brick-by-brick/ ，也可以先看本站实战复盘文章哦！'); scheduleJump('posts/brick-by-brick.html', '📖 阅读 Brick-by-Brick 实战复盘 →', '文章里附了官网直达按钮和本站真实踩坑对照～'); } }
     );
   }
 
@@ -1825,8 +1844,10 @@
       ];
       nowWrap.innerHTML = list.map(function (it) {
         var href = it.href || 'works.html';
+        var isExt = !!it.external || /^https?:\/\//i.test(href);
         var tip = it.tip || ('前往查看：' + (it.text || ''));
-        return '<a class="ze-now-chip" href="' + esc(href) + '" title="' + esc(tip) + '">' +
+        var extAttr = isExt ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return '<a class="ze-now-chip" href="' + esc(href) + '"' + extAttr + ' title="' + esc(tip) + '">' +
           '<span>' + esc(it.icon || '✦') + ' ' + esc(it.text || '') + '</span>' +
           '<span class="ze-now-arrow" aria-hidden="true">↗</span></a>';
       }).join('');

@@ -1,12 +1,12 @@
 /* ==========================================================================
-   zezeze · 夜航祈愿画廊 V30.80 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
+   zezeze · 夜航祈愿画廊 V30.82 星轨典藏版 — 数据与配置中心 (assets/js/site-data.js)
    --------------------------------------------------------------------------
    二次开发说明：
    - 新增/修改画作、调整稀有度 (SP/SSR/SR/R)、切换或新增卡池、修改保底与概率、
      修改默认本命展柜或阅读成就，只需修改本文件，无需改动引擎代码！
    ========================================================================== */
 
-window.ZEZEZE_VERSION = '30.80';
+window.ZEZEZE_VERSION = '30.82';
 window.ZEZEZE_DATA = {
   /* ---- 站点全局自定义配置（可在 admin.html 可视化编辑并一键导出）---- */
   siteConfig: {
@@ -362,11 +362,24 @@ window.ZEZEZE_DATA = {
   ]
 ,
   nowStatus: [
+    { icon: '🧱', text: '开源了 Brick-by-Brick v2.2.0：长任务持久化，一砖一验证', href: 'https://gg22333.github.io/brick-by-brick/', external: true, tip: '前往 Brick-by-Brick v2.2.0 项目官网（新窗口打开）' },
     { icon: '🎬', text: '2D 蜡笔小短片打磨中 (80%)', href: 'works.html#cap-frame', tip: '前往工坊查看 2D 逐帧检视器与短片企划' },
     { icon: '⚔️', text: 'AI 演武场 45 组双人宿敌互喷已全量上线', href: 'arena.html', tip: '进入 AI 娘演武场围观 45 组宿敌互喷' },
     { icon: '🎨', text: 'ComfyUI 新一组夜航画作节点实验中', href: 'posts/comfyui-gallery.html', tip: '前往全息集换图鉴赏画与 PNG 节点读卡' }
   ],
   posts: [
+  {
+    "id": "brick-by-brick",
+    "title": "我为什么做了 Brick-by-Brick v2.2.0：连肝 30 个版本不炸上下文的真实踩坑实录",
+    "category": "ai",
+    "categoryLabel": "🤖 AI 观察",
+    "date": "2026-12-28",
+    "tag": "开源实战 · v2.2.0",
+    "status": "published",
+    "href": "posts/brick-by-brick.html",
+    "cta": "阅读实战复盘",
+    "summary": "长任务持久化，一砖一验证。记录零依赖执行内核 Brick-by-Brick v2.2.0（0 第三方依赖 / 25 CI 单测 / 7 MCP 工具）的由来与本站 V30 系列真实防漂移案例，附官网直达链接。"
+  },
   {
     "id": "comfyui-gallery",
     "title": "我的 ComfyUI 作品集（SP 典藏集换卡版）",
@@ -495,6 +508,26 @@ window.ZEZEZE_DATA = {
   /* ---------- V25.0 自研作品与创作企划（支持 Steam 链接 / 宣传页 / 互动作品无限扩展） ---------- */
   works: [
     {
+      id: 'brick-by-brick-kernel',
+      featured: true,
+      badge: '🧱 开源内核 · v2.2.0 已上线',
+      status: 'live',
+      title: 'Brick-by-Brick · 长任务持久化，一砖一验证',
+      summary: '面向长链路 LLM 任务与大输入输出工作流的零依赖执行内核。规则留在 Markdown，状态写入哈希链账本；任务漂移时，回到上一块已验证的砖。（本站 V30 系列迭代就是它的真实产线）',
+      tags: ['0 第三方依赖', '25 个单测进入 CI', '7 个 MCP stdio 工具', 'Python 3.10+'],
+      metrics: [
+        { num: '0', label: '第三方依赖' },
+        { num: '25', label: '个单测进入 CI' },
+        { num: '7', label: '个 MCP stdio 工具' }
+      ],
+      quickstart: 'python3 examples/demo_crash_vs_b2b.py',
+      externalUrl: 'https://gg22333.github.io/brick-by-brick/',
+      actionLabel: '🧱 访问项目官网',
+      secondaryHref: 'posts/brick-by-brick.html',
+      secondaryLabel: '📖 阅读本站实战复盘',
+      actionType: 'external'
+    },
+    {
       id: 'indie-game-upcoming',
       badge: '🎮 独立游戏 · 开发中',
       status: 'coming',
@@ -530,6 +563,11 @@ window.ZEZEZE_DATA = {
   ],
 
   journal: [
+  {
+    "date": "2026-12-28",
+    "mood": "🧱 开源上线",
+    "text": "把一直拿来迭代这座小站的防漂移内核 Brick-by-Brick v2.2.0 正式整理成独立项目官网上线，并在作品页与随笔栏补上了真实踩坑复盘。"
+  },
   {
     "date": "2026-12-21",
     "mood": "🚀 架构收官",

@@ -781,6 +781,8 @@
     try { floatsHidden = localStorage.getItem(FLOAT_HIDE_KEY) === '1'; } catch (e) {}
 
     var actions = [
+      { group: '🚀 站长开源项目', label: '🧱 打开 Brick-by-Brick v2.2.0 项目官网 ↗', sub: '长任务持久化，一砖一验证 · 0 依赖 / 7 MCP 工具', run: function () { closeOverlay(); window.open('https://gg22333.github.io/brick-by-brick/', '_blank', 'noopener,noreferrer'); } },
+      { group: '🚀 站长开源项目', label: '📖 阅读 Brick-by-Brick 实战踩坑复盘', sub: 'posts/brick-by-brick.html · 本站 V30 产线案例', run: function () { location.href = resolveAsset('posts/brick-by-brick.html'); } },
       { group: '🛠️ 端侧多模态直达', label: '🎙️ 语音输入（Web Speech ASR）', sub: '首页向导娘 / 演武场喊话', run: function () { closeOverlay(); var b = document.getElementById('ze-cap-mic-btn') || document.getElementById('v30-dm-mic'); if (b) b.click(); else location.href = resolveAsset('index.html'); } },
       { group: '🛠️ 端侧多模态直达', label: '⚙️ 配置自定义 ASR 语音 / OCR 视觉模型', sub: 'Whisper / SenseVoice / Ollama 视觉 / HTTPS API', run: function () { closeOverlay(); if (window.ZEZEZE_CAP && window.ZEZEZE_CAP.openEndpointModal) window.ZEZEZE_CAP.openEndpointModal(); } },
       { group: '🛠️ 端侧多模态直达', label: '🔍 图片 OCR 识字 / ComfyUI PNG 读卡', sub: '零依赖读卡 · 0.6B 防撑爆', run: function () { closeOverlay(); var b = document.getElementById('ze-cap-ocr-btn'); if (b) b.click(); else location.href = resolveAsset('works.html#ze-cap-studio'); } },
@@ -949,6 +951,8 @@
           }
         ],
         logs: [
+          { date: 'V30.82', text: '正式集成站长开源项目 Brick-by-Brick v2.2.0（「长任务持久化，一砖一验证」）：works.html 顶部新增陶土红工程特展卡（含 0 第三方依赖 / 25 CI 单测 / 7 MCP 工具指标、DRIFT vs GUARDED 对比条与官网直达外链），并修复常规作品卡摘要与标签渲染；首页「最近在折腾」动态条新增新窗口外链；blog.html 上线实战复盘文章 posts/brick-by-brick.html；Ctrl+K 命令面板、向导娘关键词路由与知识库全面联动。' },
+          { date: 'V30.81', text: '恢复首页向导娘演武场赛后全场景互动评论并补齐 3v3 团战与向导/押注分化：修复纯观战模式（watch）下 lastArenaAck 被提前置 true 导致回首页静默的 Bug；saveArenaCrossFlag 完整传入 isTrio / teamMode / mascotInMatch / mascotWon 与细化后的 mascotBetRole（backed_mascot / against_mascot / unbet_mascot / none），首页向导娘与演武场解说均按 3v3 团战、是否出战与是否押她精准吐槽。' },
           { date: 'V30.80', text: '支持自定义高精 ASR 语音与 OCR 视觉模型配置（⚙️ 弹窗一键接入）：首页输入框新增 ⚙️ 模型配置钮（Ctrl+K 与工坊页同步入口），可自由填写本机（Ollama / LM Studio / whisper.cpp / faster-whisper）或公网 HTTPS OpenAI 兼容接口、模型名、可选 API Key 与识图提示词；配置后「🎙️ 语音」自动切为 MediaRecorder 录音转写，「🔍 OCR/识图」自动切为视觉大模型高精度识图，未配置时零门槛回退浏览器内置引擎，且 API Key 严格隔离不导出存档。' },
           { date: 'V30.79', text: '修复演武场「AI 续写番外剧场」在 0.6B 小模型下偶发拆字胡言乱语、复读崩坏与原始 Markdown 星号（**）外露问题：传入具体胜败角色名并将小模型温度调稳至 0.58，新增星号清洗与胡话/复读质检守卫，异常输出自动无缝回退至带真实胜败角色名的防重复茶水间番外剧场。' },
           { date: 'V30.78', text: '全模型战评扩容与 ASR/OCR 显眼入口升级：演武场赛后 AI 解说全面适配 0.6B（240 tokens）/ 1.7B（320 tokens）/ 本机与云端大模型（380 tokens），为「毒舌 / 热血 / 复盘」拆分专属风格提示词并注入向导娘实时心情与完整战局数值；首页聊天栏与演武场喊话栏将 ASR 与 OCR 按钮升级为带文字标签的「🎙️ 语音」与「🔍 OCR/识图」，工坊页新增多模态工坊置顶直达入口。' },

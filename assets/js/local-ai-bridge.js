@@ -780,7 +780,9 @@
       var mod = m.modName || '标准局势';
       var rounds = m.rounds || 10;
       var styleTag = m.winStyle || '正面硬刚';
-      var matchup = (m.teamA && m.teamB) ? ('🔵 ' + m.teamA + ' vs 🔴 ' + m.teamB) : '红蓝双方';
+      var isTrio = !!m.isTrio || (Number(m.teamSizeA) >= 3 || Number(m.teamSizeB) >= 3);
+      var modeBadge = isTrio ? ('[' + (m.teamMode || '3v3') + ' 团战] ') : (m.teamMode && m.teamMode !== '1v1' ? ('[' + m.teamMode + '] ') : '');
+      var matchup = modeBadge + ((m.teamA && m.teamB) ? ('🔵 ' + m.teamA + ' vs 🔴 ' + m.teamB) : '红蓝双方');
       var mvpMeme = (m.mvpId && FIGHTER_MEME_TAG[m.mvpId]) ? FIGHTER_MEME_TAG[m.mvpId] : '算力拉满的狠角色';
       var maxHitFrag = m.maxHit ? ('「' + m.maxHit + '」') : '那波离谱高伤';
       var turnFrag = m.turnEvent ? ('再加上「' + m.turnEvent + '」这波神转折，') : '';
@@ -848,7 +850,20 @@
         ]);
       }
 
-      if (m.outcome === 'win') {
+      var _mRole = m.mascotBetRole || 'none';
+      if (_mRole === 'backed_mascot' && m.outcome === 'win') {
+        l3 = '💕【向导娘应援成功】你力挺向导娘出战稳稳赢返 +' + (m.payout || 0) + ' 张祈愿券！她现在得意得尾巴都翘起来了～';
+      } else if (_mRole === 'backed_mascot' && m.outcome === 'lose') {
+        l3 = '🫣【向导娘翻车现场】力挺向导娘结果翻车亏了 ' + (m.stake || 0) + ' 张祈愿券，赶紧回首页听她心虚甩锅赔封口费！';
+      } else if (_mRole === 'against_mascot' && m.outcome === 'win') {
+        l3 = '💢【叛徒当场暴富】当着向导娘的面押对面赢走 +' + (m.payout || 0) + ' 张祈愿券——她已经把你记进小本本了！';
+      } else if (_mRole === 'against_mascot' && m.outcome === 'lose') {
+        l3 = '😏【背刺反噬】背刺向导娘买对面结果血亏 ' + (m.stake || 0) + ' 张祈愿券，演武场当场现世报！';
+      } else if (_mRole === 'unbet_mascot' || (m.mascotInMatch && m.outcome === 'watch')) {
+        l3 = m.mascotWon
+          ? '🎀【向导娘上场你没押】向导娘亲自出战带飞赢了，你居然纯观战一毛不拔，错过暴富机会！'
+          : '🎀【向导娘上场你没押】还好你没押券纯观战，不然向导娘打输还得请你喝热可可压惊！';
+      } else if (m.outcome === 'win') {
         l3 = pickFresh('l3_win', [
           '💰【顺带扎心】台下的你居然还真押中了，白嫖 +' + (m.payout || 0) + ' 张祈愿券——这手气不去抽卡大厅十连简直血亏！',
           '🎉【欧皇认证】眼光够毒啊！稳稳落袋 +' + (m.payout || 0) + ' 张祈愿券，建议立刻去抽卡大厅趁热把 SP 抱回家！',
@@ -968,7 +983,13 @@
         pro: '你是硬核冷静的AI演武场战术分析师。按“1.节奏与词条拐点 2.MVP核心伤害机制 3.败方失分点与下局反制建议”分3点复盘（约130-180字），直接给干货不写空话。'
       };
       var styleSys = STYLE_SYS[styleMode] || STYLE_SYS.roast;
-      var betBit = m.outcome === 'win' ? ('观众押中赢了+' + (m.payout || 0) + '券') : (m.outcome === 'lose' ? ('观众押错亏了' + (m.stake || 0) + '券') : '观众纯白嫖观战');
+      var _trioTxt = (m.isTrio || Number(m.teamSizeA) >= 3 || Number(m.teamSizeB) >= 3) ? ('赛制：' + (m.teamMode || '3v3') + ' 多人团战；') : '';
+      var _mascotTxt = m.mascotInMatch
+        ? (m.mascotBetRole === 'backed_mascot' ? '向导娘亲自出战且观众力挺押了她；'
+          : (m.mascotBetRole === 'against_mascot' ? '向导娘亲自出战但观众背刺押了对面；'
+            : '向导娘亲自出战但观众没押她纯观战；'))
+        : '向导娘本局未出战；';
+      var betBit = _trioTxt + _mascotTxt + (m.outcome === 'win' ? ('观众押中赢了+' + (m.payout || 0) + '券') : (m.outcome === 'lose' ? ('观众押错亏了' + (m.stake || 0) + '券') : '观众纯白嫖观战'));
       var matchFacts = '对阵：蓝方' + (m.teamA || '蓝方') + ' vs 红方' + (m.teamB || '红方') +
         '；赛果：' + (m.winSide || '胜方') + ' ' + (m.rounds || '?') + '手「' + (m.winStyle || '获胜') + '」；词条：「' + (m.modName || '标准') + '」；' +
         'MVP：' + (m.mvpName || '主力') + (mvpMemeShort ? '(' + mvpMemeShort + ')' : '') + ' 总伤' + (m.mvpDmg || '高额') + '；' +
