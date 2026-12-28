@@ -102,10 +102,10 @@
         {
           id: 'creator',
           label: '站长档案与成就公告',
-          keywords: ['站长', 'zezeze', '作者', '简介', '联系', '公告', '成就', '里程碑', '致谢', '合作', '谁做的', '关于', '主人', '你是谁', '你叫什么', '名字', '向导娘', '自我介绍'],
-          short: '你是「zezeze 向导娘」（小写 zezeze，绝不拼错），负责带领大家逛 zezeze 个人创作空间。站长：' + (creator.name || 'zezeze') + '（' + (creator.badge || '个人独立创作者') + '）。',
-          mid: '站长 ' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）：' + (creator.bio || '') + '。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '').slice(0, 60),
-          full: '站长档案：' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）— ' + (creator.bio || '') + (Array.isArray(creator.tags) ? ('；标签：' + creator.tags.join(' / ')) : '') + '。站内里程碑成就：' + achs + '。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '无') + '。'
+          keywords: ['站长', 'zezeze', '作者', '简介', '联系', '公告', '成就', '里程碑', '致谢', '合作', '谁做的', '关于', '主人', '你是谁', '你叫什么', '名字', '向导娘', '自我介绍', 'github', 'b站', 'bilibili', '主页', '社交'],
+          short: '你是「zezeze 向导娘」（小写 zezeze，绝不拼错），负责带领大家逛 zezeze 个人创作空间。站长：' + (creator.name || 'zezeze') + '（' + (creator.badge || '个人独立创作者') + '），GitHub：https://github.com/Gg22333 ，B站主页：https://space.bilibili.com/1045951359 。',
+          mid: '站长 ' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）：' + (creator.bio || '') + '。官方主页：GitHub https://github.com/Gg22333 · B站 https://space.bilibili.com/1045951359 。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '').slice(0, 60),
+          full: '站长档案：' + (creator.name || 'zezeze') + '（' + (creator.badge || '独立创作者') + '）— ' + (creator.bio || '') + (Array.isArray(creator.tags) ? ('；标签：' + creator.tags.join(' / ')) : '') + '。官方主页：GitHub https://github.com/Gg22333 ，B站主页 https://space.bilibili.com/1045951359 。站内里程碑成就：' + achs + '。站内公告：' + ((D.siteConfig && D.siteConfig.noticeText) || '无') + '。'
         }
       ];
       return _kbCache;
