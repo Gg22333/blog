@@ -66,12 +66,12 @@
         },
         {
           id: 'brick_by_brick',
-          label: '自研开源项目 Brick-by-Brick v2.2.0',
-          keywords: ['b2b', 'brick', 'brick-by-brick', '长任务', '持久化', '漂移', '哈希链', 'mcp', 'hook', '内核', '开源项目', '一砖一验证'],
-          entities: ['Brick-by-Brick', 'v2.2.0', 'MCP stdio', 'B2B_ORIGIN.md'],
-          short: 'Brick-by-Brick v2.2.0 是站长开源的长任务持久化执行内核（「长任务持久化，一砖一验证」），0 第三方依赖、25 个 CI 单测、7 个 MCP stdio 工具，官网：https://gg22333.github.io/brick-by-brick/ 。',
-          mid: 'Brick-by-Brick v2.2.0（https://gg22333.github.io/brick-by-brick/）是面向长链路 LLM 任务与大输入输出工作流的零依赖执行内核：规则留在 Markdown，状态写入哈希链账本；任务漂移时可回到上一块已验证的砖。本站 V30 系列迭代就是它的真实产线，随笔页 posts/brick-by-brick.html 有完整复盘。',
-          full: 'Brick-by-Brick v2.2.0 是站长自研开源的持久化执行内核，官网：https://gg22333.github.io/brick-by-brick/ 。核心特性：0 第三方依赖（纯 Python 3.10+ 零 pip 安装）、25 个单测进入 CI、7 个 MCP stdio 工具与 Hook 支持；采用双轨架构（纯 Markdown 网页对话 + 本地哈希链运行时），支持 ORIGIN_SHA256 锁定规则、按砖时间旅行检查点与人工闸门。在 works.html 置顶展卡与 posts/brick-by-brick.html 实战随笔页均可直达。'
+          label: '自研开源项目 Brick-by-Brick v5.0.0',
+          keywords: ['b2b', 'brick', 'brick-by-brick', '长任务', '持久化', '漂移', '哈希链', 'mcp', 'hook', '内核', '开源项目', '一砖一验证', 'v5.0', 'evoi', '因果二分', 'swarm', 'pid', 'merge driver', 'mode c', '轻核', '插件'],
+          entities: ['Brick-by-Brick', 'v5.0.0', '39 MCP 工具', '112/112 严格测试', 'B2B_ORIGIN.md'],
+          short: 'Brick-by-Brick v5.0.0 是站长开源的零依赖持久化执行内核（「长任务持久化，一砖一验证」）：轻核+重插件自动降级、39 个 MCP 工具、112/112 严格测试，离线基准 0.9788（成本 -73.0%），GitHub：https://github.com/Gg22333/brick-by-brick 。',
+          mid: 'Brick-by-Brick v5.0.0（https://github.com/Gg22333/brick-by-brick ）是面向长链路 LLM 任务与大输入输出工作流的双轨持久化执行内核：规则留在 Markdown，状态写入哈希链账本；内置 Mode C 双时态记忆、Swarm/PID 稳态调控与 Git Merge Driver，v5.0 新增 EVOI 认知门控与因果二分反事实回放；离线基准 0.9788（成本 -73.0%）。本站 V30 系列迭代就是它的真实产线，随笔页 posts/brick-by-brick.html 有完整复盘。',
+          full: 'Brick-by-Brick v5.0.0 是站长自研开源的零依赖持久化执行内核，GitHub 仓库：https://github.com/Gg22333/brick-by-brick 。核心特性：零依赖纯标准库（Python 3.10+ 零 pip 安装）、轻核+重插件自动降级、39 个 MCP 工具、112/112 严格测试；采用双轨架构（纯 Markdown 网页对话 + 本地哈希链运行时），支持 ORIGIN_SHA256 锁定规则、按砖时间旅行检查点与人工闸门；v3.1.0 补齐 Goal-Horizon 目标闭环，v3.5 引入 Swarm 推测执行与 6 通道 PID 稳态调控，v4.0 加入 events.jsonl 三路 Git Merge Driver 与抗体库，v5.0 带来 EVOI 认知假设门控与 O(log N) 因果二分反事实回放；离线 4 维基准综合得分 0.9663（Lite）/ 0.9788（Pro），成本降低 73.0%。在 works.html 置顶展卡与 posts/brick-by-brick.html 实战随笔页均可直达。'
         },
         {
           id: 'works',

@@ -1057,7 +1057,7 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200">' +
         '<defs><linearGradient id="vpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
         '<rect width="420" height="200" rx="20" fill="url(#vpG)" stroke="#38bdf8" stroke-width="2.5"/>' +
-        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.83</text>' +
+        '<text x="26" y="36" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">ZEZEZE · STARLIGHT VISITOR PASS · V30.84</text>' +
         '<text x="26" y="68" fill="' + fg + '" font-size="22" font-weight="800" font-family="system-ui">星穹基地访客矢量通行证</text>' +
         '<text x="26" y="92" fill="' + sub + '" font-size="12" font-family="system-ui">zezeze.bbroot.com · 纯端侧无损矢量导出</text>' +
         '<rect x="26" y="114" width="114" height="60" rx="12" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>' +

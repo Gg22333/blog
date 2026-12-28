@@ -781,7 +781,7 @@
     try { floatsHidden = localStorage.getItem(FLOAT_HIDE_KEY) === '1'; } catch (e) {}
 
     var actions = [
-      { group: '🚀 站长开源项目', label: '🧱 打开 Brick-by-Brick v2.2.0 项目官网 ↗', sub: '长任务持久化，一砖一验证 · 0 依赖 / 7 MCP 工具', run: function () { closeOverlay(); window.open('https://gg22333.github.io/brick-by-brick/', '_blank', 'noopener,noreferrer'); } },
+      { group: '🚀 站长开源项目', label: '🐙 打开 Brick-by-Brick v5.0.0 GitHub 仓库 ↗', sub: '长任务持久化，一砖一验证 · 零依赖纯标准库 / 39 MCP 工具 / 112/112 严格测试', run: function () { closeOverlay(); window.open('https://github.com/Gg22333/brick-by-brick', '_blank', 'noopener,noreferrer'); } },
       { group: '🚀 站长开源项目', label: '📖 阅读 Brick-by-Brick 实战踩坑复盘', sub: 'posts/brick-by-brick.html · 本站 V30 产线案例', run: function () { location.href = resolveAsset('posts/brick-by-brick.html'); } },
       { group: '🚀 站长开源项目', label: '🐙 打开站长 GitHub 主页 ↗', sub: 'https://github.com/Gg22333', run: function () { closeOverlay(); window.open('https://github.com/Gg22333', '_blank', 'noopener,noreferrer'); } },
       { group: '🚀 站长开源项目', label: '📺 打开站长 B站主页 ↗', sub: 'https://space.bilibili.com/1045951359', run: function () { closeOverlay(); window.open('https://space.bilibili.com/1045951359', '_blank', 'noopener,noreferrer'); } },
@@ -953,6 +953,7 @@
           }
         ],
         logs: [
+          { date: 'V30.84', text: '将站内 Brick-by-Brick 项目介绍升级至 v5.0.0：works.html 旗舰特展卡升级为 v5.0.0（零依赖纯标准库 · 轻核+重插件自动降级 · 39 MCP 工具 · 112/112 严格测试），简介突出双轨持久化执行内核、Mode C 记忆、Swarm/PID、Git Merge Driver、v5.0 EVOI 与因果二分及离线基准 0.9788（成本 -73.0%），主链接改指 GitHub 仓库（新标签打开）；posts/brick-by-brick.html 补齐 v3.1.0 → v5.0.0 核心能力演进与 4 维基准 / 5 行消融实测表；site-data.js、Ctrl+K 面板、向导娘问答知识库与 sw.js 缓存名同步至 v5.0.0 / v30.84，原有隐藏面板与历史 Devlog 原样保留。' },
           { date: 'V30.83', text: '补齐站长官方社交主页外链：首页「关于站长 · zezeze」名片接入真实 GitHub（https://github.com/Gg22333）与 B站主页（https://space.bilibili.com/1045951359）可点击外链（新窗口打开并带 ↗ 标示），同步联动 Ctrl+K 快捷命令面板与向导娘站长知识库。' },
           { date: 'V30.82', text: '正式集成站长开源项目 Brick-by-Brick v2.2.0（「长任务持久化，一砖一验证」）：works.html 顶部新增陶土红工程特展卡（含 0 第三方依赖 / 25 CI 单测 / 7 MCP 工具指标、DRIFT vs GUARDED 对比条与官网直达外链），并修复常规作品卡摘要与标签渲染；首页「最近在折腾」动态条新增新窗口外链；blog.html 上线实战复盘文章 posts/brick-by-brick.html；Ctrl+K 命令面板、向导娘关键词路由与知识库全面联动。' },
           { date: 'V30.81', text: '恢复首页向导娘演武场赛后全场景互动评论并补齐 3v3 团战与向导/押注分化：修复纯观战模式（watch）下 lastArenaAck 被提前置 true 导致回首页静默的 Bug；saveArenaCrossFlag 完整传入 isTrio / teamMode / mascotInMatch / mascotWon 与细化后的 mascotBetRole（backed_mascot / against_mascot / unbet_mascot / none），首页向导娘与演武场解说均按 3v3 团战、是否出战与是否押她精准吐槽。' },
