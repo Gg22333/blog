@@ -1577,7 +1577,7 @@
       { kw: '放映厅 白噪音 番茄钟 专注 壁纸', label: '🖼 去「数字画框 Lo-Fi 放映厅」挂副屏', run: function () { scheduleJump('gallery.html#open=frame', '🖼 进入 Lo-Fi 数字画框 →', '支持全屏轮播 馆藏画作与 20 帧动态卡，还带纯前端轻雨白噪音和番茄钟哦！'); } },
       { kw: 'pk 锦标赛 拼图 猜画 拼贴 游乐场', label: '🕹 去游乐场（画作 PK / 拼图 / 猜画 / 拼贴墙）', run: function () { scheduleJump('gallery.html#open=arcade', '🕹 直达夜航游乐场 →', '画作 PK、拼图、猜画和拼贴墙都在里面，赚够祈愿券再去斗蛐蛐！'); } },
       { kw: '终端 极客 黑客 命令行 彩蛋', label: '💻 立刻打开「zezeze-os 极客终端」(~ 键)', run: function () { appendBotMsg('正在为你拉下全站极客终端 zezeze-os！试试敲 neofetch、ls works、cat diary/secret_clue.txt 或者 mascot pet 🤫'); if (window.ZEZEZE_TERM) window.ZEZEZE_TERM.open(); } },
-      { kw: 'b2b brick 砖 持久化 漂移 哈希链 mcp hook 长任务 内核 开源', label: '🧱 了解自研开源项目 Brick-by-Brick v2.2.0', run: function () { appendBotMsg('站长刚把连肝这座小站 30+ 版本的防漂移内核开源啦！🧱 Brick-by-Brick v2.2.0「长任务持久化，一砖一验证」：0 第三方依赖、25 个 CI 单测、7 个 MCP stdio 工具。官网直达：https://gg22333.github.io/brick-by-brick/ ，也可以先看本站实战复盘文章哦！'); scheduleJump('posts/brick-by-brick.html', '📖 阅读 Brick-by-Brick 实战复盘 →', '文章里附了官网直达按钮和本站真实踩坑对照～'); } }
+      { kw: 'b2b brick 砖 持久化 漂移 哈希链 mcp hook 长任务 内核 开源', label: '🧱 了解自研开源项目 Brick-by-Brick v5.0.0', run: function () { appendBotMsg('站长把连肝这座小站 30+ 版本的防漂移内核进化到 v5.0.0 啦！🧱 Brick-by-Brick v5.0.0「长任务持久化，一砖一验证」：零依赖纯标准库、轻核+重插件自动降级、39 个 MCP 工具、112/112 严格测试，离线基准 0.9788（成本 -73.0%），v5.0 新增 EVOI 认知门控与因果二分。GitHub 仓库直达：https://github.com/Gg22333/brick-by-brick ，也可以先看本站实战复盘文章哦！'); scheduleJump('posts/brick-by-brick.html', '📖 阅读 Brick-by-Brick 实战复盘 →', '文章里附了 GitHub 仓库直达按钮和本站真实踩坑对照～'); } }
     );
   }
 
