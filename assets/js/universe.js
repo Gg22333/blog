@@ -1303,12 +1303,12 @@
   ];
 
   var GAUNTLET_BUFF_POOL = [
-    { id: 'g_pen', icon: '🗡️', name: '穿甲芯片', desc: '本关穿甲 +16%（仅本关生效，不累加）', apply: function (u) { u.pen = Math.min(0.70, (u.pen || 0.14) + 0.16); } },
-    { id: 'g_cdmg', icon: '💥', name: '暴伤超频', desc: '本关暴伤 +28%、暴击 +8%（仅本关生效，不累加）', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.28; u.crit = Math.min(0.85, u.crit + 0.08); } },
-    { id: 'g_sh', icon: '🛡️', name: '液冷重甲', desc: '本关开局自带 40 点护盾（仅本关生效）', apply: function (u) { u.shield += 40; } },
-    { id: 'g_enr', icon: '⚡', name: '涡轮充能', desc: '本关充能效率 +35%、开局怒气 +30（仅本关）', apply: function (u) { u.enrRate = (u.enrRate || 1) + 0.35; u.enr = Math.min(100, u.enr + 30); } },
-    { id: 'g_hp', icon: '❤️', name: '满血扩容', desc: '本关生命上限 +55、攻击 +5（仅本关生效）', apply: function (u) { u.hp += 55; u.curHp += 55; u.atk += 5; } },
-    { id: 'g_undying', icon: '✨', name: '名刀护体', desc: '本关开局自带一次【名刀免死】（仅本关）', apply: function (u) { u.undying = true; } }
+    { id: 'g_pen', icon: '🗡️', name: '穿甲芯片', short: '穿甲+16%', desc: '本关穿甲 +16%（仅本关生效，不累加）', apply: function (u) { u.pen = Math.min(0.70, (u.pen || 0.14) + 0.16); } },
+    { id: 'g_cdmg', icon: '💥', name: '暴伤超频', short: '暴伤+28%/暴击+8%', desc: '本关暴伤 +28%、暴击 +8%（仅本关生效，不累加）', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.28; u.crit = Math.min(0.85, u.crit + 0.08); } },
+    { id: 'g_sh', icon: '🛡️', name: '液冷重甲', short: '开局盾+40', desc: '本关开局自带 40 点护盾（仅本关生效）', apply: function (u) { u.shield += 40; } },
+    { id: 'g_enr', icon: '⚡', name: '涡轮充能', short: '充能+35%/怒+30', desc: '本关充能效率 +35%、开局怒气 +30（仅本关）', apply: function (u) { u.enrRate = (u.enrRate || 1) + 0.35; u.enr = Math.min(100, u.enr + 30); } },
+    { id: 'g_hp', icon: '❤️', name: '满血扩容', short: 'HP+55/攻+5', desc: '本关生命上限 +55、攻击 +5（仅本关生效）', apply: function (u) { u.hp += 55; u.curHp += 55; u.atk += 5; } },
+    { id: 'g_undying', icon: '✨', name: '名刀护体', short: '名刀+1层', desc: '本关开局自带 1 层【名刀免死】（可与角色技能叠至 2 层，仅本关）', apply: function (u) { u.undying = Math.min(2, (u.undying || 0) + 1); } }
   ];
   function resetGauntletState() {
     return { active: false, stage: 0, side: 'a', activeBuff: null, lastBuffId: '', buffs: [], queue: [], pendingChoices: null };
@@ -1695,8 +1695,36 @@
       if (candB) arenaState.teamB.push(candB.id); else break;
     }
 
+    function buildPreBattleBuffHTML(side) {
+      var pills = [];
+      var betTargetSide = arenaState.bet === 'b' ? 'b' : 'a';
+      var gTargetSide = getGauntletTargetSide(null);
+      if (arenaState.gauntlet.active && side === gTargetSide) {
+        pills.push('<span class="v30-buff-pill defender" title="当前 5 连擂台由本方出战守擂；获胜晋级下一关">' + (arenaState.bet ? '🛡️ 守擂方' : '🛡️ 守擂方(观战默认蓝)') + '</span>');
+        if (arenaState.gauntlet.activeBuff) {
+          var gb = arenaState.gauntlet.activeBuff;
+          pills.push('<span class="v30-buff-pill preview gauntlet" title="' + esc(gb.desc) + '">⚡ 待生效：' + gb.icon + esc(gb.name) + '（' + esc(gb.short || gb.desc) + '）</span>');
+        }
+      }
+      if (arenaState.relicIds && arenaState.relicIds.length && side === betTargetSide) {
+        var stC = getCoreState();
+        var uI = (stC.unlocked && stC.unlocked.length) ? stC.unlocked : DATA.artworks.slice(0, 4).map(function (a) { return a.id; });
+        var av = DATA.artworks.filter(function (a) { return uI.indexOf(a.id) !== -1; }).slice(0, 8);
+        var fxL = ['首回怒+45', '攻+16%', '暴击+15%', '护盾+28', '速度+10', '生命+24', '攻+10%/盾+14', '闪避+10%'];
+        arenaState.relicIds.forEach(function (rid) {
+          var sIdx = av.findIndex(function (a) { return a.id === rid; });
+          var art = sIdx !== -1 ? av[sIdx] : DATA.artworks.find(function (a) { return a.id === rid; });
+          if (!art) return;
+          var fxStr = fxL[(sIdx !== -1 ? sIdx : 0) % 8];
+          pills.push('<span class="v30-buff-pill preview relic" title="画作遗物「' + esc(art.title) + '」开战自动生效">⚡ 待生效：🎨 ' + esc(fxStr) + '</span>');
+        });
+      }
+      return pills.join('');
+    }
+
     function fighterCard(id, side) {
       var f = findFighter(id);
+      var preBuffs = buildPreBattleBuffHTML(side);
       return (
         '<div class="v15-fighter v19-fighter" data-side="' + side + '" data-fid="' + esc(f.id) + '">' +
           '<div class="v19-fx-layer"></div>' +
@@ -1710,6 +1738,7 @@
             '<div class="v15-hp-track"><div class="v15-hp-fill" style="width:100%"></div><div class="v19-shield-fill" style="width:0%"></div></div>' +
             '<div class="v19-enr-track" title="怒气满 100 自动释放终极奥义"><div class="v19-enr-fill" style="width:20%"></div><span class="v19-enr-text">⚡ 20/100</span></div>' +
             '<div class="v19-status-row"><span class="v19-st-pill trait">' + f.trait.icon + ' ' + esc(f.trait.name) + '</span></div>' +
+            '<div class="v30-buff-strip"' + (preBuffs ? '' : ' hidden') + '>' + preBuffs + '</div>' +
             '<div class="v30-speech-bubble" aria-live="polite"></div>' +
           '</div>' +
         '</div>'
@@ -2253,7 +2282,9 @@
         pieUsed: false,
         skillCd: 0,
         counterCd: 0,
-        undying: false,
+        undying: 0,
+        _undyingSavedThisTurn: false,
+        appliedBuffs: [],
         reflect: 0,
         evaBoost: 0,
         cdmg: base.cdmg || 1.50,
@@ -2356,11 +2387,23 @@
         if (u.insight) pills.push('<span class="v19-st-pill buf">🎯 必暴</span>');
         if (u.ctxStacks > 0) pills.push('<span class="v19-st-pill buf">📚 ×' + u.ctxStacks + '</span>');
         if (u.spdBoost > 0) pills.push('<span class="v19-st-pill buf">⚡ 提速</span>');
-        if (u.undying) pills.push('<span class="v19-st-pill buf">✨ 名刀</span>');
+        if (u.undying > 0) pills.push('<span class="v19-st-pill buf">✨ 名刀' + (u.undying > 1 ? '×' + u.undying : '') + '</span>');
         if (u.reflect > 0) pills.push('<span class="v19-st-pill sh">🪞 反弹</span>');
         if (u.evaBoost > 0) pills.push('<span class="v19-st-pill buf">💨 身法</span>');
         if (!pills.length) pills.push('<span class="v19-st-pill trait">' + u.trait.icon + ' ' + esc(u.trait.name) + '</span>');
         stRow.innerHTML = pills.join('');
+      }
+      var bfStrip = el.querySelector('.v30-buff-strip');
+      if (bfStrip) {
+        if (u.appliedBuffs && u.appliedBuffs.length) {
+          bfStrip.hidden = false;
+          bfStrip.innerHTML = u.appliedBuffs.map(function (b) {
+            return '<span class="v30-buff-pill active ' + esc(b.cls || 'gauntlet') + '" title="' + esc(b.tip || b.label) + '">✓ ' + esc(b.label) + '</span>';
+          }).join('');
+        } else {
+          bfStrip.hidden = true;
+          bfStrip.innerHTML = '';
+        }
       }
       if (animCls) {
         el.classList.remove('hit', 'atk', 'crit-hit');
@@ -2381,12 +2424,17 @@
       var absorbed = Math.min(target.shield, dmg);
       target.shield -= absorbed;
       var hpLoss = dmg - absorbed;
-      if (hpLoss >= target.curHp && target.undying) {
-        target.undying = false;
+      if (target._undyingSavedThisTurn) {
+        spawnFloat(target, '✨ 锁血免疫', 'shield');
+        return 0;
+      }
+      if (hpLoss >= target.curHp && target.undying > 0) {
+        target.undying = Math.max(0, target.undying - 1);
         target.curHp = 1;
-        spawnFloat(target, '✨ 名刀免死!', 'shield');
-        matchHighlights.turnEvent = target.name.split(' ')[0] + ' 触发【名刀免死】锁血 1 HP 逃生';
-        appendLog('✨ <strong>' + esc(target.name) + '</strong> 触发【名刀免死】硬吃致命一击保留 <span style="color:#fde047">1 HP</span>！', 'ult');
+        target._undyingSavedThisTurn = true;
+        spawnFloat(target, '✨ 名刀免死!' + (target.undying > 0 ? ' (剩' + target.undying + '层)' : ''), 'shield');
+        matchHighlights.turnEvent = target.name.split(' ')[0] + ' 触发【名刀免死】锁血 1 HP（本手免疫剩余连击）';
+        appendLog('✨ <strong>' + esc(target.name) + '</strong> 触发【名刀免死】硬吃致命一击保留 <span style="color:#fde047">1 HP</span> 并免疫本手剩余连击/追击！' + (target.undying > 0 ? '（剩余名刀 ×' + target.undying + '）' : ''), 'ult');
       } else {
         target.curHp = Math.max(0, target.curHp - hpLoss);
       }
@@ -2467,7 +2515,8 @@
           else if (kind === 4) { u.spd += 10; }
           else if (kind === 5) { u.hp += 24; u.curHp += 24; }
           else if (kind === 6) { u.atkBonus += 0.10; u.shield += 14; }
-          else { u.dodge = Math.min(0.45, (u.dodge || 0.06) + 0.10); }
+          else { u.eva = Math.min(0.42, (u.eva || 0.08) + 0.10); }
+          u.appliedBuffs.push({ cls: 'relic', label: '🎨 ' + fxNames[kind], tip: '画作遗物「' + art.title + '」：' + fxNames[kind] });
           syncUnitUI(u);
         });
         relicNotes.push('[' + art.rarity + '] ' + art.title + '（' + fxNames[kind] + '）');
@@ -2549,8 +2598,8 @@
     var bondsA = detectTeamBonds(unitsA);
     var bondsB = detectTeamBonds(unitsB);
     var bondNames = [];
-    bondsA.forEach(function (b) { unitsA.forEach(function (u) { b.apply(u); syncUnitUI(u); }); bondNames.push('蓝方' + b.icon + b.name); });
-    bondsB.forEach(function (b) { unitsB.forEach(function (u) { b.apply(u); syncUnitUI(u); }); bondNames.push('红方' + b.icon + b.name); });
+    bondsA.forEach(function (b) { unitsA.forEach(function (u) { b.apply(u); u.appliedBuffs.push({ cls: 'bond', label: '🔗 ' + b.name, tip: b.desc }); syncUnitUI(u); }); bondNames.push('蓝方' + b.icon + b.name); });
+    bondsB.forEach(function (b) { unitsB.forEach(function (u) { b.apply(u); u.appliedBuffs.push({ cls: 'bond', label: '🔗 ' + b.name, tip: b.desc }); syncUnitUI(u); }); bondNames.push('红方' + b.icon + b.name); });
     if (bondNames.length) {
       matchHighlights.bonds = bondNames.join(' / ');
       appendLog('🔗 <strong>阵营羁绊激活：</strong>' + esc(bondNames.join(' ｜ ')), 'event');
@@ -2559,10 +2608,27 @@
       var gApplySide = getGauntletTargetSide(arenaState.lockedBet);
       var gApplyUnits = gApplySide === 'b' ? unitsB : unitsA;
       var gBf = arenaState.gauntlet.activeBuff;
-      gApplyUnits.forEach(function (u) { gBf.apply(u); syncUnitUI(u); });
+      var statDiffs = [];
+      gApplyUnits.forEach(function (u) {
+        var bHp = u.hp, bAtk = u.atk, bSh = u.shield, bEnr = u.enr, bCrit = Math.round(u.crit * 100), bCdmg = Math.round((u.cdmg || 1.5) * 100), bPen = Math.round((u.pen || 0.14) * 100), bRate = Math.round((u.enrRate || 1) * 100), bUnd = u.undying || 0;
+        gBf.apply(u);
+        var parts = [];
+        if (u.pen && Math.round(u.pen * 100) !== bPen) parts.push('穿甲 ' + bPen + '%→' + Math.round(u.pen * 100) + '%');
+        if (Math.round((u.cdmg || 1.5) * 100) !== bCdmg) parts.push('暴伤 ' + bCdmg + '%→' + Math.round((u.cdmg || 1.5) * 100) + '%');
+        if (Math.round(u.crit * 100) !== bCrit) parts.push('暴击 ' + bCrit + '%→' + Math.round(u.crit * 100) + '%');
+        if (u.shield !== bSh) parts.push('护盾 ' + bSh + '→' + u.shield);
+        if (Math.round((u.enrRate || 1) * 100) !== bRate) parts.push('充能 ' + bRate + '%→' + Math.round((u.enrRate || 1) * 100) + '%');
+        if (u.enr !== bEnr) parts.push('怒气 ' + bEnr + '→' + u.enr);
+        if (u.hp !== bHp) parts.push('HP ' + bHp + '→' + u.hp);
+        if (u.atk !== bAtk) parts.push('攻击 ' + bAtk + '→' + u.atk);
+        if ((u.undying || 0) !== bUnd) parts.push('名刀 ' + bUnd + '→' + u.undying + '层');
+        var diffTxt = parts.join(' · ') || gBf.short || gBf.desc;
+        statDiffs.push(u.name.split(' ')[0] + '（' + diffTxt + '）');
+        u.appliedBuffs.push({ cls: 'gauntlet', label: gBf.icon + ' ' + gBf.name + ' · ' + (gBf.short || diffTxt), tip: '擂台单轮强化（第 ' + arenaState.gauntlet.stage + '/5 关）：' + diffTxt });
+        syncUnitUI(u);
+      });
       var gSideLbl = gApplySide === 'b' ? '🔴 红方' : '🔵 蓝方';
-      var gNamesLbl = gApplyUnits.map(function (u) { return u.name.split(' ')[0]; }).join(' / ');
-      appendLog('🏆 <strong>擂台单轮强化生效（第 ' + arenaState.gauntlet.stage + '/5 关 · 仅本关不累加）：</strong>为 ' + gSideLbl + '【' + esc(gNamesLbl) + '】装配 ' + esc(gBf.icon + gBf.name) + '（' + esc(gBf.desc) + '）', 'event');
+      appendLog('🏆 <strong>擂台单轮强化生效（第 ' + arenaState.gauntlet.stage + '/5 关 · 仅本关不累加）：</strong>为 ' + gSideLbl + ' 装配 ' + esc(gBf.icon + gBf.name) + ' → <strong>' + esc(statDiffs.join(' / ')) + '</strong>', 'event');
       arenaState.gauntlet.lastBuffId = gBf.id;
       arenaState.gauntlet.activeBuff = null;
       arenaState.gauntlet.buffs = [];
@@ -2830,6 +2896,8 @@
               if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(8, 'AI 演武场 5 连胜肉鸽擂台通关', false);
               appendLog('🏆 <strong>恭喜通关 5 连胜肉鸽擂台！</strong>额外赢取 <strong>+8 祈愿券</strong>与全服擂主荣耀！', 'win');
               arenaState.gauntlet = resetGauntletState();
+              var gBtnClr = body.querySelector('#v30-gauntlet-btn');
+              if (gBtnClr) { gBtnClr.classList.remove('active'); gBtnClr.textContent = '🏆 5连擂台'; }
             } else {
               arenaState.gauntlet.stage += 1;
               arenaState.gauntlet.side = gEndSide;
@@ -2869,8 +2937,30 @@
               }
             }
           } else {
-            appendLog('💔 <strong>擂台连胜止步第 ' + arenaState.gauntlet.stage + '/5 关</strong>，点击「🏆 5连擂台」可随时重开！', 'event');
+            var lostStage = arenaState.gauntlet.stage;
+            var lostSideLbl = gEndSide === 'b' ? '🔴 红方' : '🔵 蓝方';
+            var lostUnits = gEndSide === 'b' ? unitsB : unitsA;
+            var lostHero = lostUnits.length ? lostUnits[0].name.split(' ')[0] : '守擂方';
+            appendLog('💔 <strong>擂台连胜止步第 ' + lostStage + '/5 关</strong>（' + lostSideLbl + ' ' + esc(lostHero) + ' 落败），可随时点击重开！', 'event');
             arenaState.gauntlet = resetGauntletState();
+            var gBtnEnd = body.querySelector('#v30-gauntlet-btn');
+            if (gBtnEnd) { gBtnEnd.classList.remove('active'); gBtnEnd.textContent = '🏆 5连擂台'; }
+            var gBoxFail = body.querySelector('#v30-gauntlet-box');
+            if (gBoxFail) {
+              gBoxFail.hidden = false;
+              gBoxFail.innerHTML =
+                '<div class="v30-ep-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+                  '<span>💔 <strong>5 连擂台止步第 ' + lostStage + '/5 关</strong>（当前守擂方 ' + lostSideLbl + ' ' + esc(lostHero) + ' 落败' + (lb ? '' : '；纯观战默认代表蓝方') + '）</span>' +
+                  '<button type="button" class="v15-btn primary" id="v30-gauntlet-retry">🔄 再开一局 5 连擂台</button>' +
+                '</div>';
+              var retryBtn = gBoxFail.querySelector('#v30-gauntlet-retry');
+              if (retryBtn) {
+                retryBtn.addEventListener('click', function () {
+                  var gb = body.querySelector('#v30-gauntlet-btn');
+                  if (gb) gb.click();
+                });
+              }
+            }
           }
         }
 
@@ -3016,6 +3106,7 @@
       }
 
       round++;
+      unitsA.concat(unitsB).forEach(function (u) { u._undyingSavedThisTurn = false; });
       var allAlive = aliveA.concat(aliveB);
 
       // 每 3 手有 75% 概率触发场外随机整活事件
@@ -3156,7 +3247,7 @@
         actor.enr = Math.min(100, actor.enr + Math.round(24 * actorEnrScale));
       }
       if (skill.cleanse) { actor.burn = 0; actor.brk = 0; actor.silence = 0; spawnFloat(actor, '✨ 净化', 'heal'); }
-      if (skill.undying) { actor.undying = true; spawnFloat(actor, '✨ 名刀', 'shield'); }
+      if (skill.undying) { actor.undying = Math.min(2, (actor.undying || 0) + 1); spawnFloat(actor, '✨ 名刀' + (actor.undying > 1 ? '×' + actor.undying : ''), 'shield'); }
       if (skill.reflect) { actor.reflect = skill.reflect; spawnFloat(actor, '🪞 反弹盾', 'shield'); }
       if (skill.evaBoost) { actor.evaBoost = skill.evaBoost; spawnFloat(actor, '💨 闪避+', 'shield'); }
       if (skill.stealSpd && target) { target.spd = Math.max(8, target.spd - skill.stealSpd); actor.spdBoost = Math.min(10, (actor.spdBoost || 0) + skill.stealSpd); spawnFloat(actor, '⚡窃速+' + skill.stealSpd, 'shield'); }

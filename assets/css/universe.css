@@ -1483,3 +1483,54 @@ html[data-theme="light"] .v30-hot-tag { color: #be185d; }
   border-color: #f43f5e !important;
   background: rgba(244, 63, 94, 0.22) !important;
 }
+
+/* V30.85: 角色卡增益预览与战中已生效增益徽章 */
+.v30-buff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.v30-buff-strip[hidden] { display: none !important; }
+.v30-buff-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.v30-buff-pill.defender {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+.v30-buff-pill.preview.gauntlet {
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px dashed rgba(250, 204, 21, 0.58);
+  color: #fde047;
+}
+.v30-buff-pill.preview.relic {
+  background: rgba(192, 132, 252, 0.16);
+  border: 1px dashed rgba(192, 132, 252, 0.55);
+  color: #e9d5ff;
+}
+.v30-buff-pill.active.gauntlet {
+  background: rgba(250, 204, 21, 0.24);
+  border: 1px solid rgba(250, 204, 21, 0.72);
+  color: #fef08a;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.18);
+}
+.v30-buff-pill.active.relic {
+  background: rgba(168, 85, 247, 0.24);
+  border: 1px solid rgba(192, 132, 252, 0.65);
+  color: #f3e8ff;
+}
+.v30-buff-pill.active.bond {
+  background: rgba(34, 211, 238, 0.2);
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  color: #a5f3fc;
+}
