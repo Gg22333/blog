@@ -471,7 +471,7 @@
     running: false,
     speed: 1,
     timer: null,
-    gauntlet: { active: false, stage: 0, buffs: [], queue: [], pendingChoices: null },
+    gauntlet: { active: false, stage: 0, side: 'a', activeBuff: null, lastBuffId: '', buffs: [], queue: [], pendingChoices: null },
     epilogueSeed: 0
   };
 
@@ -1303,13 +1303,26 @@
   ];
 
   var GAUNTLET_BUFF_POOL = [
-    { id: 'g_pen', icon: '🗡️', name: '穿甲芯片', desc: '本轮擂台穿甲 +16%', apply: function (u) { u.pen = Math.min(0.70, (u.pen || 0.14) + 0.16); } },
-    { id: 'g_cdmg', icon: '💥', name: '暴伤超频', desc: '本轮擂台暴伤 +28%、暴击 +8%', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.28; u.crit = Math.min(0.85, u.crit + 0.08); } },
-    { id: 'g_sh', icon: '🛡️', name: '液冷重甲', desc: '每关开局自带 40 点护盾', apply: function (u) { u.shield += 40; } },
-    { id: 'g_enr', icon: '⚡', name: '涡轮充能', desc: '充能效率 +35%、开局怒气 +30', apply: function (u) { u.enrRate = (u.enrRate || 1) + 0.35; u.enr = Math.min(100, u.enr + 30); } },
-    { id: 'g_hp', icon: '❤️', name: '满血扩容', desc: '生命上限 +55、攻击 +5', apply: function (u) { u.hp += 55; u.curHp += 55; u.atk += 5; } },
-    { id: 'g_undying', icon: '✨', name: '名刀护体', desc: '每关开局自带一次【名刀免死】', apply: function (u) { u.undying = true; } }
+    { id: 'g_pen', icon: '🗡️', name: '穿甲芯片', desc: '本关穿甲 +16%（仅本关生效，不累加）', apply: function (u) { u.pen = Math.min(0.70, (u.pen || 0.14) + 0.16); } },
+    { id: 'g_cdmg', icon: '💥', name: '暴伤超频', desc: '本关暴伤 +28%、暴击 +8%（仅本关生效，不累加）', apply: function (u) { u.cdmg = (u.cdmg || 1.5) + 0.28; u.crit = Math.min(0.85, u.crit + 0.08); } },
+    { id: 'g_sh', icon: '🛡️', name: '液冷重甲', desc: '本关开局自带 40 点护盾（仅本关生效）', apply: function (u) { u.shield += 40; } },
+    { id: 'g_enr', icon: '⚡', name: '涡轮充能', desc: '本关充能效率 +35%、开局怒气 +30（仅本关）', apply: function (u) { u.enrRate = (u.enrRate || 1) + 0.35; u.enr = Math.min(100, u.enr + 30); } },
+    { id: 'g_hp', icon: '❤️', name: '满血扩容', desc: '本关生命上限 +55、攻击 +5（仅本关生效）', apply: function (u) { u.hp += 55; u.curHp += 55; u.atk += 5; } },
+    { id: 'g_undying', icon: '✨', name: '名刀护体', desc: '本关开局自带一次【名刀免死】（仅本关）', apply: function (u) { u.undying = true; } }
   ];
+  function resetGauntletState() {
+    return { active: false, stage: 0, side: 'a', activeBuff: null, lastBuffId: '', buffs: [], queue: [], pendingChoices: null };
+  }
+  function pickGauntletChoices(excludeId) {
+    var fresh = GAUNTLET_BUFF_POOL.filter(function (b) { return b.id !== excludeId; });
+    var pool = fresh.length >= 3 ? fresh : GAUNTLET_BUFF_POOL.slice();
+    return pool.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+  }
+  function getGauntletTargetSide(betObj) {
+    if (betObj && (betObj.side === 'a' || betObj.side === 'b')) return betObj.side;
+    if (arenaState.bet === 'a' || arenaState.bet === 'b') return arenaState.bet;
+    return (arenaState.gauntlet && arenaState.gauntlet.side === 'b') ? 'b' : 'a';
+  }
 
   function detectTeamBonds(units) {
     var ids = units.map(function (u) { return u.id; });
@@ -1856,6 +1869,7 @@
       b.addEventListener('click', function () {
         stopArenaTimer();
         arenaState.mode = b.dataset.amode;
+        if (arenaState.gauntlet && arenaState.gauntlet.active) arenaState.gauntlet = resetGauntletState();
         renderArena();
       });
     });
@@ -2034,6 +2048,7 @@
         stopArenaTimer();
         var p = b.dataset.apreset;
         arenaState.isDaily = false;
+        if (arenaState.gauntlet && arenaState.gauntlet.active) arenaState.gauntlet = resetGauntletState();
         if (p === 'daily') {
           var R = window.ZEZEZE_ARENA_RIVALRIES;
           var df = R && R.getDailyFeature ? R.getDailyFeature() : { mode: '1v1', a: ['deepseek'], b: ['gpt'] };
@@ -2080,18 +2095,24 @@
       gBtn.addEventListener('click', function () {
         if (arenaState.running) return;
         if (arenaState.gauntlet.active) {
-          arenaState.gauntlet = { active: false, stage: 0, buffs: [], queue: [], pendingChoices: null };
+          arenaState.gauntlet = resetGauntletState();
           renderArena();
           return;
         }
-        var hero = arenaState.teamA[0] || 'deepseek';
+        var gSide = arenaState.bet === 'b' ? 'b' : 'a';
+        var hero = (gSide === 'b' ? arenaState.teamB[0] : arenaState.teamA[0]) || (gSide === 'b' ? 'claude' : 'deepseek');
         var pool = AI_FIGHTERS.map(function (f) { return f.id; }).filter(function (id) { return id !== hero; }).sort(function () { return Math.random() - 0.5; }).slice(0, 5);
         arenaState.mode = '1v1';
-        arenaState.teamA = [hero];
-        arenaState.teamB = [pool[0]];
-        arenaState.gauntlet = { active: true, stage: 1, buffs: [], queue: pool, pendingChoices: null };
+        if (gSide === 'b') {
+          arenaState.teamB = [hero];
+          arenaState.teamA = [pool[0]];
+        } else {
+          arenaState.teamA = [hero];
+          arenaState.teamB = [pool[0]];
+        }
+        arenaState.gauntlet = { active: true, stage: 1, side: gSide, activeBuff: null, lastBuffId: '', buffs: [], queue: pool, pendingChoices: null };
         renderArena();
-        flashArenaBanner('🏆 5 连胜肉鸽擂台开启！第 1/5 关：' + findFighter(hero).name.split(' ')[0] + ' 迎战 ' + findFighter(pool[0]).name.split(' ')[0] + '！');
+        flashArenaBanner('🏆 5 连胜肉鸽擂台开启（每关单用1个强化、不累加）！第 1/5 关：' + (gSide === 'b' ? '🔴红方 ' : '🔵蓝方 ') + findFighter(hero).name.split(' ')[0] + ' 迎战 ' + findFighter(pool[0]).name.split(' ')[0] + '！');
       });
     }
     var chBtn = body.querySelector('#v30-challenge-btn');
@@ -2100,9 +2121,10 @@
     var posterFile = body.querySelector('#v30-poster-file');
     if (posterBtn) {
       posterBtn.addEventListener('click', function () {
+        if (arenaState.running) return;
         if (!window.ZEZEZE_CAP || !window.ZEZEZE_CAP.exportChallengePosterPNG) return;
-        var code = encodeArenaChallenge(arenaState.teamA, arenaState.mode);
-        var names = arenaState.teamA.map(function (id) { var f = getFighter(id); return f ? f.short : id; }).join(' + ');
+        var code = encodeChallengeCode();
+        var names = arenaState.teamA.map(function (id) { var f = findFighter(id); return f ? f.name.split(' ')[0] : id; }).join(' + ');
         window.ZEZEZE_CAP.exportChallengePosterPNG(code, '来接我一招 · ' + arenaState.mode.toUpperCase(), '蓝方阵容：' + names).then(function (blob) {
           var a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -2114,22 +2136,23 @@
       });
     }
     if (posterImp && posterFile) {
-      posterImp.addEventListener('click', function () { posterFile.click(); });
+      posterImp.addEventListener('click', function () { if (!arenaState.running) posterFile.click(); });
       posterFile.addEventListener('change', function () {
         var f = posterFile.files && posterFile.files[0];
         posterFile.value = '';
         if (!f || !window.ZEZEZE_CAP || !window.ZEZEZE_CAP.readChallengeFromImageFile) return;
         window.ZEZEZE_CAP.readChallengeFromImageFile(f).then(function (res) {
           if (!res || !res.ok) { flashArenaBanner('⚠️ ' + (res && res.error || '未能解析海报')); return; }
-          var dec = decodeArenaChallenge(res.code);
+          var dec = decodeChallengeCode(res.code);
           if (!dec) { flashArenaBanner('⚠️ 海报中的挑战码无效'); return; }
           arenaState.mode = dec.mode;
           arenaState.teamB = dec.team.slice();
           var targetLen = dec.mode === '3v3' ? 3 : 1;
           while (arenaState.teamA.length > targetLen) arenaState.teamA.pop();
-          var pool = AI_FIGHTERS.map(function (x) { return x.id; }).filter(function (id) { return arenaState.teamB.indexOf(id) === -1; });
+          var pool = AI_FIGHTERS.map(function (x) { return x.id; }).filter(function (id) { return arenaState.teamB.indexOf(id) === -1 && arenaState.teamA.indexOf(id) === -1; });
           while (arenaState.teamA.length < targetLen && pool.length) arenaState.teamA.push(pool.shift());
-          renderArenaUI();
+          arenaState.gauntlet = resetGauntletState();
+          renderArena();
           flashArenaBanner('✅ 已从海报（' + res.source + '）加载好友红方阵容，点击开始开打！');
           window.ZEZEZE_CAP.sfx('toast');
         });
@@ -2148,18 +2171,25 @@
         var dec = decodeChallengeCode(inp);
         if (!dec) { flashArenaBanner('⚠️ 挑战码格式无效（需以 ZE30AR: 开头）'); return; }
         arenaState.mode = dec.mode;
-        arenaState.teamB = dec.team;
-        arenaState.gauntlet.active = false;
+        arenaState.teamB = dec.team.slice();
+        var targetLen2 = dec.mode === '3v3' ? 3 : 1;
+        while (arenaState.teamA.length > targetLen2) arenaState.teamA.pop();
+        var pool2 = AI_FIGHTERS.map(function (x) { return x.id; }).filter(function (id) { return arenaState.teamB.indexOf(id) === -1 && arenaState.teamA.indexOf(id) === -1; });
+        while (arenaState.teamA.length < targetLen2 && pool2.length) arenaState.teamA.push(pool2.shift());
+        arenaState.gauntlet = resetGauntletState();
         renderArena();
         flashArenaBanner('⚔️ 已载入好友挑战阵容至红方！点击「开打」即可隔空对决！');
       });
     }
-    // Render pending gauntlet roguelike buff choice if any
+    // Render pending gauntlet roguelike buff choice (single-round, replaces previous)
     var gBox = body.querySelector('#v30-gauntlet-box');
     if (gBox && arenaState.gauntlet.active && arenaState.gauntlet.pendingChoices) {
+      var gPickSide = getGauntletTargetSide(null);
+      var gPickTeam = gPickSide === 'b' ? arenaState.teamB : arenaState.teamA;
+      var gPickName = gPickTeam.length ? findFighter(gPickTeam[0]).name.split(' ')[0] : '押注方';
       gBox.hidden = false;
       gBox.innerHTML =
-        '<div class="v30-ep-head"><strong>🏆 擂台连胜奖励 · 三选一肉鸽强化（下一关 ' + arenaState.gauntlet.stage + '/5）</strong></div>' +
+        '<div class="v30-ep-head"><strong>🏆 擂台连胜奖励 · 三选一单轮强化（仅第 ' + arenaState.gauntlet.stage + '/5 关生效、不累加 · 将作用于你押注的一方，当前：' + (gPickSide === 'b' ? '🔴 红方 ' : '🔵 蓝方 ') + esc(gPickName) + '）</strong></div>' +
         '<div class="v30-g-choices">' +
           arenaState.gauntlet.pendingChoices.map(function (bf) {
             return '<button type="button" class="v15-btn v30-g-pick" data-gbuff="' + esc(bf.id) + '">' + bf.icon + ' <strong>' + esc(bf.name) + '</strong><small>' + esc(bf.desc) + '</small></button>';
@@ -2169,13 +2199,29 @@
         pb.addEventListener('click', function () {
           var bid = pb.getAttribute('data-gbuff');
           var found = GAUNTLET_BUFF_POOL.find(function (x) { return x.id === bid; });
-          if (found) arenaState.gauntlet.buffs.push(found);
+          arenaState.gauntlet.activeBuff = found || null;
+          arenaState.gauntlet.buffs = found ? [found] : [];
           arenaState.gauntlet.pendingChoices = null;
-          arenaState.teamB = [arenaState.gauntlet.queue[arenaState.gauntlet.stage - 1]];
+          var nextOpp = arenaState.gauntlet.queue[arenaState.gauntlet.stage - 1];
+          var curSide = getGauntletTargetSide(null);
+          arenaState.gauntlet.side = curSide;
+          if (nextOpp) {
+            if (curSide === 'b') arenaState.teamA = [nextOpp];
+            else arenaState.teamB = [nextOpp];
+          }
           renderArena();
-          flashArenaBanner('✨ 已装配强化【' + (found ? found.name : '') + '】，点击「开打」挑战第 ' + arenaState.gauntlet.stage + '/5 关！');
+          flashArenaBanner('✨ 已装配单轮强化【' + (found ? found.name : '') + '】（仅第 ' + arenaState.gauntlet.stage + '/5 关生效，不累加），点击「开打」迎战！');
         });
       });
+    } else if (gBox && arenaState.gauntlet.active && arenaState.gauntlet.activeBuff) {
+      var curBuf = arenaState.gauntlet.activeBuff;
+      var curSide2 = getGauntletTargetSide(null);
+      var curTeam2 = curSide2 === 'b' ? arenaState.teamB : arenaState.teamA;
+      var curName2 = curTeam2.length ? findFighter(curTeam2[0]).name.split(' ')[0] : '押注方';
+      gBox.hidden = false;
+      gBox.innerHTML =
+        '<div class="v30-ep-head"><strong>🏆 第 ' + arenaState.gauntlet.stage + '/5 关已就绪 · 当前单轮强化（仅本关生效，不累加）：' +
+        curBuf.icon + ' ' + esc(curBuf.name) + ' → ' + (curSide2 === 'b' ? '🔴 红方 ' : '🔵 蓝方 ') + esc(curName2) + '</strong></div>';
     }
     body.querySelector('#v15-arena-start').addEventListener('click', startArenaBattle);
   }
@@ -2371,6 +2417,13 @@
       return dmg;
     }
 
+    if (arenaState.gauntlet && arenaState.gauntlet.active && arenaState.gauntlet.pendingChoices && arenaState.gauntlet.pendingChoices.length) {
+      var warnMsg = '⚠️ 请先在上方完成「🏆 擂台三选一单轮强化」，再点击「开打」进入第 ' + arenaState.gauntlet.stage + '/5 关！';
+      appendLog(warnMsg, 'event');
+      var bnWarn = body.querySelector('#v19-ult-banner');
+      if (bnWarn) { bnWarn.textContent = warnMsg; bnWarn.classList.add('show'); clearTimeout(bnWarn._t); bnWarn._t = setTimeout(function () { bnWarn.classList.remove('show'); }, 2400); }
+      return;
+    }
     arenaState.lockedBet = null;
     if (arenaState.bet) {
       var sideName = arenaState.bet === 'a' ? '🔵 蓝方' : '🔴 红方';
@@ -2419,7 +2472,11 @@
         });
         relicNotes.push('[' + art.rarity + '] ' + art.title + '（' + fxNames[kind] + '）');
       });
-      if (relicNotes.length) appendLog('🎨 <strong>画作遗物生效：</strong>' + esc(relicNotes.join(' + ')) + ' 已为己方阵容注入独立 Buff！', 'event');
+      if (relicNotes.length) {
+        var mySideLbl = (arenaState.lockedBet && arenaState.lockedBet.side === 'b') ? '🔴 红方' : '🔵 蓝方';
+        var myNamesLbl = myUnits.map(function (u) { return u.name.split(' ')[0]; }).join(' / ');
+        appendLog('🎨 <strong>画作遗物生效：</strong>' + esc(relicNotes.join(' + ')) + ' → 已为 ' + mySideLbl + '【' + esc(myNamesLbl) + '】注入独立 Buff！', 'event');
+      }
     }
     var bBoost = body.querySelector('#v27-tactic-boost');
     var bSil = body.querySelector('#v27-tactic-silence');
@@ -2498,9 +2555,17 @@
       matchHighlights.bonds = bondNames.join(' / ');
       appendLog('🔗 <strong>阵营羁绊激活：</strong>' + esc(bondNames.join(' ｜ ')), 'event');
     }
-    if (arenaState.gauntlet.active && arenaState.gauntlet.buffs.length) {
-      arenaState.gauntlet.buffs.forEach(function (bf) { unitsA.forEach(function (u) { bf.apply(u); syncUnitUI(u); }); });
-      appendLog('🏆 <strong>擂台强化生效（第 ' + arenaState.gauntlet.stage + '/5 关）：</strong>' + esc(arenaState.gauntlet.buffs.map(function (x) { return x.icon + x.name; }).join(' + ')), 'event');
+    if (arenaState.gauntlet.active && arenaState.gauntlet.activeBuff) {
+      var gApplySide = getGauntletTargetSide(arenaState.lockedBet);
+      var gApplyUnits = gApplySide === 'b' ? unitsB : unitsA;
+      var gBf = arenaState.gauntlet.activeBuff;
+      gApplyUnits.forEach(function (u) { gBf.apply(u); syncUnitUI(u); });
+      var gSideLbl = gApplySide === 'b' ? '🔴 红方' : '🔵 蓝方';
+      var gNamesLbl = gApplyUnits.map(function (u) { return u.name.split(' ')[0]; }).join(' / ');
+      appendLog('🏆 <strong>擂台单轮强化生效（第 ' + arenaState.gauntlet.stage + '/5 关 · 仅本关不累加）：</strong>为 ' + gSideLbl + '【' + esc(gNamesLbl) + '】装配 ' + esc(gBf.icon + gBf.name) + '（' + esc(gBf.desc) + '）', 'event');
+      arenaState.gauntlet.lastBuffId = gBf.id;
+      arenaState.gauntlet.activeBuff = null;
+      arenaState.gauntlet.buffs = [];
     }
         /* ---- V28.3 开局随机赛场词条（确保每局斗蛐蛐充满随机性与爆冷可能） ---- */
     var MATCH_MODS = [
@@ -2756,21 +2821,28 @@
         var teamBNames = unitsB.map(function (u) { return u.name.split(' ')[0]; });
         var lastPayout = (lb && lb.side === winSide) ? Math.max(lb.stake + 1, Math.round(lb.stake * (lb.odds || 2))) : 0;
         // Re-enrich cross flag for local-ai-bridge.js rich commentary
-        // 5连胜肉鸽擂台进度处理
+        // 5连胜肉鸽擂台进度处理（按玩家支持方判定胜负；每关三选一仅下关单轮生效、不累加）
         if (arenaState.gauntlet.active) {
-          if (aWin) {
+          var gEndSide = getGauntletTargetSide(lb);
+          var gWon = gEndSide === 'b' ? !aWin : aWin;
+          if (gWon) {
             if (arenaState.gauntlet.stage >= 5) {
               if (window.ZEZEZE_ECONOMY) window.ZEZEZE_ECONOMY.addTickets(8, 'AI 演武场 5 连胜肉鸽擂台通关', false);
               appendLog('🏆 <strong>恭喜通关 5 连胜肉鸽擂台！</strong>额外赢取 <strong>+8 祈愿券</strong>与全服擂主荣耀！', 'win');
-              arenaState.gauntlet = { active: false, stage: 0, buffs: [], queue: [], pendingChoices: null };
+              arenaState.gauntlet = resetGauntletState();
             } else {
               arenaState.gauntlet.stage += 1;
-              arenaState.gauntlet.pendingChoices = GAUNTLET_BUFF_POOL.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+              arenaState.gauntlet.side = gEndSide;
+              arenaState.gauntlet.activeBuff = null;
+              arenaState.gauntlet.buffs = [];
+              arenaState.gauntlet.pendingChoices = pickGauntletChoices(arenaState.gauntlet.lastBuffId);
               var gBoxNow = body.querySelector('#v30-gauntlet-box');
               if (gBoxNow) {
+                var nextSideTeam = gEndSide === 'b' ? arenaState.teamB : arenaState.teamA;
+                var nextSideHero = nextSideTeam.length ? findFighter(nextSideTeam[0]).name.split(' ')[0] : '押注方';
                 gBoxNow.hidden = false;
                 gBoxNow.innerHTML =
-                  '<div class="v30-ep-head"><strong>🏆 第 ' + (arenaState.gauntlet.stage - 1) + '/5 关胜出！三选一肉鸽强化进入第 ' + arenaState.gauntlet.stage + '/5 关：</strong></div>' +
+                  '<div class="v30-ep-head"><strong>🏆 第 ' + (arenaState.gauntlet.stage - 1) + '/5 关胜出！三选一单轮强化（仅第 ' + arenaState.gauntlet.stage + '/5 关生效、不累加 · 作用于你押注方，当前：' + (gEndSide === 'b' ? '🔴 红方 ' : '🔵 蓝方 ') + esc(nextSideHero) + '）：</strong></div>' +
                   '<div class="v30-g-choices">' +
                     arenaState.gauntlet.pendingChoices.map(function (bf) {
                       return '<button type="button" class="v15-btn v30-g-pick" data-gbuff="' + esc(bf.id) + '">' + bf.icon + ' <strong>' + esc(bf.name) + '</strong><small>' + esc(bf.desc) + '</small></button>';
@@ -2780,18 +2852,25 @@
                   pb.addEventListener('click', function () {
                     var bid = pb.getAttribute('data-gbuff');
                     var found = GAUNTLET_BUFF_POOL.find(function (x) { return x.id === bid; });
-                    if (found) arenaState.gauntlet.buffs.push(found);
+                    arenaState.gauntlet.activeBuff = found || null;
+                    arenaState.gauntlet.buffs = found ? [found] : [];
                     arenaState.gauntlet.pendingChoices = null;
-                    arenaState.teamB = [arenaState.gauntlet.queue[arenaState.gauntlet.stage - 1]];
+                    var nextOpp = arenaState.gauntlet.queue[arenaState.gauntlet.stage - 1];
+                    var pickSideNow = getGauntletTargetSide(null);
+                    arenaState.gauntlet.side = pickSideNow;
+                    if (nextOpp) {
+                      if (pickSideNow === 'b') arenaState.teamA = [nextOpp];
+                      else arenaState.teamB = [nextOpp];
+                    }
                     renderArena();
-                    flashArenaBanner('✨ 已装配强化【' + (found ? found.name : '') + '】，点击「开打」挑战第 ' + arenaState.gauntlet.stage + '/5 关！');
+                    showTacticBanner('✨ 已装配单轮强化【' + (found ? found.name : '') + '】（仅第 ' + arenaState.gauntlet.stage + '/5 关生效，不累加），点击「开打」迎战！');
                   });
                 });
               }
             }
           } else {
             appendLog('💔 <strong>擂台连胜止步第 ' + arenaState.gauntlet.stage + '/5 关</strong>，点击「🏆 5连擂台」可随时重开！', 'event');
-            arenaState.gauntlet = { active: false, stage: 0, buffs: [], queue: [], pendingChoices: null };
+            arenaState.gauntlet = resetGauntletState();
           }
         }
 

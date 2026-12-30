@@ -321,9 +321,6 @@
           var metricsHtml = (Array.isArray(w.metrics) ? w.metrics : []).map(function (m) {
             return '<div class="b2b-feat-metric"><strong>' + esc(m.num) + '</strong><span>' + esc(m.label) + '</span></div>';
           }).join('');
-          var featTags = (Array.isArray(w.tags) && w.tags.length)
-            ? '<div class="work-tags">' + w.tags.map(function (tg) { return '<span>' + esc(tg) + '</span>'; }).join('') + '</div>'
-            : '';
           var secBtn = w.secondaryHref
             ? '<a class="work-btn" href="' + esc(w.secondaryHref) + '">' + esc(w.secondaryLabel || '阅读详情') + ' →</a>'
             : '';
@@ -335,7 +332,6 @@
                     '<div class="b2b-feat-badge">' + esc(w.badge || '🧱 开源内核 · 已上线') + '</div>' +
                     '<h3>' + esc(w.title) + '</h3>' +
                     '<p>' + esc(descText) + '</p>' +
-                    featTags +
                     '<div class="b2b-feat-metrics">' + metricsHtml + '</div>' +
                     '<div class="work-foot work-foot-multi">' +
                       '<a class="work-btn is-b2b-primary" href="' + esc(w.externalUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(w.actionLabel || '访问项目官网') + ' ↗</a>' +
@@ -347,9 +343,9 @@
                     '<div><code>$ ' + esc(w.quickstart || 'python3 examples/demo_crash_vs_b2b.py') + '</code></div>' +
                     '<div class="b2b-pill-row">' +
                       '<span class="b2b-tag-drift">Without b2b: DRIFT · 无回滚</span>' +
-                      '<span class="b2b-tag-guarded">With v5.0.0: GUARDED · 哈希链可回退</span>' +
+                      '<span class="b2b-tag-guarded">With v2.2.0: GUARDED · 哈希链可回退</span>' +
                     '</div>' +
-                    '<div style="margin-top:0.55rem;color:#94a3b8;font-size:0.74rem;">ORIGIN_SHA256 锁定铁律 · 按砖检查点 · 39 个 MCP 工具 · 112/112 严格测试</div>' +
+                    '<div style="margin-top:0.55rem;color:#94a3b8;font-size:0.74rem;">ORIGIN_SHA256 锁定铁律 · 按砖检查点 · 7 个 MCP stdio 工具</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -432,7 +428,7 @@
 
       // 2. SVG 安全沙盒
       var PRESETS = {
-        badge: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect x="6" y="6" width="248" height="98" rx="18" fill="#0f172a" stroke="url(#g1)" stroke-width="3"/><circle cx="48" cy="55" r="22" fill="url(#g1)" opacity="0.22"/><text x="48" y="62" text-anchor="middle" fill="#38bdf8" font-size="22">✦</text><text x="86" y="50" fill="#f8fafc" font-size="16" font-weight="700" font-family="system-ui">ZEZEZE · CREATOR</text><text x="86" y="72" fill="#94a3b8" font-size="11" font-family="monospace">V30.84 VECTOR PASS</text></svg>',
+        badge: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><rect x="6" y="6" width="248" height="98" rx="18" fill="#0f172a" stroke="url(#g1)" stroke-width="3"/><circle cx="48" cy="55" r="22" fill="url(#g1)" opacity="0.22"/><text x="48" y="62" text-anchor="middle" fill="#38bdf8" font-size="22">✦</text><text x="86" y="50" fill="#f8fafc" font-size="16" font-weight="700" font-family="system-ui">ZEZEZE · CREATOR</text><text x="86" y="72" fill="#94a3b8" font-size="11" font-family="monospace">V30.83 VECTOR PASS</text></svg>',
         cyber: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110"><polygon points="16,6 244,6 254,24 254,104 20,104 6,86 6,24" fill="#111827" stroke="#38bdf8" stroke-width="2.5"/><line x1="22" y1="78" x2="238" y2="78" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4"/><text x="130" y="48" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="800" font-family="monospace">45-PAIR ARENA</text><text x="130" y="68" text-anchor="middle" fill="#e2e8f0" font-size="11">SAFE SANDBOXED VECTOR</text></svg>'
       };
       var svgSrc = document.getElementById('ze-svg-src');

@@ -362,7 +362,7 @@ window.ZEZEZE_DATA = {
   ]
 ,
   nowStatus: [
-    { icon: '🧱', text: '开源了 Brick-by-Brick v5.0.0：长任务持久化，一砖一验证', href: 'https://github.com/Gg22333/brick-by-brick', external: true, tip: '前往 Brick-by-Brick v5.0.0 GitHub 仓库（新窗口打开）' },
+    { icon: '🧱', text: '开源了 Brick-by-Brick v2.2.0：长任务持久化，一砖一验证', href: 'https://gg22333.github.io/brick-by-brick/', external: true, tip: '前往 Brick-by-Brick v2.2.0 项目官网（新窗口打开）' },
     { icon: '🎬', text: '2D 蜡笔小短片打磨中 (80%)', href: 'works.html#cap-frame', tip: '前往工坊查看 2D 逐帧检视器与短片企划' },
     { icon: '⚔️', text: 'AI 演武场 45 组双人宿敌互喷已全量上线', href: 'arena.html', tip: '进入 AI 娘演武场围观 45 组宿敌互喷' },
     { icon: '🎨', text: 'ComfyUI 新一组夜航画作节点实验中', href: 'posts/comfyui-gallery.html', tip: '前往全息集换图鉴赏画与 PNG 节点读卡' }
@@ -370,15 +370,15 @@ window.ZEZEZE_DATA = {
   posts: [
   {
     "id": "brick-by-brick",
-    "title": "我为什么做了 Brick-by-Brick v5.0.0：连肝 30 个版本不炸上下文的真实踩坑实录",
+    "title": "我为什么做了 Brick-by-Brick v2.2.0：连肝 30 个版本不炸上下文的真实踩坑实录",
     "category": "ai",
     "categoryLabel": "🤖 AI 观察",
     "date": "2026-12-28",
-    "tag": "开源实战 · v5.0.0",
+    "tag": "开源实战 · v2.2.0",
     "status": "published",
     "href": "posts/brick-by-brick.html",
     "cta": "阅读实战复盘",
-    "summary": "长任务持久化，一砖一验证。记录零依赖双轨持久化执行内核 Brick-by-Brick 从 v2.2.0 到 v5.0.0（轻核+重插件自动降级 / 39 个 MCP 工具 / 112/112 严格测试 / 离线基准 0.9788 · 成本 -73.0%）的演进与本站 V30 系列真实防漂移案例，附 GitHub 仓库直达链接。"
+    "summary": "长任务持久化，一砖一验证。记录零依赖执行内核 Brick-by-Brick v2.2.0（0 第三方依赖 / 25 CI 单测 / 7 MCP 工具）的由来与本站 V30 系列真实防漂移案例，附官网直达链接。"
   },
   {
     "id": "comfyui-gallery",
@@ -510,20 +510,19 @@ window.ZEZEZE_DATA = {
     {
       id: 'brick-by-brick-kernel',
       featured: true,
-      badge: '🧱 开源内核 · v5.0.0 已上线',
+      badge: '🧱 开源内核 · v2.2.0 已上线',
       status: 'live',
-      title: 'Brick-by-Brick v5.0.0 · 长任务持久化，一砖一验证',
-      summary: '面向长链路 LLM 任务与大输入输出工作流的双轨持久化执行内核：纯 Markdown Track A + 纯标准库 Python Track B，零第三方依赖、轻核+重插件自动降级；内置 Mode C 双时态记忆、Swarm/PID 稳态调控与 Git Merge Driver，v5.0 新增 EVOI 认知门控与因果二分反事实回放；离线基准 0.9788（成本 -73.0%，112/112 严格测试）。',
-      tags: ['零依赖纯标准库', '轻核+重插件自动降级', '39 MCP 工具', '112/112 严格测试'],
+      title: 'Brick-by-Brick · 长任务持久化，一砖一验证',
+      summary: '面向长链路 LLM 任务与大输入输出工作流的零依赖执行内核。规则留在 Markdown，状态写入哈希链账本；任务漂移时，回到上一块已验证的砖。（本站 V30 系列迭代就是它的真实产线）',
+      tags: ['0 第三方依赖', '25 个单测进入 CI', '7 个 MCP stdio 工具', 'Python 3.10+'],
       metrics: [
         { num: '0', label: '第三方依赖' },
-        { num: '39', label: '个 MCP 工具' },
-        { num: '112/112', label: '严格测试通过' },
-        { num: '0.9788', label: '离线基准 · 成本 -73.0%' }
+        { num: '25', label: '个单测进入 CI' },
+        { num: '7', label: '个 MCP stdio 工具' }
       ],
-      quickstart: 'python3 benchmarks/run_suite.py --out-dir ./benchmark_out',
-      externalUrl: 'https://github.com/Gg22333/brick-by-brick',
-      actionLabel: '🐙 前往 GitHub 仓库',
+      quickstart: 'python3 examples/demo_crash_vs_b2b.py',
+      externalUrl: 'https://gg22333.github.io/brick-by-brick/',
+      actionLabel: '🧱 访问项目官网',
       secondaryHref: 'posts/brick-by-brick.html',
       secondaryLabel: '📖 阅读本站实战复盘',
       actionType: 'external'
