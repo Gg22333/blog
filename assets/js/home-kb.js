@@ -66,12 +66,12 @@
         },
         {
           id: 'brick_by_brick',
-          label: '自研开源项目 Brick-by-Brick v5.0.0',
-          keywords: ['b2b', 'brick', 'brick-by-brick', '长任务', '持久化', '漂移', '哈希链', 'mcp', 'hook', '内核', '开源项目', '一砖一验证', 'v5.0', 'evoi', '因果二分', 'swarm', 'pid', 'merge driver', 'mode c', '轻核', '插件'],
-          entities: ['Brick-by-Brick', 'v5.0.0', '39 MCP 工具', '112/112 严格测试', 'B2B_ORIGIN.md'],
-          short: 'Brick-by-Brick v5.0.0 是站长开源的零依赖持久化执行内核（「长任务持久化，一砖一验证」）：轻核+重插件自动降级、39 个 MCP 工具、112/112 严格测试，离线基准 0.9788（成本 -73.0%），GitHub：https://github.com/Gg22333/brick-by-brick 。',
-          mid: 'Brick-by-Brick v5.0.0（https://github.com/Gg22333/brick-by-brick ）是面向长链路 LLM 任务与大输入输出工作流的双轨持久化执行内核：规则留在 Markdown，状态写入哈希链账本；内置 Mode C 双时态记忆、Swarm/PID 稳态调控与 Git Merge Driver，v5.0 新增 EVOI 认知门控与因果二分反事实回放；离线基准 0.9788（成本 -73.0%）。本站 V30 系列迭代就是它的真实产线，随笔页 posts/brick-by-brick.html 有完整复盘。',
-          full: 'Brick-by-Brick v5.0.0 是站长自研开源的零依赖持久化执行内核，GitHub 仓库：https://github.com/Gg22333/brick-by-brick 。核心特性：零依赖纯标准库（Python 3.10+ 零 pip 安装）、轻核+重插件自动降级、39 个 MCP 工具、112/112 严格测试；采用双轨架构（纯 Markdown 网页对话 + 本地哈希链运行时），支持 ORIGIN_SHA256 锁定规则、按砖时间旅行检查点与人工闸门；v3.1.0 补齐 Goal-Horizon 目标闭环，v3.5 引入 Swarm 推测执行与 6 通道 PID 稳态调控，v4.0 加入 events.jsonl 三路 Git Merge Driver 与抗体库，v5.0 带来 EVOI 认知假设门控与 O(log N) 因果二分反事实回放；离线 4 维基准综合得分 0.9663（Lite）/ 0.9788（Pro），成本降低 73.0%。在 works.html 置顶展卡与 posts/brick-by-brick.html 实战随笔页均可直达。'
+          label: '自研开源项目 Brick-by-Brick v5.2.2',
+          keywords: ['b2b', 'brick', 'brick-by-brick', '长任务', '持久化', '漂移', '哈希链', 'mcp', 'hook', '内核', '开源项目', '一砖一验证', 'v5.2.2', '44 工具', '181/181', '记忆隔离', '跨平台', '分层安装', 'evoi', '因果二分', 'swarm', 'pid', 'merge driver', 'mode c', '轻核', '插件'],
+          entities: ['Brick-by-Brick', 'v5.2.2', '44 工具本地 MCP Server', '181/181 严格单测', '物理记忆与任务隔离', 'Linux / macOS / Windows'],
+          short: 'Brick-by-Brick v5.2.2 是站长开源的零依赖长任务执行内核（「长任务持久化，一砖一验证」）：跨平台支持 Linux / macOS / Windows，44 工具本地 MCP Server、181/181 严格单测、物理记忆与任务隔离，完整桌面插件 / 独立纯 Skill 零代码包 / 源码 CLI 三档按需分层安装；离线基准 0.9788（成本 -73.0%）。官网：https://gg22333.github.io/brick-by-brick/ ，GitHub：https://github.com/Gg22333/brick-by-brick 。',
+          mid: 'Brick-by-Brick v5.2.2（官网：https://gg22333.github.io/brick-by-brick/ ，Release：https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2 ）是面向长链路 LLM 任务与大输入输出工作流的零依赖长任务执行内核，跨平台支持 Linux / macOS / Windows。Track A 规则留在 Markdown，Track B 状态写入哈希链账本；引入物理记忆与任务隔离（GlobalMemoryStore、MemoryGateway、隔离 TaskWorkspace 与验证后晋升），提供完整桌面插件 / 独立纯 Skill 零代码包 / 源码 CLI 三档安装，内置 44 工具本地 MCP Server、Mode C 双时态记忆、Swarm/PID 与 Git Merge Driver；离线基准 0.9788（成本 -73.0%）。本站 V30 系列迭代就是它的真实产线，随笔页 posts/brick-by-brick.html 有完整复盘。',
+          full: 'Brick-by-Brick v5.2.2 是站长开源自研的零依赖长任务执行内核，跨平台支持 Linux / macOS / Windows；官网 https://gg22333.github.io/brick-by-brick/ ，GitHub 仓库 https://github.com/Gg22333/brick-by-brick ，Release https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2 。核心亮点：纯标准库（Python 3.10+ 零 pip 安装）、44 工具本地 MCP Server、181/181 严格单测、物理记忆与任务隔离（GlobalMemoryStore / MemoryGateway / 隔离 TaskWorkspace，验证后的证据才可晋升为共享事实）、按需分层安装（完整桌面插件 brick-by-brick-v5.2.2-plugin.zip / 独立纯 Skill 零代码包 brick-by-brick-v5.2.2-skill.zip / 源码 CLI brick-by-brick-v5.2.2-runtime.zip）；采用双轨架构（纯 Markdown 网页对话 + 本地哈希链运行时），支持 ORIGIN_SHA256 锁定规则、按砖时间旅行检查点与人工闸门；v3.1.0 补齐 Goal-Horizon 目标闭环，v3.5 引入 Swarm 推测执行与 6 通道 PID 稳态调控，v4.0 加入 events.jsonl 三路 Git Merge Driver 与抗体库，EVOI 认知假设门控与 O(log N) 因果二分反事实回放持续保留，v5.2.2 强化跨平台分层交付与物理记忆任务隔离；离线 4 维基准综合得分 0.9663（Lite）/ 0.9788（Pro），成本降低 73.0%。在 works.html 置顶展卡与 posts/brick-by-brick.html 实战随笔页均可直达。',
         },
         {
           id: 'works',

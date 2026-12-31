@@ -781,7 +781,9 @@
     try { floatsHidden = localStorage.getItem(FLOAT_HIDE_KEY) === '1'; } catch (e) {}
 
     var actions = [
-      { group: '🚀 站长开源项目', label: '🐙 打开 Brick-by-Brick v5.0.0 GitHub 仓库 ↗', sub: '长任务持久化，一砖一验证 · 零依赖纯标准库 / 39 MCP 工具 / 112/112 严格测试', run: function () { closeOverlay(); window.open('https://github.com/Gg22333/brick-by-brick', '_blank', 'noopener,noreferrer'); } },
+      { group: '🚀 站长开源项目', label: '🐙 打开 Brick-by-Brick v5.2.2 GitHub 仓库 ↗', sub: '跨平台零依赖长任务内核 · 44 工具本地 MCP Server · 181/181 严格单测 · 物理记忆与任务隔离 · 三档按需分层安装', run: function () { closeOverlay(); window.open('https://github.com/Gg22333/brick-by-brick', '_blank', 'noopener,noreferrer'); } },
+      { group: '🚀 站长开源项目', label: '🌐 打开 Brick-by-Brick v5.2.2 项目官网 ↗', sub: 'https://gg22333.github.io/brick-by-brick/ · 功能亮点与三档安装入口', run: function () { closeOverlay(); window.open('https://gg22333.github.io/brick-by-brick/', '_blank', 'noopener,noreferrer'); } },
+      { group: '🚀 站长开源项目', label: '🏷️ 查看 Brick-by-Brick v5.2.2 Release ↗', sub: 'https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2 · 最新版发布说明', run: function () { closeOverlay(); window.open('https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2', '_blank', 'noopener,noreferrer'); } },
       { group: '🚀 站长开源项目', label: '📖 阅读 Brick-by-Brick 实战踩坑复盘', sub: 'posts/brick-by-brick.html · 本站 V30 产线案例', run: function () { location.href = resolveAsset('posts/brick-by-brick.html'); } },
       { group: '🚀 站长开源项目', label: '🐙 打开站长 GitHub 主页 ↗', sub: 'https://github.com/Gg22333', run: function () { closeOverlay(); window.open('https://github.com/Gg22333', '_blank', 'noopener,noreferrer'); } },
       { group: '🚀 站长开源项目', label: '📺 打开站长 B站主页 ↗', sub: 'https://space.bilibili.com/1045951359', run: function () { closeOverlay(); window.open('https://space.bilibili.com/1045951359', '_blank', 'noopener,noreferrer'); } },
@@ -953,6 +955,7 @@
           }
         ],
         logs: [
+          { date: 'V30.86', text: '同步 Brick by Brick 展示至 v5.2.2：works.html 旗舰卡片、site-data.js、Ctrl+K 面板与向导娘问答知识库统一更新为零依赖长任务执行内核、跨平台支持 Linux / macOS / Windows、44 工具本地 MCP Server、181/181 严格单测、物理记忆与任务隔离，并接入完整桌面插件 / 独立纯 Skill 零代码包 / 源码 CLI 三档按需分层安装及官网、v5.2.2 Release 直达链接；实战随笔补齐 v5.2.2 演进与当前基准，资源缓存版本同步至 V30.86，V30.85 与全部历史 Devlog 原样保留。' },
           { date: 'V30.85', text: '演武场角色卡上线开战前实时增益预览与战中常驻生效徽章、战报打印属性前后对照，修复画作遗物闪避假生效、名刀支持叠至 2 层并免疫同手剩余连击/追击，优化擂台败北重开提示；站内 Brick-by-Brick v5.0.0 展示与 V30.84 演武场 5 连擂台改动完整保留。' },
           { date: 'V30.84', text: '演武场 5 连擂台三选一强化机制重构与约战海报崩溃修复：三选一强化改为单轮生效不累加（每关仅生效当前 1 个强化，开战应用后清空且下一轮不连抽同一词条），并精准作用于玩家押注支持方（押红给红、押蓝或观战默认给蓝，日志标明具体阵营与角色名）；连胜推进同步跟随玩家支持方胜负，未完成三选一时拦截开战，切换模式/预设/载入挑战自动清空旧擂台；彻底修复约战海报导出与读海报导入中的 4 处未定义函数 ReferenceError 崩溃。' },
           { date: 'V30.84', text: '将站内 Brick-by-Brick 项目介绍升级至 v5.0.0：works.html 旗舰特展卡升级为 v5.0.0（零依赖纯标准库 · 轻核+重插件自动降级 · 39 MCP 工具 · 112/112 严格测试），简介突出双轨持久化执行内核、Mode C 记忆、Swarm/PID、Git Merge Driver、v5.0 EVOI 与因果二分及离线基准 0.9788（成本 -73.0%），主链接改指 GitHub 仓库（新标签打开）；posts/brick-by-brick.html 补齐 v3.1.0 → v5.0.0 核心能力演进与 4 维基准 / 5 行消融实测表；site-data.js、Ctrl+K 面板、向导娘问答知识库与 sw.js 缓存名同步至 v5.0.0 / v30.84，原有隐藏面板与历史 Devlog 原样保留。' },

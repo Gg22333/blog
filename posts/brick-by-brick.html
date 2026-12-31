@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>我为什么做了 Brick-by-Brick v5.0.0：连肝 30 个版本不炸上下文的真实踩坑实录 · zezeze</title>
-  <meta name="description" content="长任务持久化，一砖一验证。记录为什么做零依赖双轨持久化执行内核 Brick-by-Brick，以及它从 v2.2.0 演进到 v5.0.0、实打实迭代 zezeze.bbroot.com 30+ 版本的真实踩坑与防漂移实践。">
+  <title>我为什么做了 Brick-by-Brick v5.2.2：连肝 30 个版本不炸上下文的真实踩坑实录 · zezeze</title>
+  <meta name="description" content="零依赖长任务执行内核，跨平台支持 Linux / macOS / Windows。记录为什么做零依赖双轨持久化执行内核 Brick-by-Brick，以及它从 v2.2.0 演进到 v5.2.2、实打实迭代 zezeze.bbroot.com 30+ 版本的真实踩坑与防漂移实践。">
   <meta name="theme-color" content="#070913">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="我为什么做了 Brick-by-Brick v5.0.0：连肝 30 个版本不炸上下文的真实踩坑实录">
-  <meta property="og:description" content="v5.0.0：规则留在 Markdown，状态写入哈希链账本；内置 Mode C 记忆、Swarm/PID、Git Merge Driver、EVOI 与因果二分，离线基准 0.9788（成本 -73.0%）。">
+  <meta property="og:title" content="我为什么做了 Brick-by-Brick v5.2.2：连肝 30 个版本不炸上下文的真实踩坑实录">
+  <meta property="og:description" content="v5.2.2：零依赖长任务执行内核，跨平台支持 Linux / macOS / Windows；44 工具本地 MCP Server、181/181 严格单测、物理记忆与任务隔离、三档按需分层安装，离线基准 0.9788（成本 -73.0%）。">
   <meta property="og:url" content="https://zezeze.bbroot.com/posts/brick-by-brick.html">
-  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.85">
-  <link rel="icon" type="image/png" sizes="256x256" href="../assets/brand/favicon-256.png?v=30.85">
-  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=30.85">
+  <link rel="shortcut icon" href="../assets/brand/favicon.ico?v=30.86">
+  <link rel="icon" type="image/png" sizes="256x256" href="../assets/brand/favicon-256.png?v=30.86">
+  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=30.86">
   <link rel="canonical" href="https://zezeze.bbroot.com/posts/brick-by-brick.html">
   <link rel="manifest" href="../manifest.json">
-  <link rel="stylesheet" href="../assets/css/core.css?v=30.85">
-  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.85">
+  <link rel="stylesheet" href="../assets/css/core.css?v=30.86">
+  <link rel="stylesheet" href="../assets/css/v28-studio.css?v=30.86">
   <script>
     (function () {
       try {
@@ -213,7 +213,7 @@
   <header class="site-header ze-unified-header">
     <div class="wrap header-inner ze-unified-header-inner">
       <a class="home-brand brand" href="../index.html">
-        <img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.85" alt="zezeze" width="30" height="30" decoding="async">
+        <img class="brand-mark" src="../assets/brand/brand-icon.webp?v=30.86" alt="zezeze" width="30" height="30" decoding="async">
         <span>zezeze</span>
       </a>
       <nav class="site-nav ze-unified-nav" aria-label="主导航">
@@ -230,8 +230,8 @@
 
   <main id="main" class="wrap">
     <header class="page-head post-head">
-      <p class="post-meta"><time datetime="2026-12-28">2026-12-28</time><span class="tag">开源实战 · v5.0.0</span></p>
-      <h1>我为什么做了 Brick-by-Brick v5.0.0：连肝 30 个版本不炸上下文的真实踩坑实录</h1>
+      <p class="post-meta"><time datetime="2026-12-28">2026-12-28</time><span class="tag">开源实战 · v5.2.2</span></p>
+      <h1>我为什么做了 Brick-by-Brick v5.2.2：连肝 30 个版本不炸上下文的真实踩坑实录</h1>
       <p class="lede">长任务持久化，一砖一验证——从这个零构建静态小站的真实翻车现场，聊到面向长链路 LLM 工作流的零依赖执行内核</p>
     </header>
 
@@ -242,17 +242,19 @@
       </aside>
 
       <article class="prose" id="b2b-article">
-        <section class="b2b-hero-card" aria-label="Brick-by-Brick v5.0.0 项目直达卡">
-          <span class="b2b-eyebrow">V5.0.0 · 双轨持久化执行内核</span>
+        <section class="b2b-hero-card" aria-label="Brick-by-Brick v5.2.2 项目直达卡">
+          <span class="b2b-eyebrow">V5.2.2 · 零依赖长任务执行内核</span>
           <h2 class="b2b-slogan" style="margin-top:0;border:none;padding:0;">长任务持久化，<em>一砖一验证。</em></h2>
-          <p class="b2b-sub">面向长链路 LLM 任务与大输入输出工作流的双轨持久化执行内核：纯 Markdown Track A + 纯标准库 Python Track B，零第三方依赖、轻核+重插件自动降级；内置 Mode C 双时态记忆、Swarm/PID 稳态调控与 Git Merge Driver，v5.0 新增 EVOI 认知门控与因果二分反事实回放。离线基准 <strong>0.9788</strong>（成本 -73.0%）。</p>
+          <p class="b2b-sub">面向长链路 LLM 任务与大输入输出工作流的零依赖长任务执行内核（跨平台支持 Linux / macOS / Windows）：Track A 纯 Markdown 规则协议 + Track B 纯标准库 Python 运行时，轻核+重插件自动降级；v5.2.2 引入物理记忆与任务隔离，提供 44 工具本地 MCP Server、181/181 严格单测，并保留 Mode C 双时态记忆、Swarm/PID、Git Merge Driver、EVOI 与因果二分。离线基准 <strong>0.9788</strong>（成本 -73.0%）。</p>
           <div class="b2b-metrics">
             <div class="b2b-metric"><strong>0</strong><span>第三方依赖（零 pip · 纯标准库 Python 3.10+）</span></div>
-            <div class="b2b-metric"><strong>39</strong><span>个 MCP 工具 + Hook 支持</span></div>
-            <div class="b2b-metric"><strong>112/112</strong><span>严格测试通过（self_test 5/5 · 0 leaks）</span></div>
+            <div class="b2b-metric"><strong>44</strong><span>工具本地 MCP Server</span></div>
+            <div class="b2b-metric"><strong>181/181</strong><span>严格单测通过（self_test 5/5 · 0 leaks）</span></div>
           </div>
           <div class="b2b-actions">
             <a class="b2b-cta-primary" href="https://github.com/Gg22333/brick-by-brick" target="_blank" rel="noopener noreferrer">🐙 前往 Brick-by-Brick GitHub 仓库 ↗</a>
+            <a class="b2b-cta-secondary" href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">🌐 项目官网 ↗</a>
+            <a class="b2b-cta-secondary" href="https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2" target="_blank" rel="noopener noreferrer">🏷️ Release v5.2.2 ↗</a>
             <a class="b2b-cta-secondary" href="../works.html">🚀 查看自研作品展厅 →</a>
           </div>
           <div class="b2b-cmd">
@@ -262,7 +264,7 @@
         </section>
 
         <h2 id="sec-pain">01 真实踩坑现场：为什么 AI 干长活总在第 4 轮写坏？</h2>
-        <p>如果你正在逛这个站，可能会注意到它是个纯前端零构建静态站点，从最初的单页画廊一路迭代到了现在的 <strong>V30.85</strong>，堆了 100 多个文件：全息集换卡图鉴、AI 电子斗蛐蛐演武场、端侧 WebGPU / Ollama / 自定义 ASR 与 OCR 工坊、Cloudflare Pages Functions 互动墙……</p>
+        <p>如果你正在逛这个站，可能会注意到它是个纯前端零构建静态站点，从最初的单页画廊一路迭代到了现在的 <strong>V30.86</strong>，堆了 100 多个文件：全息集换卡图鉴、AI 电子斗蛐蛐演武场、端侧 WebGPU / Ollama / 自定义 ASR 与 OCR 工坊、Cloudflare Pages Functions 互动墙……</p>
         <p>在密集用 AI 协同推进这些跨文件改动时，我反复撞上同一类让人血压飙升的事故——不是模型写不出单段好代码，而是<strong>长链路一拉长、上下文一压缩，纪律就会静默漂移</strong>：</p>
         <ul>
           <li><strong>铁律忘得一干二净</strong>：第 1 轮明明强调过“严格离线、不引入外链 CDN、不删 Devlog 历史、不暴露站长面板”，聊到第 4 轮模型顺手给你塞回一个 CDN 脚本或者把旧日志覆盖没了。</li>
@@ -270,7 +272,7 @@
           <li><strong>改坏了没法干净回退</strong>：没有按任务单元落盘的检查点，一出错只能翻聊天记录人工找茬，越修越乱。</li>
         </ul>
 
-        <div class="b2b-diff-grid" aria-label="无护栏与 v5.0.0 运行时对比">
+        <div class="b2b-diff-grid" aria-label="无护栏与 v5.2.2 运行时对比">
           <div class="b2b-term is-drift">
             <div class="b2b-term-head">
               <span>Without brick-by-brick</span>
@@ -284,10 +286,10 @@ Output state        : Truncated HTML / dirty workspace</pre>
           </div>
           <div class="b2b-term is-guarded">
             <div class="b2b-term-head">
-              <span>With brick-by-brick v5.0.0</span>
+              <span>With brick-by-brick v5.2.2</span>
               <span class="b2b-pill-guarded">GUARDED</span>
             </div>
-            <pre>=== CASE STUDY: WITH BRICK-BY-BRICK v5.0.0 ===
+            <pre>=== CASE STUDY: WITH BRICK-BY-BRICK v5.2.2 ===
 ORIGIN_SHA256       : verified (read-only rules intact)
 T01 checkpoint      : ckpt_T01.zip (time-travel ready)
 Gate &amp; Verify       : 0 leaks / hash-chain ledger clean
@@ -311,10 +313,24 @@ Recovery            : Roll back to last verified brick</pre>
           <li><strong>Track B（零依赖 Python 3.10+ 本地运行时）</strong>：纯标准库实现，<code>0 第三方依赖</code>、零 <code>pip install</code>，自带 <code>25 个进入 CI 的单元测试</code>，在 v2.2.0 还补齐了 <strong>7 个 MCP stdio 工具与 Hook 接入</strong>，本地跑 Claude Code、Cursor、Gemini CLI 或自建 Agent 都能无缝挂上去。</li>
         </ul>
 
-        <h2 id="sec-evolution">04 核心能力演进：v3.1.0 → v5.0.0</h2>
-        <p>从 v2.2.0 的双轨骨架出发，brick-by-brick 沿着「轻核零依赖 + 重插件自动降级」一路长到了 <strong>v5.0.0</strong>：</p>
+        <h2 id="sec-install">04 按需分层安装与物理记忆任务隔离</h2>
+        <p>v5.2.2 是跨平台支持 Linux / macOS / Windows 的零依赖长任务执行内核，并把交付拆成三档——只装协议、装完整桌面插件，或使用源码 CLI，按场景按需选择：</p>
         <div class="b2b-table-scroll">
-          <table class="b2b-data-table" aria-label="Brick-by-Brick v3.1.0 至 v5.0.0 核心能力演进">
+          <table class="b2b-data-table" aria-label="Brick-by-Brick v5.2.2 三档按需分层安装">
+            <thead><tr><th>档位</th><th>交付包与组成</th><th>适合场景</th></tr></thead>
+            <tbody>
+              <tr><td><strong>完整桌面插件</strong></td><td><code>brick-by-brick-v5.2.2-plugin.zip</code>：<code>.codex-plugin/plugin.json</code> + <code>.claude-plugin/plugin.json</code> + <code>.mcp.json</code> + <code>skills/brick-by-brick/</code> + 44 工具零依赖本地 MCP Server</td><td>Codex Desktop / Claude Code，同时获得协议规则与账本、锁、审计的机械约束</td></tr>
+              <tr><td><strong>独立纯 Skill 零代码包</strong></td><td><code>brick-by-brick-v5.2.2-skill.zip</code>（或单文件 <code>SKILL.md</code>）：纯 Markdown 执行协议，<code>B2B_ORIGIN.md</code> / <code>ORIGIN_SHA256</code> / <code>RECALL:AUDIT</code> / <code>/b2b-init</code> / <code>/b2b-next</code> / <code>/b2b-audit</code></td><td>ChatGPT / Gemini / Claude 网页对话、无终端环境；无需 Python，后续可无缝升级完整插件</td></tr>
+              <tr><td><strong>源码 CLI</strong></td><td><code>brick-by-brick-v5.2.2-runtime.zip</code> 或 <code>git clone</code>：完整源码、181/181 严格单测、离线四维基准套件、Git Merge Driver 与可选 Heavy 插件</td><td>开发者、CI 门禁与自定义 MCP 部署（<code>uvx</code> / <code>pip install -e .</code> / 自托管验证）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>v5.2.2 持续强化物理<strong>记忆与任务隔离</strong>：独立根命名空间、跨进程锁与哈希链审计的 <code>GlobalMemoryStore</code>，通过带 ACL 和检索预算的 <code>MemoryGateway</code> 对接隔离的 <code>TaskWorkspace</code>；只有经过验证、有证据支撑的 <code>CONFIRMED</code> 事实才能沿记忆晋升管线进入共享长期记忆。任务的归档、暂停或迁移不再等同于清空长期记忆，事实被新版本取代时也会保留旧版本。</p>
+
+        <h2 id="sec-evolution">05 核心能力演进：v3.1.0 → v5.2.2</h2>
+        <p>从 v2.2.0 的双轨骨架出发，brick-by-brick 沿着「轻核零依赖 + 重插件自动降级」一路长到了 <strong>v5.2.2</strong>：</p>
+        <div class="b2b-table-scroll">
+          <table class="b2b-data-table" aria-label="Brick-by-Brick v3.1.0 至 v5.2.2 核心能力演进">
             <thead>
               <tr><th>版本</th><th>核心模块与能力</th><th>关键文件</th></tr>
             </thead>
@@ -326,20 +342,22 @@ Recovery            : Roll back to last verified brick</pre>
               <tr><td><strong>v3.5.0</strong></td><td>纯标准库 Swarm 推测执行（隔离暂存 + 自适应 <code>k</code> + 后缀回滚）、6 通道信息素/PID 稳态调控器、MAP-Elites / <code># EVOLVE-BLOCK</code> 局部演进网格</td><td><code>runtime/swarm_speculator.py</code>, <code>runtime/pheromone_thermostat.py</code>, <code>runtime/elites_archive.py</code></td></tr>
               <tr><td><strong>v4.0.0</strong></td><td><code>.b2b/events.jsonl</code> 专用三路 Git Merge Driver（幂等去重 + 哈希链重封）、适应性免疫抗体库 <code>.b2b/antibodies.json</code>、64-hash MinHash 去重与 <code>export-sft</code>（含 TOON 格式）、OTel GenAI/MCP 导出与本地 <code>127.0.0.1</code> 只读 SSE <code>b2b watch</code></td><td><code>runtime/git_merge_driver.py</code>, <code>runtime/antibodies.py</code>, <code>runtime/sleep_consolidate.py</code>, <code>runtime/sft_exporter.py</code>, <code>runtime/watch_otel.py</code></td></tr>
               <tr><td><strong>v5.0.0</strong></td><td>认知假设账本与 EVOI 门控（<code>hypothesis_evoi.py</code>）、O(log N) 因果二分与反事实回放（<code>causal_bisect.py</code>）、离线元框架调优（<code>meta_harness.py</code> + 人工审批门）、宏 Playbook 编译器（<code>macro_compiler.py</code> → <code>recipes/compiled/</code>）、三大正交收敛门面（<code>HomeostasisController</code>、<code>ContextPipeline</code>、<code>DeterministicGate</code>）</td><td><code>runtime/hypothesis_evoi.py</code>, <code>runtime/causal_bisect.py</code>, <code>runtime/meta_harness.py</code>, <code>runtime/macro_compiler.py</code>, <code>runtime/orthogonal_core.py</code></td></tr>
+              <tr><td><strong>v5.2.2</strong></td><td>物理记忆与任务隔离（<code>GlobalMemoryStore</code> / <code>MemoryGateway</code> / 隔离 <code>TaskWorkspace</code> + 验证后记忆晋升管线）、44 工具本地 MCP Server、181/181 严格单测、跨平台支持 Linux / macOS / Windows 与完整桌面插件 / 独立纯 Skill 零代码包 / 源码 CLI 三档按需分层安装</td><td><code>runtime/memory_separation.py</code>, <code>integrations/mcp_server.py</code>, <code>tests/</code>, <code>.codex-plugin/plugin.json</code>, <code>.claude-plugin/plugin.json</code></td></tr>
             </tbody>
           </table>
         </div>
         <p>支撑这轮升级的还包括 <strong>Mode C 双时态记忆</strong>（BM25 + 别名 + 1-hop 召回与认识论门控）、<strong>Swarm/PID 稳态调控</strong>、<strong>Git Merge Driver</strong> 以及 <strong>轻核 + 重插件自动降级</strong>（缺依赖 100% 回退 Lite，<code>B2B_PROFILE=lite</code> 或 <code>--no-adaptive</code> 一键锁回纯确定性模式）。</p>
+        <p>v5.2.2 在此基础上继续把双轨持久化做深：长期记忆与任务执行物理隔离，历史事实可追溯、可版本化；同一套本地 MCP Server 扩展至 44 个工具，测试基线提升至 181/181，并把协议、完整插件与源码运行时拆成三个独立安装档位。</p>
 
-        <h2 id="sec-bench">05 最新实测：4 维离线基准与 5 行消融准入</h2>
-        <p>以下数据来自 <code>python3 benchmarks/run_suite.py</code> 纯标准库离线运行（v5.0.0）：</p>
+        <h2 id="sec-bench">06 最新实测：4 维离线基准与 5 行消融准入</h2>
+        <p>以下数据来自 <code>python3 benchmarks/run_suite.py</code> 纯标准库离线运行（v5.2.2）：</p>
         <ul>
           <li><strong>综合得分</strong>：Raw Baseline <code>0.205</code> / B2B Lite <code>0.9663</code> / B2B Pro <code>0.9788</code></li>
           <li><strong>成本</strong>：<code>200.0 → 54.0</code> units（<strong>-73.0%</strong>），验证缓存命中 <code>6/6</code></li>
-          <li><strong>严格测试</strong>：<code>112/112</code> 通过（<code>python3 -W error::ResourceWarning</code>）+ <code>self_test.py</code> <code>5/5</code> PASS + <code>pre_end_check.py</code> <code>0</code> leaks</li>
+          <li><strong>严格单测</strong>：<code>181/181</code> 通过（<code>python3 -W error::ResourceWarning</code>）+ <code>self_test.py</code> <code>5/5</code> PASS + <code>pre_end_check.py</code> <code>0</code> leaks</li>
         </ul>
         <div class="b2b-table-scroll">
-          <table class="b2b-data-table" aria-label="Brick-by-Brick v5.0.0 四维基准实测">
+          <table class="b2b-data-table" aria-label="Brick-by-Brick v5.2.2 四维基准实测">
             <thead>
               <tr><th>维度</th><th>Raw Baseline</th><th>B2B Lite</th><th>B2B Pro</th><th>关键实测证据</th></tr>
             </thead>
@@ -352,7 +370,7 @@ Recovery            : Roll back to last verified brick</pre>
           </table>
         </div>
         <div class="b2b-table-scroll">
-          <table class="b2b-data-table" aria-label="Brick-by-Brick v5.0.0 五行消融准入实测">
+          <table class="b2b-data-table" aria-label="Brick-by-Brick v5.2.2 五行消融准入实测">
             <thead>
               <tr><th>组件</th><th>启用组件</th><th>关闭组件</th><th>实测差值</th><th>准入判定</th></tr>
             </thead>
@@ -366,7 +384,7 @@ Recovery            : Roll back to last verified brick</pre>
           </table>
         </div>
 
-        <h2 id="sec-case">06 活体产线：本站 V30.81 是怎么一块砖一块砖垒出来的</h2>
+        <h2 id="sec-case">07 活体产线：本站 V30.81 是怎么一块砖一块砖垒出来的</h2>
         <p>就在上线这篇文章的前一个版本（<strong>V30.81</strong>），我要同时修三个跨文件联动问题：恢复首页向导娘在演武场赛后的互动评论（包括纯观战模式）、补齐 3v3 团战解说，以及区分“向导是否参战 + 访客有没有押她”四种不同台词分支。</p>
         <p>这类改动同时横跨 <code>universe.js</code>、<code>home.js</code>、<code>local-ai-bridge.js</code> 和 <code>sw.js</code>，以前一不小心就会把缓存版本号漏同步，或者把某个旧分支写坏。换成 Brick-by-Brick 跑下来，整个流程非常省心：</p>
         <ol>
@@ -379,12 +397,12 @@ Recovery            : Roll back to last verified brick</pre>
           <p><strong>一句话总结：</strong>如果你也经常让 AI 改大项目、写多文件前端、跑长数据脚本，并且受够了“前面聊得好好的，第 4 轮突然失忆写坏”，可以直接拿它跑一遍 <code>python3 examples/demo_crash_vs_b2b.py</code>，1 秒就能看到有没有护栏的区别。</p>
         </div>
 
-        <h2 id="sec-link">07 项目链接与快速入口</h2>
-        <p>完整的架构图、核心原语说明、39 个 MCP 工具与 Hook 配置、v3.1.0 → v5.0.0 演进文档以及离线基准套件，都已经整理在 GitHub 仓库里（MIT 协议，纯标准库离线友好）：</p>
+        <h2 id="sec-link">08 项目链接与快速入口</h2>
+        <p>完整的架构图、核心原语说明、44 个本地 MCP 工具与 Hook 配置、181/181 严格单测、物理记忆与任务隔离、三档按需分层安装、v3.1.0 → v5.2.2 演进文档以及离线基准套件，都已经整理在 GitHub 仓库里（MIT 协议，纯标准库离线友好）：</p>
         <p>
-          <a class="b2b-cta-primary" href="https://github.com/Gg22333/brick-by-brick" target="_blank" rel="noopener noreferrer">🐙 前往 Brick-by-Brick v5.0.0 GitHub 仓库 ↗</a>
+          <a class="b2b-cta-primary" href="https://github.com/Gg22333/brick-by-brick" target="_blank" rel="noopener noreferrer">🐙 前往 Brick-by-Brick v5.2.2 GitHub 仓库 ↗</a>
         </p>
-        <p style="font-size:0.88rem;color:var(--muted);">GitHub 仓库：<a href="https://github.com/Gg22333/brick-by-brick" target="_blank" rel="noopener noreferrer">https://github.com/Gg22333/brick-by-brick</a> · 项目主页：<a href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">https://gg22333.github.io/brick-by-brick/</a></p>
+        <p style="font-size:0.88rem;color:var(--muted);overflow-wrap:anywhere;">项目官网：<a href="https://gg22333.github.io/brick-by-brick/" target="_blank" rel="noopener noreferrer">https://gg22333.github.io/brick-by-brick/</a> · Release v5.2.2：<a href="https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2" target="_blank" rel="noopener noreferrer">https://github.com/Gg22333/brick-by-brick/releases/tag/v5.2.2</a> · GitHub 仓库：<a href="https://github.com/Gg22333/brick-by-brick" target="_blank" rel="noopener noreferrer">https://github.com/Gg22333/brick-by-brick</a></p>
       </article>
     </div>
 
@@ -432,7 +450,7 @@ Recovery            : Roll back to last verified brick</pre>
       }
     })();
   </script>
-  <script src="../assets/js/site-data.js?v=30.85" defer></script>
-  <script src="../assets/js/v28-studio.js?v=30.85" defer></script>
+  <script src="../assets/js/site-data.js?v=30.86" defer></script>
+  <script src="../assets/js/v28-studio.js?v=30.86" defer></script>
 </body>
 </html>
